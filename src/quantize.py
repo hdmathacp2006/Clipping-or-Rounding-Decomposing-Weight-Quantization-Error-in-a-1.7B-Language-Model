@@ -4,6 +4,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+import numpy as np
+
 from src.ops import NUMPY_OPS, ArrayOps, ops_for
 
 
@@ -100,6 +102,12 @@ class QuantResult:
     codes: Any
     restored: Any
     breakdown: ErrorBreakdown
+
+
+def bfloat16_bits(values: np.ndarray) -> np.ndarray:
+    """FP32 -> BF16 bit patterns (uint16), rounded to nearest, ties to even."""
+    floats = np.ascontiguousarray(values, dtype="<f4").view("<u4")
+    return ((floats + 0x7FFF + ((floats >> 16) & 1)) >> 16).astype(np.uint16)
 
 
 def qmax_for_bits(bits: int) -> int:

@@ -1,7 +1,0 @@
-# Bảo vệ TV3 · Group128Asym
-
-1. **Tại sao dùng zero-point?** Bước của TV3 phụ thuộc độ rộng khoảng nhóm và mã 0 sau giải lượng tử tương ứng q=z. Bản triển khai đảm bảo 0 nằm trong khoảng chọn scale cả khi nhóm cùng dấu. Với INT4 có 16 mã. [Công thức trong báo cáo](bao_cao.md) · [Mã thực thi](../src/ops.py)
-2. **Cắt ở đâu?** Phân rã thực hiện tại hai đầu mút biểu diễn được sau khi z được làm tròn. Trên fixture INT4, toàn hệ có cực tiểu lưới bất đối xứng tại P99,75. [Quét phân vị](../results/a3/threshold_minima.csv)
-3. **Khi nào yếu?** Nếu mẫu đã khớp lưới đối xứng, tăng số mã có thể làm mất sự khớp đó. Phép dịch tâm cho một phản ví dụ tại điểm dịch 0 và một dải đổi hạng ở các độ dịch dương đã đo. [Thí nghiệm dịch tâm](../results/a3/midpoint_shift.csv)
-4. **Bằng chứng cấp mô hình đến đâu?** Trên cùng ma trận full, Group128Asym có PPL 14,151 ở INT4 và 11,589 ở INT8, thấp hơn 14,497 và 11,629 của Group128 đối xứng. Δ NLL/token của Asym trừ Group128 ở INT4 là −0,02416, CI 95% [−0,03040; −0,01752]. INT4 giảm MSE 28,67% và thêm 11.032.192 byte so với Group128. [Kết quả full](../results/matrix/a3-final-20261206-232708/full/format_comparison.csv) · [CI](../results/matrix/a3-final-20261206-232708/full/paired_ci.csv)
-5. **Ngân sách còn một phần mười?** Cắt số cửa sổ đánh giá nếu pilot cho thấy chi phí này chiếm đủ lớn. Giữ số tensor, FP32 và cùng tập con cho mọi phương án. Độ phủ mô phỏng ở 8 tài liệu chỉ 86,4%. [Mô phỏng](../results/tv3/coverage.csv)

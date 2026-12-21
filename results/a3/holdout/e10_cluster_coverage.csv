@@ -1,0 +1,3 @@
+bootstrap,simulations,coverage,true_delta_nll
+record,1000,0.767,-0.0241600922502
+cluster,1000,0.956,-0.0241600922502

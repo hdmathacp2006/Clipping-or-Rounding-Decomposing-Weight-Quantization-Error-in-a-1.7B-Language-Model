@@ -1,68 +1,155 @@
-# A3: Clipping or Rounding?
+# A3 · Cắt biên hay làm tròn: nguồn sai số nào lớn hơn
 
-Team 01 studies clipping and rounding errors when quantizing the weights of Qwen3-1.7B-Base. The four methods are MinMax, ACIQ-Laplace, Group128Asym, and symmetric Group128. The [main result](results/a3/threshold_curves.png) shows how both error components change as the clipping threshold moves, and marks the minimum total MSE on each tested grid.
+**Mã đề tài:** A3 (⋆⋆⋆) · **Nhóm:** 01 · Phương pháp số cho Khoa học Dữ liệu
 
-## Reproduce the results in Windows PowerShell
+Đồ án tách sai số cắt biên và sai số làm tròn khi lượng tử trọng số Qwen3-1.7B-Base, quét ngưỡng cắt để tìm cực tiểu, rồi đo hậu quả trên perplexity WikiText-2. Mô hình và dữ liệu cố định; biến độc lập là lưới lượng tử và luật chọn ngưỡng.
 
-Run these commands from the repository root. The pinned dependencies support Python 3.12 and 3.13.
+## 1. Thành viên và phương án phụ trách
 
-~~~powershell
+| Khóa trong `config.yaml` | Thành viên | Phương án | Mã |
+| --- | --- | --- | --- |
+| `ThanhVien1` | Phi Hùng | MinMax toàn tensor; lưu trữ FP16/BF16 | [src/tv1_minmax.py](src/tv1_minmax.py) |
+| `ThanhVien2` | Quang Nhật | ACIQ-Laplace | [src/tv2_aciq.py](src/tv2_aciq.py) |
+| `ThanhVien3` | Phước Hùng | Group128Asym (zero-point nguyên) | [src/tv3_group128_asym.py](src/tv3_group128_asym.py) |
+| `ThanhVien4` | Phúc Tài | Group128 đối xứng; codec INT4/INT8 | [src/tv4_group128.py](src/tv4_group128.py) |
+
+Chi tiết phân công và mục báo cáo: [report/phan_cong.md](report/phan_cong.md).
+
+## 2. Cách cài
+
+Chỉ cần Python 3.12 hoặc 3.13 và các gói trong `requirements.txt`. Từ thư mục gốc:
+
+```
+pip install -r requirements.txt
+```
+
+Trên Windows, nên dùng môi trường ảo:
+
+```powershell
 py -3.12 -m venv .venv
-$Python = '.\.venv\Scripts\python.exe'
-& $Python -m pip install -r requirements.txt
-& $Python -m pytest -q
-& $Python scripts/run_all.py --config config.yaml
-~~~
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
 
-Once the dependencies are installed, the tests and reproduction command use local data. The full benchmark took about four minutes during verification on Windows. It starts a separate process for each input size, and the largest case uses about 1 GiB of RAM for Python and NumPy arrays. If you reduce `analysis.complexity_sizes` to fit available RAM, record the change when comparing results.
+## 3. Cách chạy
 
-The reproduction command regenerates the [seven-column results table](results/ket_qua.csv), [report tables](results/bang_bao_cao.md), threshold sweeps, counterexamples, confidence intervals, and log-log slopes. When comparing two runs, exclude the runtime and peak RSS columns. Floating-point values close to zero may differ in their last digits across platforms because of summation order.
+```
+python scripts/run_all.py --config config.yaml
+pytest -q
+```
 
-## Run a new evaluation matrix on Modal
+Lệnh thứ nhất sinh lại toàn bộ `results/` từ đầu: quét ngưỡng trên fixture, thí nghiệm nghịch, các dự đoán E4–E17 trên tập khối giữ lại (mục 6.1), benchmark độ phức tạp và giải lượng tử, phát lại các snapshot GPU đã kiểm SHA-256, [bảng bảy cột](results/ket_qua.csv) và [bảng số cho báo cáo](results/bang_bao_cao.md). Không truy cập mạng; mọi đường dẫn tính từ thư mục gốc. Mọi tham số và hạt giống nằm trong [config.yaml](config.yaml).
 
-Set up Modal and prepare the shared volume once for your workspace.
+Sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy cùng quy trình rồi trình bày kết quả; hàm tính toán vẫn nằm trong `src/`. Cài `pip install -r requirements-notebook.txt`, rồi mở bằng `jupyter lab` và chọn *Run All*, hoặc chạy `python -m nbconvert --to notebook --execute Nhom01_DoAn.ipynb`. Đã đo trên môi trường cài sạch (Python 3.12.10): 3,5 phút. Bản báo cáo nộp: [report/Nhom01_BaoCao.pdf](report/Nhom01_BaoCao.pdf).
 
-~~~powershell
-$Python = '.\.venv\Scripts\python.exe'
-& $Python -m pip install modal
-& $Python -m modal setup
-& $Python -m modal run 'scripts/run_modal.py::main' --run-id a3-assets --stage prepare
-~~~
+## 4. Thời gian chạy đã đo
 
-Run the pilot and inspect its results.
+| Lệnh | Thời gian | Máy |
+| --- | --- | --- |
+| `run_all.py` (bản nộp, có E4–E17 và phát lại GPU E5/E13) | 382 s (khoảng 6,4 phút), gồm E11/E12 lặp 3 vòng | Windows 11, Intel Core Ultra 5 125H, 16 GB, Python 3.12.10, trong khi các phiên khác cùng chạy trên máy |
+| `run_all.py` (trước khi thêm E4–E17) | khoảng 3 phút (182 s) | Windows 11, Intel Core Ultra 5 125H, 16 GB, còn ≥ 3 GB RAM trống, Python 3.12.10 |
+| `run_all.py` | 491 s (khoảng 8 phút), benchmark độ phức tạp 367 s | cùng máy, còn 2,5 GB RAM trống |
+| `run_all.py` | 1.284 s (khoảng 21 phút) | cùng máy khi chỉ còn khoảng 0,7 GB RAM trống (bị swap) |
+| `run_all.py` | khoảng 70 s | Linux, Python 3.13, máy rảnh (lượt chấm thử trước khi sửa) |
+| `pytest -q` | khoảng 1 phút | cùng máy |
 
-~~~powershell
-$Python = '.\.venv\Scripts\python.exe'
+`run_all.py` in thời gian tích lũy sau mỗi pha. Trần 15 phút chỉ giữ được khi máy còn RAM trống: đóng ứng dụng khác trước khi chạy. Benchmark chiếm phần lớn thời gian: mỗi cỡ chạy trong một tiến trình riêng, cỡ lớn nhất dùng khoảng 1 GiB RAM. Nếu cần rút ngắn, giảm `analysis.complexity_repeats` hoặc bỏ cỡ lớn trong `analysis.complexity_sizes`, và ghi lại thay đổi khi so sánh kết quả.
+
+Khi so hai lần chạy, bỏ qua cột `thoi_gian_s` và `bo_nho_byte` của `ket_qua.csv`. Các tệp benchmark (`results/tv3/complexity_*.csv`, `dequant_*.csv`), các tệp bấm giờ của E11/E12 (`results/tv3/e11_cache*.csv`, `e12_decode_share.csv`, `timing_verdicts.csv`), `matmul_cost.csv` và các hình vẽ từ chúng đo thời gian/bộ nhớ nên thay đổi giữa các lần chạy; mọi tệp còn lại là tất định.
+
+Vì vậy mọi số bấm giờ trong báo cáo lấy từ một lượt đo cố định, [data/saved_runs/timing/timing-20261221-141737/](data/saved_runs/timing/timing-20261221-141737/manifest.json) (`analysis.timing_snapshot`). `run_all.py` kiểm SHA-256 rồi phát lại lượt này vào [results/tv3/report_run/](results/tv3/report_run/matmul_cost.csv) và `results/tv3/large/`; số đo của chính lần chạy hiện tại nằm ngay trong `results/tv3/`. Nếu hệ điều hành không báo cỡ L2/L3, `cache_levels.csv` để trống hai cột `cache_bytes` và `crossing_n`, các phép đo khác vẫn chạy.
+
+### Phần chạy riêng, không nằm trong `run_all.py`
+
+| Tập lệnh | Làm gì | Kết quả đã lưu, nộp kèm | Thời gian |
+| --- | --- | --- | --- |
+| `python scripts/bench_large.py --config config.yaml` | Benchmark độ phức tạp như trong `run_all.py`, thêm hai cỡ 8.388.608 và 16.777.216 trọng số (`analysis.complexity_sizes_large`) | [results/tv3/large/](results/tv3/large/complexity_slopes.csv): `complexity_loglog.csv`, `complexity_slopes.csv`, `complexity_summary.csv`, `cache_levels.csv`, `memory_constant.csv` | Lượt đã lưu không ghi thời gian tổng. 440 lần đo trong `complexity_loglog.csv` (4 phương án × 2 pha × 11 cỡ × 5 lần) cộng lại 89,8 s; thời gian thực dài hơn vì còn khởi động tiến trình cho mỗi cỡ, sinh dữ liệu, lượt làm nóng và bootstrap độ dốc |
+| `modal run scripts/run_modal.py::...` (mục 8) | Ma trận perplexity và các lượt E2, quy tắc k, E5/E13 trên GPU | `data/saved_runs/` (kiểm SHA-256, `run_all.py` phát lại) | Giây GPU của từng snapshot: [results/gpu_runs.csv](results/gpu_runs.csv) |
+
+`run_all.py` không gọi `bench_large.py` để giữ dưới 15 phút, chỉ phát lại lượt đã lưu vào `results/tv3/large/` (ghi đè lượt đo mới nếu có); ở cỡ 8M và 16M, RSS đỉnh mỗi tiến trình lên tới 1,06 GiB (`peak_rss_bytes` trong `complexity_summary.csv`). Đo thời gian khi chạy lại (PowerShell, ghi đè `results/tv3/large/`):
+
+```powershell
+Measure-Command { .\.venv\Scripts\python.exe scripts/bench_large.py --config config.yaml } | Select-Object TotalSeconds
+```
+
+## 5. Thư viện và phiên bản cho phần thuật toán
+
+| Phần | Thư viện |
+| --- | --- |
+| Làm tròn half-even, cắt, phân vị, tổng float64 trên CPU | NumPy 2.5.4 (`rint`, `clip`, `quantile`) |
+| Cùng các phép trên GPU | PyTorch 2.15.0 (`round`, `clamp`, `quantile`), CUDA 13.2 |
+| Mô hình, tokenizer | transformers 4.57.6 |
+| Đọc/ghi checkpoint lượng tử | safetensors 0.8.0 |
+| Hình | matplotlib 3.9.2 |
+
+Phiên bản GPU được ghi trong snapshot và ghim trong [requirements-gpu.txt](requirements-gpu.txt). Phần nhóm tự viết: phân rã sai số, chia đôi ACIQ, codec INT4, bootstrap ghép cặp, benchmark và hồi quy log–log.
+
+## 6. Kết quả chính
+
+[results/a3/blocks_threshold_curves.png](results/a3/blocks_threshold_curves.png): trung vị và dải P10–P90 của MSE cắt, MSE tròn và MSE tổng theo ngưỡng trên 21 khối liền kề lấy từ checkpoint, cho ba lưới ở INT4 và INT8.
+- **Ngưỡng tối ưu:** trung vị INT4 là P99,25 (per-tensor) và P99,5 (theo nhóm); tại đó làm tròn chiếm 89% MSE theo nhóm. Ở INT8 trung vị là P99,999.
+- **Cắt hại hơn làm tròn:** mỗi đơn vị MSE cắt làm tăng NLL/token gấp 5,1 lần (Group128 INT4) đến 16,9 lần (ACIQ INT4) một đơn vị MSE tròn. Cơ chế: sai số cắt tương quan +0,22 với đầu ra của lớp, sai số tròn ≈ 0.
+- **Quy tắc k bị bác bỏ trên mô hình:** dùng k đo được để chọn ngưỡng thì Group128 INT4 dời từ P99,5 lên P99,9. Lượt GPU `krule-20261208` cho P99,9 tệ hơn P100: ΔNLL +0,0554 [0,0506; 0,0599], PPL 15,32 so với 14,50. Đo tách trực tiếp (E5, [e5_e13_gpu.csv](results/a3/holdout/e5_e13_gpu.csv)) cho thấy P99,9 thua vì sai số tròn, không phải vì cắt: chỉ cắt cho ΔNLL 0,0038, chỉ làm tròn với bước của P99,9 cho 0,270; k gần như không đổi (5,28 ở P99,75, 4,77 ở P99,9). Quy tắc k hỏng vì giả định tác hại của sai số tròn cố định theo ngưỡng.
+- **Bảng quyết định trên khối thật:** chọn đúng phương án có MSE thấp nhất ở 18/21 khối.
+- **Cấp mô hình:** Group128Asym cho PPL thấp nhất (14,15 ở INT4, 11,59 ở INT8).
+
+Chi tiết trong [báo cáo](report/bao_cao.md).
+
+### 6.1 Dự đoán ghi trước trên tập khối giữ lại (E4–E17)
+
+[report/du_doan.md](report/du_doan.md) ghi 14 dự đoán, mỗi mục có tiêu chí "coi là sai khi", trước khi đo trên một tập khối mới: [data/blocks_holdout/](data/blocks_holdout/README.md), 21 khối từ lớp 3, 15, 24, lấy 32 hàng giữa tensor (không chọn quanh trọng số lớn nhất như `data/blocks/`). `parent.json` của tập này được chốt lúc trích, trước mọi phép đo. Mã: [src/holdout.py](src/holdout.py) (CPU, `run_all.py` gọi) và [src/gpu_holdout.py](src/gpu_holdout.py) (E5, E13 trên GPU). Kiểm thử: [tests/test_holdout.py](tests/test_holdout.py).
+
+| Dự đoán | Nội dung | Phụ trách | Chạy ở đâu | Kết quả |
+| --- | --- | --- | --- | --- |
+| E4 | Bảng quyết định trên khối chưa dùng | TV4, TV2 | CPU | [e4_decision.csv](results/a3/holdout/e4_decision.csv) |
+| E8 | Nguồn sai số tại cực tiểu, Group128 INT4 | TV1 | CPU | [e8_round_share.csv](results/a3/holdout/e8_round_share.csv), [hình](results/a3/holdout/e8_threshold_curves.png) |
+| E9 | Lợi thế Asym theo độ lệch nhóm, INT8 | TV3 | CPU | [e9_skew.csv](results/a3/holdout/e9_skew.csv) |
+| E14 | Hai phân vị mới sát P100 | TV2 | CPU | [e14_extra_points.csv](results/a3/holdout/e14_extra_points.csv) |
+| E15, E16 | MinMax so với ACIQ theo số bit và theo độ nặng đuôi | TV1; TV2 | CPU | [e15_e16_minmax_aciq.csv](results/a3/holdout/e15_e16_minmax_aciq.csv) |
+| E17 | Thí nghiệm nghịch: ACIQ thua MinMax khi ngoại lai dày | TV2, TV1 | CPU | [e17_summary.csv](results/a3/holdout/e17_summary.csv) |
+| E6 | Hạng tương tác với đầu vào có hướng ưu tiên | TV2 | CPU | [e6_cross_term.csv](results/a3/holdout/e6_cross_term.csv) |
+| E7 | Cận giải lượng tử FP32 trên ca kiểm mới | TV1 | CPU | [e7_dequant_bound.csv](results/a3/holdout/e7_dequant_bound.csv) |
+| E10 | Độ phủ bootstrap theo cụm | TV3 | CPU | [e10_cluster_coverage.csv](results/a3/holdout/e10_cluster_coverage.csv) |
+| E11 | Bộ đệm ấm và lạnh | TV3, TV1 | CPU, bấm giờ | [e11_cache.csv](results/tv3/e11_cache.csv), [e11_cache_raw.csv](results/tv3/e11_cache_raw.csv) |
+| E12 | Tỷ phần giải lượng tử theo số token | TV4, TV3 | CPU, bấm giờ | [e12_decode_share.csv](results/tv3/e12_decode_share.csv) |
+| E5 | k theo ngưỡng, Group128 INT4 | TV4 | GPU (Modal) | snapshot `data/saved_runs/holdout_gpu/holdout-20261214/full/` |
+| E13 | L2 logits trên 8 vị trí cuối so với mọi vị trí | TV1, TV3 | GPU (Modal) | snapshot `data/saved_runs/holdout_gpu/holdout-20261214/full/` |
+
+Phán quyết đúng/sai của E4–E10, E13–E17 (kèm số đo và tiêu chí) nằm ở [holdout_verdicts.csv](results/a3/holdout/holdout_verdicts.csv); của E11, E12 ở [timing_verdicts.csv](results/tv3/report_run/timing_verdicts.csv) (lượt đo đã lưu). Theo hai tệp này, 7/14 dự đoán đúng (E7, E8, E9, E10, E12, E16, E17) và 7/14 sai (E4, E5, E6, E11, E13, E14, E15); ở E4, vế Asym thắng nhánh `max|w|/σ ≥ 8` đúng nhưng vế tỷ lệ chọn đúng của bảng sai. E5 và E13 lấy từ lượt GPU `holdout-20261214` (stage `full`, NVIDIA A100-SXM4-80GB, 1.201 s GPU theo [gpu_runs.csv](results/gpu_runs.csv)); `run_all.py` chỉ kiểm SHA-256 và phát lại snapshot này, không tự chạy GPU. E11, E12 là phép bấm giờ: hai lần chạy `run_all.py` cho phán quyết ngược nhau, nên nhóm thêm luật chạy 3 vòng độc lập (`holdout.timing_rounds` trong `config.yaml`) và chỉ nhận đúng/sai khi cả 3 vòng cùng kết luận; nếu không, phán quyết là `unstable` (báo cáo ghi "Không ổn định"). Ở lần chạy nộp, hiệu lạnh/ấm của E11 theo vòng là 0,164; 0,142; 0,065, và phần giải lượng tử của E12 ở T = 128 là 0,762; 0,598; 0,544. Luật này được thêm sau khi thấy hai lần chạy bất đồng, không ghi trong `du_doan.md`. Đối chiếu dự đoán với kết quả ở mục 8 của [báo cáo](report/bao_cao.md).
+
+Dự đoán E1–E3 (cùng tệp, viết ngày 07/12/2026 trước khi chạy) được chấm bằng `src/early_predictions.py`, kết quả ở [e1_e3_verdicts.csv](results/a3/e1_e3_verdicts.csv): đúng 19/22.
+
+## 7. Hạn chế đã biết
+
+- k_cắt/k_tròn mới đo ở hai ngưỡng (P99,75 và P99,9) và chỉ cho Group128 INT4; vì sao tác hại của sai số tròn tăng khi bước nhỏ lại ở P99,9 chưa được kiểm. KL và L2 tương đối trên logit mới có cho Group128 INT4.
+- Mỗi khối giữ hàng chứa max của tensor nên hơi thiên về đuôi.
+- Forward chạy FP32 sau khi khôi phục nên không đo tốc độ kernel INT4; chi phí suy luận theo định dạng đo bằng phép nhân ma trận trên CPU.
+
+## 8. Báo cáo, dữ liệu và nộp bài
+
+- [Báo cáo PDF](report/Nhom01_BaoCao.pdf), [bản nguồn](report/bao_cao.md), [bản đã điền bảng](report/bao_cao_full.md), [dự đoán](report/du_doan.md), [phân công](report/phan_cong.md).
+- Tệp trong `data/saved_runs/` giữ nguyên byte để kiểm SHA-256 (`.gitattributes` tắt chuyển dòng). [Nguồn và giấy phép dữ liệu](data/SOURCE_AND_LICENSE.md).
+- Đóng gói: `python scripts/package_submission.py` kiểm lại mọi manifest SHA-256, chạy `pytest -q`, rồi tạo `01_A3.zip` cạnh thư mục repo với gốc `doan-A3-01/`. Tệp nén bỏ `.venv/`, `__pycache__/`, `.pytest_cache/`, `data/assets/`, `data/runs/`, mọi `*.log` và tệp nháp ở gốc; nếu thiếu tệp của E4–E17 (`data/blocks_holdout/`, `src/holdout.py`, `src/gpu_holdout.py`, kiểm thử) hoặc vượt 100 MB thì dừng.
+- Render lại báo cáo (tách khỏi phần tái lập CPU): `pip install Markdown`, rồi `python scripts/render_report.py` ghi `report/bao_cao_full.md`; thêm `--browser <đường dẫn Chrome>` để in PDF (ghi `report/Nhom01_BaoCao.pdf`).
+
+### Chạy lại ma trận GPU trên Modal
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install modal
+.\.venv\Scripts\python.exe -m modal setup
+.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::main' --run-id a3-assets --stage prepare
 $RunId = 'a3-final-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
-& $Python -m modal run 'scripts/run_modal.py::matrix' --run-id $RunId --stage pilot
-& $Python scripts/run_all.py --config config.yaml
-Import-Csv "results/matrix/$RunId/pilot/format_comparison.csv" | Format-Table
-~~~
-
-Run the full evaluation in the same PowerShell session to reuse `$RunId`. Pilot and full results are stored in separate directories.
-
-~~~powershell
-& $Python -m modal run 'scripts/run_modal.py::matrix' --run-id $RunId --stage full
-& $Python scripts/run_all.py --config config.yaml
-Import-Csv "results/matrix/$RunId/full/format_comparison.csv" | Format-Table
-~~~
-
-The matrix uses the same source checkpoint, documents, and evaluation windows for the FP32 reference, FP16 and BF16 storage, and all four integer quantization methods at INT4 and INT8. Each run records the GPU model, dependency versions, file sizes, and weight restoration time. Forward timings measure inference after the weights have been restored to FP32.
-
-## Report and submission
-
-- [PDF report](report/bao_cao.pdf), [Markdown source](report/bao_cao.md), [experiment predictions](report/du_doan.md), [team responsibilities](report/phan_cong.md), and [technical handoff](PROJECT_HANDOFF.md).
-- Files under `data/saved_runs/` retain their original bytes for SHA-256 verification. See [data sources and licenses](data/SOURCE_AND_LICENSE.md).
-- The packaging command creates `doan-A3-01.zip` next to the repository, with `doan-A3-01/` as the archive root.
-
-```powershell
-& '.\.venv\Scripts\python.exe' scripts/package_submission.py
+.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::matrix' --run-id $RunId --stage pilot
+.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::matrix' --run-id $RunId --stage full
+# Biến thể chỉ cắt / chỉ làm tròn (lượt E2 đã lưu dùng SPECS mặc định, tức khi bỏ mục decompose_run); thêm --fetch để chỉ tải lại lượt đã xong
+.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::decompose' --run-id e2-20261207 --stage full
+# Lượt kiểm quy tắc k (mục decompose_run của config.yaml): Group128 INT4 tại P100 và P99,9, 8 vị trí logit mỗi cửa sổ; đã lưu: krule-20261208
+.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::decompose' --run-id krule-20261208 --stage full
+# E5 và E13 trên tập khối giữ lại; snapshot ghi vào data/saved_runs/holdout_gpu/<run-id>/<stage>/; thêm --fetch để chỉ tải lại lượt đã xong
+.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::holdout' --run-id holdout-20261214 --stage pilot
+.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::holdout' --run-id holdout-20261214 --stage full
+.\.venv\Scripts\python.exe scripts/run_all.py --config config.yaml
 ```
 
-To regenerate the PDF after updating the results, install Markdown and run the renderer with an existing Chrome installation. PDF rendering is separate from CPU reproduction.
+Các khối liền kề trong `data/blocks/` được trích một lần từ checkpoint đã ghim ([nguồn và cách trích](data/blocks/README.md)). Tải và kiểm SHA-256 tài sản (khoảng 3,4 GB): `python scripts/download_assets.py`; chỉ kiểm tệp đã có: `python scripts/download_assets.py --verify-only`. Trích lại: `python scripts/extract_blocks.py --checkpoint data/assets/model/model.safetensors`. Tập khối giữ lại cho E4–E17 trích từ cùng checkpoint: `python scripts/extract_blocks.py --set blocks_holdout` ([cách chọn hàng](data/blocks_holdout/README.md)).
 
-```powershell
-$Python = '.\.venv\Scripts\python.exe'
-& $Python -m pip install Markdown
-& $Python scripts/render_report.py --browser 'C:\Program Files\Google\Chrome\Application\chrome.exe'
-```
+Ma trận dùng cùng checkpoint, tài liệu và cửa sổ cho FP32, FP16, BF16 và bốn phương án ở INT4/INT8; mỗi lượt ghi GPU, phiên bản gói, kích thước tệp và thời gian khôi phục.

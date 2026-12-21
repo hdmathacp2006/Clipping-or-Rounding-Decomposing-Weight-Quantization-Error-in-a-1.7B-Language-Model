@@ -1,0 +1,23 @@
+prediction,measured,verdict,source
+D-E1a-INT4-pt,p* = 99.25,Đúng,a3/threshold_minima.csv
+D-E1a-INT8-pt,p* = 99.995,Đúng,a3/threshold_minima.csv
+D-E1a-INT4-g,p* = 99.75,Đúng,a3/threshold_minima.csv
+D-E1a-INT8-g,p* = 99.999,Đúng,a3/threshold_minima.csv
+D-E1a-INT4-ga,p* = 99.75,Đúng,a3/threshold_minima.csv
+D-E1a-INT8-ga,p* = 99.999,Đúng,a3/threshold_minima.csv
+D-E1b-INT4-pt,phần tròn 0.600,Đúng,a3/threshold_minima.csv
+D-E1b-INT8-pt,phần tròn 0.933,Đúng,a3/threshold_minima.csv
+D-E1b-INT4-g,phần tròn 0.944,Đúng,a3/threshold_minima.csv
+D-E1b-INT8-g,phần tròn 1.000,Đúng,a3/threshold_minima.csv
+D-E1b-INT4-ga,phần tròn 0.953,Đúng,a3/threshold_minima.csv
+D-E1b-INT8-ga,phần tròn 0.991,Đúng,a3/threshold_minima.csv
+D-E1c-1,1.00 điểm %,Đúng,a3/blocks_minima.csv
+D-E1c-2,"down_proj trong top-2: INT4 có, INT8 không",Đúng,a3/blocks_minima.csv
+D-E1c-3,thấp nhất INT4: v_proj,Đúng,a3/blocks_minima.csv
+D-E1c-4,0.95 điểm %,Sai,a3/blocks_minima.csv
+D-E2-INT4,k_clip/k_round = 16.86,Đúng,a3/source_contrasts.csv
+D-E2-INT8,k_clip/k_round = 11.09,Đúng,a3/source_contrasts.csv
+D-E2-MM,MSE_clip = 0 (không phần tử nào bị cắt),Đúng,a3/method_comparison.csv
+D-E3-INT4,"PPL P99,75 15.66 so với P100 14.50 (+8.0%)",Sai,a3/source_harm.csv
+D-E3-INT4-ci,CI 95% ΔNLL [0.0723; 0.0822],Đúng,a3/source_contrasts.csv
+D-E3-INT8,"PPL P99,75 11.94 so với P100 11.63 (+2.7%)",Sai,a3/source_harm.csv

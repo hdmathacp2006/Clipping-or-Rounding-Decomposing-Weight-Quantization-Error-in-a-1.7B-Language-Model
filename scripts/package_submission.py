@@ -1,13 +1,44 @@
-"""Package the clean A3 submission archive excluding virtual environments and caches."""
+"""Package the clean A3 submission archive excluding virtual environments and caches.
+
+Before zipping, every snapshot manifest under ``data/saved_runs`` is re-hashed from the
+working tree and ``pytest -q`` must pass, so a CRLF-converted snapshot can never be shipped.
+"""
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import NamedTemporaryFile
 import zipfile
 
-EXCLUDED_DIRS = {".venv", "__pycache__", ".git", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
-EXCLUDED_SUFFIXES = {".pyc", ".pyo", ".tmp", ".part"}
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from src.io import verify_inventory  # noqa: E402
+
+ARCHIVE_ROOT = "doan-A3-01"
+ARCHIVE_NAME = "01_A3.zip"  # MaNhom_MaDeTai.zip, required by section 3.1
+EXCLUDED_DIRS = {".venv", "__pycache__", ".git", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".claude"}
+EXCLUDED_SUFFIXES = {".pyc", ".pyo", ".tmp", ".part", ".zip", ".log"}
+# internal notes and root scratch files, not part of the section-4 structure
+EXCLUDED_FILES = {"danh_gia_do_an.md", "danh_gia_lai_do_an.md", "BAN_GIAO_PHIEN.md", "phieu_goi_y_du_doan.md",
+                  "tong_quat.md", "tong_quat.pdf", "VIEC_CAN_SUA_DIEM_10.md"}
+# held-out predictions E4-E17: refuse to ship an archive that lost any of them
+REQUIRED = ("data/blocks_holdout/blocks_bf16.npy", "data/blocks_holdout/parent.json", "data/blocks_holdout/LICENSE",
+            "src/holdout.py", "src/gpu_holdout.py", "tests/test_holdout.py", "tests/test_injected_errors.py",
+            "report/du_doan.md", "report/phan_cong.md", "scripts/run_all.py", "config.yaml", "results/ket_qua.csv")
+
+
+def verify_snapshots(root: Path) -> int:
+    """Re-hash every file listed by a ``manifest.json``/``*-manifest.json``; return files checked."""
+    checked = 0
+    for manifest in sorted((root / "data/saved_runs").rglob("*manifest.json")):
+        files = json.loads(manifest.read_text(encoding="utf-8"))["files"]
+        verify_inventory(manifest.parent, files)
+        checked += len(files)
+    return checked
 
 
 def build_archive(root: Path, output_zip: Path) -> tuple[int, int]:
@@ -19,14 +50,18 @@ def build_archive(root: Path, output_zip: Path) -> tuple[int, int]:
         and not (EXCLUDED_DIRS & set(path.relative_to(root).parts))
         and path.relative_to(root).parts[:2] not in {("data", "assets"), ("data", "runs")}
         and path.suffix not in EXCLUDED_SUFFIXES
+        and path.relative_to(root).as_posix() not in EXCLUDED_FILES
         and path.resolve() != output_zip.resolve()
     ]
+    missing = sorted(set(REQUIRED) - {path.relative_to(root).as_posix() for path in paths})
+    if missing:
+        raise FileNotFoundError(f"Submission is missing required files: {missing}")
     with NamedTemporaryFile(dir=output_zip.parent, suffix=".tmp", delete=False) as pending:
         temporary = Path(pending.name)
     try:
         with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED) as archive:
             for path in paths:
-                member = zipfile.ZipInfo(f"doan-A3-01/{path.relative_to(root).as_posix()}")
+                member = zipfile.ZipInfo(f"{ARCHIVE_ROOT}/{path.relative_to(root).as_posix()}")
                 archive.writestr(member, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
         size = temporary.stat().st_size
         if size > 100 * 1024**2:
@@ -38,17 +73,18 @@ def build_archive(root: Path, output_zip: Path) -> tuple[int, int]:
 
 
 def main() -> None:
-    """CLI entrypoint to package ``doan-A3-01.zip`` at repo parent or custom path."""
-    root = Path(__file__).resolve().parents[1]
+    """CLI entrypoint: verify snapshots, run tests, then package ``01_A3.zip`` next to the repo."""
     parser = argparse.ArgumentParser(description="Package clean A3 submission zip (<= 100 MB).")
     parser.add_argument(
         "--output",
         type=Path,
-        default=root.parent / "doan-A3-01.zip",
+        default=ROOT.parent / ARCHIVE_NAME,
         help="Destination zip file path.",
     )
     args = parser.parse_args()
-    count, size_bytes = build_archive(root, args.output.resolve())
+    print(f"Verified {verify_snapshots(ROOT)} snapshot files against their SHA-256 manifests")
+    subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=ROOT, check=True)
+    count, size_bytes = build_archive(ROOT, args.output.resolve())
     size_mb = size_bytes / (1024 * 1024)
     print(f"Created {args.output.resolve()} ({count} files, {size_mb:.2f} MB)")
 

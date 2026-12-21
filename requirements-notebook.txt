@@ -1,0 +1,5 @@
+# Extra packages to open and run Nhom01_DoAn.ipynb; scripts/run_all.py and pytest need only requirements.txt.
+-r requirements.txt
+jupyterlab==4.6.6
+nbconvert==7.17.2
+ipykernel==7.4.0

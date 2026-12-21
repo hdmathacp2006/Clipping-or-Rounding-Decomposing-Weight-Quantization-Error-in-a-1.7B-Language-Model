@@ -13,13 +13,9 @@ if str(ROOT) not in sys.path:
 
 from src.checkpoint import prepare_assets
 from src.config import Config
-from src.experiments import ExperimentRunner, run_directory
+from src.matrix import ExperimentRunner, run_directory
 from src.io import read_json, verify_inventory
-from src.strategies import (
-    STRATEGY_NAMES,
-    ClipWeightedHistogramMse,
-    Group128Asym,
-)
+from src.strategies import STRATEGY_NAMES, Group128Asym
 
 CONFIG = Config.load(ROOT / "config.yaml")
 SETTINGS = CONFIG["modal"]
@@ -89,12 +85,8 @@ def main(run_id: str, stage: str = "all", strategy: str = "") -> None:
     valid = {"prepare", "pilot", "sweep", "evaluate", "export", "all"}
     if stage not in valid:
         raise ValueError(f"Invalid Modal stage {stage!r}; expected one of {sorted(valid)}.")
-    allowed_strategies = (
-        *STRATEGY_NAMES,
-        ClipWeightedHistogramMse.name,
-    )
-    if strategy and strategy not in allowed_strategies:
-        raise ValueError(f"Unknown strategy {strategy!r}. Choose from {list(allowed_strategies)}.")
+    if strategy and strategy not in STRATEGY_NAMES:
+        raise ValueError(f"Unknown strategy {strategy!r}. Choose from {list(STRATEGY_NAMES)}.")
 
     snapshots = CONFIG.path("snapshots")
     local_run = run_directory(snapshots / "strategies" / strategy if strategy else snapshots, run_id)
@@ -122,75 +114,6 @@ def main(run_id: str, stage: str = "all", strategy: str = "") -> None:
         verify_inventory(local_snap, manifest["files"])
         print(f"Verified snapshot saved at {local_snap}")
 
-@app.function(**resources, gpu=SETTINGS["gpu"], max_containers=1)
-def lambda_gpu(weight: int, pilot: bool, run_id: str) -> dict:
-    import hashlib
-    import importlib.metadata
-    import tempfile
-    import time
-
-    import torch
-
-    from src.config import compute_fingerprint
-    from src.io import sha256_file
-
-    start = time.perf_counter()
-    assets.reload()
-    config = Config.load(Path("/root/qwen-a3/config.yaml"))
-    base_fingerprint = config.fingerprint
-    config.data["quantization"].update(bits=[4], clip_weight=weight)
-    config = Config(config.root, config.data, compute_fingerprint(config.data))
-    asset_manifest = read_json(Path(ASSETS_MOUNT) / "manifest.json")
-    if (asset_manifest["model_revision"] != config["model"]["revision"]
-            or asset_manifest["dataset_revision"] != config["dataset"]["revision"]):
-        raise ValueError("Prepared assets differ from the configured revisions")
-    source = hashlib.sha256()
-    for path in sorted((config.root / "src").rglob("*.py")):
-        source.update(path.name.encode() + sha256_file(path).encode())
-    with tempfile.TemporaryDirectory() as work:
-        runner = ExperimentRunner(config, Path(ASSETS_MOUNT), work, run_id)
-        sweep = runner.sweep(strategy="clip_weighted_hist")
-        evaluation = runner.evaluate(pilot=pilot)
-    return dict(run_id=run_id, pilot=pilot, weight=weight, bits=4,
-                base_fingerprint=base_fingerprint, fingerprint=config.fingerprint,
-                source_sha256=source.hexdigest(), assets=asset_manifest,
-                packages={p: importlib.metadata.version(p) for p in
-                          ("torch", "transformers", "numpy", "safetensors")},
-                gpu=torch.cuda.get_device_name(), cuda=torch.version.cuda,
-                bins=config["quantization"]["histogram_bins"],
-                elapsed_gpu_function_s=time.perf_counter()-start,
-                sweep=sweep, evaluation=evaluation)
-
-
-@app.local_entrypoint()
-def lambda_pair(run_id: str, stage: str = "pilot", weight: int = 0):
-    import subprocess
-    from src.io import write_json, sha256_file
-
-    if stage not in ("pilot", "full"):
-        raise ValueError("stage must be pilot or full")
-    directory = run_directory(CONFIG.path("snapshots") / "lambda_pair", run_id)
-    directory.mkdir(parents=True, exist_ok=True)
-    if weight not in (0, 1, 5):
-        raise ValueError("weight must be 0 (both), 1 or 5")
-    weights = (1, 5) if weight == 0 else (weight,)
-    for weight in weights:
-        path = directory / f"{stage}-lambda{weight}.json"
-        if path.exists():
-            raise FileExistsError(f"{path} already exists. Use a fresh run ID.")
-    for weight in weights:
-        payload = lambda_gpu.remote(weight, stage == "pilot", run_id)
-        commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"],
-                                capture_output=True, text=True)
-        payload["checkout_commit"] = commit.stdout.strip() or None
-        payload["launcher_sha256"] = sha256_file(Path(__file__))
-        write_json(directory / f"{stage}-lambda{weight}.json", payload)
-    names = [f"{stage}-lambda{w}.json" for w in (1, 5)]
-    if not all((directory / n).is_file() for n in names):
-        return
-    write_json(directory / f"{stage}-manifest.json",
-               {"files": {name: sha256_file(directory / name) for name in names}})
-    print(directory)
 
 
 @app.function(**resources, gpu=SETTINGS["gpu"], max_containers=1)
@@ -219,10 +142,7 @@ def matrix_gpu(run_id: str, pilot: bool) -> dict:
     if sha256_file(asset_dir / asset_manifest["dataset_parquet"]) != asset_manifest["dataset_sha256"]:
         raise ValueError("Dataset checksum mismatch")
 
-    config.data["evaluation"].update(
-        include_fp16_storage=True, include_bfloat16_storage=True, repeat_fp32_reference=True,
-    )
-    config = Config(config.root, config.data, compute_fingerprint(config.data))
+    # FP16/BF16 storage modes and the repeated FP32 pass are config.yaml evaluation flags.
     source = hashlib.sha256()
     for path in sorted((config.root / "src").rglob("*.py")):
         source.update(path.name.encode() + sha256_file(path).encode())
@@ -254,6 +174,134 @@ def matrix(run_id: str, stage: str = "pilot"):
     if path.exists():
         raise FileExistsError(f"{path} already exists")
     payload = matrix_gpu.remote(run_id, stage == "pilot")
+    payload["launcher_sha256"] = sha256_file(Path(__file__))
+    write_json(path, payload)
+    write_json(folder / "manifest.json", {"files": {path.name: sha256_file(path)}})
+    print(folder)
+
+
+@app.function(**resources, gpu=SETTINGS["gpu"], max_containers=1)
+def holdout_gpu(run_id: str, pilot: bool) -> dict:
+    """E5 and E13 of report/du_doan.md (src.gpu_holdout): k across thresholds, logit L2 on every position."""
+    import hashlib
+    import importlib.metadata
+    import time
+
+    import torch
+
+    from src.gpu_holdout import evaluate_holdout, jobs
+    from src.io import sha256_file, write_json
+
+    start = time.perf_counter()
+    assets.reload()
+    asset_dir = Path(ASSETS_MOUNT)
+    config = Config.load(Path("/root/qwen-a3/config.yaml"))
+    asset_manifest = read_json(asset_dir / "manifest.json")
+    if (asset_manifest["model_revision"] != config["model"]["revision"]
+            or asset_manifest["dataset_revision"] != config["dataset"]["revision"]):
+        raise ValueError("Prepared assets differ from the configured revisions")
+    if sha256_file(asset_dir / asset_manifest["dataset_parquet"]) != asset_manifest["dataset_sha256"]:
+        raise ValueError("Dataset checksum mismatch")
+    source = hashlib.sha256()
+    for path in sorted((config.root / "src").rglob("*.py")):
+        source.update(path.name.encode() + sha256_file(path).encode())
+    evaluation = evaluate_holdout(config, asset_dir, pilot=pilot)
+    payload = dict(run_id=run_id, pilot=pilot, config_fingerprint=config.fingerprint, config=config.data,
+                   source_sha256=source.hexdigest(), assets=asset_manifest, jobs=[list(j) for j in jobs(config)],
+                   packages={name: importlib.metadata.version(name) for name in
+                             ("torch", "transformers", "numpy", "safetensors")},
+                   gpu=torch.cuda.get_device_name(), cuda=torch.version.cuda,
+                   gpu_function_seconds=time.perf_counter() - start, evaluation=evaluation)
+    write_json(Path(RUNS_MOUNT) / "holdout_gpu" / run_id / ("pilot.json" if pilot else "full.json"), payload)
+    runs.commit()
+    return payload
+
+
+@app.local_entrypoint()
+def holdout(run_id: str, stage: str = "pilot", fetch: bool = False):
+    """Run E5 + E13 and save the verified snapshot under data/saved_runs/holdout_gpu/<run_id>/<stage>/."""
+    import json
+
+    from src.io import sha256_file, write_json
+
+    if stage not in ("pilot", "full"):
+        raise ValueError("stage must be pilot or full")
+    folder = run_directory(CONFIG.path("snapshots") / "holdout_gpu", run_id) / stage
+    path = folder / "holdout.json"
+    if path.exists():
+        raise FileExistsError(f"{path} already exists")
+    if fetch:
+        payload = json.loads(b"".join(runs.read_file(f"holdout_gpu/{run_id}/{stage}.json")))
+    else:
+        payload = holdout_gpu.remote(run_id, stage == "pilot")
+    payload["launcher_sha256"] = sha256_file(Path(__file__))
+    write_json(path, payload)
+    write_json(folder / "manifest.json", {"files": {path.name: sha256_file(path)}})
+    print(folder)
+
+
+@app.function(**resources, gpu=SETTINGS["gpu"], max_containers=1)
+def decompose_gpu(run_id: str, pilot: bool) -> dict:
+    """Score full, clip-only and round-only variants (src.decompose.SPECS) against FP32."""
+    import hashlib
+    import importlib.metadata
+    import time
+
+    import torch
+
+    from src.decompose import evaluate_sources, run_specs
+    from src.io import sha256_file
+
+    start = time.perf_counter()
+    assets.reload()
+    asset_dir = Path(ASSETS_MOUNT)
+    config = Config.load(Path("/root/qwen-a3/config.yaml"))
+    asset_manifest = read_json(asset_dir / "manifest.json")
+    if (asset_manifest["model_revision"] != config["model"]["revision"]
+            or asset_manifest["dataset_revision"] != config["dataset"]["revision"]):
+        raise ValueError("Prepared assets differ from the configured revisions")
+    if sha256_file(asset_dir / asset_manifest["dataset_parquet"]) != asset_manifest["dataset_sha256"]:
+        raise ValueError("Dataset checksum mismatch")
+    source = hashlib.sha256()
+    for path in sorted((config.root / "src").rglob("*.py")):
+        source.update(path.name.encode() + sha256_file(path).encode())
+    evaluation = evaluate_sources(config, asset_dir, pilot=pilot)
+    payload = dict(run_id=run_id, pilot=pilot, config_fingerprint=config.fingerprint, config=config.data,
+                source_sha256=source.hexdigest(), assets=asset_manifest,
+                specs=[list(spec[:3]) + [list(spec[3])] for spec in run_specs(config)[1]],
+                packages={name: importlib.metadata.version(name) for name in
+                          ("torch", "transformers", "numpy", "safetensors")},
+                gpu=torch.cuda.get_device_name(), cuda=torch.version.cuda,
+                gpu_function_seconds=time.perf_counter() - start, evaluation=evaluation)
+    # Persist on the volume too, so a dropped client connection does not lose the run.
+    from src.io import write_json
+
+    write_json(Path(RUNS_MOUNT) / "decompose" / run_id / ("pilot.json" if pilot else "full.json"), payload)
+    runs.commit()
+    return payload
+
+
+@app.local_entrypoint()
+def decompose(run_id: str, stage: str = "pilot", fetch: bool = False):
+    """Measure the model-level harm of clipping alone and rounding alone.
+
+    ``--fetch`` skips the GPU and downloads a finished run from the runs volume
+    (use after ``modal run --detach`` if the local client lost its connection).
+    """
+    import json
+
+    from src.io import sha256_file, write_json
+
+    if stage not in ("pilot", "full"):
+        raise ValueError("stage must be pilot or full")
+    folder = run_directory(CONFIG.path("snapshots") / "decompose", run_id) / stage
+    path = folder / "decompose.json"
+    if path.exists():
+        raise FileExistsError(f"{path} already exists")
+    if fetch:
+        payload = json.loads(b"".join(runs.read_file(f"decompose/{run_id}/{stage}.json")))
+    else:
+        payload = decompose_gpu.remote(run_id, stage == "pilot")
     payload["launcher_sha256"] = sha256_file(Path(__file__))
     write_json(path, payload)
     write_json(folder / "manifest.json", {"files": {path.name: sha256_file(path)}})

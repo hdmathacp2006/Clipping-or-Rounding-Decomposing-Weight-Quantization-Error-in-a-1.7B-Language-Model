@@ -1,161 +1,608 @@
 phuong_an,bai_toan,kich_co,sai_so,thoi_gian_s,bo_nho_byte,ghi_chu
-minmax/INT4,Qwen3-1.7B-Base/k_proj/original,8192,0.000136519274909,,,ThanhVien1; c=0.28515625; weight MSE
-aciq_laplace/INT4,Qwen3-1.7B-Base/k_proj/original,8192,4.11090175637e-05,,,ThanhVien2; c=0.13873968694312408; weight MSE
-group128_asym/INT4,Qwen3-1.7B-Base/k_proj/original,8192,2.0761163339e-05,,,ThanhVien3; c=0.11456298828125; weight MSE
-group128_quant/INT4,Qwen3-1.7B-Base/k_proj/original,8192,3.27102523728e-05,,,ThanhVien4; c=0.13176727294921875; weight MSE
-minmax/INT8,Qwen3-1.7B-Base/k_proj/original,8192,4.23349458317e-07,,,ThanhVien1; c=0.28515625; weight MSE
-aciq_laplace/INT8,Qwen3-1.7B-Base/k_proj/original,8192,4.23349458317e-07,,,ThanhVien2; c=0.28515625; weight MSE
-group128_asym/INT8,Qwen3-1.7B-Base/k_proj/original,8192,7.18655282366e-08,,,ThanhVien3; c=0.11456298828125; weight MSE
-group128_quant/INT8,Qwen3-1.7B-Base/k_proj/original,8192,9.77698461617e-08,,,ThanhVien4; c=0.13176727294921875; weight MSE
-minmax/INT4,Qwen3-1.7B-Base/k_proj/outlier,8192,0.00141779289034,,,ThanhVien1; c=2.8515625; weight MSE
-aciq_laplace/INT4,Qwen3-1.7B-Base/k_proj/outlier,8192,0.000936241073851,,,ThanhVien2; c=0.14024554378807; weight MSE
-group128_asym/INT4,Qwen3-1.7B-Base/k_proj/outlier,8192,4.12827171543e-05,,,ThanhVien3; c=0.134613037109375; weight MSE
-group128_quant/INT4,Qwen3-1.7B-Base/k_proj/outlier,8192,5.09355034045e-05,,,ThanhVien4; c=0.17186737060546875; weight MSE
-minmax/INT8,Qwen3-1.7B-Base/k_proj/outlier,8192,4.21220617582e-05,,,ThanhVien1; c=2.8515625; weight MSE
-aciq_laplace/INT8,Qwen3-1.7B-Base/k_proj/outlier,8192,0.000802440513979,,,ThanhVien2; c=0.2883422465250565; weight MSE
-group128_asym/INT8,Qwen3-1.7B-Base/k_proj/outlier,8192,2.42426165858e-07,,,ThanhVien3; c=0.134613037109375; weight MSE
-group128_quant/INT8,Qwen3-1.7B-Base/k_proj/outlier,8192,7.30137192698e-07,,,ThanhVien4; c=0.17186737060546875; weight MSE
-minmax,CPU benchmark/select,4096,,0.000210799975321,37113856,ThanhVien1; median runtime; peak RSS
-minmax,CPU benchmark/select,16384,,0.000956299947575,37900288,ThanhVien1; median runtime; peak RSS
-minmax,CPU benchmark/select,65536,,0.00256379996426,40284160,ThanhVien1; median runtime; peak RSS
-minmax,CPU benchmark/select,131072,,0.00785980001092,43556864,ThanhVien1; median runtime; peak RSS
-minmax,CPU benchmark/select,262144,,0.0103585999459,49512448,ThanhVien1; median runtime; peak RSS
-minmax,CPU benchmark/select,524288,,0.0238238999154,62140416,ThanhVien1; median runtime; peak RSS
-minmax,CPU benchmark/select,1048576,,0.0411286000162,87343104,ThanhVien1; median runtime; peak RSS
-minmax,CPU benchmark/select,2097152,,0.0980231000576,137658368,ThanhVien1; median runtime; peak RSS
-minmax,CPU benchmark/select,4194304,,0.20021569985,238481408,ThanhVien1; median runtime; peak RSS
-minmax,CPU benchmark/select,8388608,,0.39724229998,439603200,ThanhVien1; median runtime; peak RSS
-minmax,CPU benchmark/select,16777216,,0.806189599913,842330112,ThanhVien1; median runtime; peak RSS
-minmax,CPU benchmark/quantize,4096,,0.000109400134534,37261312,ThanhVien1; median runtime; peak RSS
-minmax,CPU benchmark/quantize,16384,,0.000246499897912,38236160,ThanhVien1; median runtime; peak RSS
-minmax,CPU benchmark/quantize,65536,,0.00491559994407,41000960,ThanhVien1; median runtime; peak RSS
-minmax,CPU benchmark/quantize,131072,,0.00871310010552,44855296,ThanhVien1; median runtime; peak RSS
-minmax,CPU benchmark/quantize,262144,,0.0175191999879,52342784,ThanhVien1; median runtime; peak RSS
-minmax,CPU benchmark/quantize,524288,,0.0328659000807,67739648,ThanhVien1; median runtime; peak RSS
-minmax,CPU benchmark/quantize,1048576,,0.0664139001165,97779712,ThanhVien1; median runtime; peak RSS
-minmax,CPU benchmark/quantize,2097152,,0.144645000109,158822400,ThanhVien1; median runtime; peak RSS
-minmax,CPU benchmark/quantize,4194304,,0.290729400003,280322048,ThanhVien1; median runtime; peak RSS
-minmax,CPU benchmark/quantize,8388608,,0.601033200044,523722752,ThanhVien1; median runtime; peak RSS
-minmax,CPU benchmark/quantize,16777216,,1.53672839981,1010065408,ThanhVien1; median runtime; peak RSS
-aciq_laplace,CPU benchmark/select,4096,,8.56001861393e-05,37281792,ThanhVien2; median runtime; peak RSS
-aciq_laplace,CPU benchmark/select,16384,,0.000145100057125,37838848,ThanhVien2; median runtime; peak RSS
-aciq_laplace,CPU benchmark/select,65536,,0.00170579995029,40058880,ThanhVien2; median runtime; peak RSS
-aciq_laplace,CPU benchmark/select,131072,,0.00467709987424,43606016,ThanhVien2; median runtime; peak RSS
-aciq_laplace,CPU benchmark/select,262144,,0.0106929000467,49709056,ThanhVien2; median runtime; peak RSS
-aciq_laplace,CPU benchmark/select,524288,,0.0229597000871,62205952,ThanhVien2; median runtime; peak RSS
-aciq_laplace,CPU benchmark/select,1048576,,0.0403521999251,87502848,ThanhVien2; median runtime; peak RSS
-aciq_laplace,CPU benchmark/select,2097152,,0.0793664997909,137719808,ThanhVien2; median runtime; peak RSS
-aciq_laplace,CPU benchmark/select,4194304,,0.165810599923,238530560,ThanhVien2; median runtime; peak RSS
-aciq_laplace,CPU benchmark/select,8388608,,0.341272300109,439640064,ThanhVien2; median runtime; peak RSS
-aciq_laplace,CPU benchmark/select,16777216,,0.782013799995,842366976,ThanhVien2; median runtime; peak RSS
-aciq_laplace,CPU benchmark/quantize,4096,,0.000123200006783,37154816,ThanhVien2; median runtime; peak RSS
-aciq_laplace,CPU benchmark/quantize,16384,,0.000691499793902,38227968,ThanhVien2; median runtime; peak RSS
-aciq_laplace,CPU benchmark/quantize,65536,,0.00446779979393,41119744,ThanhVien2; median runtime; peak RSS
-aciq_laplace,CPU benchmark/quantize,131072,,0.0105584000703,44892160,ThanhVien2; median runtime; peak RSS
-aciq_laplace,CPU benchmark/quantize,262144,,0.021150900051,52432896,ThanhVien2; median runtime; peak RSS
-aciq_laplace,CPU benchmark/quantize,524288,,0.0384623999707,67715072,ThanhVien2; median runtime; peak RSS
-aciq_laplace,CPU benchmark/quantize,1048576,,0.0805563000031,97857536,ThanhVien2; median runtime; peak RSS
-aciq_laplace,CPU benchmark/quantize,2097152,,0.157140600029,158797824,ThanhVien2; median runtime; peak RSS
-aciq_laplace,CPU benchmark/quantize,4194304,,0.319632999832,280514560,ThanhVien2; median runtime; peak RSS
-aciq_laplace,CPU benchmark/quantize,8388608,,0.639149599941,523493376,ThanhVien2; median runtime; peak RSS
-aciq_laplace,CPU benchmark/quantize,16777216,,1.5965892002,1010069504,ThanhVien2; median runtime; peak RSS
-group128_asym,CPU benchmark/select,4096,,0.00019170017913,37191680,ThanhVien3; median runtime; peak RSS
-group128_asym,CPU benchmark/select,16384,,0.000156899914145,37265408,ThanhVien3; median runtime; peak RSS
-group128_asym,CPU benchmark/select,65536,,0.000428500119597,38170624,ThanhVien3; median runtime; peak RSS
-group128_asym,CPU benchmark/select,131072,,0.00150029989891,39612416,ThanhVien3; median runtime; peak RSS
-group128_asym,CPU benchmark/select,262144,,0.00145930005237,41185280,ThanhVien3; median runtime; peak RSS
-group128_asym,CPU benchmark/select,524288,,0.00453750020824,45703168,ThanhVien3; median runtime; peak RSS
-group128_asym,CPU benchmark/select,1048576,,0.0093347998336,54140928,ThanhVien3; median runtime; peak RSS
-group128_asym,CPU benchmark/select,2097152,,0.0118505000137,71639040,ThanhVien3; median runtime; peak RSS
-group128_asym,CPU benchmark/select,4194304,,0.0256340999622,105816064,ThanhVien3; median runtime; peak RSS
-group128_asym,CPU benchmark/select,8388608,,0.0537782001775,174272512,ThanhVien3; median runtime; peak RSS
-group128_asym,CPU benchmark/select,16777216,,0.0923178000376,310820864,ThanhVien3; median runtime; peak RSS
-group128_asym,CPU benchmark/quantize,4096,,0.000300199957564,37507072,ThanhVien3; median runtime; peak RSS
-group128_asym,CPU benchmark/quantize,16384,,0.0010595000349,38428672,ThanhVien3; median runtime; peak RSS
-group128_asym,CPU benchmark/quantize,65536,,0.00405799993314,41508864,ThanhVien3; median runtime; peak RSS
-group128_asym,CPU benchmark/quantize,131072,,0.0124035000335,46166016,ThanhVien3; median runtime; peak RSS
-group128_asym,CPU benchmark/quantize,262144,,0.0252392000984,54792192,ThanhVien3; median runtime; peak RSS
-group128_asym,CPU benchmark/quantize,524288,,0.0435590001289,71639040,ThanhVien3; median runtime; peak RSS
-group128_asym,CPU benchmark/quantize,1048576,,0.081549399998,106184704,ThanhVien3; median runtime; peak RSS
-group128_asym,CPU benchmark/quantize,2097152,,0.184125500033,174686208,ThanhVien3; median runtime; peak RSS
-group128_asym,CPU benchmark/quantize,4194304,,0.354776700027,311955456,ThanhVien3; median runtime; peak RSS
-group128_asym,CPU benchmark/quantize,8388608,,0.752395799849,586752000,ThanhVien3; median runtime; peak RSS
-group128_asym,CPU benchmark/quantize,16777216,,1.81233850005,1135329280,ThanhVien3; median runtime; peak RSS
-group128_quant,CPU benchmark/select,4096,,6.03999942541e-05,37036032,ThanhVien4; median runtime; peak RSS
-group128_quant,CPU benchmark/select,16384,,8.81999731064e-05,37486592,ThanhVien4; median runtime; peak RSS
-group128_quant,CPU benchmark/select,65536,,0.000754700042307,38944768,ThanhVien4; median runtime; peak RSS
-group128_quant,CPU benchmark/select,131072,,0.0017216000706,40181760,ThanhVien4; median runtime; peak RSS
-group128_quant,CPU benchmark/select,262144,,0.00299410009757,43483136,ThanhVien4; median runtime; peak RSS
-group128_quant,CPU benchmark/select,524288,,0.00452620000578,49729536,ThanhVien4; median runtime; peak RSS
-group128_quant,CPU benchmark/select,1048576,,0.00902660004795,62377984,ThanhVien4; median runtime; peak RSS
-group128_quant,CPU benchmark/select,2097152,,0.0206590001471,87785472,ThanhVien4; median runtime; peak RSS
-group128_quant,CPU benchmark/select,4194304,,0.0341203999706,138248192,ThanhVien4; median runtime; peak RSS
-group128_quant,CPU benchmark/select,8388608,,0.0720681000967,239071232,ThanhVien4; median runtime; peak RSS
-group128_quant,CPU benchmark/select,16777216,,0.137888099998,441049088,ThanhVien4; median runtime; peak RSS
-group128_quant,CPU benchmark/quantize,4096,,0.000309099908918,37666816,ThanhVien4; median runtime; peak RSS
-group128_quant,CPU benchmark/quantize,16384,,0.00134609988891,38100992,ThanhVien4; median runtime; peak RSS
-group128_quant,CPU benchmark/quantize,65536,,0.00557569996454,41086976,ThanhVien4; median runtime; peak RSS
-group128_quant,CPU benchmark/quantize,131072,,0.01050019986,45117440,ThanhVien4; median runtime; peak RSS
-group128_quant,CPU benchmark/quantize,262144,,0.0166358000133,52617216,ThanhVien4; median runtime; peak RSS
-group128_quant,CPU benchmark/quantize,524288,,0.0363516998477,67211264,ThanhVien4; median runtime; peak RSS
-group128_quant,CPU benchmark/quantize,1048576,,0.0684640000109,97165312,ThanhVien4; median runtime; peak RSS
-group128_quant,CPU benchmark/quantize,2097152,,0.1505932,157294592,ThanhVien4; median runtime; peak RSS
-group128_quant,CPU benchmark/quantize,4194304,,0.280557899969,277250048,ThanhVien4; median runtime; peak RSS
-group128_quant,CPU benchmark/quantize,8388608,,0.580060699955,516972544,ThanhVien4; median runtime; peak RSS
-group128_quant,CPU benchmark/quantize,16777216,,1.33444869984,995807232,ThanhVien4; median runtime; peak RSS
-aciq_laplace_int4,WikiText-2 / archived qwen1p7b-b2,298876,67303.2294369,118.166605143,704691800,ThanhVien2 (current owner); PPL=85.6889613108192; elapsed evaluation seconds; saved variant bytes
-aciq_laplace_int8,WikiText-2 / archived qwen1p7b-b2,298876,23131.8525622,118.278584739,1409335480,ThanhVien2 (current owner); PPL=12.639290452951814; elapsed evaluation seconds; saved variant bytes
-bfloat16,WikiText-2 / archived qwen1p7b-b2,298876,0,118.435778868,2818594896,ThanhVien1 (current owner); PPL=11.579419803644045; elapsed evaluation seconds; saved variant bytes
-clip_weighted_hist_int4,WikiText-2 / archived qwen1p7b-b2,298876,70003.7802443,117.882441865,704691696,ThanhVien3 (current owner); PPL=85.90237918740283; elapsed evaluation seconds; saved variant bytes
-clip_weighted_hist_int8,WikiText-2 / archived qwen1p7b-b2,298876,17617.9522886,118.531248225,1409335432,ThanhVien3 (current owner); PPL=12.113033934418356; elapsed evaluation seconds; saved variant bytes
-float16,WikiText-2 / archived qwen1p7b-b2,298876,0.224860842486,118.385850599,2818594696,ThanhVien1 (current owner); PPL=11.57942044725142; elapsed evaluation seconds; saved variant bytes
-fp32_reference,WikiText-2 / archived qwen1p7b-b2,298876,0,118.835733991,,ThanhVien1 (current owner); PPL=11.579419803644045; elapsed evaluation seconds; saved variant bytes
-group128_quant_int4,WikiText-2 / archived qwen1p7b-b2,298876,26805.9461604,118.582756286,748751240,ThanhVien4 (current owner); PPL=14.497238535372059; elapsed evaluation seconds; saved variant bytes
-group128_quant_int8,WikiText-2 / archived qwen1p7b-b2,298876,2341.81351143,118.737096174,1453394840,ThanhVien4 (current owner); PPL=11.628835524070325; elapsed evaluation seconds; saved variant bytes
-minmax_int4,WikiText-2 / archived qwen1p7b-b2,298876,218556.947515,117.658309421,704689664,ThanhVien1 (current owner); PPL=16250839.000047158; elapsed evaluation seconds; saved variant bytes
-minmax_int8,WikiText-2 / archived qwen1p7b-b2,298876,11667.6210171,118.126907353,1409333672,ThanhVien1 (current owner); PPL=12.35162112024364; elapsed evaluation seconds; saved variant bytes
-aciq_laplace_int4,WikiText-2/matrix/a3-final-20261206-232708/full,298876,67303.2294369,0.524470945,1949885435,ThanhVien2; PPL=85.6889613108192; sampled logits L2
-aciq_laplace_int8,WikiText-2/matrix/a3-final-20261206-232708/full,298876,23131.8525622,0.524558828,2654529099,ThanhVien2; PPL=12.639290452951814; sampled logits L2
-bfloat16_storage,WikiText-2/matrix/a3-final-20261206-232708/full,298876,0,0.520672049,4063581558,ThanhVien1; PPL=11.579419803644045; sampled logits L2
-float16_storage,WikiText-2/matrix/a3-final-20261206-232708/full,298876,0.244397166969,0.520901441,4063581241,ThanhVien1; PPL=11.579419971077947; sampled logits L2
-fp32_reference,WikiText-2/matrix/a3-final-20261206-232708/full,298876,0,0.521328278,6882415323,ThanhVien1; PPL=11.579419803644045; sampled logits L2
-group128_asym_int4,WikiText-2/matrix/a3-final-20261206-232708/full,298876,23413.3792049,0.524001761,2004977043,ThanhVien3; PPL=14.151181137250092; sampled logits L2
-group128_asym_int8,WikiText-2/matrix/a3-final-20261206-232708/full,298876,1968.40625587,0.52505984,2709620803,ThanhVien3; PPL=11.589236102413004; sampled logits L2
-group128_quant_int4,WikiText-2/matrix/a3-final-20261206-232708/full,298876,26805.9461604,0.523610957,1993944851,ThanhVien4; PPL=14.497238535372059; sampled logits L2
-group128_quant_int8,WikiText-2/matrix/a3-final-20261206-232708/full,298876,2341.81351143,0.525269951,2698588459,ThanhVien4; PPL=11.628835524070325; sampled logits L2
-minmax_int4,WikiText-2/matrix/a3-final-20261206-232708/full,298876,218556.947515,0.520564585,1949883283,ThanhVien1; PPL=16250839.000047158; sampled logits L2
-minmax_int8,WikiText-2/matrix/a3-final-20261206-232708/full,298876,11667.6210171,0.523718855,2654527291,ThanhVien1; PPL=12.35162112024364; sampled logits L2
-aciq_laplace_int4,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,2027.84431787,0.269269619,1949885435,ThanhVien2; PPL=113.27058120350533; sampled logits L2
-aciq_laplace_int8,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,624.621344083,0.268338857,2654529099,ThanhVien2; PPL=14.15390564455324; sampled logits L2
-bfloat16_storage,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,0,0.266570954,4063581558,ThanhVien1; PPL=13.226159511372954; sampled logits L2
-float16_storage,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,0.00750359962745,0.264552081,4063581241,ThanhVien1; PPL=13.226152848795342; sampled logits L2
-fp32_reference,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,0,0.270036292,6882415323,ThanhVien1; PPL=13.226159511372954; sampled logits L2
-group128_asym_int4,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,798.192100438,0.266601574,2004977043,ThanhVien3; PPL=16.018075937263273; sampled logits L2
-group128_asym_int8,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,72.6825071272,0.266830787,2709620803,ThanhVien3; PPL=13.308703468004488; sampled logits L2
-group128_quant_int4,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,901.191952625,0.265210326,1993944851,ThanhVien4; PPL=16.078409840048742; sampled logits L2
-group128_quant_int8,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,74.2624333115,0.265347166,2698588459,ThanhVien4; PPL=13.335640851753737; sampled logits L2
-minmax_int4,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,9156.51778697,0.265694757,1949883283,ThanhVien1; PPL=23848016.314151175; sampled logits L2
-minmax_int8,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,373.577334223,0.267636783,2654527291,ThanhVien1; PPL=13.845718979020377; sampled logits L2
-aciq_laplace_int4,WikiText-2/matrix/matrix-20261206-160353/full,298876,67303.2294369,0.530249523,1949885435,ThanhVien2; PPL=85.6889613108192; sampled logits L2
-aciq_laplace_int8,WikiText-2/matrix/matrix-20261206-160353/full,298876,23131.8525622,0.526626164,2654529099,ThanhVien2; PPL=12.639290452951814; sampled logits L2
-clip_weighted_hist_int4,WikiText-2/matrix/matrix-20261206-160353/full,298876,70003.7802443,0.521708812,1949885315,ThanhVien3; PPL=85.90237918740283; sampled logits L2
-clip_weighted_hist_int8,WikiText-2/matrix/matrix-20261206-160353/full,298876,17617.9522886,0.515546449,2654529051,ThanhVien3; PPL=12.113033934418356; sampled logits L2
-float16_storage,WikiText-2/matrix/matrix-20261206-160353/full,298876,0.244397166969,0.544572355,4063557850,ThanhVien1; PPL=11.579419971077947; sampled logits L2
-fp32_reference,WikiText-2/matrix/matrix-20261206-160353/full,298876,0,0.528083974,6882415323,ThanhVien1; PPL=11.579419803644045; sampled logits L2
-group128_quant_int4,WikiText-2/matrix/matrix-20261206-160353/full,298876,26805.9461604,0.514574654,1993944851,ThanhVien4; PPL=14.497238535372059; sampled logits L2
-group128_quant_int8,WikiText-2/matrix/matrix-20261206-160353/full,298876,2341.81351143,0.520413552,2698588459,ThanhVien4; PPL=11.628835524070325; sampled logits L2
-minmax_int4,WikiText-2/matrix/matrix-20261206-160353/full,298876,218556.947515,0.562159919,1949883283,ThanhVien1; PPL=16250839.000047158; sampled logits L2
-minmax_int8,WikiText-2/matrix/matrix-20261206-160353/full,298876,11667.6210171,0.546312147,2654527291,ThanhVien1; PPL=12.35162112024364; sampled logits L2
-aciq_laplace_int4,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,2027.84431787,0.260606819,1949885435,ThanhVien2; PPL=113.27058120350533; sampled logits L2
-aciq_laplace_int8,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,624.621344083,0.261176841,2654529099,ThanhVien2; PPL=14.15390564455324; sampled logits L2
-float16_storage,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,0.00750359962745,0.261017629,4063557850,ThanhVien1; PPL=13.226152848795342; sampled logits L2
-fp32_reference,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,0,0.258535809,6882415323,ThanhVien1; PPL=13.226159511372954; sampled logits L2
-group128_asym_int4,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,798.192100438,0.26089462,2004977043,ThanhVien3; PPL=16.018075937263273; sampled logits L2
-group128_asym_int8,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,72.6825071272,0.263123601,2709620803,ThanhVien3; PPL=13.308703468004488; sampled logits L2
-group128_quant_int4,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,901.191952625,0.260737593,1993944851,ThanhVien4; PPL=16.078409840048742; sampled logits L2
-group128_quant_int8,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,74.2624333115,0.261307619,2698588459,ThanhVien4; PPL=13.335640851753737; sampled logits L2
-minmax_int4,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,9156.51778697,0.261432816,1949883283,ThanhVien1; PPL=23848016.314151175; sampled logits L2
-minmax_int8,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,373.577334223,0.261169654,2654527291,ThanhVien1; PPL=13.845718979020377; sampled logits L2
-fp32_reference,WikiText-2/group_asym/gasym-20261206-160353/full,298876,0,0.503654231,6882415323,ThanhVien1; PPL=11.579419803644045; sampled logits L2
-group128_asym_int4,WikiText-2/group_asym/gasym-20261206-160353/full,298876,23413.3792049,0.509230576,2004977043,ThanhVien3; PPL=14.151181137250092; sampled logits L2
-lambda5-lambda1/INT4,WikiText-2/full/tv3-20261206-160353,298876,-1.15766927227,,,"ThanhVien3; paired NLL/token CI [-1.190625123824959, -1.127411032365361]"
+minmax/INT4,Qwen3-1.7B-Base/k_proj fixture/original,8192,0.000136519274909,,,ThanhVien1; metric=weight_mse; c=0.28515625
+aciq_laplace/INT4,Qwen3-1.7B-Base/k_proj fixture/original,8192,4.11090175637e-05,,,ThanhVien2; metric=weight_mse; c=0.13873968694312408
+group128_asym/INT4,Qwen3-1.7B-Base/k_proj fixture/original,8192,2.0761163339e-05,,,ThanhVien3; metric=weight_mse; c=0.11456298828125
+group128_quant/INT4,Qwen3-1.7B-Base/k_proj fixture/original,8192,3.27102523728e-05,,,ThanhVien4; metric=weight_mse; c=0.13176727294921875
+minmax/INT8,Qwen3-1.7B-Base/k_proj fixture/original,8192,4.23349458317e-07,,,ThanhVien1; metric=weight_mse; c=0.28515625
+aciq_laplace/INT8,Qwen3-1.7B-Base/k_proj fixture/original,8192,4.23349458317e-07,,,ThanhVien2; metric=weight_mse; c=0.28515625
+group128_asym/INT8,Qwen3-1.7B-Base/k_proj fixture/original,8192,7.18655282366e-08,,,ThanhVien3; metric=weight_mse; c=0.11456298828125
+group128_quant/INT8,Qwen3-1.7B-Base/k_proj fixture/original,8192,9.77698461617e-08,,,ThanhVien4; metric=weight_mse; c=0.13176727294921875
+minmax/INT4,Qwen3-1.7B-Base/k_proj fixture/outlier,8192,0.00141779289034,,,ThanhVien1; metric=weight_mse; c=2.8515625
+aciq_laplace/INT4,Qwen3-1.7B-Base/k_proj fixture/outlier,8192,0.000936241073851,,,ThanhVien2; metric=weight_mse; c=0.14024554378807
+group128_asym/INT4,Qwen3-1.7B-Base/k_proj fixture/outlier,8192,4.12827171543e-05,,,ThanhVien3; metric=weight_mse; c=0.134613037109375
+group128_quant/INT4,Qwen3-1.7B-Base/k_proj fixture/outlier,8192,5.09355034045e-05,,,ThanhVien4; metric=weight_mse; c=0.17186737060546875
+minmax/INT8,Qwen3-1.7B-Base/k_proj fixture/outlier,8192,4.21220617582e-05,,,ThanhVien1; metric=weight_mse; c=2.8515625
+aciq_laplace/INT8,Qwen3-1.7B-Base/k_proj fixture/outlier,8192,0.000802440513979,,,ThanhVien2; metric=weight_mse; c=0.2883422465250565
+group128_asym/INT8,Qwen3-1.7B-Base/k_proj fixture/outlier,8192,2.42426165858e-07,,,ThanhVien3; metric=weight_mse; c=0.134613037109375
+group128_quant/INT8,Qwen3-1.7B-Base/k_proj fixture/outlier,8192,7.30137192698e-07,,,ThanhVien4; metric=weight_mse; c=0.17186737060546875
+minmax/INT4,CPU benchmark/select,4096,,3.01000000036e-05,39272448,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/select,16384,,1.35000000228e-05,39239680,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/select,65536,,3.40999995387e-05,39510016,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/select,131072,,0.000671499999953,41410560,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/select,262144,,0.000704400000359,43155456,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/select,524288,,0.00213590000021,47722496,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/select,1048576,,0.00278450000042,55853056,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/select,2097152,,0.00741990000006,72421376,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/select,4194304,,0.0186904000002,105435136,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/quantize,4096,,4.69999995403e-05,39522304,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/quantize,16384,,0.00037440000051,39383040,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/quantize,65536,,0.00182760000007,42229760,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/quantize,131072,,0.00573879999956,46448640,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/quantize,262144,,0.0108000999999,54685696,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/quantize,524288,,0.0208401999998,69230592,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/quantize,1048576,,0.0428283000001,99885056,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/quantize,2097152,,0.1019168,160391168,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/quantize,4194304,,0.2756838,281776128,ThanhVien1; metric=none; median runtime; peak RSS
+aciq_laplace/INT4,CPU benchmark/select,4096,,1.7200000002e-05,39600128,ThanhVien2; metric=none; median runtime; peak RSS
+aciq_laplace/INT4,CPU benchmark/select,16384,,2.51999999819e-05,39337984,ThanhVien2; metric=none; median runtime; peak RSS
+aciq_laplace/INT4,CPU benchmark/select,65536,,5.03000001117e-05,40181760,ThanhVien2; metric=none; median runtime; peak RSS
+aciq_laplace/INT4,CPU benchmark/select,131072,,0.000460799999928,40574976,ThanhVien2; metric=none; median runtime; peak RSS
+aciq_laplace/INT4,CPU benchmark/select,262144,,0.000996899999336,43298816,ThanhVien2; metric=none; median runtime; peak RSS
+aciq_laplace/INT4,CPU benchmark/select,524288,,0.0015185000002,47108096,ThanhVien2; metric=none; median runtime; peak RSS
+aciq_laplace/INT4,CPU benchmark/select,1048576,,0.00403439999991,55271424,ThanhVien2; metric=none; median runtime; peak RSS
+aciq_laplace/INT4,CPU benchmark/select,2097152,,0.00906560000021,72638464,ThanhVien2; metric=none; median runtime; peak RSS
+aciq_laplace/INT4,CPU benchmark/select,4194304,,0.0198673000004,106070016,ThanhVien2; metric=none; median runtime; peak RSS
+aciq_laplace/INT4,CPU benchmark/quantize,4096,,8.40000002427e-05,39415808,ThanhVien2; metric=none; median runtime; peak RSS
+aciq_laplace/INT4,CPU benchmark/quantize,16384,,0.000216899999941,39198720,ThanhVien2; metric=none; median runtime; peak RSS
+aciq_laplace/INT4,CPU benchmark/quantize,65536,,0.00278269999944,42184704,ThanhVien2; metric=none; median runtime; peak RSS
+aciq_laplace/INT4,CPU benchmark/quantize,131072,,0.00723959999959,46739456,ThanhVien2; metric=none; median runtime; peak RSS
+aciq_laplace/INT4,CPU benchmark/quantize,262144,,0.0130073,53747712,ThanhVien2; metric=none; median runtime; peak RSS
+aciq_laplace/INT4,CPU benchmark/quantize,524288,,0.0320177000003,68788224,ThanhVien2; metric=none; median runtime; peak RSS
+aciq_laplace/INT4,CPU benchmark/quantize,1048576,,0.0530330000001,99180544,ThanhVien2; metric=none; median runtime; peak RSS
+aciq_laplace/INT4,CPU benchmark/quantize,2097152,,0.1548268,160993280,ThanhVien2; metric=none; median runtime; peak RSS
+aciq_laplace/INT4,CPU benchmark/quantize,4194304,,0.2738535,282021888,ThanhVien2; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/select,4096,,3.81999998353e-05,39149568,ThanhVien3; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/select,16384,,4.63000005766e-05,39272448,ThanhVien3; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/select,65536,,0.000103299999864,40345600,ThanhVien3; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/select,131072,,0.000518400000146,40632320,ThanhVien3; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/select,262144,,0.000741900000321,42741760,ThanhVien3; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/select,524288,,0.00163519999933,46972928,ThanhVien3; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/select,1048576,,0.00326379999933,55611392,ThanhVien3; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/select,2097152,,0.00771330000043,72531968,ThanhVien3; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/select,4194304,,0.0162498000009,107032576,ThanhVien3; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/quantize,4096,,0.000109300000076,39243776,ThanhVien3; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/quantize,16384,,0.000607599999967,39669760,ThanhVien3; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/quantize,65536,,0.00223129999995,43511808,ThanhVien3; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/quantize,131072,,0.00790460000007,47431680,ThanhVien3; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/quantize,262144,,0.0109706999992,56352768,ThanhVien3; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/quantize,524288,,0.0305662999999,73252864,ThanhVien3; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/quantize,1048576,,0.0554193999997,108380160,ThanhVien3; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/quantize,2097152,,0.1218207,175828992,ThanhVien3; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/quantize,4194304,,0.286392,313348096,ThanhVien3; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/select,4096,,3.05000003209e-05,39092224,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/select,16384,,3.79000002795e-05,39374848,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/select,65536,,0.000422199999775,40235008,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/select,131072,,0.000754800000323,42004480,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/select,262144,,0.00126830000045,45277184,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/select,524288,,0.00265050000053,52310016,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/select,1048576,,0.00553279999986,64233472,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/select,2097152,,0.0146196999995,89808896,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/select,4194304,,0.0427202999999,140152832,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/quantize,4096,,0.00020559999939,39301120,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/quantize,16384,,0.000213700000131,39714816,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/quantize,65536,,0.00312630000008,42274816,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/quantize,131072,,0.00696299999981,46538752,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/quantize,262144,,0.0156685000002,54132736,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/quantize,524288,,0.0283436999998,69132288,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/quantize,1048576,,0.0619603999994,98734080,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/quantize,2097152,,0.2069002,159490048,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/quantize,4194304,,0.288094199999,278630400,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/dequantize to FP32,4096,,2.30999994528e-05,2176,ThanhVien4; metric=none; median runtime; stored payload bytes
+group128_quant/INT8,CPU benchmark/dequantize to FP32,4096,,4.79999926029e-06,4224,ThanhVien4; metric=none; median runtime; stored payload bytes
+float16,CPU benchmark/dequantize to FP32,4096,,4.99999987369e-06,8192,ThanhVien1; metric=none; median runtime; stored payload bytes
+bfloat16,CPU benchmark/dequantize to FP32,4096,,4.60000046587e-06,8192,ThanhVien1; metric=none; median runtime; stored payload bytes
+group128_quant/INT4,CPU benchmark/dequantize to FP32,16384,,5.0900000133e-05,8704,ThanhVien4; metric=none; median runtime; stored payload bytes
+group128_quant/INT8,CPU benchmark/dequantize to FP32,16384,,1.22999999803e-05,16896,ThanhVien4; metric=none; median runtime; stored payload bytes
+float16,CPU benchmark/dequantize to FP32,16384,,1.74999995579e-05,32768,ThanhVien1; metric=none; median runtime; stored payload bytes
+bfloat16,CPU benchmark/dequantize to FP32,16384,,1.15000002552e-05,32768,ThanhVien1; metric=none; median runtime; stored payload bytes
+group128_quant/INT4,CPU benchmark/dequantize to FP32,65536,,0.000156299999617,34816,ThanhVien4; metric=none; median runtime; stored payload bytes
+group128_quant/INT8,CPU benchmark/dequantize to FP32,65536,,4.06000008297e-05,67584,ThanhVien4; metric=none; median runtime; stored payload bytes
+float16,CPU benchmark/dequantize to FP32,65536,,6.80000002831e-05,131072,ThanhVien1; metric=none; median runtime; stored payload bytes
+bfloat16,CPU benchmark/dequantize to FP32,65536,,3.91000003219e-05,131072,ThanhVien1; metric=none; median runtime; stored payload bytes
+group128_quant/INT4,CPU benchmark/dequantize to FP32,131072,,0.000297399999909,69632,ThanhVien4; metric=none; median runtime; stored payload bytes
+group128_quant/INT8,CPU benchmark/dequantize to FP32,131072,,7.76999995651e-05,135168,ThanhVien4; metric=none; median runtime; stored payload bytes
+float16,CPU benchmark/dequantize to FP32,131072,,0.000135599999339,262144,ThanhVien1; metric=none; median runtime; stored payload bytes
+bfloat16,CPU benchmark/dequantize to FP32,131072,,7.60000002629e-05,262144,ThanhVien1; metric=none; median runtime; stored payload bytes
+group128_quant/INT4,CPU benchmark/dequantize to FP32,262144,,0.0013371999994,139264,ThanhVien4; metric=none; median runtime; stored payload bytes
+group128_quant/INT8,CPU benchmark/dequantize to FP32,262144,,0.000874199999998,270336,ThanhVien4; metric=none; median runtime; stored payload bytes
+float16,CPU benchmark/dequantize to FP32,262144,,0.000563900000088,524288,ThanhVien1; metric=none; median runtime; stored payload bytes
+bfloat16,CPU benchmark/dequantize to FP32,262144,,0.000984100000096,524288,ThanhVien1; metric=none; median runtime; stored payload bytes
+group128_quant/INT4,CPU benchmark/dequantize to FP32,524288,,0.00240889999986,278528,ThanhVien4; metric=none; median runtime; stored payload bytes
+group128_quant/INT8,CPU benchmark/dequantize to FP32,524288,,0.00230939999983,540672,ThanhVien4; metric=none; median runtime; stored payload bytes
+float16,CPU benchmark/dequantize to FP32,524288,,0.00102460000016,1048576,ThanhVien1; metric=none; median runtime; stored payload bytes
+bfloat16,CPU benchmark/dequantize to FP32,524288,,0.00142199999937,1048576,ThanhVien1; metric=none; median runtime; stored payload bytes
+group128_quant/INT4,CPU benchmark/dequantize to FP32,1048576,,0.00485840000056,557056,ThanhVien4; metric=none; median runtime; stored payload bytes
+group128_quant/INT8,CPU benchmark/dequantize to FP32,1048576,,0.0031882000003,1081344,ThanhVien4; metric=none; median runtime; stored payload bytes
+float16,CPU benchmark/dequantize to FP32,1048576,,0.00215810000009,2097152,ThanhVien1; metric=none; median runtime; stored payload bytes
+bfloat16,CPU benchmark/dequantize to FP32,1048576,,0.00377209999988,2097152,ThanhVien1; metric=none; median runtime; stored payload bytes
+group128_quant/INT4,CPU benchmark/dequantize to FP32,2097152,,0.0123075000001,1114112,ThanhVien4; metric=none; median runtime; stored payload bytes
+group128_quant/INT8,CPU benchmark/dequantize to FP32,2097152,,0.00622720000047,2162688,ThanhVien4; metric=none; median runtime; stored payload bytes
+float16,CPU benchmark/dequantize to FP32,2097152,,0.00420389999999,4194304,ThanhVien1; metric=none; median runtime; stored payload bytes
+bfloat16,CPU benchmark/dequantize to FP32,2097152,,0.00780579999991,4194304,ThanhVien1; metric=none; median runtime; stored payload bytes
+group128_quant/INT4,CPU benchmark/dequantize to FP32,4194304,,0.0275828999993,2228224,ThanhVien4; metric=none; median runtime; stored payload bytes
+group128_quant/INT8,CPU benchmark/dequantize to FP32,4194304,,0.0214323,4325376,ThanhVien4; metric=none; median runtime; stored payload bytes
+float16,CPU benchmark/dequantize to FP32,4194304,,0.0124215000005,8388608,ThanhVien1; metric=none; median runtime; stored payload bytes
+bfloat16,CPU benchmark/dequantize to FP32,4194304,,0.0143214,8388608,ThanhVien1; metric=none; median runtime; stored payload bytes
+fp32_reference,CPU benchmark/matmul 2048x2048 @ 16 tokens,4194304,,0.000977300000159,16777216,ThanhVien1; metric=none; decode + W @ X; relative output error 0
+float16/native,CPU benchmark/matmul 2048x2048 @ 16 tokens,4194304,,0.273858699999,8388608,ThanhVien1; metric=none; decode + W @ X; relative output error 0.000358
+float16,CPU benchmark/matmul 2048x2048 @ 16 tokens,4194304,,0.0131990999998,8388608,ThanhVien1; metric=none; decode + W @ X; relative output error 0.000207
+bfloat16,CPU benchmark/matmul 2048x2048 @ 16 tokens,4194304,,0.0157767999999,8388608,ThanhVien1; metric=none; decode + W @ X; relative output error 0.00165
+group128_quant/INT8,CPU benchmark/matmul 2048x2048 @ 16 tokens,4194304,,0.0157500999994,4325376,ThanhVien4; metric=none; decode + W @ X; relative output error 0.00641
+group128_quant/INT4,CPU benchmark/matmul 2048x2048 @ 16 tokens,4194304,,0.0308206,2228224,ThanhVien4; metric=none; decode + W @ X; relative output error 0.117
+group128_quant/INT4/blockwise,CPU benchmark/matmul 2048x2048 @ 16 tokens,4194304,,0.0348864999996,2228224,ThanhVien4; metric=none; decode + W @ X; relative output error 0.117
+fp32_reference,CPU benchmark/matmul 6144x2048 @ 16 tokens,12582912,,0.00561339999967,50331648,ThanhVien1; metric=none; decode + W @ X; relative output error 0
+float16/native,CPU benchmark/matmul 6144x2048 @ 16 tokens,12582912,,0.663675700001,25165824,ThanhVien1; metric=none; decode + W @ X; relative output error 0.000358
+float16,CPU benchmark/matmul 6144x2048 @ 16 tokens,12582912,,0.0382295000009,25165824,ThanhVien1; metric=none; decode + W @ X; relative output error 0.000207
+bfloat16,CPU benchmark/matmul 6144x2048 @ 16 tokens,12582912,,0.0566976999999,25165824,ThanhVien1; metric=none; decode + W @ X; relative output error 0.00165
+group128_quant/INT8,CPU benchmark/matmul 6144x2048 @ 16 tokens,12582912,,0.0540762999999,12976128,ThanhVien4; metric=none; decode + W @ X; relative output error 0.00642
+group128_quant/INT4,CPU benchmark/matmul 6144x2048 @ 16 tokens,12582912,,0.0940460000002,6684672,ThanhVien4; metric=none; decode + W @ X; relative output error 0.117
+group128_quant/INT4/blockwise,CPU benchmark/matmul 6144x2048 @ 16 tokens,12582912,,0.0888868000002,6684672,ThanhVien4; metric=none; decode + W @ X; relative output error 0.117
+minmax/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.self_attn.q_proj.weight,65536,0.000101594415728,,,ThanhVien1; metric=weight_mse; E4; table choice group128_quant
+aciq_laplace/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.self_attn.q_proj.weight,65536,3.13562882012e-05,,,ThanhVien2; metric=weight_mse; E4; table choice group128_quant
+group128_asym/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.self_attn.q_proj.weight,65536,1.34488337965e-05,,,ThanhVien3; metric=weight_mse; E4; table choice group128_quant
+group128_quant/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.self_attn.q_proj.weight,65536,1.85261734553e-05,,,ThanhVien4; metric=weight_mse; E4; table choice group128_quant
+minmax/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.self_attn.k_proj.weight,65536,7.10166887664e-05,,,ThanhVien1; metric=weight_mse; E4; table choice group128_quant
+aciq_laplace/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.self_attn.k_proj.weight,65536,2.94136337013e-05,,,ThanhVien2; metric=weight_mse; E4; table choice group128_quant
+group128_asym/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.self_attn.k_proj.weight,65536,1.32429436117e-05,,,ThanhVien3; metric=weight_mse; E4; table choice group128_quant
+group128_quant/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.self_attn.k_proj.weight,65536,1.83643280415e-05,,,ThanhVien4; metric=weight_mse; E4; table choice group128_quant
+minmax/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.self_attn.v_proj.weight,65536,6.1198714113e-05,,,ThanhVien1; metric=weight_mse; E4; table choice group128_quant
+aciq_laplace/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.self_attn.v_proj.weight,65536,3.17070070849e-05,,,ThanhVien2; metric=weight_mse; E4; table choice group128_quant
+group128_asym/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.self_attn.v_proj.weight,65536,1.42964119244e-05,,,ThanhVien3; metric=weight_mse; E4; table choice group128_quant
+group128_quant/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.self_attn.v_proj.weight,65536,1.96923925417e-05,,,ThanhVien4; metric=weight_mse; E4; table choice group128_quant
+minmax/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.self_attn.o_proj.weight,65536,8.5720527673e-05,,,ThanhVien1; metric=weight_mse; E4; table choice group128_quant
+aciq_laplace/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.self_attn.o_proj.weight,65536,2.75843590066e-05,,,ThanhVien2; metric=weight_mse; E4; table choice group128_quant
+group128_asym/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.self_attn.o_proj.weight,65536,1.15733464174e-05,,,ThanhVien3; metric=weight_mse; E4; table choice group128_quant
+group128_quant/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.self_attn.o_proj.weight,65536,1.6196522491e-05,,,ThanhVien4; metric=weight_mse; E4; table choice group128_quant
+minmax/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.mlp.gate_proj.weight,65536,8.85259387318e-05,,,ThanhVien1; metric=weight_mse; E4; table choice group128_quant
+aciq_laplace/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.mlp.gate_proj.weight,65536,5.2090047725e-05,,,ThanhVien2; metric=weight_mse; E4; table choice group128_quant
+group128_asym/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.mlp.gate_proj.weight,65536,2.22940723726e-05,,,ThanhVien3; metric=weight_mse; E4; table choice group128_quant
+group128_quant/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.mlp.gate_proj.weight,65536,3.071591383e-05,,,ThanhVien4; metric=weight_mse; E4; table choice group128_quant
+minmax/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.mlp.up_proj.weight,65536,4.09314131279e-05,,,ThanhVien1; metric=weight_mse; E4; table choice group128_quant
+aciq_laplace/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.mlp.up_proj.weight,65536,2.24221372185e-05,,,ThanhVien2; metric=weight_mse; E4; table choice group128_quant
+group128_asym/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.mlp.up_proj.weight,65536,9.36820846124e-06,,,ThanhVien3; metric=weight_mse; E4; table choice group128_quant
+group128_quant/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.mlp.up_proj.weight,65536,1.2791379724e-05,,,ThanhVien4; metric=weight_mse; E4; table choice group128_quant
+minmax/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.mlp.down_proj.weight,196608,6.62016233145e-05,,,ThanhVien1; metric=weight_mse; E4; table choice group128_quant
+aciq_laplace/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.mlp.down_proj.weight,196608,2.24158930331e-05,,,ThanhVien2; metric=weight_mse; E4; table choice group128_quant
+group128_asym/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.mlp.down_proj.weight,196608,1.01365874258e-05,,,ThanhVien3; metric=weight_mse; E4; table choice group128_quant
+group128_quant/INT4,Qwen3-1.7B-Base/held-out block/model.layers.3.mlp.down_proj.weight,196608,1.41103252377e-05,,,ThanhVien4; metric=weight_mse; E4; table choice group128_quant
+minmax/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.self_attn.q_proj.weight,65536,0.000102555740477,,,ThanhVien1; metric=weight_mse; E4; table choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.self_attn.q_proj.weight,65536,4.16670498361e-05,,,ThanhVien2; metric=weight_mse; E4; table choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.self_attn.q_proj.weight,65536,8.9998354607e-06,,,ThanhVien3; metric=weight_mse; E4; table choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.self_attn.q_proj.weight,65536,1.23979646673e-05,,,ThanhVien4; metric=weight_mse; E4; table choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.self_attn.k_proj.weight,65536,0.000132491145303,,,ThanhVien1; metric=weight_mse; E4; table choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.self_attn.k_proj.weight,65536,2.89939170877e-05,,,ThanhVien2; metric=weight_mse; E4; table choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.self_attn.k_proj.weight,65536,1.32666695245e-05,,,ThanhVien3; metric=weight_mse; E4; table choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.self_attn.k_proj.weight,65536,1.88527373792e-05,,,ThanhVien4; metric=weight_mse; E4; table choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.self_attn.v_proj.weight,65536,4.79476779483e-05,,,ThanhVien1; metric=weight_mse; E4; table choice group128_quant
+aciq_laplace/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.self_attn.v_proj.weight,65536,3.10618068652e-05,,,ThanhVien2; metric=weight_mse; E4; table choice group128_quant
+group128_asym/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.self_attn.v_proj.weight,65536,1.44114290108e-05,,,ThanhVien3; metric=weight_mse; E4; table choice group128_quant
+group128_quant/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.self_attn.v_proj.weight,65536,1.98628505247e-05,,,ThanhVien4; metric=weight_mse; E4; table choice group128_quant
+minmax/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.self_attn.o_proj.weight,65536,0.000156376881039,,,ThanhVien1; metric=weight_mse; E4; table choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.self_attn.o_proj.weight,65536,2.34326338796e-05,,,ThanhVien2; metric=weight_mse; E4; table choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.self_attn.o_proj.weight,65536,9.4199686099e-06,,,ThanhVien3; metric=weight_mse; E4; table choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.self_attn.o_proj.weight,65536,1.29683499596e-05,,,ThanhVien4; metric=weight_mse; E4; table choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.mlp.gate_proj.weight,65536,4.3815796324e-05,,,ThanhVien1; metric=weight_mse; E4; table choice group128_quant
+aciq_laplace/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.mlp.gate_proj.weight,65536,2.59343823315e-05,,,ThanhVien2; metric=weight_mse; E4; table choice group128_quant
+group128_asym/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.mlp.gate_proj.weight,65536,1.18583147799e-05,,,ThanhVien3; metric=weight_mse; E4; table choice group128_quant
+group128_quant/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.mlp.gate_proj.weight,65536,1.61538831664e-05,,,ThanhVien4; metric=weight_mse; E4; table choice group128_quant
+minmax/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.mlp.up_proj.weight,65536,7.81760391158e-05,,,ThanhVien1; metric=weight_mse; E4; table choice group128_quant
+aciq_laplace/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.mlp.up_proj.weight,65536,2.75499001654e-05,,,ThanhVien2; metric=weight_mse; E4; table choice group128_quant
+group128_asym/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.mlp.up_proj.weight,65536,1.19637567135e-05,,,ThanhVien3; metric=weight_mse; E4; table choice group128_quant
+group128_quant/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.mlp.up_proj.weight,65536,1.65195029582e-05,,,ThanhVien4; metric=weight_mse; E4; table choice group128_quant
+minmax/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.mlp.down_proj.weight,196608,0.000130761874256,,,ThanhVien1; metric=weight_mse; E4; table choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.mlp.down_proj.weight,196608,2.5114685927e-05,,,ThanhVien2; metric=weight_mse; E4; table choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.mlp.down_proj.weight,196608,1.23301263235e-05,,,ThanhVien3; metric=weight_mse; E4; table choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/held-out block/model.layers.15.mlp.down_proj.weight,196608,1.79044988859e-05,,,ThanhVien4; metric=weight_mse; E4; table choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.self_attn.q_proj.weight,65536,0.000153459282501,,,ThanhVien1; metric=weight_mse; E4; table choice uncertain
+aciq_laplace/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.self_attn.q_proj.weight,65536,5.79394959911e-05,,,ThanhVien2; metric=weight_mse; E4; table choice uncertain
+group128_asym/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.self_attn.q_proj.weight,65536,2.2430559702e-05,,,ThanhVien3; metric=weight_mse; E4; table choice uncertain
+group128_quant/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.self_attn.q_proj.weight,65536,3.22660759027e-05,,,ThanhVien4; metric=weight_mse; E4; table choice uncertain
+minmax/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.self_attn.k_proj.weight,65536,0.000133594029056,,,ThanhVien1; metric=weight_mse; E4; table choice group128_quant
+aciq_laplace/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.self_attn.k_proj.weight,65536,3.8467361984e-05,,,ThanhVien2; metric=weight_mse; E4; table choice group128_quant
+group128_asym/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.self_attn.k_proj.weight,65536,2.0173779246e-05,,,ThanhVien3; metric=weight_mse; E4; table choice group128_quant
+group128_quant/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.self_attn.k_proj.weight,65536,3.07100948213e-05,,,ThanhVien4; metric=weight_mse; E4; table choice group128_quant
+minmax/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.self_attn.v_proj.weight,65536,0.000105630350009,,,ThanhVien1; metric=weight_mse; E4; table choice group128_quant
+aciq_laplace/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.self_attn.v_proj.weight,65536,2.94428498765e-05,,,ThanhVien2; metric=weight_mse; E4; table choice group128_quant
+group128_asym/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.self_attn.v_proj.weight,65536,1.51649823223e-05,,,ThanhVien3; metric=weight_mse; E4; table choice group128_quant
+group128_quant/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.self_attn.v_proj.weight,65536,2.20978097932e-05,,,ThanhVien4; metric=weight_mse; E4; table choice group128_quant
+minmax/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.self_attn.o_proj.weight,65536,4.41540843735e-05,,,ThanhVien1; metric=weight_mse; E4; table choice group128_quant
+aciq_laplace/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.self_attn.o_proj.weight,65536,2.44308914964e-05,,,ThanhVien2; metric=weight_mse; E4; table choice group128_quant
+group128_asym/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.self_attn.o_proj.weight,65536,1.06903447225e-05,,,ThanhVien3; metric=weight_mse; E4; table choice group128_quant
+group128_quant/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.self_attn.o_proj.weight,65536,1.46805570163e-05,,,ThanhVien4; metric=weight_mse; E4; table choice group128_quant
+minmax/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.mlp.gate_proj.weight,65536,6.22770220617e-05,,,ThanhVien1; metric=weight_mse; E4; table choice group128_quant
+aciq_laplace/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.mlp.gate_proj.weight,65536,3.30475371862e-05,,,ThanhVien2; metric=weight_mse; E4; table choice group128_quant
+group128_asym/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.mlp.gate_proj.weight,65536,1.40849959938e-05,,,ThanhVien3; metric=weight_mse; E4; table choice group128_quant
+group128_quant/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.mlp.gate_proj.weight,65536,1.94453297494e-05,,,ThanhVien4; metric=weight_mse; E4; table choice group128_quant
+minmax/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.mlp.up_proj.weight,65536,0.000114644594616,,,ThanhVien1; metric=weight_mse; E4; table choice group128_quant
+aciq_laplace/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.mlp.up_proj.weight,65536,3.91451346703e-05,,,ThanhVien2; metric=weight_mse; E4; table choice group128_quant
+group128_asym/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.mlp.up_proj.weight,65536,1.6669701613e-05,,,ThanhVien3; metric=weight_mse; E4; table choice group128_quant
+group128_quant/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.mlp.up_proj.weight,65536,2.28725925111e-05,,,ThanhVien4; metric=weight_mse; E4; table choice group128_quant
+minmax/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.mlp.down_proj.weight,196608,0.000200302389334,,,ThanhVien1; metric=weight_mse; E4; table choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.mlp.down_proj.weight,196608,3.4413396849e-05,,,ThanhVien2; metric=weight_mse; E4; table choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.mlp.down_proj.weight,196608,1.49452908275e-05,,,ThanhVien3; metric=weight_mse; E4; table choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/held-out block/model.layers.24.mlp.down_proj.weight,196608,2.05201708679e-05,,,ThanhVien4; metric=weight_mse; E4; table choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.self_attn.q_proj.weight,65536,0.000116456764054,,,ThanhVien1; metric=weight_mse; POST-HOC rule choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.self_attn.q_proj.weight,65536,3.15510883595e-05,,,ThanhVien2; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.self_attn.q_proj.weight,65536,1.39593408284e-05,,,ThanhVien3; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.self_attn.q_proj.weight,65536,1.99715415599e-05,,,ThanhVien4; metric=weight_mse; POST-HOC rule choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.self_attn.k_proj.weight,65536,9.7739918504e-05,,,ThanhVien1; metric=weight_mse; POST-HOC rule choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.self_attn.k_proj.weight,65536,3.35366638736e-05,,,ThanhVien2; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.self_attn.k_proj.weight,65536,1.50710328619e-05,,,ThanhVien3; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.self_attn.k_proj.weight,65536,2.12003514839e-05,,,ThanhVien4; metric=weight_mse; POST-HOC rule choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.self_attn.v_proj.weight,65536,5.33669160196e-05,,,ThanhVien1; metric=weight_mse; POST-HOC rule choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.self_attn.v_proj.weight,65536,2.86120752805e-05,,,ThanhVien2; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.self_attn.v_proj.weight,65536,1.26807459592e-05,,,ThanhVien3; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.self_attn.v_proj.weight,65536,1.7350042543e-05,,,ThanhVien4; metric=weight_mse; POST-HOC rule choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.self_attn.o_proj.weight,65536,0.000126711991332,,,ThanhVien1; metric=weight_mse; POST-HOC rule choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.self_attn.o_proj.weight,65536,2.63274420693e-05,,,ThanhVien2; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.self_attn.o_proj.weight,65536,1.07768869676e-05,,,ThanhVien3; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.self_attn.o_proj.weight,65536,1.48231618036e-05,,,ThanhVien4; metric=weight_mse; POST-HOC rule choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.mlp.gate_proj.weight,65536,9.15891653305e-05,,,ThanhVien1; metric=weight_mse; POST-HOC rule choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.mlp.gate_proj.weight,65536,3.8975113106e-05,,,ThanhVien2; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.mlp.gate_proj.weight,65536,1.70645277864e-05,,,ThanhVien3; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.mlp.gate_proj.weight,65536,2.33567291895e-05,,,ThanhVien4; metric=weight_mse; POST-HOC rule choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.mlp.up_proj.weight,65536,4.08903564457e-05,,,ThanhVien1; metric=weight_mse; POST-HOC rule choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.mlp.up_proj.weight,65536,2.51843155616e-05,,,ThanhVien2; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.mlp.up_proj.weight,65536,1.06645619069e-05,,,ThanhVien3; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.mlp.up_proj.weight,65536,1.46978295917e-05,,,ThanhVien4; metric=weight_mse; POST-HOC rule choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.mlp.down_proj.weight,196608,5.43214229765e-05,,,ThanhVien1; metric=weight_mse; POST-HOC rule choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.mlp.down_proj.weight,196608,2.37077399743e-05,,,ThanhVien2; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.mlp.down_proj.weight,196608,1.09313898815e-05,,,ThanhVien3; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.7.mlp.down_proj.weight,196608,1.52904954942e-05,,,ThanhVien4; metric=weight_mse; POST-HOC rule choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.self_attn.q_proj.weight,65536,0.000266279061393,,,ThanhVien1; metric=weight_mse; POST-HOC rule choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.self_attn.q_proj.weight,65536,9.75359539701e-05,,,ThanhVien2; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.self_attn.q_proj.weight,65536,2.8150743347e-05,,,ThanhVien3; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.self_attn.q_proj.weight,65536,3.85031309227e-05,,,ThanhVien4; metric=weight_mse; POST-HOC rule choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.self_attn.k_proj.weight,65536,5.25384250915e-05,,,ThanhVien1; metric=weight_mse; POST-HOC rule choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.self_attn.k_proj.weight,65536,2.00290381935e-05,,,ThanhVien2; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.self_attn.k_proj.weight,65536,9.09947291839e-06,,,ThanhVien3; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.self_attn.k_proj.weight,65536,1.28935000445e-05,,,ThanhVien4; metric=weight_mse; POST-HOC rule choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.self_attn.v_proj.weight,65536,4.78765556436e-05,,,ThanhVien1; metric=weight_mse; POST-HOC rule choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.self_attn.v_proj.weight,65536,2.29625284242e-05,,,ThanhVien2; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.self_attn.v_proj.weight,65536,1.0603505996e-05,,,ThanhVien3; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.self_attn.v_proj.weight,65536,1.46534524609e-05,,,ThanhVien4; metric=weight_mse; POST-HOC rule choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.self_attn.o_proj.weight,65536,5.81242883015e-05,,,ThanhVien1; metric=weight_mse; POST-HOC rule choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.self_attn.o_proj.weight,65536,2.10526261384e-05,,,ThanhVien2; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.self_attn.o_proj.weight,65536,8.95578393659e-06,,,ThanhVien3; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.self_attn.o_proj.weight,65536,1.23459903843e-05,,,ThanhVien4; metric=weight_mse; POST-HOC rule choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.mlp.gate_proj.weight,65536,6.99444495806e-05,,,ThanhVien1; metric=weight_mse; POST-HOC rule choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.mlp.gate_proj.weight,65536,2.82619386061e-05,,,ThanhVien2; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.mlp.gate_proj.weight,65536,1.24995583934e-05,,,ThanhVien3; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.mlp.gate_proj.weight,65536,1.72941213814e-05,,,ThanhVien4; metric=weight_mse; POST-HOC rule choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.mlp.up_proj.weight,65536,0.000135943902891,,,ThanhVien1; metric=weight_mse; POST-HOC rule choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.mlp.up_proj.weight,65536,3.46318902803e-05,,,ThanhVien2; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.mlp.up_proj.weight,65536,1.58861835188e-05,,,ThanhVien3; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.mlp.up_proj.weight,65536,2.20782494623e-05,,,ThanhVien4; metric=weight_mse; POST-HOC rule choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.mlp.down_proj.weight,196608,0.00028792335113,,,ThanhVien1; metric=weight_mse; POST-HOC rule choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.mlp.down_proj.weight,196608,3.18612793133e-05,,,ThanhVien2; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.mlp.down_proj.weight,196608,1.51945812535e-05,,,ThanhVien3; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.19.mlp.down_proj.weight,196608,2.20572020793e-05,,,ThanhVien4; metric=weight_mse; POST-HOC rule choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.self_attn.q_proj.weight,65536,9.37493558149e-05,,,ThanhVien1; metric=weight_mse; POST-HOC rule choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.self_attn.q_proj.weight,65536,2.98645645399e-05,,,ThanhVien2; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.self_attn.q_proj.weight,65536,1.08511193795e-05,,,ThanhVien3; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.self_attn.q_proj.weight,65536,1.48461562139e-05,,,ThanhVien4; metric=weight_mse; POST-HOC rule choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.self_attn.k_proj.weight,65536,5.74847700413e-05,,,ThanhVien1; metric=weight_mse; POST-HOC rule choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.self_attn.k_proj.weight,65536,2.44564966667e-05,,,ThanhVien2; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.self_attn.k_proj.weight,65536,1.14767684534e-05,,,ThanhVien3; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.self_attn.k_proj.weight,65536,1.61155549494e-05,,,ThanhVien4; metric=weight_mse; POST-HOC rule choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.self_attn.v_proj.weight,65536,0.000176973273582,,,ThanhVien1; metric=weight_mse; POST-HOC rule choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.self_attn.v_proj.weight,65536,2.26336850005e-05,,,ThanhVien2; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.self_attn.v_proj.weight,65536,1.04474244916e-05,,,ThanhVien3; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.self_attn.v_proj.weight,65536,1.50777427568e-05,,,ThanhVien4; metric=weight_mse; POST-HOC rule choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.self_attn.o_proj.weight,65536,0.000219200842397,,,ThanhVien1; metric=weight_mse; POST-HOC rule choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.self_attn.o_proj.weight,65536,4.29311566023e-05,,,ThanhVien2; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.self_attn.o_proj.weight,65536,1.39194131287e-05,,,ThanhVien3; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.self_attn.o_proj.weight,65536,1.92191449513e-05,,,ThanhVien4; metric=weight_mse; POST-HOC rule choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.mlp.gate_proj.weight,65536,6.7165525788e-05,,,ThanhVien1; metric=weight_mse; POST-HOC rule choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.mlp.gate_proj.weight,65536,3.11014492014e-05,,,ThanhVien2; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.mlp.gate_proj.weight,65536,1.338935861e-05,,,ThanhVien3; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.mlp.gate_proj.weight,65536,1.87453980241e-05,,,ThanhVien4; metric=weight_mse; POST-HOC rule choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.mlp.up_proj.weight,65536,0.000236905170611,,,ThanhVien1; metric=weight_mse; POST-HOC rule choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.mlp.up_proj.weight,65536,3.83663843903e-05,,,ThanhVien2; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.mlp.up_proj.weight,65536,1.63282455012e-05,,,ThanhVien3; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.mlp.up_proj.weight,65536,2.30033953216e-05,,,ThanhVien4; metric=weight_mse; POST-HOC rule choice group128_asym
+minmax/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.mlp.down_proj.weight,196608,0.000295390517847,,,ThanhVien1; metric=weight_mse; POST-HOC rule choice group128_asym
+aciq_laplace/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.mlp.down_proj.weight,196608,3.77362218514e-05,,,ThanhVien2; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_asym/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.mlp.down_proj.weight,196608,1.61169472247e-05,,,ThanhVien3; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_quant/INT4,Qwen3-1.7B-Base/post-hoc test block/model.layers.26.mlp.down_proj.weight,196608,2.22704139006e-05,,,ThanhVien4; metric=weight_mse; POST-HOC rule choice group128_asym
+group128_quant/INT4/decode_t1_r0,"CPU benchmark/E12 decode + matmul 6144x2048 @ 1 tokens, round 0",1,,0.0701195000011,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.72e-07
+group128_quant/INT4/decode_t128_r0,"CPU benchmark/E12 decode + matmul 6144x2048 @ 128 tokens, round 0",128,,0.103371,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.85e-07
+group128_quant/INT4/decode_t1_r1,"CPU benchmark/E12 decode + matmul 6144x2048 @ 1 tokens, round 1",1,,0.0795438000005,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.72e-07
+group128_quant/INT4/decode_t128_r1,"CPU benchmark/E12 decode + matmul 6144x2048 @ 128 tokens, round 1",128,,0.1211426,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.85e-07
+group128_quant/INT4/decode_t1_r2,"CPU benchmark/E12 decode + matmul 6144x2048 @ 1 tokens, round 2",1,,0.0649235999999,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.72e-07
+group128_quant/INT4/decode_t128_r2,"CPU benchmark/E12 decode + matmul 6144x2048 @ 128 tokens, round 2",128,,0.104033699999,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.85e-07
+minmax/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.q_proj.weight,65536,3.57138768245e-05,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.9925; clip MSE 1.528e-05; round MSE 2.043e-05
+group128_quant/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.q_proj.weight,65536,2.18984493945e-05,,,ThanhVien4; metric=weight_mse; group; best percentile 0.995; clip MSE 2.452e-06; round MSE 1.945e-05
+group128_asym/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.q_proj.weight,65536,1.60927693484e-05,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.9975; clip MSE 4.261e-07; round MSE 1.567e-05
+minmax/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.q_proj.weight,65536,1.72567675925e-06,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99999; clip MSE 4.489e-07; round MSE 1.277e-06
+group128_quant/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.q_proj.weight,65536,7.35001324305e-08,,,ThanhVien4; metric=weight_mse; group; best percentile 0.99999; clip MSE 9.806e-12; round MSE 7.349e-08
+group128_asym/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.q_proj.weight,65536,5.79445844089e-08,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.99999; clip MSE 4.99e-10; round MSE 5.745e-08
+minmax/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.k_proj.weight,65536,6.13638301202e-05,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.995; clip MSE 3.274e-05; round MSE 2.862e-05
+group128_quant/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.k_proj.weight,65536,2.82417937371e-05,,,ThanhVien4; metric=weight_mse; group; best percentile 0.9975; clip MSE 1.885e-06; round MSE 2.636e-05
+group128_asym/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.k_proj.weight,65536,1.92236114351e-05,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.9975; clip MSE 7.973e-07; round MSE 1.843e-05
+minmax/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.k_proj.weight,65536,2.82710200932e-06,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99999; clip MSE 2.5e-07; round MSE 2.577e-06
+group128_quant/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.k_proj.weight,65536,9.31498013188e-08,,,ThanhVien4; metric=weight_mse; group; best percentile 0.99999; clip MSE 3.015e-11; round MSE 9.312e-08
+group128_asym/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.k_proj.weight,65536,6.93437241491e-08,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.99999; clip MSE 5.727e-10; round MSE 6.877e-08
+minmax/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.v_proj.weight,65536,1.58495589599e-05,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99; clip MSE 3.977e-06; round MSE 1.187e-05
+group128_quant/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.v_proj.weight,65536,1.39372896738e-05,,,ThanhVien4; metric=weight_mse; group; best percentile 0.995; clip MSE 1.263e-06; round MSE 1.267e-05
+group128_asym/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.v_proj.weight,65536,1.04757917943e-05,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.995; clip MSE 7.417e-07; round MSE 9.734e-06
+minmax/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.v_proj.weight,65536,2.03055886584e-07,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99995; clip MSE 5.738e-08; round MSE 1.457e-07
+group128_quant/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.v_proj.weight,65536,4.71649512405e-08,,,ThanhVien4; metric=weight_mse; group; best percentile 1.0; clip MSE 0; round MSE 4.716e-08
+group128_asym/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.v_proj.weight,65536,3.78440592259e-08,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.99999; clip MSE 3.301e-10; round MSE 3.751e-08
+minmax/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.o_proj.weight,65536,3.52219702396e-05,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.995; clip MSE 1.467e-05; round MSE 2.056e-05
+group128_quant/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.o_proj.weight,65536,1.51809018799e-05,,,ThanhVien4; metric=weight_mse; group; best percentile 0.995; clip MSE 1.904e-06; round MSE 1.328e-05
+group128_asym/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.o_proj.weight,65536,1.1199636834e-05,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.995; clip MSE 8.461e-07; round MSE 1.035e-05
+minmax/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.o_proj.weight,65536,1.02832499271e-06,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99999; clip MSE 2.756e-07; round MSE 7.527e-07
+group128_quant/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.o_proj.weight,65536,4.95288479184e-08,,,ThanhVien4; metric=weight_mse; group; best percentile 0.99995; clip MSE 1.904e-10; round MSE 4.934e-08
+group128_asym/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.self_attn.o_proj.weight,65536,3.97723458129e-08,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.99999; clip MSE 3.4e-10; round MSE 3.943e-08
+minmax/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.mlp.gate_proj.weight,65536,3.32017518773e-05,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99; clip MSE 1.62e-05; round MSE 1.7e-05
+group128_quant/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.mlp.gate_proj.weight,65536,2.11978626703e-05,,,ThanhVien4; metric=weight_mse; group; best percentile 0.995; clip MSE 2.625e-06; round MSE 1.857e-05
+group128_asym/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.mlp.gate_proj.weight,65536,1.54471102438e-05,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.995; clip MSE 1.396e-06; round MSE 1.405e-05
+minmax/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.mlp.gate_proj.weight,65536,2.03711925125e-06,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99999; clip MSE 6.4e-09; round MSE 2.031e-06
+group128_quant/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.mlp.gate_proj.weight,65536,7.13182375e-08,,,ThanhVien4; metric=weight_mse; group; best percentile 1.0; clip MSE 0; round MSE 7.132e-08
+group128_asym/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.mlp.gate_proj.weight,65536,5.58865067252e-08,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.99999; clip MSE 5.241e-10; round MSE 5.536e-08
+minmax/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.mlp.up_proj.weight,65536,1.85683318533e-05,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99; clip MSE 7.259e-06; round MSE 1.131e-05
+group128_quant/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.mlp.up_proj.weight,65536,1.41134635821e-05,,,ThanhVien4; metric=weight_mse; group; best percentile 0.995; clip MSE 1.703e-06; round MSE 1.241e-05
+group128_asym/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.mlp.up_proj.weight,65536,1.02749218005e-05,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.9975; clip MSE 3.309e-07; round MSE 9.944e-06
+minmax/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.mlp.up_proj.weight,65536,8.5271846658e-07,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99999; clip MSE 1.6e-09; round MSE 8.511e-07
+group128_quant/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.mlp.up_proj.weight,65536,4.71856865869e-08,,,ThanhVien4; metric=weight_mse; group; best percentile 0.99999; clip MSE 6.813e-12; round MSE 4.718e-08
+group128_asym/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.mlp.up_proj.weight,65536,3.71805059817e-08,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.99999; clip MSE 3.499e-10; round MSE 3.683e-08
+minmax/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.mlp.down_proj.weight,196608,5.5060891107e-05,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.995; clip MSE 2.817e-05; round MSE 2.689e-05
+group128_quant/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.mlp.down_proj.weight,196608,2.28630067799e-05,,,ThanhVien4; metric=weight_mse; group; best percentile 0.995; clip MSE 2.624e-06; round MSE 2.024e-05
+group128_asym/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.mlp.down_proj.weight,196608,1.6804603372e-05,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.995; clip MSE 1.487e-06; round MSE 1.532e-05
+minmax/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.mlp.down_proj.weight,196608,1.48060955149e-06,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99995; clip MSE 5.413e-07; round MSE 9.393e-07
+group128_quant/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.mlp.down_proj.weight,196608,7.8259076936e-08,,,ThanhVien4; metric=weight_mse; group; best percentile 0.99999; clip MSE 1.05e-11; round MSE 7.825e-08
+group128_asym/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.0.mlp.down_proj.weight,196608,6.06904339752e-08,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.99999; clip MSE 5.153e-10; round MSE 6.018e-08
+minmax/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.q_proj.weight,65536,6.51702547573e-05,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.9925; clip MSE 1.828e-05; round MSE 4.689e-05
+group128_quant/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.q_proj.weight,65536,3.02754838358e-05,,,ThanhVien4; metric=weight_mse; group; best percentile 0.995; clip MSE 2.358e-06; round MSE 2.792e-05
+group128_asym/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.q_proj.weight,65536,2.28583301815e-05,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.995; clip MSE 1.499e-06; round MSE 2.136e-05
+minmax/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.q_proj.weight,65536,8.55424248641e-07,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99995; clip MSE 3.372e-07; round MSE 5.182e-07
+group128_quant/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.q_proj.weight,65536,1.02209990631e-07,,,ThanhVien4; metric=weight_mse; group; best percentile 0.99995; clip MSE 2.358e-10; round MSE 1.02e-07
+group128_asym/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.q_proj.weight,65536,8.23983848926e-08,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.99995; clip MSE 9.347e-10; round MSE 8.146e-08
+minmax/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.k_proj.weight,65536,3.08969241672e-05,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.9925; clip MSE 8.763e-06; round MSE 2.213e-05
+group128_quant/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.k_proj.weight,65536,2.13662970299e-05,,,ThanhVien4; metric=weight_mse; group; best percentile 0.995; clip MSE 1.928e-06; round MSE 1.944e-05
+group128_asym/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.k_proj.weight,65536,1.58086109922e-05,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.995; clip MSE 1.281e-06; round MSE 1.453e-05
+minmax/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.k_proj.weight,65536,3.93582910483e-07,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99995; clip MSE 1.168e-07; round MSE 2.768e-07
+group128_quant/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.k_proj.weight,65536,7.30272595296e-08,,,ThanhVien4; metric=weight_mse; group; best percentile 0.99995; clip MSE 1.928e-10; round MSE 7.283e-08
+group128_asym/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.k_proj.weight,65536,5.80283791498e-08,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.99999; clip MSE 5.123e-10; round MSE 5.752e-08
+minmax/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.v_proj.weight,65536,1.95024283528e-05,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.985; clip MSE 5.434e-06; round MSE 1.407e-05
+group128_quant/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.v_proj.weight,65536,1.74361731577e-05,,,ThanhVien4; metric=weight_mse; group; best percentile 0.99; clip MSE 3.126e-06; round MSE 1.431e-05
+group128_asym/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.v_proj.weight,65536,1.36270452675e-05,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.995; clip MSE 7.626e-07; round MSE 1.286e-05
+minmax/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.v_proj.weight,65536,1.86844993538e-07,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99995; clip MSE 3.956e-08; round MSE 1.473e-07
+group128_quant/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.v_proj.weight,65536,6.02442934538e-08,,,ThanhVien4; metric=weight_mse; group; best percentile 0.99995; clip MSE 1.063e-10; round MSE 6.014e-08
+group128_asym/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.v_proj.weight,65536,4.96314150423e-08,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.99999; clip MSE 4.441e-10; round MSE 4.919e-08
+minmax/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.o_proj.weight,65536,6.16138605893e-05,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.995; clip MSE 2.863e-05; round MSE 3.299e-05
+group128_quant/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.o_proj.weight,65536,1.39163847586e-05,,,ThanhVien4; metric=weight_mse; group; best percentile 0.995; clip MSE 9.325e-07; round MSE 1.298e-05
+group128_asym/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.o_proj.weight,65536,1.05904294692e-05,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.995; clip MSE 5.881e-07; round MSE 1e-05
+minmax/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.o_proj.weight,65536,9.17526785553e-07,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99995; clip MSE 2.78e-07; round MSE 6.396e-07
+group128_quant/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.o_proj.weight,65536,4.66942478397e-08,,,ThanhVien4; metric=weight_mse; group; best percentile 1.0; clip MSE 0; round MSE 4.669e-08
+group128_asym/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.self_attn.o_proj.weight,65536,3.85719214488e-08,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.99999; clip MSE 3.286e-10; round MSE 3.824e-08
+minmax/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.mlp.gate_proj.weight,65536,4.72713315658e-05,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.995; clip MSE 2.521e-05; round MSE 2.206e-05
+group128_quant/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.mlp.gate_proj.weight,65536,2.06879132019e-05,,,ThanhVien4; metric=weight_mse; group; best percentile 0.9975; clip MSE 9.018e-07; round MSE 1.979e-05
+group128_asym/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.mlp.gate_proj.weight,65536,1.41008750026e-05,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.9975; clip MSE 5.411e-07; round MSE 1.356e-05
+minmax/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.mlp.gate_proj.weight,65536,2.17196548008e-06,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99999; clip MSE 1e-10; round MSE 2.172e-06
+group128_quant/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.mlp.gate_proj.weight,65536,6.91104622581e-08,,,ThanhVien4; metric=weight_mse; group; best percentile 0.99995; clip MSE 3.607e-10; round MSE 6.875e-08
+group128_asym/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.mlp.gate_proj.weight,65536,5.09292770467e-08,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.99999; clip MSE 4.217e-10; round MSE 5.051e-08
+minmax/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.mlp.up_proj.weight,65536,2.54011609332e-05,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99; clip MSE 9.655e-06; round MSE 1.575e-05
+group128_quant/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.mlp.up_proj.weight,65536,1.91484615217e-05,,,ThanhVien4; metric=weight_mse; group; best percentile 0.9975; clip MSE 6.859e-07; round MSE 1.846e-05
+group128_asym/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.mlp.up_proj.weight,65536,1.37924849983e-05,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.995; clip MSE 1.221e-06; round MSE 1.257e-05
+minmax/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.mlp.up_proj.weight,65536,1.40236179318e-06,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99999; clip MSE 6.724e-07; round MSE 7.3e-07
+group128_quant/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.mlp.up_proj.weight,65536,6.28603604083e-08,,,ThanhVien4; metric=weight_mse; group; best percentile 0.99999; clip MSE 1.097e-11; round MSE 6.285e-08
+group128_asym/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.mlp.up_proj.weight,65536,4.977112961e-08,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.99999; clip MSE 4.837e-10; round MSE 4.929e-08
+minmax/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.mlp.down_proj.weight,196608,8.25155844233e-05,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.995; clip MSE 4.485e-05; round MSE 3.766e-05
+group128_quant/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.mlp.down_proj.weight,196608,2.33767229449e-05,,,ThanhVien4; metric=weight_mse; group; best percentile 0.995; clip MSE 3.366e-06; round MSE 2.001e-05
+group128_asym/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.mlp.down_proj.weight,196608,1.67428719252e-05,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.9975; clip MSE 5.622e-07; round MSE 1.618e-05
+minmax/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.mlp.down_proj.weight,196608,2.84584913053e-06,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99999; clip MSE 4.845e-07; round MSE 2.361e-06
+group128_quant/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.mlp.down_proj.weight,196608,7.97374749715e-08,,,ThanhVien4; metric=weight_mse; group; best percentile 0.99999; clip MSE 1.347e-11; round MSE 7.972e-08
+group128_asym/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.13.mlp.down_proj.weight,196608,6.09682033351e-08,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.99999; clip MSE 5.486e-10; round MSE 6.042e-08
+minmax/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.q_proj.weight,65536,5.85470487904e-05,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.995; clip MSE 1.918e-05; round MSE 3.937e-05
+group128_quant/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.q_proj.weight,65536,1.98506239762e-05,,,ThanhVien4; metric=weight_mse; group; best percentile 0.995; clip MSE 2.268e-06; round MSE 1.758e-05
+group128_asym/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.q_proj.weight,65536,1.45528091069e-05,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.995; clip MSE 1.08e-06; round MSE 1.347e-05
+minmax/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.q_proj.weight,65536,1.2498282785e-06,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99999; clip MSE 9.61e-08; round MSE 1.154e-06
+group128_quant/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.q_proj.weight,65536,6.84877270174e-08,,,ThanhVien4; metric=weight_mse; group; best percentile 0.99999; clip MSE 9.072e-12; round MSE 6.848e-08
+group128_asym/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.q_proj.weight,65536,5.30728791753e-08,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.99995; clip MSE 6.418e-10; round MSE 5.243e-08
+minmax/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.k_proj.weight,65536,5.15599016497e-05,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99; clip MSE 3.998e-05; round MSE 1.158e-05
+group128_quant/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.k_proj.weight,65536,1.51276342717e-05,,,ThanhVien4; metric=weight_mse; group; best percentile 0.9995; clip MSE 1.568e-07; round MSE 1.497e-05
+group128_asym/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.k_proj.weight,65536,1.10343595651e-05,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.9995; clip MSE 1.964e-07; round MSE 1.084e-05
+minmax/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.k_proj.weight,65536,1.35578060374e-05,,,ThanhVien1; metric=weight_mse; tensor; best percentile 1.0; clip MSE 0; round MSE 1.356e-05
+group128_quant/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.k_proj.weight,65536,7.04447709747e-08,,,ThanhVien4; metric=weight_mse; group; best percentile 0.99999; clip MSE 6.274e-11; round MSE 7.038e-08
+group128_asym/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.k_proj.weight,65536,4.07566579524e-08,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.99999; clip MSE 3.616e-10; round MSE 4.04e-08
+minmax/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.v_proj.weight,65536,2.21596233742e-05,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99; clip MSE 4.05e-06; round MSE 1.811e-05
+group128_quant/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.v_proj.weight,65536,2.01842439546e-05,,,ThanhVien4; metric=weight_mse; group; best percentile 0.99; clip MSE 4.111e-06; round MSE 1.607e-05
+group128_asym/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.v_proj.weight,65536,1.5441059407e-05,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.995; clip MSE 9.072e-07; round MSE 1.453e-05
+minmax/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.v_proj.weight,65536,3.18829612926e-07,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99999; clip MSE 4.95e-08; round MSE 2.693e-07
+group128_quant/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.v_proj.weight,65536,6.89133724519e-08,,,ThanhVien4; metric=weight_mse; group; best percentile 0.99999; clip MSE 5.714e-12; round MSE 6.891e-08
+group128_asym/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.v_proj.weight,65536,5.67914875108e-08,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.99995; clip MSE 6.448e-10; round MSE 5.615e-08
+minmax/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.o_proj.weight,65536,5.05714072069e-05,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.995; clip MSE 2.717e-05; round MSE 2.34e-05
+group128_quant/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.o_proj.weight,65536,1.80601169225e-05,,,ThanhVien4; metric=weight_mse; group; best percentile 0.99; clip MSE 2.99e-06; round MSE 1.507e-05
+group128_asym/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.o_proj.weight,65536,1.44755247536e-05,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.995; clip MSE 8.62e-07; round MSE 1.361e-05
+minmax/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.o_proj.weight,65536,1.3464646734e-06,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99995; clip MSE 1.698e-07; round MSE 1.177e-06
+group128_quant/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.o_proj.weight,65536,6.18865868948e-08,,,ThanhVien4; metric=weight_mse; group; best percentile 0.99999; clip MSE 4.088e-12; round MSE 6.188e-08
+group128_asym/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.self_attn.o_proj.weight,65536,5.25864304002e-08,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 1.0; clip MSE 4.141e-10; round MSE 5.217e-08
+minmax/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.mlp.gate_proj.weight,65536,4.01382088094e-05,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.9925; clip MSE 1.901e-05; round MSE 2.113e-05
+group128_quant/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.mlp.gate_proj.weight,65536,2.27824068537e-05,,,ThanhVien4; metric=weight_mse; group; best percentile 0.995; clip MSE 2.739e-06; round MSE 2.004e-05
+group128_asym/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.mlp.gate_proj.weight,65536,1.66890549831e-05,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.995; clip MSE 1.461e-06; round MSE 1.523e-05
+minmax/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.mlp.gate_proj.weight,65536,2.00048552665e-06,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99999; clip MSE 8.1e-07; round MSE 1.191e-06
+group128_quant/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.mlp.gate_proj.weight,65536,7.48623587593e-08,,,ThanhVien4; metric=weight_mse; group; best percentile 0.99999; clip MSE 1.095e-11; round MSE 7.485e-08
+group128_asym/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.mlp.gate_proj.weight,65536,5.90402825277e-08,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 1.0; clip MSE 5.155e-10; round MSE 5.852e-08
+minmax/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.mlp.up_proj.weight,65536,6.91993787702e-05,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.995; clip MSE 3.422e-05; round MSE 3.498e-05
+group128_quant/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.mlp.up_proj.weight,65536,2.62190818409e-05,,,ThanhVien4; metric=weight_mse; group; best percentile 0.9975; clip MSE 1.418e-06; round MSE 2.48e-05
+group128_asym/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.mlp.up_proj.weight,65536,1.81990781229e-05,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.9975; clip MSE 6.627e-07; round MSE 1.754e-05
+minmax/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.mlp.up_proj.weight,65536,4.31797544008e-06,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99999; clip MSE 2.5e-07; round MSE 4.068e-06
+group128_quant/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.mlp.up_proj.weight,65536,8.59066163095e-08,,,ThanhVien4; metric=weight_mse; group; best percentile 1.0; clip MSE 0; round MSE 8.591e-08
+group128_asym/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.mlp.up_proj.weight,65536,6.57553923496e-08,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.99999; clip MSE 5.405e-10; round MSE 6.521e-08
+minmax/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.mlp.down_proj.weight,196608,6.97849722339e-05,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.995; clip MSE 4.825e-05; round MSE 2.154e-05
+group128_quant/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.mlp.down_proj.weight,196608,2.79641564259e-05,,,ThanhVien4; metric=weight_mse; group; best percentile 0.9975; clip MSE 1.668e-06; round MSE 2.63e-05
+group128_asym/INT4,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.mlp.down_proj.weight,196608,1.88828664392e-05,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.9975; clip MSE 1.019e-06; round MSE 1.786e-05
+minmax/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.mlp.down_proj.weight,196608,4.60003534877e-06,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.99999; clip MSE 7.663e-08; round MSE 4.523e-06
+group128_quant/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.mlp.down_proj.weight,196608,9.5773684102e-08,,,ThanhVien4; metric=weight_mse; group; best percentile 0.99999; clip MSE 2.669e-11; round MSE 9.575e-08
+group128_asym/INT8,Qwen3-1.7B-Base/21 blocks/minimum/model.layers.27.mlp.down_proj.weight,196608,6.89157479491e-08,,,ThanhVien3; metric=weight_mse; group_asym; best percentile 0.99999; clip MSE 6.323e-10; round MSE 6.828e-08
+group128_quant/INT4/p9,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,6.87447453683e-05,,,ThanhVien4; metric=weight_mse; group; percentile 0.9; median over 21 tensors; kich_co = total weights
+group128_quant/INT4/p95,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,4.1335685963e-05,,,ThanhVien4; metric=weight_mse; group; percentile 0.95; median over 21 tensors; kich_co = total weights
+group128_quant/INT4/p98,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,2.57546733305e-05,,,ThanhVien4; metric=weight_mse; group; percentile 0.98; median over 21 tensors; kich_co = total weights
+group128_quant/INT4/p985,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,2.43987623608e-05,,,ThanhVien4; metric=weight_mse; group; percentile 0.985; median over 21 tensors; kich_co = total weights
+group128_quant/INT4/p99,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,2.3073595931e-05,,,ThanhVien4; metric=weight_mse; group; percentile 0.99; median over 21 tensors; kich_co = total weights
+group128_quant/INT4/p9925,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,2.22914092247e-05,,,ThanhVien4; metric=weight_mse; group; percentile 0.9925; median over 21 tensors; kich_co = total weights
+group128_quant/INT4/p995,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,2.11978626703e-05,,,ThanhVien4; metric=weight_mse; group; percentile 0.995; median over 21 tensors; kich_co = total weights
+group128_quant/INT4/p9975,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,2.09233375092e-05,,,ThanhVien4; metric=weight_mse; group; percentile 0.9975; median over 21 tensors; kich_co = total weights
+group128_quant/INT4/p999,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,2.17867428749e-05,,,ThanhVien4; metric=weight_mse; group; percentile 0.999; median over 21 tensors; kich_co = total weights
+group128_quant/INT4/p99925,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,2.19672112247e-05,,,ThanhVien4; metric=weight_mse; group; percentile 0.99925; median over 21 tensors; kich_co = total weights
+group128_quant/INT4/p9995,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,2.2159466312e-05,,,ThanhVien4; metric=weight_mse; group; percentile 0.9995; median over 21 tensors; kich_co = total weights
+group128_quant/INT4/p99975,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,2.23612361591e-05,,,ThanhVien4; metric=weight_mse; group; percentile 0.99975; median over 21 tensors; kich_co = total weights
+group128_quant/INT4/p9999,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,2.24844903512e-05,,,ThanhVien4; metric=weight_mse; group; percentile 0.9999; median over 21 tensors; kich_co = total weights
+group128_quant/INT4/p99995,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,2.2531592182e-05,,,ThanhVien4; metric=weight_mse; group; percentile 0.99995; median over 21 tensors; kich_co = total weights
+group128_quant/INT4/p99999,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,2.25786921889e-05,,,ThanhVien4; metric=weight_mse; group; percentile 0.99999; median over 21 tensors; kich_co = total weights
+group128_quant/INT4/p100,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,2.25907054866e-05,,,ThanhVien4; metric=weight_mse; group; percentile 1.0; median over 21 tensors; kich_co = total weights
+group128_quant/INT8/p9,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,6.31085443986e-05,,,ThanhVien4; metric=weight_mse; group; percentile 0.9; median over 21 tensors; kich_co = total weights
+group128_quant/INT8/p95,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,3.19496204127e-05,,,ThanhVien4; metric=weight_mse; group; percentile 0.95; median over 21 tensors; kich_co = total weights
+group128_quant/INT8/p98,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.25050919614e-05,,,ThanhVien4; metric=weight_mse; group; percentile 0.98; median over 21 tensors; kich_co = total weights
+group128_quant/INT8/p985,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.00830776046e-05,,,ThanhVien4; metric=weight_mse; group; percentile 0.985; median over 21 tensors; kich_co = total weights
+group128_quant/INT8/p99,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,6.94007495217e-06,,,ThanhVien4; metric=weight_mse; group; percentile 0.99; median over 21 tensors; kich_co = total weights
+group128_quant/INT8/p9925,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,5.56860578274e-06,,,ThanhVien4; metric=weight_mse; group; percentile 0.9925; median over 21 tensors; kich_co = total weights
+group128_quant/INT8/p995,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,2.51001149797e-06,,,ThanhVien4; metric=weight_mse; group; percentile 0.995; median over 21 tensors; kich_co = total weights
+group128_quant/INT8/p9975,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,6.82730566395e-07,,,ThanhVien4; metric=weight_mse; group; percentile 0.9975; median over 21 tensors; kich_co = total weights
+group128_quant/INT8/p999,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.69746943792e-07,,,ThanhVien4; metric=weight_mse; group; percentile 0.999; median over 21 tensors; kich_co = total weights
+group128_quant/INT8/p99925,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.26351391059e-07,,,ThanhVien4; metric=weight_mse; group; percentile 0.99925; median over 21 tensors; kich_co = total weights
+group128_quant/INT8/p9995,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,9.55177794196e-08,,,ThanhVien4; metric=weight_mse; group; percentile 0.9995; median over 21 tensors; kich_co = total weights
+group128_quant/INT8/p99975,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,7.68408826633e-08,,,ThanhVien4; metric=weight_mse; group; percentile 0.99975; median over 21 tensors; kich_co = total weights
+group128_quant/INT8/p9999,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,7.17762543949e-08,,,ThanhVien4; metric=weight_mse; group; percentile 0.9999; median over 21 tensors; kich_co = total weights
+group128_quant/INT8/p99995,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,7.13193447432e-08,,,ThanhVien4; metric=weight_mse; group; percentile 0.99995; median over 21 tensors; kich_co = total weights
+group128_quant/INT8/p99999,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,7.04447709747e-08,,,ThanhVien4; metric=weight_mse; group; percentile 0.99999; median over 21 tensors; kich_co = total weights
+group128_quant/INT8/p100,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,7.05481270171e-08,,,ThanhVien4; metric=weight_mse; group; percentile 1.0; median over 21 tensors; kich_co = total weights
+group128_asym/INT4/p9,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,6.88449628212e-05,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.9; median over 21 tensors; kich_co = total weights
+group128_asym/INT4/p95,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,4.03314998247e-05,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.95; median over 21 tensors; kich_co = total weights
+group128_asym/INT4/p98,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,2.32028961949e-05,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.98; median over 21 tensors; kich_co = total weights
+group128_asym/INT4/p985,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,2.1651887895e-05,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.985; median over 21 tensors; kich_co = total weights
+group128_asym/INT4/p99,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.73044524829e-05,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.99; median over 21 tensors; kich_co = total weights
+group128_asym/INT4/p9925,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.60843470596e-05,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.9925; median over 21 tensors; kich_co = total weights
+group128_asym/INT4/p995,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.5441059407e-05,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.995; median over 21 tensors; kich_co = total weights
+group128_asym/INT4/p9975,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.55230390825e-05,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.9975; median over 21 tensors; kich_co = total weights
+group128_asym/INT4/p999,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.57973505356e-05,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.999; median over 21 tensors; kich_co = total weights
+group128_asym/INT4/p99925,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.58655047254e-05,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.99925; median over 21 tensors; kich_co = total weights
+group128_asym/INT4/p9995,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.59375535859e-05,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.9995; median over 21 tensors; kich_co = total weights
+group128_asym/INT4/p99975,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.60129315562e-05,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.99975; median over 21 tensors; kich_co = total weights
+group128_asym/INT4/p9999,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.6060728115e-05,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.9999; median over 21 tensors; kich_co = total weights
+group128_asym/INT4/p99995,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.6077207582e-05,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.99995; median over 21 tensors; kich_co = total weights
+group128_asym/INT4/p99999,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.60906875692e-05,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.99999; median over 21 tensors; kich_co = total weights
+group128_asym/INT4/p100,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.60941170135e-05,,,ThanhVien3; metric=weight_mse; group_asym; percentile 1.0; median over 21 tensors; kich_co = total weights
+group128_asym/INT8/p9,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,6.35327870833e-05,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.9; median over 21 tensors; kich_co = total weights
+group128_asym/INT8/p95,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,3.1917853307e-05,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.95; median over 21 tensors; kich_co = total weights
+group128_asym/INT8/p98,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.22393948052e-05,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.98; median over 21 tensors; kich_co = total weights
+group128_asym/INT8/p985,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,9.72386252882e-06,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.985; median over 21 tensors; kich_co = total weights
+group128_asym/INT8/p99,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,4.33960325674e-06,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.99; median over 21 tensors; kich_co = total weights
+group128_asym/INT8/p9925,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,2.46781288094e-06,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.9925; median over 21 tensors; kich_co = total weights
+group128_asym/INT8/p995,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.12380730437e-06,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.995; median over 21 tensors; kich_co = total weights
+group128_asym/INT8/p9975,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,3.22541484066e-07,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.9975; median over 21 tensors; kich_co = total weights
+group128_asym/INT8/p999,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.00700305264e-07,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.999; median over 21 tensors; kich_co = total weights
+group128_asym/INT8/p99925,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,8.04103953247e-08,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.99925; median over 21 tensors; kich_co = total weights
+group128_asym/INT8/p9995,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,6.69070217103e-08,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.9995; median over 21 tensors; kich_co = total weights
+group128_asym/INT8/p99975,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,5.7963168021e-08,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.99975; median over 21 tensors; kich_co = total weights
+group128_asym/INT8/p9999,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,5.61926575904e-08,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.9999; median over 21 tensors; kich_co = total weights
+group128_asym/INT8/p99995,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,5.59673579799e-08,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.99995; median over 21 tensors; kich_co = total weights
+group128_asym/INT8/p99999,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,5.58865067252e-08,,,ThanhVien3; metric=weight_mse; group_asym; percentile 0.99999; median over 21 tensors; kich_co = total weights
+group128_asym/INT8/p100,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,5.58883322484e-08,,,ThanhVien3; metric=weight_mse; group_asym; percentile 1.0; median over 21 tensors; kich_co = total weights
+minmax/INT4/p9,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,9.98136373707e-05,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.9; median over 21 tensors; kich_co = total weights
+minmax/INT4/p95,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,6.2203169051e-05,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.95; median over 21 tensors; kich_co = total weights
+minmax/INT4/p98,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,5.2758779023e-05,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.98; median over 21 tensors; kich_co = total weights
+minmax/INT4/p985,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,5.122922764e-05,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.985; median over 21 tensors; kich_co = total weights
+minmax/INT4/p99,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,4.84136200117e-05,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.99; median over 21 tensors; kich_co = total weights
+minmax/INT4/p9925,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,4.74809742894e-05,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.9925; median over 21 tensors; kich_co = total weights
+minmax/INT4/p995,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,4.72713315658e-05,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.995; median over 21 tensors; kich_co = total weights
+minmax/INT4/p9975,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,4.98221247957e-05,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.9975; median over 21 tensors; kich_co = total weights
+minmax/INT4/p999,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,5.6568547347e-05,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.999; median over 21 tensors; kich_co = total weights
+minmax/INT4/p99925,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,5.78312678023e-05,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.99925; median over 21 tensors; kich_co = total weights
+minmax/INT4/p9995,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,6.84518659683e-05,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.9995; median over 21 tensors; kich_co = total weights
+minmax/INT4/p99975,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,9.61648130046e-05,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.99975; median over 21 tensors; kich_co = total weights
+minmax/INT4/p9999,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,0.000132690707468,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.9999; median over 21 tensors; kich_co = total weights
+minmax/INT4/p99995,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,0.000171946437931,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.99995; median over 21 tensors; kich_co = total weights
+minmax/INT4/p99999,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,0.000389309432103,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.99999; median over 21 tensors; kich_co = total weights
+minmax/INT4/p100,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,0.000541511339354,,,ThanhVien1; metric=weight_mse; tensor; percentile 1.0; median over 21 tensors; kich_co = total weights
+minmax/INT8/p9,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,9.44515600446e-05,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.9; median over 21 tensors; kich_co = total weights
+minmax/INT8/p95,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,5.62893091641e-05,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.95; median over 21 tensors; kich_co = total weights
+minmax/INT8/p98,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,4.28710802441e-05,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.98; median over 21 tensors; kich_co = total weights
+minmax/INT8/p985,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,3.73058830699e-05,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.985; median over 21 tensors; kich_co = total weights
+minmax/INT8/p99,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,2.50043582365e-05,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.99; median over 21 tensors; kich_co = total weights
+minmax/INT8/p9925,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.90753119185e-05,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.9925; median over 21 tensors; kich_co = total weights
+minmax/INT8/p995,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.65761141284e-05,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.995; median over 21 tensors; kich_co = total weights
+minmax/INT8/p9975,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.15863565928e-05,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.9975; median over 21 tensors; kich_co = total weights
+minmax/INT8/p999,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,7.78713028586e-06,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.999; median over 21 tensors; kich_co = total weights
+minmax/INT8/p99925,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,6.86569967836e-06,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.99925; median over 21 tensors; kich_co = total weights
+minmax/INT8/p9995,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,5.9639426219e-06,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.9995; median over 21 tensors; kich_co = total weights
+minmax/INT8/p99975,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,4.5317416977e-06,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.99975; median over 21 tensors; kich_co = total weights
+minmax/INT8/p9999,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,2.25649313007e-06,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.9999; median over 21 tensors; kich_co = total weights
+minmax/INT8/p99995,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.48060955149e-06,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.99995; median over 21 tensors; kich_co = total weights
+minmax/INT8/p99999,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.51651985869e-06,,,ThanhVien1; metric=weight_mse; tensor; percentile 0.99999; median over 21 tensors; kich_co = total weights
+minmax/INT8/p100,Qwen3-1.7B-Base/21 blocks/median over tensors,1769472,1.7830918964e-06,,,ThanhVien1; metric=weight_mse; tensor; percentile 1.0; median over 21 tensors; kich_co = total weights
+aciq_laplace/INT4,WikiText-2/archived/qwen1p7b-b2,298876,67303.2294369,118.166605143,704691800,ThanhVien2; metric=logits_l2; PPL=85.6889613108192; elapsed evaluation seconds; saved variant bytes
+aciq_laplace/INT8,WikiText-2/archived/qwen1p7b-b2,298876,23131.8525622,118.278584739,1409335480,ThanhVien2; metric=logits_l2; PPL=12.639290452951814; elapsed evaluation seconds; saved variant bytes
+bfloat16,WikiText-2/archived/qwen1p7b-b2,298876,0,118.435778868,2818594896,ThanhVien1; metric=logits_l2; PPL=11.579419803644045; elapsed evaluation seconds; saved variant bytes
+clip_weighted_hist/INT4,WikiText-2/archived/qwen1p7b-b2,298876,70003.7802443,117.882441865,704691696,ThanhVien3; metric=logits_l2; PPL=85.90237918740283; elapsed evaluation seconds; saved variant bytes
+clip_weighted_hist/INT8,WikiText-2/archived/qwen1p7b-b2,298876,17617.9522886,118.531248225,1409335432,ThanhVien3; metric=logits_l2; PPL=12.113033934418356; elapsed evaluation seconds; saved variant bytes
+float16,WikiText-2/archived/qwen1p7b-b2,298876,0.224860842486,118.385850599,2818594696,ThanhVien1; metric=logits_l2; PPL=11.57942044725142; elapsed evaluation seconds; saved variant bytes
+fp32_reference,WikiText-2/archived/qwen1p7b-b2,298876,0,118.835733991,,ThanhVien1; metric=logits_l2; PPL=11.579419803644045; elapsed evaluation seconds; saved variant bytes
+group128_quant/INT4,WikiText-2/archived/qwen1p7b-b2,298876,26805.9461604,118.582756286,748751240,ThanhVien4; metric=logits_l2; PPL=14.497238535372059; elapsed evaluation seconds; saved variant bytes
+group128_quant/INT8,WikiText-2/archived/qwen1p7b-b2,298876,2341.81351143,118.737096174,1453394840,ThanhVien4; metric=logits_l2; PPL=11.628835524070325; elapsed evaluation seconds; saved variant bytes
+minmax/INT4,WikiText-2/archived/qwen1p7b-b2,298876,218556.947515,117.658309421,704689664,ThanhVien1; metric=logits_l2; PPL=16250839.000047158; elapsed evaluation seconds; saved variant bytes
+minmax/INT8,WikiText-2/archived/qwen1p7b-b2,298876,11667.6210171,118.126907353,1409333672,ThanhVien1; metric=logits_l2; PPL=12.35162112024364; elapsed evaluation seconds; saved variant bytes
+aciq_laplace/INT4,WikiText-2/matrix/a3-final-20261206-232708/full,298876,67303.2294369,0.524470945,1949885435,ThanhVien2; metric=logits_l2; PPL=85.6889613108192; sampled logits L2; median forward seconds
+aciq_laplace/INT8,WikiText-2/matrix/a3-final-20261206-232708/full,298876,23131.8525622,0.524558828,2654529099,ThanhVien2; metric=logits_l2; PPL=12.639290452951814; sampled logits L2; median forward seconds
+bfloat16,WikiText-2/matrix/a3-final-20261206-232708/full,298876,0,0.520672049,4063581558,ThanhVien1; metric=logits_l2; PPL=11.579419803644045; sampled logits L2; median forward seconds
+float16,WikiText-2/matrix/a3-final-20261206-232708/full,298876,0.244397166969,0.520901441,4063581241,ThanhVien1; metric=logits_l2; PPL=11.579419971077947; sampled logits L2; median forward seconds
+fp32_reference,WikiText-2/matrix/a3-final-20261206-232708/full,298876,0,0.521328278,6882415323,ThanhVien1; metric=logits_l2; PPL=11.579419803644045; sampled logits L2; median forward seconds
+group128_asym/INT4,WikiText-2/matrix/a3-final-20261206-232708/full,298876,23413.3792049,0.524001761,2004977043,ThanhVien3; metric=logits_l2; PPL=14.151181137250092; sampled logits L2; median forward seconds
+group128_asym/INT8,WikiText-2/matrix/a3-final-20261206-232708/full,298876,1968.40625587,0.52505984,2709620803,ThanhVien3; metric=logits_l2; PPL=11.589236102413004; sampled logits L2; median forward seconds
+group128_quant/INT4,WikiText-2/matrix/a3-final-20261206-232708/full,298876,26805.9461604,0.523610957,1993944851,ThanhVien4; metric=logits_l2; PPL=14.497238535372059; sampled logits L2; median forward seconds
+group128_quant/INT8,WikiText-2/matrix/a3-final-20261206-232708/full,298876,2341.81351143,0.525269951,2698588459,ThanhVien4; metric=logits_l2; PPL=11.628835524070325; sampled logits L2; median forward seconds
+minmax/INT4,WikiText-2/matrix/a3-final-20261206-232708/full,298876,218556.947515,0.520564585,1949883283,ThanhVien1; metric=logits_l2; PPL=16250839.000047158; sampled logits L2; median forward seconds
+minmax/INT8,WikiText-2/matrix/a3-final-20261206-232708/full,298876,11667.6210171,0.523718855,2654527291,ThanhVien1; metric=logits_l2; PPL=12.35162112024364; sampled logits L2; median forward seconds
+aciq_laplace/INT4,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,2027.84431787,0.269269619,1949885435,ThanhVien2; metric=logits_l2; PPL=113.27058120350533; sampled logits L2; median forward seconds
+aciq_laplace/INT8,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,624.621344083,0.268338857,2654529099,ThanhVien2; metric=logits_l2; PPL=14.15390564455324; sampled logits L2; median forward seconds
+bfloat16,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,0,0.266570954,4063581558,ThanhVien1; metric=logits_l2; PPL=13.226159511372954; sampled logits L2; median forward seconds
+float16,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,0.00750359962745,0.264552081,4063581241,ThanhVien1; metric=logits_l2; PPL=13.226152848795342; sampled logits L2; median forward seconds
+fp32_reference,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,0,0.270036292,6882415323,ThanhVien1; metric=logits_l2; PPL=13.226159511372954; sampled logits L2; median forward seconds
+group128_asym/INT4,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,798.192100438,0.266601574,2004977043,ThanhVien3; metric=logits_l2; PPL=16.018075937263273; sampled logits L2; median forward seconds
+group128_asym/INT8,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,72.6825071272,0.266830787,2709620803,ThanhVien3; metric=logits_l2; PPL=13.308703468004488; sampled logits L2; median forward seconds
+group128_quant/INT4,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,901.191952625,0.265210326,1993944851,ThanhVien4; metric=logits_l2; PPL=16.078409840048742; sampled logits L2; median forward seconds
+group128_quant/INT8,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,74.2624333115,0.265347166,2698588459,ThanhVien4; metric=logits_l2; PPL=13.335640851753737; sampled logits L2; median forward seconds
+minmax/INT4,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,9156.51778697,0.265694757,1949883283,ThanhVien1; metric=logits_l2; PPL=23848016.314151175; sampled logits L2; median forward seconds
+minmax/INT8,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,373.577334223,0.267636783,2654527291,ThanhVien1; metric=logits_l2; PPL=13.845718979020377; sampled logits L2; median forward seconds
+aciq_laplace/INT4,WikiText-2/matrix/matrix-20261206-160353/full,298876,67303.2294369,0.530249523,1949885435,ThanhVien2; metric=logits_l2; PPL=85.6889613108192; sampled logits L2; median forward seconds
+aciq_laplace/INT8,WikiText-2/matrix/matrix-20261206-160353/full,298876,23131.8525622,0.526626164,2654529099,ThanhVien2; metric=logits_l2; PPL=12.639290452951814; sampled logits L2; median forward seconds
+clip_weighted_hist/INT4,WikiText-2/matrix/matrix-20261206-160353/full,298876,70003.7802443,0.521708812,1949885315,ThanhVien3; metric=logits_l2; PPL=85.90237918740283; sampled logits L2; median forward seconds
+clip_weighted_hist/INT8,WikiText-2/matrix/matrix-20261206-160353/full,298876,17617.9522886,0.515546449,2654529051,ThanhVien3; metric=logits_l2; PPL=12.113033934418356; sampled logits L2; median forward seconds
+float16,WikiText-2/matrix/matrix-20261206-160353/full,298876,0.244397166969,0.544572355,4063557850,ThanhVien1; metric=logits_l2; PPL=11.579419971077947; sampled logits L2; median forward seconds
+fp32_reference,WikiText-2/matrix/matrix-20261206-160353/full,298876,0,0.528083974,6882415323,ThanhVien1; metric=logits_l2; PPL=11.579419803644045; sampled logits L2; median forward seconds
+group128_quant/INT4,WikiText-2/matrix/matrix-20261206-160353/full,298876,26805.9461604,0.514574654,1993944851,ThanhVien4; metric=logits_l2; PPL=14.497238535372059; sampled logits L2; median forward seconds
+group128_quant/INT8,WikiText-2/matrix/matrix-20261206-160353/full,298876,2341.81351143,0.520413552,2698588459,ThanhVien4; metric=logits_l2; PPL=11.628835524070325; sampled logits L2; median forward seconds
+minmax/INT4,WikiText-2/matrix/matrix-20261206-160353/full,298876,218556.947515,0.562159919,1949883283,ThanhVien1; metric=logits_l2; PPL=16250839.000047158; sampled logits L2; median forward seconds
+minmax/INT8,WikiText-2/matrix/matrix-20261206-160353/full,298876,11667.6210171,0.546312147,2654527291,ThanhVien1; metric=logits_l2; PPL=12.35162112024364; sampled logits L2; median forward seconds
+aciq_laplace/INT4,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,2027.84431787,0.260606819,1949885435,ThanhVien2; metric=logits_l2; PPL=113.27058120350533; sampled logits L2; median forward seconds
+aciq_laplace/INT8,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,624.621344083,0.261176841,2654529099,ThanhVien2; metric=logits_l2; PPL=14.15390564455324; sampled logits L2; median forward seconds
+float16,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,0.00750359962745,0.261017629,4063557850,ThanhVien1; metric=logits_l2; PPL=13.226152848795342; sampled logits L2; median forward seconds
+fp32_reference,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,0,0.258535809,6882415323,ThanhVien1; metric=logits_l2; PPL=13.226159511372954; sampled logits L2; median forward seconds
+group128_asym/INT4,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,798.192100438,0.26089462,2004977043,ThanhVien3; metric=logits_l2; PPL=16.018075937263273; sampled logits L2; median forward seconds
+group128_asym/INT8,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,72.6825071272,0.263123601,2709620803,ThanhVien3; metric=logits_l2; PPL=13.308703468004488; sampled logits L2; median forward seconds
+group128_quant/INT4,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,901.191952625,0.260737593,1993944851,ThanhVien4; metric=logits_l2; PPL=16.078409840048742; sampled logits L2; median forward seconds
+group128_quant/INT8,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,74.2624333115,0.261307619,2698588459,ThanhVien4; metric=logits_l2; PPL=13.335640851753737; sampled logits L2; median forward seconds
+minmax/INT4,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,9156.51778697,0.261432816,1949883283,ThanhVien1; metric=logits_l2; PPL=23848016.314151175; sampled logits L2; median forward seconds
+minmax/INT8,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,373.577334223,0.261169654,2654527291,ThanhVien1; metric=logits_l2; PPL=13.845718979020377; sampled logits L2; median forward seconds
+fp32_reference,WikiText-2/group_asym/gasym-20261206-160353/full,298876,0,0.503654231,6882415323,ThanhVien1; metric=logits_l2; PPL=11.579419803644045; sampled logits L2; median forward seconds
+group128_asym/INT4,WikiText-2/group_asym/gasym-20261206-160353/full,298876,23413.3792049,0.509230576,2004977043,ThanhVien3; metric=logits_l2; PPL=14.151181137250092; sampled logits L2; median forward seconds
+aciq_laplace/INT4/clip_only,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,15.0495426437,,,"ThanhVien2; metric=delta_ppl; weight MSE 2.905e-06; dNLL/token 0.8328 [0.8111, 0.8541]"
+aciq_laplace/INT4/full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,74.1095393905,,,"ThanhVien2; metric=delta_ppl; weight MSE 3.231e-05; dNLL/token 2.001 [1.962, 2.039]"
+aciq_laplace/INT4/round_only,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,7.50839151193,,,"ThanhVien2; metric=delta_ppl; weight MSE 2.94e-05; dNLL/token 0.4998 [0.4807, 0.5186]"
+aciq_laplace/INT8/clip_only,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,0.842931980955,,,"ThanhVien2; metric=delta_ppl; weight MSE 2.185e-07; dNLL/token 0.07027 [0.06713, 0.07342]"
+aciq_laplace/INT8/full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,1.05987085075,,,"ThanhVien2; metric=delta_ppl; weight MSE 5.956e-07; dNLL/token 0.08758 [0.08385, 0.09137]"
+aciq_laplace/INT8/round_only,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,0.127328046165,,,"ThanhVien2; metric=delta_ppl; weight MSE 3.772e-07; dNLL/token 0.01094 [0.0101, 0.01184]"
+group128_quant/INT4/p100_full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,2.91781934577,,,"ThanhVien4; metric=delta_ppl; weight MSE 1.915e-05; dNLL/token 0.2247 [0.216, 0.2334]"
+group128_quant/INT8/p100_full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,0.0494161809326,,,"ThanhVien4; metric=delta_ppl; weight MSE 5.833e-08; dNLL/token 0.004259 [0.003862, 0.004733]"
+group128_quant/INT4/p9975_clip_only,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,0.306017457043,,,"ThanhVien4; metric=delta_ppl; weight MSE 3.392e-07; dNLL/token 0.02608 [0.02397, 0.02808]"
+group128_quant/INT4/p9975_full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,4.08274511902,,,"ThanhVien4; metric=delta_ppl; weight MSE 1.777e-05; dNLL/token 0.302 [0.2936, 0.3104]"
+group128_quant/INT4/p9975_round_only,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,3.46270448009,,,"ThanhVien4; metric=delta_ppl; weight MSE 1.744e-05; dNLL/token 0.2616 [0.2535, 0.27]"
+group128_quant/INT8/p9975_clip_only,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,0.306017457043,,,"ThanhVien4; metric=delta_ppl; weight MSE 3.392e-07; dNLL/token 0.02608 [0.02397, 0.02808]"
+group128_quant/INT8/p9975_full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,0.359875421191,,,"ThanhVien4; metric=delta_ppl; weight MSE 3.922e-07; dNLL/token 0.03061 [0.02847, 0.03267]"
+group128_quant/INT8/p9975_round_only,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,0.0351728950246,,,"ThanhVien4; metric=delta_ppl; weight MSE 5.301e-08; dNLL/token 0.003033 [0.002611, 0.003489]"
+minmax/INT4/full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,16250821.1826,,,"ThanhVien1; metric=delta_ppl; weight MSE 0.0006049; dNLL/token 14.15 [14.07, 14.23]"
+minmax/INT8/full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,0.772201529453,,,"ThanhVien1; metric=delta_ppl; weight MSE 2.36e-06; dNLL/token 0.06456 [0.06158, 0.06784]"
+group128_quant/INT4/p100_full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/krule-20261208,1409286144,2.91781934577,,,"ThanhVien4; metric=delta_ppl; weight MSE 1.915e-05; dNLL/token 0.2247 [0.216, 0.2334]"
+group128_quant/INT4/pk_full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/krule-20261208,1409286144,3.74397927411,,,"ThanhVien4; metric=delta_ppl; weight MSE 1.85e-05; dNLL/token 0.2802 [0.2706, 0.2902]"

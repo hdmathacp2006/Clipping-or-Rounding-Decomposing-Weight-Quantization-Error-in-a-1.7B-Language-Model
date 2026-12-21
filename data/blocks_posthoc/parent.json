@@ -1,0 +1,389 @@
+{
+  "anchor": "middle",
+  "blocks_npy_sha256": "8d698dc2ee5e0cca26ffe977319a6f83779d82277ae11925f636f496b8b5dc3b",
+  "checkpoint_sha256": "6df85b39330e5a425ee36253d0f894e4387e4f0a15b9c53cb467d668e6b3a841",
+  "encoding": "uint16 BF16 bits, row-major, blocks concatenated",
+  "file": "model.safetensors",
+  "model": "Qwen/Qwen3-1.7B-Base",
+  "revision": "ea980cb0a6c2ae4b936e82123acc929f1cec04c1",
+  "tensors": [
+    {
+      "first_row": 1008,
+      "layer": 7,
+      "offset": 0,
+      "projection": "q_proj",
+      "rows": 32,
+      "shape": [
+        2048,
+        2048
+      ],
+      "size": 65536,
+      "tensor": "model.layers.7.self_attn.q_proj.weight",
+      "tensor_bytes_sha256": "056bc6d753112f6144887c41d9187207f17f9b893968aff3a04615999260475a",
+      "tensor_max_abs": 0.423828125,
+      "tensor_max_abs_over_sigma": 12.538003698826437,
+      "tensor_mean_abs": 0.025815969977564204,
+      "tensor_sigma": 0.033803477425969376
+    },
+    {
+      "first_row": 496,
+      "layer": 7,
+      "offset": 65536,
+      "projection": "k_proj",
+      "rows": 32,
+      "shape": [
+        1024,
+        2048
+      ],
+      "size": 65536,
+      "tensor": "model.layers.7.self_attn.k_proj.weight",
+      "tensor_bytes_sha256": "2324a50f1f6dd734213d681e5452fa37ad07468f779c7afbbcc785b987a3036e",
+      "tensor_max_abs": 0.333984375,
+      "tensor_max_abs_over_sigma": 10.468335743959296,
+      "tensor_mean_abs": 0.02446209877567898,
+      "tensor_sigma": 0.03190424754887367
+    },
+    {
+      "first_row": 496,
+      "layer": 7,
+      "offset": 131072,
+      "projection": "v_proj",
+      "rows": 32,
+      "shape": [
+        1024,
+        2048
+      ],
+      "size": 65536,
+      "tensor": "model.layers.7.self_attn.v_proj.weight",
+      "tensor_bytes_sha256": "97005fd632b6607b2fcce183df406a1f941f57ceee9bf9c113d2e2c4beaaf284",
+      "tensor_max_abs": 0.3203125,
+      "tensor_max_abs_over_sigma": 9.162489040333432,
+      "tensor_mean_abs": 0.0272922583105486,
+      "tensor_sigma": 0.03495911412171725
+    },
+    {
+      "first_row": 1008,
+      "layer": 7,
+      "offset": 196608,
+      "projection": "o_proj",
+      "rows": 32,
+      "shape": [
+        2048,
+        2048
+      ],
+      "size": 65536,
+      "tensor": "model.layers.7.self_attn.o_proj.weight",
+      "tensor_bytes_sha256": "94f63d26dd91e6fb1e6b27ce9cf11a7692f566129306f1a711b7304853f0eebe",
+      "tensor_max_abs": 0.57421875,
+      "tensor_max_abs_over_sigma": 17.84432813675839,
+      "tensor_mean_abs": 0.025042728727359076,
+      "tensor_sigma": 0.032179342679601326
+    },
+    {
+      "first_row": 3056,
+      "layer": 7,
+      "offset": 262144,
+      "projection": "gate_proj",
+      "rows": 32,
+      "shape": [
+        6144,
+        2048
+      ],
+      "size": 65536,
+      "tensor": "model.layers.7.mlp.gate_proj.weight",
+      "tensor_bytes_sha256": "5ff5004602713653a22f64cdc1011adc87dec3ea4f725780329dc0aa1ab3be5a",
+      "tensor_max_abs": 0.5078125,
+      "tensor_max_abs_over_sigma": 12.5034178466461,
+      "tensor_mean_abs": 0.031619055497422575,
+      "tensor_sigma": 0.04061389503480562
+    },
+    {
+      "first_row": 3056,
+      "layer": 7,
+      "offset": 327680,
+      "projection": "up_proj",
+      "rows": 32,
+      "shape": [
+        6144,
+        2048
+      ],
+      "size": 65536,
+      "tensor": "model.layers.7.mlp.up_proj.weight",
+      "tensor_bytes_sha256": "43a29d244e98b6b2edd5ec5b03e5ad53970060dfb8bc26d512d5624400b941db",
+      "tensor_max_abs": 0.54296875,
+      "tensor_max_abs_over_sigma": 16.54580210649177,
+      "tensor_mean_abs": 0.025789447821982198,
+      "tensor_sigma": 0.03281610323303488
+    },
+    {
+      "first_row": 1008,
+      "layer": 7,
+      "offset": 393216,
+      "projection": "down_proj",
+      "rows": 32,
+      "shape": [
+        2048,
+        6144
+      ],
+      "size": 196608,
+      "tensor": "model.layers.7.mlp.down_proj.weight",
+      "tensor_bytes_sha256": "41ff8a03a40b6b1e57d8eb111e8ee12e1e8faeb0cc36cd9a5b8d63ebe37c9dbb",
+      "tensor_max_abs": 0.98046875,
+      "tensor_max_abs_over_sigma": 30.705261828443387,
+      "tensor_mean_abs": 0.024944928597119453,
+      "tensor_sigma": 0.031931619911860075
+    },
+    {
+      "first_row": 1008,
+      "layer": 19,
+      "offset": 589824,
+      "projection": "q_proj",
+      "rows": 32,
+      "shape": [
+        2048,
+        2048
+      ],
+      "size": 65536,
+      "tensor": "model.layers.19.self_attn.q_proj.weight",
+      "tensor_bytes_sha256": "5c44db8e5f0fa695bfdb66c7733c7ca5032a8262d716a592a62797fd809b806e",
+      "tensor_max_abs": 0.6015625,
+      "tensor_max_abs_over_sigma": 15.76530989200687,
+      "tensor_mean_abs": 0.026862584376214943,
+      "tensor_sigma": 0.03815735333594658
+    },
+    {
+      "first_row": 496,
+      "layer": 19,
+      "offset": 655360,
+      "projection": "k_proj",
+      "rows": 32,
+      "shape": [
+        1024,
+        2048
+      ],
+      "size": 65536,
+      "tensor": "model.layers.19.self_attn.k_proj.weight",
+      "tensor_bytes_sha256": "582bdb859950cef1b584428b0620930f2796cf648a0c0315a54b01ed16216d55",
+      "tensor_max_abs": 0.515625,
+      "tensor_max_abs_over_sigma": 17.25354532410637,
+      "tensor_mean_abs": 0.02254806392090769,
+      "tensor_sigma": 0.029885162168935636
+    },
+    {
+      "first_row": 496,
+      "layer": 19,
+      "offset": 720896,
+      "projection": "v_proj",
+      "rows": 32,
+      "shape": [
+        1024,
+        2048
+      ],
+      "size": 65536,
+      "tensor": "model.layers.19.self_attn.v_proj.weight",
+      "tensor_bytes_sha256": "97d3721a7b2ca22c545f777ac217510b7e283d8b5a0ececf8637b7cf99c7339a",
+      "tensor_max_abs": 0.390625,
+      "tensor_max_abs_over_sigma": 12.200080496827647,
+      "tensor_mean_abs": 0.02444311063891136,
+      "tensor_sigma": 0.03201823136343839
+    },
+    {
+      "first_row": 1008,
+      "layer": 19,
+      "offset": 786432,
+      "projection": "o_proj",
+      "rows": 32,
+      "shape": [
+        2048,
+        2048
+      ],
+      "size": 65536,
+      "tensor": "model.layers.19.self_attn.o_proj.weight",
+      "tensor_bytes_sha256": "f5885962d824fd7b7d705c7825099dc004caae21e1f0f53799846ec5211930f0",
+      "tensor_max_abs": 0.421875,
+      "tensor_max_abs_over_sigma": 14.140321196699407,
+      "tensor_mean_abs": 0.02310316824744632,
+      "tensor_sigma": 0.029834895129431206
+    },
+    {
+      "first_row": 3056,
+      "layer": 19,
+      "offset": 851968,
+      "projection": "gate_proj",
+      "rows": 32,
+      "shape": [
+        6144,
+        2048
+      ],
+      "size": 65536,
+      "tensor": "model.layers.19.mlp.gate_proj.weight",
+      "tensor_bytes_sha256": "9ebecd7f35fa323d1a7303f3a4d33653a8c181191a95c05c73ab9e47fbe483d7",
+      "tensor_max_abs": 0.671875,
+      "tensor_max_abs_over_sigma": 20.144043120519424,
+      "tensor_mean_abs": 0.02562864007767508,
+      "tensor_sigma": 0.033353532653809935
+    },
+    {
+      "first_row": 3056,
+      "layer": 19,
+      "offset": 917504,
+      "projection": "up_proj",
+      "rows": 32,
+      "shape": [
+        6144,
+        2048
+      ],
+      "size": 65536,
+      "tensor": "model.layers.19.mlp.up_proj.weight",
+      "tensor_bytes_sha256": "c0372f5734003eb1e4ce09db1f3171cc582095d05c147a3addb381f805cc141a",
+      "tensor_max_abs": 0.90625,
+      "tensor_max_abs_over_sigma": 24.41172160482382,
+      "tensor_mean_abs": 0.028825912027646092,
+      "tensor_sigma": 0.03712355952072313
+    },
+    {
+      "first_row": 1008,
+      "layer": 19,
+      "offset": 983040,
+      "projection": "down_proj",
+      "rows": 32,
+      "shape": [
+        2048,
+        6144
+      ],
+      "size": 196608,
+      "tensor": "model.layers.19.mlp.down_proj.weight",
+      "tensor_bytes_sha256": "0e87f0a45ac619cbb0563e96a7147baad495adcd492c85d70b1dad0dc1b6442f",
+      "tensor_max_abs": 0.70703125,
+      "tensor_max_abs_over_sigma": 19.47941524626939,
+      "tensor_mean_abs": 0.02813466920284405,
+      "tensor_sigma": 0.03629632825530568
+    },
+    {
+      "first_row": 1008,
+      "layer": 26,
+      "offset": 1179648,
+      "projection": "q_proj",
+      "rows": 32,
+      "shape": [
+        2048,
+        2048
+      ],
+      "size": 65536,
+      "tensor": "model.layers.26.self_attn.q_proj.weight",
+      "tensor_bytes_sha256": "ce3cd81d9a05dcfaa952a27fc11f8ccd29d7f9c421d3268df12695906c8d02eb",
+      "tensor_max_abs": 0.412109375,
+      "tensor_max_abs_over_sigma": 10.60741341357216,
+      "tensor_mean_abs": 0.027723950057607458,
+      "tensor_sigma": 0.03885107131515276
+    },
+    {
+      "first_row": 496,
+      "layer": 26,
+      "offset": 1245184,
+      "projection": "k_proj",
+      "rows": 32,
+      "shape": [
+        1024,
+        2048
+      ],
+      "size": 65536,
+      "tensor": "model.layers.26.self_attn.k_proj.weight",
+      "tensor_bytes_sha256": "85a40fd502487af54c01b12689fa27ade8154e8c8079d0ebd7e13cf23a9fa3bb",
+      "tensor_max_abs": 0.314453125,
+      "tensor_max_abs_over_sigma": 10.73900633067665,
+      "tensor_mean_abs": 0.022073424365335104,
+      "tensor_sigma": 0.02928139860591615
+    },
+    {
+      "first_row": 496,
+      "layer": 26,
+      "offset": 1310720,
+      "projection": "v_proj",
+      "rows": 32,
+      "shape": [
+        1024,
+        2048
+      ],
+      "size": 65536,
+      "tensor": "model.layers.26.self_attn.v_proj.weight",
+      "tensor_bytes_sha256": "65c1d82bfbce488c43885bdd5d40de448fefffca55424419e3e693917423e064",
+      "tensor_max_abs": 0.326171875,
+      "tensor_max_abs_over_sigma": 8.646615628303856,
+      "tensor_mean_abs": 0.029181582107453682,
+      "tensor_sigma": 0.037722490396393714
+    },
+    {
+      "first_row": 1008,
+      "layer": 26,
+      "offset": 1376256,
+      "projection": "o_proj",
+      "rows": 32,
+      "shape": [
+        2048,
+        2048
+      ],
+      "size": 65536,
+      "tensor": "model.layers.26.self_attn.o_proj.weight",
+      "tensor_bytes_sha256": "788a020fdc7f6e581091829b80eaa9260863fbcf9e6b2fda2f9ad971046fe62f",
+      "tensor_max_abs": 0.671875,
+      "tensor_max_abs_over_sigma": 19.288995092657203,
+      "tensor_mean_abs": 0.02654663310449845,
+      "tensor_sigma": 0.03483203747901645
+    },
+    {
+      "first_row": 3056,
+      "layer": 26,
+      "offset": 1441792,
+      "projection": "gate_proj",
+      "rows": 32,
+      "shape": [
+        6144,
+        2048
+      ],
+      "size": 65536,
+      "tensor": "model.layers.26.mlp.gate_proj.weight",
+      "tensor_bytes_sha256": "c9e6d85d6ca700dfabbf0a5f778d9cc0cf9ee5705445941571a76135b777c8ce",
+      "tensor_max_abs": 0.6796875,
+      "tensor_max_abs_over_sigma": 19.21562971883925,
+      "tensor_mean_abs": 0.02788434237061763,
+      "tensor_sigma": 0.035371596452736895
+    },
+    {
+      "first_row": 3056,
+      "layer": 26,
+      "offset": 1507328,
+      "projection": "up_proj",
+      "rows": 32,
+      "shape": [
+        6144,
+        2048
+      ],
+      "size": 65536,
+      "tensor": "model.layers.26.mlp.up_proj.weight",
+      "tensor_bytes_sha256": "10b383cd4ab95034ec45ba05f16730602802184b301714f25d0a9e48f42e0bd4",
+      "tensor_max_abs": 0.609375,
+      "tensor_max_abs_over_sigma": 15.530575516168756,
+      "tensor_mean_abs": 0.030957213517383744,
+      "tensor_sigma": 0.03923711644591565
+    },
+    {
+      "first_row": 1008,
+      "layer": 26,
+      "offset": 1572864,
+      "projection": "down_proj",
+      "rows": 32,
+      "shape": [
+        2048,
+        6144
+      ],
+      "size": 196608,
+      "tensor": "model.layers.26.mlp.down_proj.weight",
+      "tensor_bytes_sha256": "5b29c8ab1a1d8d833654437a19cc67d77b28be377fcffeeae5f648c6da61e74f",
+      "tensor_max_abs": 1.2109375,
+      "tensor_max_abs_over_sigma": 31.782046344774407,
+      "tensor_mean_abs": 0.029987880093534914,
+      "tensor_sigma": 0.03810130684675381
+    }
+  ]
+}

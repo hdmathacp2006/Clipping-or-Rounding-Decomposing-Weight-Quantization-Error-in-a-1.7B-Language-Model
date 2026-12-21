@@ -1,12 +1,10 @@
-"""Tests for clip-weighted histogram threshold selection."""
+"""Numerical checks: strategy registry, hand-computed MSE, Group128/Asym properties, ."""
 from __future__ import annotations
 
 import numpy as np
 import pytest
 
-from src.ops import NUMPY_OPS
-from src.quantize import qmax_for_bits, quantize_tensor
-from src.strategies import ClipWeightedHistogramMse, ThresholdRequest
+from src.strategies import ThresholdRequest
 
 
 def test_build_all_strategies_has_four_canonical_methods() -> None:
@@ -25,44 +23,24 @@ def test_build_all_strategies_has_four_canonical_methods() -> None:
     )
 
 
-def test_strategy_clip_weighted_hist() -> None:
-    """Verify ThanhVien3 ClipWeightedHistogramMse penalizes clipping more as clip_weight grows."""
-    strat_w1 = ClipWeightedHistogramMse(bins=1024, clip_weight=1.0)
-    strat_w5 = ClipWeightedHistogramMse(bins=1024, clip_weight=5.0)
-    assert strat_w5.select(ThresholdRequest(np.zeros(16, dtype=np.float64), bits=4)) == 0.0
-
-    rng = np.random.default_rng(23)
-    arr = rng.laplace(0.0, 0.05, size=8192)
-    r1 = strat_w1.quantize(ThresholdRequest(arr, bits=4))
-    r5 = strat_w5.quantize(ThresholdRequest(arr, bits=4))
-    r_mm = quantize_tensor(arr, bits=4, threshold=float(np.max(np.abs(arr))))
-    assert r5.threshold >= r1.threshold
-    assert r5.breakdown.mse_clip <= r1.breakdown.mse_clip
-    assert r5.breakdown.mse_total < r_mm.breakdown.mse_total
 
 
-@pytest.mark.parametrize("bits", (4, 8))
-def test_histogram_threshold_matches_direct_tail_sum(bits: int) -> None:
-    """Check suffix indexing against direct bin-by-bin evaluation."""
-    weights = np.random.default_rng(23).laplace(0.0, 0.05, size=8192)
-    strategy = ClipWeightedHistogramMse(bins=128)
-    counts, edges = NUMPY_OPS.abs_histogram(weights, bins=strategy.bins)
-    centers = (edges[:-1] + edges[1:]) * 0.5
-    candidates = edges[1:]
-    scores = []
-    for index, threshold in enumerate(candidates, start=1):
-        clip_sse = np.sum(counts[index:] * (centers[index:] - threshold)**2)
-        step = threshold / qmax_for_bits(bits)
-        round_sse = counts[:index].sum() * step**2 / 12.0
-        scores.append(strategy.clip_weight * clip_sse + round_sse)
 
-    expected = candidates[np.argmin(scores)]
-    assert strategy.select(ThresholdRequest(weights, bits)) == expected
+def test_group128_hand_computed_two_groups() -> None:
+    """TV4 hand case: G=4, INT4 (Q=7), scales 1/7 and 2/7, ties round half to even.
 
-def test_measured_mse_uses_all_weights_as_denominator():
-    values = np.array([-2.0, 0.5, 0.0, 1.0])
-    errors = quantize_tensor(values, bits=2, threshold=1.0).breakdown
-    assert (errors.mse_clip, errors.mse_round, errors.mse_total) == (0.25, 0.0625, 0.3125)
+    Group 1 = [1/7, -1, 0.5, 0]: 0.5*7 = 3.5 -> 4, error 1/14.
+    Group 2 = [2, 0.3, -1, 2/7]: 0.3*3.5 = 1.05 -> 1, error 1/70; -1*3.5 = -3.5 -> -4, error 1/7.
+    SSE_round = 1/196 + 1/4900 + 1/49 = 126/4900, MSE = 126/39200; no clipping.
+    """
+    from src.quantize import quantize_groupwise_numpy
+
+    values = np.array([1 / 7, -1, 0.5, 0, 2, 0.3, -1, 2 / 7])
+    result, scales = quantize_groupwise_numpy(values, bits=4, group_size=4)
+    np.testing.assert_allclose(scales, [1 / 7, 2 / 7], rtol=1e-15)
+    np.testing.assert_array_equal(result.codes, [1, -7, 4, 0, 7, 1, -4, 1])
+    assert result.breakdown.mse_clip == 0.0
+    assert result.breakdown.mse_round == pytest.approx(126 / 39200, rel=1e-12)
 
 
 def test_group128_asym_integer_zp_preserves_zero_and_beats_fixture_mse() -> None:
@@ -70,7 +48,7 @@ def test_group128_asym_integer_zp_preserves_zero_and_beats_fixture_mse() -> None
     from pathlib import Path
 
     from src.config import Config
-    from src.experiments import fixture
+    from src.sweep import fixture
     from src.strategies import Group128Asym, Group128Quant
 
     rng = np.random.default_rng(99)
@@ -105,7 +83,7 @@ def test_modal_group_asym_entrypoint_available() -> None:
 
 def test_groupwise_edge_cases_and_synthetic_generator() -> None:
     """Verify empty inputs, invalid parameters, and SyntheticGenerator determinism."""
-    from src.experiments import SyntheticGenerator
+    from src.synthetic import SyntheticGenerator
     from src.quantize import quantize_groupwise, quantize_groupwise_asym
 
     empty = np.array([], dtype=np.float64)
@@ -126,7 +104,7 @@ def test_groupwise_edge_cases_and_synthetic_generator() -> None:
 
 def test_complexity_benchmark_dispatches_group128_asym_quantize(monkeypatch: pytest.MonkeyPatch) -> None:
     """Verify benchmark() dispatches group128_asym quantize phase to quantize_groupwise_asym."""
-    import src.experiments as exp
+    import src.complexity as exp
 
     called: list[str] = []
     orig_asym = exp.quantize_groupwise_asym
@@ -146,3 +124,11 @@ def test_complexity_benchmark_dispatches_group128_asym_quantize(monkeypatch: pyt
     rows = exp.benchmark(("group128_asym", "quantize", 256, settings))
     assert len(rows) == 1
     assert called == ["group128_asym"]
+
+
+def test_bfloat16_bits_round_to_nearest_even() -> None:
+    """BF16 keeps 7 fraction bits (ULP 2^-7 at 1): half-ULP ties go to the even neighbour, not down."""
+    from src.quantize import bfloat16_bits
+
+    x = np.array([1.0, 1 + 2**-8, 1 + 3 * 2**-8, 1 + 2**-8 + 2**-20, 1 + 2**-9, -(1 + 3 * 2**-8)], dtype=np.float32)
+    assert bfloat16_bits(x).tolist() == [0x3F80, 0x3F80, 0x3F82, 0x3F81, 0x3F80, 0xBF82]

@@ -1,0 +1,13 @@
+experiment,owner,prediction,measured,verdict,part_1,part_2,decision_table_sha256
+E4,"ThanhVien4, ThanhVien2",Bảng chọn đúng ≥ 2/3 khối có phương án; nhánh ≥ 8σ: Asym thấp nhất ở > 1/2 khối,bảng đúng 5/20 (1 khối ngoài miền); ≥ 8σ: Asym thấp nhất 5/5; Asym trên biên Pareto 21/21,wrong,wrong,correct,2cf5a32df680f628763115c25a672827f6757926233dfb677897c9b38548c63a
+E8,ThanhVien1,Phần tròn ≥ 0.7 ở ≥ 14/21 khối; p < 100 tốt nhất thấp hơn P100 ≥ 3% ở ≥ 11/21 khối,"phần tròn ≥ 0.7 ở 21/21; giảm ≥ 3% ở 21/21; trung vị phần tròn 0.832, mức giảm 0.1190",correct,,,
+E9,ThanhVien3,median(R_low) − median(R_high) ≥ 0.1 (INT8),"trung vị R_low 0.9588, R_high 0.6934, hiệu 0.2654",correct,,,
+E14,ThanhVien2,"Thêm P99,9995 và P99,9999: cực tiểu đổi ở ≥ 3/21 khối INT8, ≤ 2/21 khối INT4","đổi ở INT8 0/21, INT4 0/21; khối chọn P100: INT8 0 → 0, INT4 0 → 0",wrong,,,
+E15,ThanhVien1,Per-tensor INT8: MinMax thấp hơn ACIQ ở ≥ 11/21 khối; INT4: ACIQ thấp hơn ở ≥ 19/21,INT8: MinMax thấp hơn ở 1/21; INT4: ACIQ thấp hơn ở 21/21,wrong,,,
+E16,ThanhVien2,"Spearman(max/σ, MSE_MinMax/MSE_ACIQ) ≥ 0.5, cận dưới CI > 0","rho 0.921, CI 95% [0.694; 1.000]",correct,,,
+E17,"ThanhVien2, ThanhVien1",Ngoại lai 32σ: f = 1/1024 ACIQ thắng ≥ 16/21 khối; f = 1/256 MinMax thắng ≥ 16/21,f = 1/1024: ACIQ thắng 17/21; f = 1/256: MinMax thắng 21/21,correct,,,
+E5,ThanhVien4,"k(P99,9)/k(P99,75) trong [5; 40], cận dưới CI ≥ 2","k(P99,75) 5.28, k(P99,9) 4.77, tỉ số 0.904 [0.768; 1.02]",wrong,,,
+E6,ThanhVien2,Hạng chéo 2·e_cᵀΣe_r > 0 ở ≥ 60% hàng hợp lệ,dương ở 295/672 hàng (0.439); Σ = I: max abs(2·e_cᵀe_r) = 0,wrong,,,
+E7,ThanhVien1,0 vi phạm trên 4.096 cặp số chuẩn; tiêm 8 ULP thì bộ kiểm đánh dấu đúng phần tử đó,vi phạm 0 và 0; sau khi tiêm đánh dấu [0] và [0],correct,,,
+E10,ThanhVien3,Độ phủ bootstrap cụm − độ phủ bootstrap bản ghi ≥ 0.1,"bản ghi 0.767, cụm 0.956, hiệu 0.189",correct,,,
+E13,"ThanhVien1, ThanhVien3","R_8/R_all ≥ 1.05 ở P99,9; R_all(P100) < R_all(P99,9)","R_8/R_all 0.991 ở P99,9; R_all 0.1485 (P100), 0.1555 (P99,9)",wrong,,,
