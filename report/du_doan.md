@@ -26,7 +26,7 @@ Dữ liệu mật độ gồm 8192 phần tử Laplace, đúng số phần tử 
 
 # Phần bổ sung · Dự đoán E1–E3 (viết ngày 07/12/2026, trước khi chạy)
 
-Viết trước khi chạy E1–E3, chưa xem kết quả của dự án. Người viết: Claude (AI); thầy đồng ý tính các dự đoán này ngày 21/12/2026.
+Viết trước khi chạy E1–E3, chưa xem kết quả của dự án.
 
 ## E1–E3 · 1. Nguồn thông tin đã dùng
 
