@@ -7,6 +7,7 @@ from typing import Any, Iterator
 import numpy as np
 
 from src.config import Config
+from src.history import RETIRED, without_retired
 from src.io import read_csv_rows, read_json, save_table, verify_inventory
 from src.model_comparisons import matrix_intervals, paired_row, reference_matches
 from src.strategies import STRATEGY_NAMES
@@ -49,7 +50,7 @@ class ResultReporter:
         directory = self.config.path("snapshots") / self.config["analysis"]["archived_run"] / "snapshot"
         manifest = read_json(directory / "manifest.json")
         verify_inventory(directory, manifest["files"])
-        for method, result in read_json(directory / "eval_summary.json").items():
+        for method, result in without_retired(read_json(directory / "eval_summary.json")).items():
             yield result_row(self.config, method_label(method), "WikiText-2/archived/qwen1p7b-b2",
                              result["total_tokens"], "logits_l2", result["logits_l2"], result["elapsed_s"],
                              result.get("variant_bytes", ""),
@@ -108,9 +109,11 @@ class ResultReporter:
             sweep = run["sweep"]
             methods = {entry["method"] for entry in sweep.values()}
             declared = run.get("strategy_names")
+            # The roster changed twice; runs saved before each change stay valid.
             canonical = set(STRATEGY_NAMES)
-            historical = (canonical - {"group128_asym"}) | {"clip_weighted_hist"}
-            if methods not in (canonical, historical):
+            second = (canonical - {"sinq128"}) | {RETIRED}
+            first = (second - {"group128_asym"}) | {"clip_weighted_hist"}
+            if methods not in (canonical, second, first):
                 raise ValueError(f"Unexpected matrix strategy roster: {sorted(methods)}")
             if declared is not None and (set(declared) != methods or len(declared) != len(methods)):
                 raise ValueError(f"Declared matrix strategies differ from sweep: {declared}")
@@ -134,7 +137,7 @@ class ResultReporter:
             for name, evaluation in evaluations.items():
                 if [(d["doc_index"], d["tokens"]) for d in evaluation["doc_stats"]] != doc_tokens:
                     raise ValueError(f"Unmatched document tokens for {name}")
-            yield run, stage
+            yield {**run, "evaluation": without_retired(evaluations), "sweep": without_retired(sweep)}, stage
 
     def collect_matrix(self) -> Iterator[dict[str, Any]]:
         for run, stage in self.matrix_runs():
@@ -151,6 +154,7 @@ class ResultReporter:
             verify_inventory(folder, files)
             for filename in sorted(files):
                 run = read_json(folder / filename)
+                run["evaluation"] = without_retired(run["evaluation"])
                 stage = "pilot" if run["pilot"] else "full"
                 yield from self._emit_eval_table(run, stage, "group_asym")
                 rows = matrix_intervals(run, self.config["analysis"])

@@ -85,10 +85,10 @@ def test_fp32_dequant_bound_flags_one_perturbed_weight(tmp_path) -> None:
 def write_decompose_snapshot(root, ref_docs: list[dict], q_docs: list[dict]):
     """Fake ``snapshots/decompose/<run>/full`` folder with decompose.json and its SHA-256 manifest."""
     folder = root / "snapshots" / "decompose" / "run-test" / "full"
-    score = dict(method="aciq_laplace", bits=4, kind="full", ppl=1.0, delta_ppl=0.0, mse=1e-4,
+    score = dict(method="minmax", bits=4, kind="full", ppl=1.0, delta_ppl=0.0, mse=1e-4,
                  breakdown=dict(n=1, mse_clip=5e-5, mse_round=5e-5), doc_stats=q_docs)
     payload = dict(run_id="run-test", evaluation=dict(fp32_reference=dict(doc_stats=ref_docs),
-                                                      aciq_laplace_int4_full=score))
+                                                      minmax_int4_full=score))
     write_json(folder / "decompose.json", payload)
     write_json(folder / "manifest.json", {"files": {"decompose.json": sha256_file(folder / "decompose.json")}})
     return folder

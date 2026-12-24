@@ -1,6 +1,6 @@
-"""Studies on the 21 contiguous Qwen blocks: rounding-error bounds, the main figure, the decision
-table on real tensors, the k-weighted threshold rule, signal correlation of each error source and
-asymmetric vs symmetric grids across group sizes.
+"""Studies on the 21 contiguous Qwen blocks: rounding-error bounds, the band figure, the switching point of the
+zero-point, the k-weighted threshold rule, signal correlation of each error source and asymmetric vs symmetric grids
+across group sizes.
 
 Every function takes ``blocks`` as returned by ``src.blocks.load_blocks``: ``(metadata, float64 values)``
 where ``values`` is ``metadata["rows"]`` whole rows of the tensor, row-major.
@@ -14,11 +14,10 @@ import numpy as np
 
 from src.config import Config
 from src.quantize import quantize_groupwise_asym, quantize_groupwise_numpy, quantize_tensor
-from src.strategies import ThresholdRequest, build_all_strategies
 
 U64 = 2.0**-53  # unit roundoff of IEEE float64
 U32 = 2.0**-24  # unit roundoff of IEEE float32
-GRANULARITY = {"tensor": "Per-tensor", "group": "Group128", "group_asym": "Group128Asym"}
+GRANULARITY = {"tensor": "Per-tensor", "group": "Group128", "group_asym": "Group128Asym", "sinq": "SINQ128"}
 
 
 def gamma(n: int, u: float = U64) -> float:
@@ -101,26 +100,32 @@ def curve_bands(curves, sigma: dict[str, float]):
 
 
 def plot_bands(path: Path, bands, minima, scale: str = "σ²") -> None:
-    """Main figure: median MSE/σ² of each source across 21 real tensors with a P10–P90 band."""
+    """Median MSE/σ² of each error source across 21 real tensors with a P10–P90 band (main figure: the tiles)."""
     from matplotlib import pyplot as plt
 
     series = (("mse_clip", "Cắt", "#257de0", "o"), ("mse_round", "Làm tròn", "#f47230", "s"),
               ("mse_total", "Tổng", "#191919", ""))
     bits_values = sorted({r["bits"] for r in bands})
+    methods = [name for name in GRANULARITY if any(r["granularity"] == name for r in bands)]
     # Drawn at the printed width (178 mm), so font sizes below are the sizes on paper.
-    fig, axes = plt.subplots(len(bits_values), len(GRANULARITY), figsize=(7.0, 2.2 * len(bits_values)),
+    fig, axes = plt.subplots(len(bits_values), len(methods), figsize=(7.0, 2.2 * len(bits_values)),
                              squeeze=False, sharex=True, sharey="row")
     for row, bits in enumerate(bits_values):
-        for axis, granularity in zip(axes[row], GRANULARITY):
+        for axis, granularity in zip(axes[row], methods):
             rows = sorted((r for r in bands if (r["bits"], r["granularity"]) == (bits, granularity)),
                           key=lambda r: r["percentile"])
             xs = [100 * (1 - r["percentile"]) for r in rows]
+            marked, last = [], np.inf  # the dense grid would merge into a bar: one marker per third of a decade
+            for index, x in enumerate(xs):
+                if x == 0 or x < last / 2:
+                    marked.append(index)
+                    last = x
             for metric, label, color, marker in series:
                 # Clipping MSE is exactly 0 at P100, which a log axis cannot draw: keep it out of the polygon,
                 # otherwise matplotlib drops the vertex and leaves a hole in the band.
                 band = [(x, r[f"{metric}_p10"], r[f"{metric}_p90"]) for x, r in zip(xs, rows) if r[f"{metric}_p10"] > 0]
                 axis.fill_between(*zip(*band), color=color, alpha=0.13, linewidth=0)
-                axis.plot(xs, [r[f"{metric}_p50"] for r in rows], marker=marker, markersize=3, color=color,
+                axis.plot(xs, [r[f"{metric}_p50"] for r in rows], marker=marker, markevery=marked, markersize=3, color=color,
                           linewidth=1.8 if metric == "mse_total" else 1.3, label=label)
             best = [r["percentile"] for r in minima if (r["bits"], r["granularity"]) == (bits, granularity)]
             p_star = float(np.median(best))
@@ -130,7 +135,7 @@ def plot_bands(path: Path, bands, minima, scale: str = "σ²") -> None:
             axis.set_ylim(bottom=max(axis.get_ylim()[0], 1e-6))
             axis.invert_xaxis() if not axis.xaxis_inverted() else None
             axis.set_xlim(right=0)  # P100 is x = 0; nothing lies beyond it
-            axis.set_title(f"INT{bits} · {GRANULARITY[granularity]} · p* = P{100 * p_star:g}".replace(".", ","), fontsize=8)
+            axis.set_title(f"INT{bits} · {GRANULARITY[granularity]}\np* = P{100 * p_star:g}".replace(".", ","), fontsize=8)
             axis.tick_params(labelsize=7.5)
             axis.grid(True, color="#e6e6e6", linewidth=0.5)
             axis.spines[["top", "right"]].set_visible(False)
@@ -141,41 +146,6 @@ def plot_bands(path: Path, bands, minima, scale: str = "σ²") -> None:
     fig.tight_layout(rect=(0, 0, 1, 0.95), pad=0.5)
     fig.savefig(path, dpi=300)
     plt.close(fig)
-
-
-def table_choice(amplitude: float, pg4: float, rule: dict) -> str:
-    """Row of the report's decision table (§6.1) a tensor falls in; ``rule`` is ``config["a3"]["decision_rule"]``."""
-    if amplitude >= rule["asym_amplitude"]:
-        return "group128_asym"  # row "8σ outliers": Group128Asym, then Group128
-    if pg4 <= rule["group_pg_max"]:
-        return "group128_quant"  # row "4σ, pG <= 0.5"
-    if pg4 >= rule["aciq_pg_min"]:
-        return "aciq_laplace"  # row "4σ, pG >= 2"
-    return "uncertain"  # row "4σ, pG = 1": not separable
-
-
-def group_off_centre(values: np.ndarray, group: int) -> np.ndarray:
-    """|max w + min w| / (max w − min w) of each group (0 for a constant group), as in E9."""
-    w = values.reshape(-1, group)
-    hi, lo = w.max(axis=1), w.min(axis=1)
-    span = hi - lo
-    return np.divide(np.abs(hi + lo), span, out=np.zeros_like(span), where=span > 0)
-
-
-def posthoc_choice(off_centre: float, amplitude: float, pg4: float, threshold: float, rule: dict) -> str:
-    """POST-HOC rule (fitted after E4): Group128Asym if the block off-centre reaches ``threshold``, else the table."""
-    return "group128_asym" if off_centre >= threshold else table_choice(amplitude, pg4, rule)
-
-
-def fit_off_centre_threshold(rows: list[dict], rule: dict) -> float:
-    """Largest observed off-centre whose rule hits the most measured winners on ``rows`` (fit blocks only)."""
-    def hits(t: float) -> int:
-        return sum(posthoc_choice(r["off_centre"], r["max_abs_over_sigma"], r["pG_ge_4sigma"], t, rule) in r["winners"]
-                   for r in rows)
-
-    candidates = sorted({r["off_centre"] for r in rows})
-    best = max(map(hits, candidates))
-    return max(t for t in candidates if hits(t) == best)
 
 
 def predicted_asym_ratio(off_centre, bits: int):
@@ -235,23 +205,6 @@ def switch_summary(config: Config, rows: list[dict]) -> list[dict]:
     return out
 
 
-def decision_on_blocks(config: Config, blocks, traits):
-    """Apply the decision table to each real block and compare with the measured MSE winner (INT4)."""
-    bits = config["a3"]["decision_bits"]
-    strategies = build_all_strategies(config["quantization"])
-    trait = {r["tensor"]: r for r in traits}
-    for meta, values in blocks:
-        mse = {name: s.quantize(ThresholdRequest(values, bits)).breakdown.mse_total for name, s in strategies.items()}
-        ranked = sorted(mse, key=mse.get)
-        t = trait[meta["tensor"]]
-        chosen = table_choice(t["block_max_abs_over_sigma"], t["pG_ge_4sigma"], config["a3"]["decision_rule"])
-        yield dict(tensor=meta["tensor"], projection=meta["projection"], bits=bits,
-                   max_abs_over_sigma=t["block_max_abs_over_sigma"], pG_ge_4sigma=t["pG_ge_4sigma"],
-                   table_choice=chosen, measured_winner=ranked[0], runner_up=ranked[1],
-                   match=chosen == ranked[0], choice_rank=ranked.index(chosen) + 1 if chosen in mse else "",
-                   **{f"mse_{name}": value for name, value in mse.items()})
-
-
 def k_rule(config: Config, curves, contrasts):
     """Pick p minimising k·mse_clip + mse_round + mse_cross per tensor, with k measured on the model.
 
@@ -292,7 +245,6 @@ def signal_correlation(config: Config, blocks):
     """
     settings = config["a3"]["signal_probes"]
     group = config["quantization"]["group_size"]
-    aciq = build_all_strategies(config["quantization"])["aciq_laplace"]
     rng = np.random.default_rng(settings["seed"])
     for meta, values in blocks:
         rows = meta["rows"]
@@ -301,7 +253,6 @@ def signal_correlation(config: Config, blocks):
         signal = weights @ probes
         for bits in config["quantization"]["bits"]:
             variants = {
-                "aciq_laplace": _sources_tensor(values, bits, aciq.select(ThresholdRequest(values, bits))),
                 "group128_p9975": sources_group(values, bits, group, settings["group_percentile"]),
             }
             for method, (e_clip, e_round, clipped) in variants.items():
@@ -321,12 +272,6 @@ def _corr(a: np.ndarray, b: np.ndarray) -> float:
     if a.std() == 0 or b.std() == 0:
         return 0.0
     return float(np.corrcoef(a, b)[0, 1])
-
-
-def _sources_tensor(values, bits, threshold):
-    result = quantize_tensor(values, bits, threshold)
-    clipped = np.clip(values, -threshold, threshold)
-    return values - clipped, clipped - result.restored, np.abs(values) > threshold
 
 
 def sources_group(values, bits, group, percentile):

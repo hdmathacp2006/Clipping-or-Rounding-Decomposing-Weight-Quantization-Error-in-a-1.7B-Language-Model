@@ -17,7 +17,7 @@ from typing import Any
 import numpy as np
 
 from src.config import Config
-from src.decompose import quantize_for_spec
+from src.decompose import quantize_group_with_bound
 from src.quantize import qmax_for_bits
 
 KINDS = ("full", "clip_only", "round_unbounded")
@@ -37,7 +37,7 @@ def jobs(config: Config) -> list[tuple[float, str, bool]]:
 
 def variant(values: Any, bits: int, percentile: float, group_size: int, kind: str):
     """Restored weights of one variant and its quantizer breakdown (NumPy or PyTorch)."""
-    result, bound = quantize_for_spec(values, bits, "group", percentile, group_size)
+    result, bound = quantize_group_with_bound(values, bits, percentile, group_size)
     clipped = values.clip(-bound, bound)
     if kind == "full":
         return result.restored, result.breakdown

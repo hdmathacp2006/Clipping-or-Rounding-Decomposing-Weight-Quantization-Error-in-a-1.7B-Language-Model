@@ -26,61 +26,140 @@ def _short(value: str) -> str:
     return f"{float(value):.3g}" if value else "—"
 
 
+def vn(value, spec: str) -> str:
+    """Number with a decimal comma and a true minus sign."""
+    return format(float(value), spec).replace(".", ",").replace("-", "−")
+
+
+def _pct(value) -> str:
+    return f"P{100 * float(value):g}".replace(".", ",")
+
+
+NAMES = {"minmax": "MinMax (per-tensor)", "group128_quant": "Group128", "group128_asym": "Group128Asym", "sinq128": "SINQ128"}
+
+
 def decision_table(results: Path) -> str:
     """Rule table 'measured trait X -> choose Y -> evidence Z -> price', computed from the CSVs.
 
-    The first rows use the 196 full tensors, the switch experiment and the model runs; the last three rest on
-    synthetic outliers only and say so.
+    Rows on the zero-point use the 196 full tensors and real groups; the row on outliers and the two on SINQ128 use the
+    counter-experiments, where one trait changes at a time.
     """
     a3 = results / "a3"
-    tensors = read_csv_rows(a3 / "tensor_decision.csv")
+    tensors = {r["bits"]: r for r in read_csv_rows(a3 / "tensor_decision_summary.csv")}
     switch = {(r["bits"], float(r["off_centre"])): r for r in read_csv_rows(a3 / "switch_summary.csv")}
-    decode = next(r for r in read_csv_rows(results / "tv3/report_run/decode_cost.csv") if r["method"] == "group128_asym")
+    decode = {r["method"]: r for r in read_csv_rows(results / "tv3/report_run/decode_cost.csv")}
     curve = {r["variant"]: r for r in read_csv_rows(a3 / "mechanism_variants.csv") if r["kind"] == "full"}
     density = {float(r["p_times_group"]): r for r in read_csv_rows(a3 / "outlier_reversal_summary.csv")
-               if (r["group_size"], r["severity"], r["method"]) == ("128", "4", "group128_quant")}
-    pair = next(r for path in results.glob("matrix/*/full/paired_ci.csv") for r in read_csv_rows(path)
-                if (r["first"], r["second"]) == ("aciq_laplace_int8", "minmax_int8"))
-    vn = lambda x, spec: format(float(x), spec).replace(".", ",").replace("-", "−")
-    span = lambda bits: "–".join(vn(f([float(r["asym_over_sym"]) for r in tensors if r["bits"] == bits]), ".2f") for f in (min, max))
-    wins = {b: sum("group128_asym" in r["winners"].split("+") for r in tensors if r["bits"] == b) for b in ("4", "8")}
-    if set(wins.values()) != {196} or min(curve, key=lambda k: float(curve[k]["dnll"])) != "p100_full":
+               if (r["group_size"], r["severity"], r["method"]) == ("128", "8", "group128_quant")}
+    reversal = {(r["axis"], float(r["column_ratio"]), float(r["amplitude"])): r for r in read_csv_rows(a3 / "sinq_reversal.csv")}
+    tiles = [r for r in read_csv_rows(a3 / "tiles_methods.csv") if r["bits"] == "4"]
+    summary = {(r["bits"], r["granularity"]): r for r in read_csv_rows(a3 / "tiles_summary.csv")}
+    if min(curve, key=lambda k: float(curve[k]["dnll"])) != "p100_full":
         raise ValueError("The evidence behind the decision table changed; revise its rows")
     point = float(switch[("8", 0.0)]["switch_point"])
     below, above = switch[("8", 0.04)], switch[("8", 0.05)]
     nearest = min((r for k, r in curve.items() if k != "p100_full"), key=lambda r: float(r["dnll"]))
-    ci = lambda pg: (f'Δ MSE Group − ACIQ {vn(density[pg]["delta_vs_aciq"], ".2g")} '
-                     f'[{vn(density[pg]["ci_low"], ".2g")}; {vn(density[pg]["ci_high"], ".2g")}]')
+    span = lambda bits: "–".join(vn(tensors[bits][k], ".2f") for k in ("min_asym_over_sym", "max_asym_over_sym"))
+    slower = lambda method: (f'giải lượng tử INT4 chậm {vn(decode[method]["time_over_symmetric"], ".2f")} lần Group128 '
+                             f'[{vn(decode[method]["ratio_low"], ".2f")}; {vn(decode[method]["ratio_high"], ".2f")}]'
+                             if method in decode else "chi phí giải lượng tử chưa đo")
+    change = lambda key: (f'{vn(100 * float(reversal[key]["relative_change"]), "+.0f")}% '
+                          f'(Δ MSE [{vn(reversal[key]["ci_low"], ".2g")}; {vn(reversal[key]["ci_high"], ".2g")}])')
+    agree = sum((float(r["predicted_sinq_over_asym"]) < 1) == (float(r["sinq_over_asym"]) < 1) for r in tiles)
+    pays = {k: float(r["saved_share"]) > float(r["break_even_share"]) for k, r in density.items() if k > 0}
+    sparse, dense = density[max(k for k in pays if pays[k])], density[min(k for k in pays if not pays[k])]
     rows = [
-        (f"INT8, d ≥ {vn(point, '.2f')}", "Group128Asym",
-         f'196/196 tensor Qwen: MSE Asym/đối xứng {span("8")}; điểm đổi đo được: {below["blocks_paying_back"]}/21 khối ở d = 0,04, '
-         f'{above["blocks_paying_back"]}/21 ở d = 0,05',
-         f'+0,0625 bit/trọng số; giải lượng tử INT4 chậm {vn(decode["time_over_symmetric"], ".2f")} lần '
-         f'[{vn(decode["ratio_low"], ".2f")}; {vn(decode["ratio_high"], ".2f")}]'),
-        (f"INT8, d < {vn(point, '.2f')}", "Group128 đối xứng",
-         f'Khối thật ép d = 0: Asym/đối xứng {vn(switch[("8", 0.0)]["median_ratio"], ".2f")}, Asym đáng thêm bit ở '
+        (f'INT4, tối đa {vn(100 * float(sparse["groups_hit"]), ".0f")}% nhóm có trọng số 8σ', "Group128",
+         f'MSE giảm {vn(100 * float(sparse["saved_share"]), ".0f")}% so với MinMax, cao hơn mức hòa vốn '
+         f'{vn(100 * float(sparse["break_even_share"]), ".0f")}% (tổng hợp); 196/196 tensor Qwen: MinMax/Group128 ≥ '
+         f'{vn(tensors["4"]["min_minmax_over_group"], ".1f")} lần', "+0,25 bit/trọng số"),
+        (f'INT4, từ {vn(100 * float(dense["groups_hit"]), ".0f")}% nhóm có trọng số 8σ', "MinMax",
+         f'Group128 chỉ còn giảm {vn(100 * float(dense["saved_share"]), ".0f")}% MSE, không bù được 0,25 bit (tổng hợp)',
+         "Mất phần lợi nếu ngoại lai thưa đi"),
+        (f"INT8, độ lệch tâm d ≥ {vn(point, '.2f')}", "Group128Asym",
+         f'{tensors["8"]["asym_pays"]}/196 tensor: MSE Asym/đối xứng {span("8")}; điểm đổi đo được: {below["blocks_paying_back"]}/21 '
+         f'khối ở d = 0,04, {above["blocks_paying_back"]}/21 ở d = 0,05', f'+0,0625 bit/trọng số; {slower("group128_asym")}'),
+        (f"INT8, d < {vn(point, '.2f')}", "Group128",
+         f'Khối thật ép d = 0: Asym/đối xứng {vn(switch[("8", 0.0)]["median_ratio"], ".2f")}, đáng thêm bit ở '
          f'{switch[("8", 0.0)]["blocks_paying_back"]}/21 khối', "Mất phần lợi của Asym nếu đo sai d"),
-        ("INT4, d ≥ 0,01", "Group128Asym", f'196/196 tensor: MSE Asym/đối xứng {span("4")}; ép d = 0,01: '
-         f'{switch[("4", 0.01)]["blocks_paying_back"]}/21 khối, d = 0: {switch[("4", 0.0)]["blocks_paying_back"]}/21', "Như hàng đầu"),
+        ("Cột có σ lớn cũng giữ cực trị của hàng: ρ < 1", "SINQ128",
+         f'σ cột chênh 10 lần: MSE so với Asym {change(("column_ratio", 10.0, 0.0))}; dấu của ρ − 1 đúng ở {agree}/{len(tiles)} mảnh thật',
+         f'Thêm một scale mỗi cột; {slower("sinq128")}'),
+        ("Cực trị của hàng nằm ngoài các cột có σ lớn: ρ > 1", "Group128Asym",
+         f'Đỉnh 8σ ở cột σ nhỏ: MSE SINQ128 so với Asym {change(("spike", 4.0, 8.0))}', "Như hàng Asym"),
         ("INT4 theo nhóm, chọn ngưỡng cho mô hình", "P100 (không cắt)",
          f'ΔNLL thấp nhất trong 6 ngưỡng; ngưỡng gần nhất, {nearest["variant"].removesuffix("_full").upper().replace(".", ",")}, thêm '
          f'{vn(nearest["gap_to_p100"], "+.3f")} [{vn(nearest["gap_low"], ".3f")}; {vn(nearest["gap_high"], ".3f")}]', "MSE trọng số cao hơn"),
-        ("INT8, chỉ được một scale mỗi tensor", "MinMax",
-         f'ΔNLL ACIQ − MinMax {vn(-float(pair["delta_nll_per_token"]), "+.3f")} [{vn(-float(pair["ci_high"]), ".3f")}; '
-         f'{vn(-float(pair["ci_low"]), ".3f")}]', "MSE cao hơn khoảng 4 lần"),
-        ("Cấm zero-point, ngoại lai 4σ, pG ≤ 0,5 (tổng hợp)", "Group128", ci(0.5), "+0,25 bit/trọng số so với ACIQ"),
-        ("Cấm zero-point, ngoại lai 4σ, pG = 1 (tổng hợp)", "Chưa phân biệt", ci(1.0), "—"),
-        ("Cấm zero-point, ngoại lai 4σ, pG ≥ 2 (tổng hợp)", "ACIQ", ci(2.0), "Có MSE cắt"),
+        ("INT8 theo nhóm", "P100 (không cắt)",
+         f'Ngưỡng tốt nhất chỉ giảm {vn(100 * max(float(summary[("8", g)]["median_gain_over_p100"]) for g in ("group", "group_asym", "sinq")), ".2f")}% '
+         "MSE (trung vị 21 mảnh)", "—"),
     ]
-    return table("Bảng quyết định: đo d và pG trên trọng số, rồi chọn", "a3/tensor_decision.csv",
+    return table("Bảng quyết định: đo đặc tính của trọng số, rồi chọn", "a3/tensor_decision_summary.csv",
                  ("Đặc tính đo được", "Chọn", "Bằng chứng", "Giá phải trả"), rows) + (
-        " · [switch_summary.csv](../results/a3/switch_summary.csv) · [mechanism_variants.csv](../results/a3/mechanism_variants.csv)"
-        " · [outlier_reversal_summary.csv](../results/a3/outlier_reversal_summary.csv)")
+        " · [switch_summary.csv](../results/a3/switch_summary.csv) · [sinq_reversal.csv](../results/a3/sinq_reversal.csv)"
+        " · [tiles_methods.csv](../results/a3/tiles_methods.csv) · [mechanism_variants.csv](../results/a3/mechanism_variants.csv)"
+        " · [outlier_reversal_summary.csv](../results/a3/outlier_reversal_summary.csv)\n\n"
+        "ρ = mean(r²)·mean(t²)/mean(s²): bình phương bước của SINQ128 chia cho của Group128Asym; r, t là scale hàng và cột, s là "
+        "scale của Asym. Tính ρ chỉ cần chạy bước cân bằng, không cần lượng tử.")
+
+
+def tiles_table(results: Path) -> str:
+    """Main result: optimum percentile of the four methods on 21 full-height tiles."""
+    ci = lambda r, low, high: f"[{_pct(r[low])}; {_pct(r[high])}]"
+    rows = [(f'{NAMES[r["method"]]} INT{r["bits"]}', _pct(r["median_p"]), ci(r, "ci_low", "ci_high"), ci(r, "layer_ci_low", "layer_ci_high"),
+             f'{_pct(r["min_p"])} – {_pct(r["max_p"])}', f'{vn(100 * float(r["median_round_share"]), ".1f")}%',
+             f'{vn(100 * float(r["median_gain_over_p100"]), ".2f")}%') for r in read_csv_rows(results / "a3/tiles_summary.csv")]
+    return table("Ngưỡng tối ưu p* trên 21 mảnh đủ hàng (3 lớp × 7 phép chiếu)", "a3/tiles_summary.csv",
+                 ("Phương án", "Trung vị p*", "CI 95% (lấy lại mảnh)", "CI 95% (lấy lại lớp)", "Khoảng p*", "Phần tròn tại p*",
+                  "MSE giảm so với P100"), rows)
+
+
+def tile_methods_table(results: Path) -> str:
+    """Unclipped weight MSE of SINQ128 against Group128Asym on both tile sets."""
+    data, rows = read_csv_rows(results / "a3/tiles_methods.csv"), []
+    for name, label in (("tiles", "Lớp 0, 13, 27"), ("tiles_holdout", "Lớp 3, 15, 24 (giữ lại)")):
+        for bits in ("4", "8"):
+            part = [r for r in data if (r["tile_set"], r["bits"]) == (name, bits)]
+            ratio = np.array([float(r["sinq_over_asym"]) for r in part])
+            error = max(abs(float(r["predicted_sinq_over_asym"]) / float(r["sinq_over_asym"]) - 1) for r in part)
+            rows.append((label, f"INT{bits}", f"{(ratio < 1).sum()}/{len(part)}", f'{vn(np.median(ratio), ".3f")}',
+                         f'{vn(ratio.min(), ".3f")} – {vn(ratio.max(), ".3f")}', f'{vn(100 * error, ".1f")}%'))
+    return table("MSE trọng số của SINQ128 so với Group128Asym (P100)", "a3/tiles_methods.csv",
+                 ("Tập", "Bit", "Mảnh SINQ128 thấp hơn", "Tỉ số trung vị", "Khoảng tỉ số", "Sai số lớn nhất của công thức ρ"), rows)
+
+
+def sinq_reversal_table(results: Path) -> str:
+    """Counter-experiment: one trait of a synthetic tile changes at a time, 30 paired seeds."""
+    data = {(r["axis"], float(r["column_ratio"]), float(r["amplitude"])): r for r in read_csv_rows(results / "a3/sinq_reversal.csv")}
+    label = {"column_ratio": lambda r: f'σ cột chênh κ = {float(r["column_ratio"]):g} lần',
+             "outlier": lambda r: f'κ = 1, 8 ngoại lai {float(r["amplitude"]):g}σ',
+             "spike": lambda r: f'64 cột σ lớn, đỉnh {float(r["amplitude"]):g}σ ở cột khác'}
+    rows = [(label[r["axis"]](r), vn(100 * float(r["relative_change"]), "+.1f") + "%", vn(100 * float(r["predicted_change"]), "+.1f") + "%",
+             f'[{vn(r["ci_low"], ".2g")}; {vn(r["ci_high"], ".2g")}]',
+             {"sinq128": "SINQ128", "group128_asym": "Group128Asym", "uncertain": "Chưa phân biệt"}[r["winner"]]) for r in data.values()]
+    return table("Thí nghiệm nghịch của SINQ128: MSE so với Group128Asym (INT4, 30 seed ghép cặp)", "a3/sinq_reversal.csv",
+                 ("Đặc tính bị đổi", "MSE thay đổi", "Công thức ρ dự báo", "CI 95% của Δ MSE", "MSE thấp hơn"), rows)
+
+
+def sinq_traits_table(results: Path) -> str:
+    """Which trait of a real tile goes with a lower MSE of SINQ128? (exploratory)"""
+    names = {"extreme_share": "Phần cực trị hàng nằm ở 8 cột σ lớn nhất", "column_ratio": "σ cột lớn nhất / nhỏ nhất",
+             "imbalance_before": "Mất cân bằng I trước khi chạy", "predicted_sinq_over_asym": "Công thức ρ"}
+    data = {(r["trait"], r["tile_set"]): r for r in read_csv_rows(results / "a3/sinq_traits.csv")}
+    rows = [(label, *(vn(data[trait, s]["spearman"], ".2f") for s in ("tiles", "tiles_holdout")),
+             f'{vn(data[trait, "both"]["spearman"], ".2f")} [{vn(data[trait, "both"]["ci_low"], ".2f")}; {vn(data[trait, "both"]["ci_high"], ".2f")}]')
+            for trait, label in names.items()]
+    return table("Tương quan Spearman với MSE SINQ128/Asym, INT4 (khảo sát, chọn đặc tính sau khi thấy số)", "a3/sinq_traits.csv",
+                 ("Đặc tính của mảnh", "21 mảnh lớp 0, 13, 27", "21 mảnh giữ lại", "Cả 42, CI 95%"), rows)
+
+
+def sinq_verdicts_table(results: Path) -> str:
+    rows = [(r["experiment"], r["prediction"], r["measured"], VERDICT[r["verdict"]]) for r in read_csv_rows(results / "a3/sinq_verdicts.csv")]
+    return table("Dự đoán S1–S6 (du_doan_sinq.md, AI viết)", "a3/sinq_verdicts.csv", ("Mã", "Dự đoán", "Đo được", "Kết quả"), rows)
 
 
 def switch_table(results: Path) -> str:
     """MSE_asym / MSE_sym of real groups forced to off-centre d, next to the step-size formula."""
-    vn = lambda x, spec: format(float(x), spec).replace(".", ",")
     data = {(r["bits"], float(r["off_centre"])): r for r in read_csv_rows(results / "a3/switch_summary.csv")}
     rows = [(vn(d, "g"), *(cell for bits in ("4", "8") for r in [data[bits, d]] for cell in (
         vn(r["predicted"], ".3f"), f'{vn(r["median_ratio"], ".3f")} [{vn(r["min_ratio"], ".3f")}; {vn(r["max_ratio"], ".3f")}]',
@@ -91,7 +170,6 @@ def switch_table(results: Path) -> str:
 
 def threshold_curve_table(results: Path) -> str:
     """Model-level cost of each Group128 INT4 threshold: weight MSE and dNLL disagree on the optimum."""
-    vn = lambda x, spec: format(float(x), spec).replace(".", ",").replace("-", "−")
     curve = sorted((r for r in read_csv_rows(results / "a3/mechanism_variants.csv") if r["kind"] == "full"),
                    key=lambda r: float(r["variant"][1:].removesuffix("_full")))
     rows = [(r["variant"].removesuffix("_full").upper().replace(".", ","), vn(1e5 * float(r["mse"]), ".3f"), vn(r["ppl"], ".2f"),
@@ -102,7 +180,6 @@ def threshold_curve_table(results: Path) -> str:
 
 def mechanism_table(results: Path) -> str:
     """Where the P99.9 - P100 gap G comes from: controls, projections and single layers."""
-    vn = lambda x, spec: format(float(x), spec).replace(".", ",").replace("-", "−")
     v = {r["variant"]: r for r in read_csv_rows(results / "a3/mechanism_variants.csv")}
     gap = float(v["p99.9_full"]["gap_to_p100"])
     layers = sorted((r for r in v.values() if r["kind"] == "layer"), key=lambda r: -float(r["gap_to_p100"]))
@@ -137,24 +214,15 @@ def p999_verdicts_table(results: Path) -> str:
 
 
 def traits_table(results: Path) -> str:
-    """Where the fixture and the 196 real Qwen tensors sit on the decision-table axes."""
-    fixture = read_csv_rows(results / "a3" / "fixture_traits.csv")
-    rows = [(f'fixture {r["tensor"]}',
-             f'{float(r["max_abs_over_sigma"]):.3g} (ước √2·β: {float(r["max_abs_over_laplace_sigma"]):.3g})',
-             f'{float(r["kurtosis"]):.3g}',
-             f'{float(r["pG_ge_4sigma"]):.3g}', f'{float(r["pG_ge_8sigma"]):.3g}') for r in fixture]
-    path = results / "a3" / "qwen_tensor_traits.csv"
-    if path.exists():
-        qwen = read_csv_rows(path)
-        ratios = np.array([float(r["max_abs_over_sigma"]) for r in qwen if r["max_abs_over_sigma"]])
-        q = np.quantile(ratios, [0.1, 0.5, 0.9])
-        share = lambda t: f"{np.mean(ratios >= t):.0%}"
-        rows.append((f"Qwen, {ratios.size}/{len(qwen)} tensor (σ = √2·β ước từ ACIQ)",
-                     f"P10/P50/P90 = {q[0]:.3g}/{q[1]:.3g}/{q[2]:.3g}; ≥ 8σ: {share(8)}; ≥ 32σ: {share(32)}",
-                     "—", "—", "—"))
-    return table("Đặc tính đo được của tensor thật", "a3/fixture_traits.csv",
-                 ("Tensor", "max abs(w)/σ", "Kurtosis", "pG (abs(w) ≥ 4σ)", "pG (abs(w) ≥ 8σ)"), rows) + (
-        " · [qwen_tensor_traits.csv](../results/a3/qwen_tensor_traits.csv)" if path.exists() else "")
+    """Where the fixture and the 196 real Qwen tensors sit on the axes of the decision table."""
+    rows = [(f'fixture {r["tensor"]}', f'{float(r["max_abs_over_sigma"]):.3g}', f'{float(r["pG_ge_4sigma"]):.3g}', "—")
+            for r in read_csv_rows(results / "a3/fixture_traits.csv")]
+    qwen = [r for r in read_csv_rows(results / "a3/tensor_decision.csv") if r["bits"] == "4"]
+    spread = lambda key: "/".join(f"{q:.3g}" for q in np.quantile([float(r[key]) for r in qwen], [0.1, 0.5, 0.9]))
+    rows.append((f"Qwen, {len(qwen)} tensor đầy đủ (P10/P50/P90)", *map(spread, ("max_abs_over_sigma", "pG_ge_4sigma", "off_centre"))))
+    return table("Đặc tính đo được của tensor thật", "a3/tensor_decision.csv",
+                 ("Tensor", "max abs(w)/σ", "pG (abs(w) ≥ 4σ)", "Độ lệch tâm d"), rows) + (
+        " · [fixture_traits.csv](../results/a3/fixture_traits.csv)")
 
 
 def dequant_table(results: Path) -> str:
@@ -182,17 +250,19 @@ def study_tables(results: Path) -> dict[str, str]:
                            ((r["case"], r["bits"], r["granularity"], f'P{float(r["percentile"])*100:g}',
                              r["mse_clip"], r["mse_round"], r["mse_total"])
                             for r in data["threshold_minima"] if r["case"] == "original")),
-        "methods": table("Bốn cấu hình INT4 trên fixture", "a3/method_comparison.csv",
+        "methods": table("Ba phương án không cần cả cột, INT4 trên fixture", "a3/method_comparison.csv",
                          ("Phương án", "Mẫu", "MSE cắt", "MSE tròn", "MSE tổng", "Tỉ lệ về mã 0"),
                          ((r["method"], r["case"], _short(r["mse_clip"]), _short(r["mse_round"]), _short(r["mse_total"]),
                            f'{float(r["zero_code_fraction"]):.1%}')
                           for r in data["method_comparison"] if r["bits"] == "4" and r["case"] == "original")),
-        "density": table("Đổi hạng tại G = 128, INT4", "a3/outlier_reversal_summary.csv",
-                         ("Biên độ/σ", "pG", "Nhóm có ngoại lai", "Δ MSE¹", "CI 95%", "Ưu tiên"),
-                         ((r["severity"], r["p_times_group"], f'{float(r["groups_hit"]):.2%}',
-                           f'{float(r["delta_vs_aciq"]):.4g}', f'[{float(r["ci_low"]):.4g}; {float(r["ci_high"]):.4g}]',
-                           r["winner"]) for r in data["outlier_reversal_summary"]
-                          if r["group_size"] == "128" and r["method"] == "group128_quant" and r["p_times_group"] in {"0.5","1","2","4"})),
+        "density": table("Mật độ ngoại lai và lợi thế theo nhóm (G = 128, INT4, tổng hợp)", "a3/outlier_reversal_summary.csv",
+                         ("Biên độ/σ", "pG", "Nhóm có ngoại lai", "MSE Group128/MinMax", "MSE Asym/MinMax", "Δ MSE Group128 − MinMax, CI 95%"),
+                         ((r["severity"], r["p_times_group"], f'{float(r["groups_hit"]):.1%}', f'{1 - float(r["saved_share"]):.3f}',
+                           f'{1 - float(asym["saved_share"]):.3f}',
+                           f'{float(r["delta_vs_minmax"]):.3g} [{float(r["ci_low"]):.3g}; {float(r["ci_high"]):.3g}]')
+                          for r in data["outlier_reversal_summary"] if (r["group_size"], r["method"]) == ("128", "group128_quant")
+                          for asym in data["outlier_reversal_summary"] if asym["method"] == "group128_asym"
+                          and all(asym[k] == r[k] for k in ("severity", "p_times_group", "group_size")))),
         "float": table("Kiểm sai số làm tròn của lưu trữ dấu phẩy động", "a3/float_storage.csv",
                        ("Mẫu", "Định dạng", "Unit roundoff", "Số đổi", "Tràn", "Vi phạm cận"),
                        ((r["case"], r["method"], r["unit_roundoff"], r["changed"], r["total_overflow"], r["bound_violations"])
@@ -228,7 +298,7 @@ def complexity_table(results: Path) -> str:
         beyond = [v for n, v in ns if n > levels.get("L3", float("inf"))]
         step = f"{np.median(inside):.3g} / {np.median(beyond):.3g}" if inside and beyond else "—"
         m = memory.get(key)
-        rows.append((*key, "O(N + K)" if key == ("aciq_laplace", "select") else "O(N)", slope,
+        rows.append((*key, "O(N·R)" if key[0] == "sinq128" else "O(N)", slope,
                      f'{float(traced[-1]["slope"]):.3f}',
                      f'{float(m["theory_bytes_per_weight"]):.2f} / {float(m["measured_bytes_per_weight"]):.2f}' if m else "—",
                      f'{levels["L3"]:,.0f}' if "L3" in levels else "—", step))
@@ -271,7 +341,8 @@ def gpu_tables(results: Path) -> dict[str, str]:
         frozenset(pair) for pair in (
             ("fp32_reference", "group128_quant_int4"), ("fp32_reference", "group128_quant_int8"),
             ("fp32_reference", "group128_asym_int4"), ("group128_asym_int4", "group128_quant_int4"),
-            ("aciq_laplace_int4", "group128_quant_int4"), ("aciq_laplace_int8", "minmax_int8"),
+            ("sinq128_int4", "group128_asym_int4"), ("sinq128_int8", "group128_asym_int8"),
+            ("group128_quant_int4", "minmax_int4"),
             ("float16_storage", "bfloat16_storage"),
         )
     }
@@ -285,30 +356,7 @@ def gpu_tables(results: Path) -> dict[str, str]:
         model += f" · [Lượt riêng Group128Asym](../results/{src})"
         src = supplemental.with_name("paired_ci.csv").relative_to(results).as_posix()
         model_ci += f" · [CI ghép giữa hai lượt đã kiểm điều kiện](../results/{src})"
-    return {"model": model, "model_ci": model_ci, "harm": harm_bound(integer_and_float, intervals, ci_path, results)}
-
-
-def harm_bound(rows: list[dict], intervals: list[dict], ci_path: Path, results: Path) -> str:
-    """Bound clipping harm per unit MSE from the INT8 MinMax -> ACIQ swap.
-
-    Assume ΔNLL ≈ k_clip·ΔMSE_clip + k_round·ΔMSE_round with k ≥ 0 (first order, additive).
-    ACIQ adds clipping MSE and removes rounding MSE; if its ΔNLL CI is still > 0, then
-    k_clip/k_round > |ΔMSE_round| / ΔMSE_clip and k_clip > CI_low(ΔNLL) / ΔMSE_clip.
-    """
-    by_name = {r["method"]: r for r in rows}
-    a, b = by_name["minmax_int8"], by_name["aciq_laplace_int8"]
-    ci = next(r for r in intervals if (r["first"], r["second"]) == ("aciq_laplace_int8", "minmax_int8"))
-    clip = float(b["mse_clip"]) - float(a["mse_clip"])
-    round_ = float(b["mse_round"]) - float(a["mse_round"])
-    # CSV stores B − A = MinMax − ACIQ; flip to ACIQ − MinMax.
-    delta, low, high = (-float(ci[k]) for k in ("delta_nll_per_token", "ci_high", "ci_low"))
-    ratio = abs(round_) / clip if round_ < 0 < low else float("nan")
-    rows_out = [("MinMax INT8 → ACIQ INT8", f"{clip:+.3g}", f"{round_:+.3g}",
-                 f"{delta:+.4f} [{low:+.4f}; {high:+.4f}]", f"> {ratio:.3g}", f"> {low / clip:.3g}")]
-    return table("Chặn dưới tác hại của MSE cắt so với MSE tròn (INT8, cùng 62 tài liệu)",
-                 ci_path.relative_to(results).as_posix(),
-                 ("Đổi phương án", "Δ MSE cắt", "Δ MSE tròn", "Δ NLL/token, CI 95%", "k_cắt / k_tròn",
-                  "k_cắt (nat/token trên 1 MSE)"), rows_out)
+    return {"model": model, "model_ci": model_ci}
 
 
 def sources_table(results: Path) -> str:
@@ -321,7 +369,9 @@ def sources_table(results: Path) -> str:
         return f'{float(r["dnll"]):+.4f} [{float(r["dnll_low"]):+.4f}; {float(r["dnll_high"]):+.4f}]'
 
     rows = []
-    for label, name in (("aciq_laplace", "ACIQ"), ("group128_p9975", "Group128@P99,75")):
+    for label, name in (("group128_p9975", "Group128@P99,75"), ("sinq128_p9975", "SINQ128@P99,75")):
+        if f"{label}_int4_clip_only" not in harm:
+            continue
         for bits in (4, 8):
             clip, rnd = f"{label}_int{bits}_clip_only", f"{label}_int{bits}_round_only"
             ratio = contrasts[f"{label} INT{bits}: k_clip/k_round"]
@@ -334,49 +384,13 @@ def sources_table(results: Path) -> str:
                   "k_cắt / k_tròn"), rows)
 
 
-def blocks_table(results: Path) -> str:
-    """Optimum percentile p* over 21 tail-preserving contiguous blocks."""
-    names = {"tensor": "Per-tensor", "group": "Group128", "group_asym": "Group128Asym"}
-
-    def pct(value: str) -> str:
-        return f"P{100 * float(value):g}".replace(".", ",")
-
-    rows = [(f'{names[r["granularity"]]} INT{r["bits"]}', pct(r["median_p"]),
-             f'[{pct(r["ci_low"])}; {pct(r["ci_high"])}]', f'{pct(r["min_p"])} – {pct(r["max_p"])}',
-             f'{float(r["median_round_share"]):.0%}', f'{float(r["share_p100"]):.0%}')
-            for r in read_csv_rows(results / "a3/blocks_summary.csv")]
-    return table("Ngưỡng tối ưu p* trên 21 khối liền kề giữ đuôi (3 lớp × 7 phép chiếu)", "a3/blocks_summary.csv",
-                 ("Lưới", "Trung vị p*", "CI 95% trung vị (bootstrap tensor)", "Khoảng p*",
-                  "Phần tròn tại p*", "Tensor có p* = P100"), rows)
-
-
-def _pct(value) -> str:
-    return f"P{100 * float(value):g}".replace(".", ",")
-
-
-def block_decision_table(results: Path) -> str:
-    """Decision table applied to the 21 real blocks: does its pick match the measured INT4 MSE winner?"""
-    rows = read_csv_rows(results / "a3/blocks_decision.csv")
-    out = []
-    for choice in dict.fromkeys(r["table_choice"] for r in rows):
-        subset = [r for r in rows if r["table_choice"] == choice]
-        hits = sum(r["match"].lower() == "true" for r in subset)
-        winners = ", ".join(f"{w} ×{sum(r['measured_winner'] == w for r in subset)}"
-                            for w in dict.fromkeys(r["measured_winner"] for r in subset))
-        out.append((choice, len(subset), f"{hits}/{len(subset)}", winners))
-    total = sum(r["match"].lower() == "true" for r in rows)
-    out.append(("Tổng", len(rows), f"{total}/{len(rows)}", "—"))
-    return table("Bảng quyết định áp lên 21 khối thật (INT4, MSE tổng)", "a3/blocks_decision.csv",
-                 ("Bảng chọn", "Số khối", "Khớp cực tiểu đo", "Phương án thắng đo được"), out)
-
-
 def k_rule_table(results: Path) -> str:
     """Threshold that minimises k·MSE_clip + MSE_round + MSE_cross over the 21 blocks, k from the GPU run."""
     names = {"mse_min": "k = 1 (cực tiểu MSE)", "k_low": "k cận dưới CI", "k_point": "k điểm", "k_high": "k cận trên CI"}
     rows = [(f'{r["source"]} INT{r["bits"]}', names[r["k_choice"]], f'{float(r["k"]):.3g}', _pct(r["median_p"]),
              f'{_pct(r["min_p"])} – {_pct(r["max_p"])}', f'{float(r["share_p100"]):.0%}',
              f'{float(r["superadditive_dnll"]):+.3f}')
-            for r in read_csv_rows(results / "a3/k_rule.csv") if r["k_choice"] in ("mse_min", "k_point") and (r["source"], r["bits"]) != ("aciq_laplace", "8")]
+            for r in read_csv_rows(results / "a3/k_rule.csv") if r["k_choice"] in ("mse_min", "k_point")]
     return table("Quy tắc k: cực tiểu k·MSE cắt + MSE tròn + MSE chéo trên 21 khối (hai đầu CI của k: xem CSV)", "a3/k_rule.csv",
                  ("Nguồn k", "Lựa chọn", "k", "Trung vị p*_k", "Khoảng", "p*_k = P100", "ΔNLL siêu cộng tính"), rows)
 
@@ -497,12 +511,15 @@ def predictions_table(results: Path) -> str:
 def write_report_tables(results: Path) -> None:
     blocks = study_tables(results) | {
         "sources": sources_table(results),
-        "blocks": blocks_table(results),
+        "tiles": tiles_table(results),
+        "tile_methods": tile_methods_table(results),
+        "sinq_reversal": sinq_reversal_table(results),
+        "sinq_traits": sinq_traits_table(results),
+        "sinq_verdicts": sinq_verdicts_table(results),
         "complexity": complexity_table(results),
         "decision": decision_table(results),
         "traits": traits_table(results),
         "dequant": dequant_table(results),
-        "block_decision": block_decision_table(results),
         "k_rule": k_rule_table(results),
         "signal": signal_table(results),
         "bounds": bounds_table(results),

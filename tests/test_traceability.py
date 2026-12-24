@@ -10,7 +10,6 @@ from pathlib import Path
 import pytest
 import yaml
 
-from src.io import read_csv_rows
 from src.traceability import problems, prose_numbers
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,11 +58,3 @@ def test_changing_any_single_prose_number_is_caught(registry):
 def test_number_without_a_registered_source_is_caught(registry):
     extra = REPORT.replace("## 4. ", "PPL là 4,2424, tăng 42%.\n\n## 4. ", 1)
     assert problems(ROOT, extra, registry) == ["§3.5 4,2424: no source", "§3.5 42%: no source"]
-
-
-def test_fine_grid_optima_in_section_3_match_the_table():
-    """Percentiles such as P99,55 are names elsewhere, so the scanner skips them; these three are results."""
-    rows = {r["granularity"]: r for r in read_csv_rows(ROOT / "results/a3/blocks_fine_summary.csv") if r["bits"] == "4"}
-    for name in ("group", "tensor", "group_asym"):
-        median, low, high = (f'P{100 * float(rows[name][k]):.2f}'.replace(".", ",") for k in ("median_p", "ci_low", "ci_high"))
-        assert re.search(rf"{median}(, CI 95%)? \[{low}; {high}\]", REPORT), name

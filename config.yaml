@@ -5,8 +5,8 @@ seed: 24110053
 report_seed: 24110053
 owners:
   minmax: ThanhVien1
-  aciq_laplace: ThanhVien2
-  group128_asym: ThanhVien3
+  group128_asym: ThanhVien2
+  sinq128: ThanhVien3
   group128_quant: ThanhVien4
   clip_weighted_hist: ThanhVien3
   fp32_reference: ThanhVien1
@@ -49,9 +49,10 @@ quantization:
   - 0.9995
   - 0.9999
   - 1.0
-  histogram_bins: 2048
-  aciq_iterations: 64
   group_size: 128
+  # Algorithm 1 of SINQ (arXiv 2509.22944v4); values not printed in the paper are those of the authors' code
+  sinq: {rounds: 16, step_min: 0.7, step_max: 2.0, log_min: -0.3, log_max: 10.0, std_min: 0.001, std_max: 1000.0,
+         target_eps: 1.0e-6}
   chunk_elements: 4194304
 evaluation:
   batch_size: 128
@@ -89,6 +90,7 @@ analysis:
   copy_minimum: 524288
   decode_size: 12582912
   decode_repeats: 15
+  decode_columns: 2048  # column scales of the SINQ128 format
   complexity_warmup: 1
   slope_bootstrap_samples: 1000
   matmul_shapes:
@@ -122,15 +124,18 @@ analysis:
   l3_fallback_bytes: 33554432  # E11 cache flush size when the OS reports no L3 (32 MiB)
   token_block_size: 32
   bootstrap_seed: 23
-# Next GPU decompose run (scripts/run_modal.py decompose): test the k-rule pick on the real model.
-# group128_pk uses the median p*_k of results/a3/k_rule.csv (group, INT4, k_point = P99.9);
-# 8 logit positions per window give KL/relative L2 over ~18.7k positions (~11.4 GB reference cache).
+# Next GPU decompose run (scripts/run_modal.py decompose): clipping and rounding of two group methods applied apart,
+# the unclipped references, and the INT4 pair at the group size used by the SINQ paper.
 decompose_run:
-  bits: [4]
+  bits: [4, 8]
   specs:
-    - [group128_p100, group, 1.0, [full]]
-    - [group128_pk, group, 0.999, [full]]
-  logits_positions_per_window: 8
+    - {label: minmax, method: minmax}
+    - {label: group128_p100, method: group}
+    - {label: group128_p9975, method: group, percentile: 0.9975, kinds: [full, clip_only, round_only]}
+    - {label: sinq128_p9975, method: sinq, percentile: 0.9975, kinds: [full, clip_only, round_only]}
+    - {label: group64_asym, method: group_asym, group: 64, bits: [4]}
+    - {label: sinq64, method: sinq, group: 64, bits: [4]}
+  logits_positions_per_window: 1
 modal:
   gpu: A100-80GB
   cpu: 8
@@ -146,7 +151,9 @@ paths:
   fixture: data/tv3
   blocks: data/blocks
   blocks_holdout: data/blocks_holdout
-  blocks_posthoc: data/blocks_posthoc
+  tiles: data/tiles
+  tiles_holdout: data/tiles_holdout
+  history: data/lich_su
 fixture_study:
   bits:
   - 4
@@ -170,23 +177,23 @@ a3:
   reversal_fractions: [0, 0.0009765625, 0.001953125, 0.00390625, 0.0078125, 0.015625, 0.03125]
   reversal_severities: [4, 8]
   reversal_group_sizes: [32, 64, 128]
-  seed_check_repeats: 10  # repeat the outlier study on disjoint seed ranges and count how often each winner holds
   center_shifts: [0, 0.0625, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1]
   regime_size: 8192
   decision_bits: 4
-  # rows of the report's decision table read by block_studies.table_choice (amplitude = max|w|/sigma)
-  decision_rule: {asym_amplitude: 8, group_pg_max: 0.5, aciq_pg_min: 2}
-  # POST-HOC rule (chosen after E4): Group128Asym if the block's median group off-centre
-  # |max w + min w|/(max w - min w) >= t, else the decision table; t is fitted on fit_sets, tested on test_set
-  posthoc_rule: {fit_sets: [blocks, blocks_holdout], test_set: blocks_posthoc, off_centre_quantile: 0.5}
-  outlier_fractions: [0.001, 0.01, 0.05]
-  outlier_severities: [4, 8, 16, 32, 64]
-  trait_snapshot: matrix/a3-final-20261206-232708/full
   # k = k_clip/k_round measured on the model (source_contrasts.csv) -> threshold rule on the 21 blocks
   k_rule:
-    sources: {group128_p9975: group, aciq_laplace: tensor}
-  # dense threshold grid per bit width [low, high, step] for the CI of the median optimum
-  fine_grid: {4: [0.98, 1.0, 0.0005], 8: [0.9995, 1.0, 0.00002]}
+    sources: {group128_p9975: group}
+  # percentiles of the four-method threshold curves on the full-height tiles: dense [low, high, step] per bit width
+  tile_grid: {coarse: [0.9, 0.95, 0.98, 0.99, 0.995, 0.999, 0.9995], dense: {4: [0.98, 1.0, 0.0005], 8: [0.9999, 1.0, 0.00001]}, workers: 8}
+  # counter-experiment of SINQ128 (report/du_doan_sinq.md, S6): column-scale ratio, then isolated outliers of A sigma
+  sinq_reversal: {shape: [1024, 128], first_seed: 23, seeds: 30, column_ratios: [1, 2, 5, 10, 30, 100],
+                  outliers: 8, amplitudes: [8, 16, 32, 64, 128],
+                  # added after S6 was scored: one spike per row, outside the wide_columns of large sigma
+                  wide_columns: 64, wide_scale: 4, spike_amplitudes: [0, 4, 8, 16, 32]}
+  # share of the row extremes held by the top_columns columns of largest sigma (chance level 8/128)
+  sinq_traits: {top_columns: 8}
+  # refutation bounds written in report/du_doan_sinq.md before the runs
+  sinq_criteria: {s1_tiles: 19, s2_matrices: 118, s4_nll: 0.005, s5_percentiles: [0.99, 0.999], s5_round_share: 0.5, s6_ratios: [1, 100]}
   # real groups forced to a given off-centre d: where does the zero-point of Group128Asym stop paying back?
   switch_sweep: {off_centre: [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.1, 0.15, 0.2], groups: 1024}
   # week-8 predictions (report/du_doan.md): lambda grid of the protocol and its saved GPU pair
@@ -196,6 +203,15 @@ a3:
 blocks:
   layers: [0, 13, 27]
   rows: 32
+# Full-height column tiles, N rows x 128 neighbouring columns: SINQ needs the standard deviation of whole columns.
+# tiles: the tile holding max|w|; tiles_holdout: the tile of the middle columns, scored by predictions S1-S6
+tiles:
+  layers: [0, 13, 27]
+  columns: 128
+tiles_holdout:
+  layers: [3, 15, 24]
+  columns: 128
+  anchor: middle
 # Why P99.9 hurts more than P100 (src/threshold_mechanism.py); protocol and predictions in report/giao_thuc_P999.md
 mechanism:
   snapshot: mechanism/p999-20261224/full
@@ -217,18 +233,11 @@ blocks_holdout:
   layers: [3, 15, 24]
   rows: 32
   anchor: middle
-# Post-hoc test set for a3.posthoc_rule: layers never used before, same rows as blocks_holdout
-blocks_posthoc:
-  layers: [7, 19, 26]
-  rows: 32
-  anchor: middle
 # E4-E17 of report/du_doan_E4_E17.md: protocol parameters and the falsification thresholds written there.
 holdout:
   blocks: blocks_holdout
   tie_tolerance: 1.0e-10
   extra_percentiles: [0.999995, 0.999999]
-  scale_bits: 16         # one FP16 scale per group, as costed in du_doan_E4_E17.md
-  zero_point_bits: 8
   e6: {percentile: 0.999, boost: 4}
   e7: {seed: 104, samples_per_format: 2048, log2_scale: [-20, 8], ulps: 8}
   e9_bits: 8
@@ -236,18 +245,12 @@ holdout:
   e11: {seed: 411, bits: 4, processes: 3, pairs: 15, sizes: [65536, 2097152], flush_multiple: 4}
   e12: {seed: 412, weight_std: 0.02, shape: [6144, 2048], tokens: [1, 128], blas_threads: 1, repeats: 5}
   timing_rounds: 3  # E11/E12 verdict counts only if all rounds agree (added after two runs disagreed)
-  e17: {bits: 4, amplitude_sigma: 32, first_seed: 23, seeds: 30}
   # E5 + E13 on the GPU (scripts/run_modal.py::holdout): lockstep FP32 copy, so batches are smaller
   gpu: {bits: 4, k_percentiles: [0.9975, 0.999], l2_percentiles: [0.999, 1.0], logits_positions: 8, batch_size: 32}
   criteria:
-    min_branch_blocks: 3
-    e4: {correct: [2, 3], asym_share_above: 0.5, branch_sigma: 8}  # Asym branch: blocks with max|w|/sigma >= 8
     e8: {round_share: 0.70, round_blocks: 14, gain: 0.03, gain_blocks: 11}
     e9_gap: 0.10
     e14: {int8_min_changed: 3, int4_max_changed: 2}
-    e15: {int8_minmax_blocks: 11, int4_aciq_blocks: 19}
-    e16_spearman: 0.5
-    e17: {aciq_fraction: 0.0009765625, minmax_fraction: 0.00390625, blocks: 16}
     e6_share: 0.60
     e10_gap: 0.10
     e11_gap: 0.10

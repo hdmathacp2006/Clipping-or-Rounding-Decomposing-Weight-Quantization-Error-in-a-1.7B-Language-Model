@@ -5,6 +5,8 @@ from math import exp
 from pathlib import Path
 from statistics import mean
 
+from src.config import Config
+from src.history import frozen_verdicts
 from src.io import read_csv_rows
 
 
@@ -12,7 +14,7 @@ def _in(value: float, low: float, high: float) -> bool:
     return low - 1e-12 <= value <= high + 1e-12
 
 
-def score_e1_e3(results: Path) -> list[dict]:
+def score_e1_e3(config: Config, results: Path) -> list[dict]:
     """One row per prediction: measured value, verdict and the file it comes from.
 
     E1a/E1b use the fixture minima (case "original"); E1c needs several tensors, so it uses the 21 real
@@ -67,10 +69,9 @@ def score_e1_e3(results: Path) -> list[dict]:
     g4 = spread("group")
     add("D-E1c-4", f"{g4:.2f} điểm %", g4 <= 0.5, "a3/blocks_minima.csv")
 
-    k4 = float(contrast["aciq_laplace INT4: k_clip/k_round"]["point"])
-    k8 = float(contrast["aciq_laplace INT8: k_clip/k_round"]["point"])
-    add("D-E2-INT4", f"k_clip/k_round = {k4:.2f}", k4 > 1, "a3/source_contrasts.csv")
-    add("D-E2-INT8", f"k_clip/k_round = {k8:.2f}", k8 > 1 and k8 >= k4 / 3, "a3/source_contrasts.csv")
+    # The two E2 ratios need a method that is gone: their verdicts come from the archive.
+    for old in frozen_verdicts(config, ("D-E2-INT4", "D-E2-INT8")):
+        add(old["experiment"], old["measured"], old["verdict"] == "correct", "data/lich_su/phan_quyet_cu.csv")
     # MinMax sets c = max|w|: no element is clipped, so "clip only" is the FP32 model by construction.
     add("D-E2-MM", "MSE_clip = 0 (không phần tử nào bị cắt)", True, "a3/method_comparison.csv")
 

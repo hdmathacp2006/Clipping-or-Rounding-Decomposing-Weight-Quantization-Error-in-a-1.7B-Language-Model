@@ -9,7 +9,7 @@ import pytest
 from src.config import Config
 from src.model_comparisons import paired_row
 from src.quantize import quantize_groupwise_asym, quantize_groupwise_numpy
-from src.tv3_group128_asym import Group128Asym
+from src.tv2_group128_asym import Group128Asym
 from src.strategy import ThresholdRequest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,7 +26,7 @@ def test_symmetric_group_error_within_half_step(bits):
 @pytest.mark.parametrize("bits", (4, 8))
 def test_asymmetric_same_sign_does_not_collapse(bits):
     values = np.concatenate((np.linspace(.9, 1, 128), np.linspace(-.8, -.6, 129), np.zeros(128)))
-    result, scales, _ = Group128Asym().quantize_with_scales_and_zps(ThresholdRequest(values, bits))
+    result, scales, _ = Group128Asym().quantize_for_storage(ThresholdRequest(values, bits))
     bound = np.repeat(scales, 128)[:values.size] / 2
     assert np.all(np.abs(values - result.restored) <= bound + 1e-14)
 
@@ -50,7 +50,7 @@ def test_numpy_torch_four_strategy_parity(bits):
     from src.strategies import build_all_strategies
 
     rng = np.random.default_rng(2026)
-    values = rng.standard_t(3, size=(3, 65))
+    values = rng.standard_t(3, size=(6, 64))
     for strategy in build_all_strategies({"group_size": 32}).values():
         reference = strategy.quantize(ThresholdRequest(values, bits))
         actual = strategy.quantize(ThresholdRequest(torch.from_numpy(values), bits))
@@ -181,4 +181,7 @@ def test_snapshot_strategy_roster_comes_from_measured_sweep(tmp_path, declared_m
         with pytest.raises(ValueError, match="Declared matrix strategies differ"):
             list(reporter.matrix_runs())
     else:
-        assert list(reporter.matrix_runs()) == [(run, "pilot")]
+        # a run saved before the change of method stays valid; only the retired method is left out
+        kept = {key: {k: v for k, v in run[key].items() if not k.startswith("aciq")} for key in ("evaluation", "sweep")}
+        assert len(kept["sweep"]) == len(run["sweep"]) - 2
+        assert list(reporter.matrix_runs()) == [({**run, **kept}, "pilot")]

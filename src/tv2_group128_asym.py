@@ -1,4 +1,4 @@
-"""ThanhVien3 strategy: group-wise G=128 asymmetric quantization with integer zero-point."""
+"""ThanhVien2 strategy: group-wise G=128 asymmetric quantization with integer zero-point."""
 from __future__ import annotations
 
 from typing import Any
@@ -12,7 +12,7 @@ class Group128Asym(ClipStrategy):
     """Group-wise asymmetric MinMax quantization with ``(scale, zero_point)`` per group.
 
     Owner:
-        ThanhVien3.
+        ThanhVien2.
 
     Eliminates symmetric range waste on skewed 128-element blocks, unlocks all
     ``2^b`` quantization levels (15 intervals at INT4 instead of 14), and uses
@@ -33,7 +33,7 @@ class Group128Asym(ClipStrategy):
         """Return the mean half-range after including zero in each group."""
         return ops_for(request.values).group_half_range_mean(request.values, self.group_size)
 
-    def quantize_with_scales_and_zps(
+    def quantize_for_storage(
         self, request: ThresholdRequest
     ) -> tuple[QuantResult, Any, Any]:
         """Quantize ``request.values`` asymmetrically and return ``(result, scales, zero_points)``."""
@@ -41,7 +41,7 @@ class Group128Asym(ClipStrategy):
 
     def quantize(self, request: ThresholdRequest) -> QuantResult:
         """Quantize ``request.values`` asymmetrically in ``group_size`` blocks."""
-        result, _, _ = self.quantize_with_scales_and_zps(request)
+        result, _, _ = self.quantize_for_storage(request)
         return result
 
     def __repr__(self) -> str:

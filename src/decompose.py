@@ -12,57 +12,68 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 from src.config import Config
+from src.history import without_retired
 from src.ops import is_torch_tensor
-from src.quantize import ErrorBreakdown, QuantResult, qmax_for_bits, quantize_groupwise
-from src.strategies import AciqLaplace, MinMax, ThresholdRequest
+from src.quantize import (ErrorBreakdown, QuantResult, qmax_for_bits, quantize_groupwise, quantize_groupwise_asym,
+                          quantize_tensor)
+from src.tv3_sinq import SinqSettings, quantize_sinq
 
 KINDS = ("full", "clip_only", "round_only")
-# (label, method, group percentile, kinds). MinMax and Group@P100 never clip, so only "full".
-SPECS = (
-    ("minmax", "minmax", 1.0, ("full",)),
-    ("aciq_laplace", "aciq", 1.0, KINDS),
-    ("group128_p100", "group", 1.0, ("full",)),
-    ("group128_p9975", "group", 0.9975, KINDS),
-)
 
 
-def run_specs(config: Config) -> tuple[tuple[int, ...], tuple]:
-    """Bits and specs of the next decompose run: ``config["decompose_run"]`` if present, else ``SPECS``."""
-    run = config.data.get("decompose_run")
-    if not run:
-        return (4, 8), SPECS
-    return tuple(run["bits"]), tuple((s[0], s[1], float(s[2]), tuple(s[3])) for s in run["specs"])
+def run_specs(config: Config) -> list[dict[str, Any]]:
+    """Variants of the next run, from ``config["decompose_run"]``: label, method, percentile, group, bits, kinds."""
+    run = config["decompose_run"]
+    return [dict(label=s["label"], method=s["method"], percentile=float(s.get("percentile", 1.0)),
+                 group=int(s.get("group", config["quantization"]["group_size"])),
+                 bits=tuple(s.get("bits", run["bits"])), kinds=tuple(s.get("kinds", ("full",)))) for s in run["specs"]]
 
 
-def quantize_for_spec(values: Any, bits: int, method: str, percentile: float = 1.0,
-                      group_size: int = 128) -> tuple[QuantResult, Any]:
-    """Quantize ``values`` and return the result with its clipping bound (scalar or per element)."""
-    if method == "group":
-        result, scales = quantize_groupwise(values, bits, group_size, percentile=percentile)
-        bounds = scales * qmax_for_bits(bits)
-        if is_torch_tensor(values):
-            bound = bounds.repeat_interleave(group_size)[: values.numel()].reshape(values.shape)
-        else:
-            import numpy as np
-
-            bound = np.repeat(bounds, group_size)[: values.size].reshape(values.shape)
-        return result, bound
-    strategy = {"minmax": MinMax(), "aciq": AciqLaplace()}[method]
-    result = strategy.quantize(ThresholdRequest(values, bits))
-    return result, result.threshold
+def quantize_group_with_bound(values: Any, bits: int, percentile: float, group_size: int) -> tuple[QuantResult, Any]:
+    """Symmetric group quantizer and its clipping bound per element."""
+    result, scales = quantize_groupwise(values, bits, group_size, percentile=percentile)
+    bounds = scales * qmax_for_bits(bits)
+    if is_torch_tensor(values):
+        return result, bounds.repeat_interleave(group_size)[: values.numel()].reshape(values.shape)
+    return result, np.repeat(bounds, group_size)[: values.size].reshape(values.shape)
 
 
-def source_variants(values: Any, bits: int, method: str, percentile: float = 1.0,
-                    group_size: int = 128) -> tuple[dict[str, Any], ErrorBreakdown]:
-    """Return ``{"full", "clip_only", "round_only"}`` restored weights and the error breakdown."""
-    result, bound = quantize_for_spec(values, bits, method, percentile, group_size)
-    clipped = values.clip(-bound, bound)
-    return {
-        "full": result.restored,
-        "clip_only": clipped,
-        "round_only": values - clipped + result.restored,
-    }, result.breakdown
+def clamp_to_codes(values: Any, bits: int, group_size: int, scales: Any, zero_points: Any, columns: Any = 1.0) -> Any:
+    """Weights limited to what codes ``0 .. 2^b - 1`` can reach: ``(code - z) * scale * column`` per element."""
+    if is_torch_tensor(values):
+        spread = lambda x: x.to(values.dtype).repeat_interleave(group_size).reshape(values.shape)
+    else:
+        spread = lambda x: np.repeat(np.asarray(x, dtype=np.float64), group_size).reshape(values.shape)
+    step, zero = spread(scales) * columns, spread(zero_points)
+    return values.clip(-zero * step, ((1 << bits) - 1 - zero) * step)
+
+
+def source_variants(values: Any, bits: int, method: str, percentile: float = 1.0, group_size: int = 128,
+                    sinq: SinqSettings = SinqSettings()) -> tuple[dict[str, Any], ErrorBreakdown]:
+    """Return ``{"full", "clip_only", "round_only"}`` restored weights and the error breakdown.
+
+    ``method``: ``minmax``, ``group`` (symmetric), ``group_asym`` or ``sinq`` (2-D weights whose columns are groups).
+    """
+    if method == "minmax":
+        result = quantize_tensor(values, bits, float(abs(values).max()))
+        clipped = values.clip(-result.threshold, result.threshold)
+    elif method == "group":
+        result, bound = quantize_group_with_bound(values, bits, percentile, group_size)
+        clipped = values.clip(-bound, bound)
+    elif method == "group_asym":
+        result, scales, zero_points = quantize_groupwise_asym(values, bits, group_size, percentile=percentile)
+        clipped = clamp_to_codes(values, bits, group_size, scales, zero_points)
+    elif method == "sinq":
+        out = quantize_sinq(values, bits, group_size, percentile=percentile, settings=sinq)
+        result = out.result
+        clipped = clamp_to_codes(values, bits, group_size, out.row_scales, out.zero_points, out.col_scales)
+    else:
+        raise ValueError(f"Unknown method {method!r}")
+    return {"full": result.restored, "clip_only": clipped,
+            "round_only": values - clipped + result.restored}, result.breakdown
 
 
 def analyze_sources(config: Config, stage: str = "full") -> tuple[list[dict], list[dict]]:
@@ -71,8 +82,6 @@ def analyze_sources(config: Config, stage: str = "full") -> tuple[list[dict], li
     ``dnll`` is the per-token NLL increase over FP32; ``k = dnll / MSE``. One set of document
     resamples is shared by every variant, so ratios and differences keep their pairing.
     """
-    import numpy as np
-
     from src.io import read_json, verify_inventory
 
     analysis = config["analysis"]
@@ -81,7 +90,7 @@ def analyze_sources(config: Config, stage: str = "full") -> tuple[list[dict], li
     for folder in sorted((config.path("snapshots") / "decompose").glob(f"*/{stage}")):
         verify_inventory(folder, read_json(folder / "manifest.json")["files"])
         run = read_json(folder / "decompose.json")
-        results = run["evaluation"]
+        results = without_retired(run["evaluation"])
         ref = results.pop("fp32_reference")
         ref_nll = np.array([d["nll"] for d in ref["doc_stats"]])
         tokens = np.array([d["tokens"] for d in ref["doc_stats"]], dtype=float)
@@ -109,7 +118,7 @@ def analyze_sources(config: Config, stage: str = "full") -> tuple[list[dict], li
             contrasts.append(dict(run_id=run["run_id"], contrast=name, point=value, low=low, high=high))
 
         for bits in (4, 8):
-            for label in ("aciq_laplace", "group128_p9975"):
+            for label in ("group128_p9975", "sinq128_p9975"):
                 clip, rnd = f"{label}_int{bits}_clip_only", f"{label}_int{bits}_round_only"
                 full = f"{label}_int{bits}_full"
                 if not {clip, rnd, full} <= set(results):
@@ -119,6 +128,10 @@ def analyze_sources(config: Config, stage: str = "full") -> tuple[list[dict], li
                          (boot[clip] / m_clip) / (boot[rnd] / m_round))
                 contrast(f"{label} INT{bits}: dnll(full) - dnll(clip) - dnll(round)",
                          point[full] - point[clip] - point[rnd], boot[full] - boot[clip] - boot[rnd])
+            pair = [f"{name}_int{bits}_full" for name in ("group64_asym", "sinq64")]  # the paper's group size
+            if set(pair) <= set(results):
+                contrast(f"INT{bits}: dnll(SINQ64) - dnll(Group64Asym)", point[pair[1]] - point[pair[0]],
+                         boot[pair[1]] - boot[pair[0]])
             p100 = f"group128_p100_int{bits}_full"
             for key in sorted(results):
                 score = results[key]
@@ -132,7 +145,7 @@ def analyze_sources(config: Config, stage: str = "full") -> tuple[list[dict], li
 
 
 def evaluate_sources(config: Config, assets_root: Path, pilot: bool, device: str = "cuda:0") -> dict[str, Any]:
-    """Score FP32 and every ``SPECS`` variant on WikiText-2 with in-memory weights."""
+    """Score FP32 and every variant of ``run_specs`` on WikiText-2 with in-memory weights."""
     import torch
 
     from src.checkpoint import Checkpoint
@@ -141,13 +154,11 @@ def evaluate_sources(config: Config, assets_root: Path, pilot: bool, device: str
     from src.matrix import EvaluationStage, no_grad_context
 
     eval_cfg = config["evaluation"]
-    group_size = int(config["quantization"]["group_size"])
+    sinq = SinqSettings(**config["quantization"]["sinq"])
     stage = EvaluationStage(config, assets_root, assets_root)
     windows = stage.load_eval_windows(pilot=pilot)
     qwen = QwenModel(assets_root / "model", device=device)
-    bit_list, specs = run_specs(config)
-    positions = int(config.data.get("decompose_run", {}).get("logits_positions_per_window",
-                                                             eval_cfg["logits_positions_per_window"]))
+    positions = int(config["decompose_run"].get("logits_positions_per_window", eval_cfg["logits_positions_per_window"]))
     evaluator = ModelEvaluator(model=qwen, windows=windows, cache=ReferenceCache(cache_dir=None),
                                logits_positions_per_window=positions)
     results: dict[str, Any] = {"fp32_reference": evaluator.evaluate(
@@ -156,19 +167,20 @@ def evaluate_sources(config: Config, assets_root: Path, pilot: bool, device: str
     state = qwen.model.state_dict()
     backup = {name: state[name].detach().clone() for name in names}
     checkpoint = Checkpoint(assets_root / "model")
-    jobs = [(bits, spec, kind) for bits in bit_list for spec in specs for kind in spec[3]]
-    for index, (bits, (label, method, percentile, _), kind) in enumerate(jobs, start=1):
-        key = f"{label}_int{bits}_{kind}"
+    jobs = [(bits, spec, kind) for spec in run_specs(config) for bits in spec["bits"] for kind in spec["kinds"]]
+    for index, (bits, spec, kind) in enumerate(jobs, start=1):
+        key = f'{spec["label"]}_int{bits}_{kind}'
         sse, total = 0.0, ErrorBreakdown.empty()
         with no_grad_context():
             for name, tensor in checkpoint.iter_tensors(names, device=device):
                 values = tensor.to(torch.float64)
-                variants, breakdown = source_variants(values, bits, method, percentile, group_size)
+                variants, breakdown = source_variants(values, bits, spec["method"], spec["percentile"],
+                                                      spec["group"], sinq)
                 sse += float(((variants[kind] - values) ** 2).sum())
                 total = total + breakdown
                 state[name].copy_(variants[kind].to(state[name].dtype))
         score = stage._score_variant(evaluator, key)
-        score.update(bits=bits, method=label, kind=kind, percentile=percentile, sse=sse,
+        score.update(bits=bits, method=spec["label"], kind=kind, percentile=spec["percentile"], sse=sse,
                      mse=sse / total.n, breakdown=total.to_row())
         score["delta_ppl"] = score["ppl"] - results["fp32_reference"]["ppl"]
         results[key] = score

@@ -22,7 +22,8 @@ import numpy as np
 
 from src.config import Config
 from src.gpu_holdout import variant
-from src.quantize import qmax_for_bits, quantize_groupwise, quantize_groupwise_asym
+from src.quantize import qmax_for_bits, quantize_groupwise
+from src.scoring import spearman
 from src.strategies import ThresholdRequest, build_all_strategies
 
 
@@ -208,6 +209,18 @@ def input_grams(torch, qwen, batches, names) -> dict[str, Any]:
     return {name: grams[key] for name, key in owner.items()}
 
 
+def column_input_fit(column_std: np.ndarray, input_rms: np.ndarray) -> dict[str, float]:
+    """Does a wide weight column meet small inputs? ``r2``: squared correlation of ``1 / std`` with the input size.
+
+    The SINQ paper uses this link to explain why a column scale may cost little output error. ``slope`` is that of
+    ``log rms`` on ``log std`` (-1: the product is constant), ``r2_log`` its R^2.
+    """
+    inverse, log_std, log_rms = 1 / column_std, np.log(column_std), np.log(input_rms)
+    square = lambda a, b: float(np.corrcoef(a, b)[0, 1] ** 2)
+    return dict(r2=square(inverse, input_rms), r2_log=square(log_std, log_rms), spearman=spearman(inverse, input_rms),
+                slope=float(np.polyfit(log_std, log_rms, 1)[0]))
+
+
 def layer_errors(config: Config, assets_root: Path, pilot: bool, device: str = "cuda:0") -> dict:
     """Weight MSE and real-input output error of each error tensor, plus traits, for all 196 projections."""
     from src.decompose import source_variants
@@ -220,7 +233,7 @@ def layer_errors(config: Config, assets_root: Path, pilot: bool, device: str = "
     del qwen
     torch.cuda.empty_cache()
     strategies = build_all_strategies(config["quantization"])
-    errors, traits = [], []
+    errors, traits, columns = [], [], []
     for index, (name, tensor) in enumerate(checkpoint.iter_tensors(names, device=device)):
         w = tensor.to(torch.float64)
         first, rest = grams[name]["first"], grams[name]["rest"]
@@ -243,13 +256,16 @@ def layer_errors(config: Config, assets_root: Path, pilot: bool, device: str = "
                     dict(kind="exact_top", percentile=p),
                     *(dict(kind="shuffled", percentile=p, seed=int(s)) for s in m["shuffle_seeds"])]:
             record(job_label(job), w - restored_for(job, name, index, w, bits, group))
-        for label, method, q in (("aciq", "aciq", 1.0), ("p99.75", "group", 0.9975)):
-            parts, _ = source_variants(w, bits, method, q, group)
+        for label, method in (("p99.75", "group"), ("sinq_p99.75", "sinq")):
+            parts, _ = source_variants(w, bits, method, 0.9975, group, strategies["sinq128"].settings)
             for kind, restored in parts.items():
                 record(f"{label}_{kind}_sources", w - restored)
-        record("asym_full", w - quantize_groupwise_asym(w, bits, group)[0].restored)
-        record("minmax_full", w - strategies["minmax"].quantize(ThresholdRequest(w, bits)).restored)
+        for label in ("minmax", "group128_asym", "sinq128"):
+            for b in config["quantization"]["bits"]:
+                record(f"{label}_int{b}", w - strategies[label].quantize(ThresholdRequest(w, b)).restored)
 
+        columns.append(dict(tensor=name, **column_input_fit(w.std(0).cpu().numpy(),
+                                                            torch.diagonal(rest).sqrt().cpu().numpy())))
         groups = w.reshape(-1, group)
         hi, lo, peak = groups.amax(1), groups.amin(1), float(w.abs().max())
         sigma = float(w.std(unbiased=False))
@@ -264,4 +280,4 @@ def layer_errors(config: Config, assets_root: Path, pilot: bool, device: str = "
                 row[f"mse_{method}_int{b}"] = strategy.quantize(ThresholdRequest(w, b)).breakdown.mse_total
         traits.append(row)
         print_progress(index + 1, len(names), name, "")
-    return dict(errors=errors, traits=traits, windows=sum(map(len, batches)))
+    return dict(errors=errors, traits=traits, columns=columns, windows=sum(map(len, batches)))

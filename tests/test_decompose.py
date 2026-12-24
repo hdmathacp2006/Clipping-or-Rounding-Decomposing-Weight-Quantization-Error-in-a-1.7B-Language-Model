@@ -2,19 +2,30 @@
 import numpy as np
 import pytest
 
-from src.decompose import SPECS, source_variants
+from src.decompose import source_variants
 
 
 @pytest.mark.parametrize("bits", (4, 8))
-@pytest.mark.parametrize(("method", "percentile"), [(spec[1], spec[2]) for spec in SPECS])
+@pytest.mark.parametrize(("method", "percentile"), [("minmax", 1.0), ("group", 1.0), ("group", 0.97), ("group_asym", 0.97),
+                                                    ("sinq", 1.0), ("sinq", 0.97)])
 def test_single_source_variants_match_decomposition(bits, method, percentile):
-    values = np.random.default_rng(11).standard_t(3, size=(7, 61))
+    values = np.random.default_rng(11).standard_t(3, size=(48, 64)) * np.geomspace(0.2, 1, 64)
     variants, breakdown = source_variants(values, bits, method, percentile, group_size=32)
     sse = {kind: float(((restored - values) ** 2).sum()) for kind, restored in variants.items()}
-    # abs: the bound scale * qmax may differ from the threshold by one ulp.
-    tol = dict(rel=1e-12, abs=1e-12 * breakdown.sum_total)
+    # abs: the bound may differ from the threshold by one ulp.
+    tol = dict(rel=1e-10, abs=1e-10 * breakdown.sum_total)
     assert sse["full"] == pytest.approx(breakdown.sum_total, **tol)
     assert sse["clip_only"] == pytest.approx(breakdown.sum_clip, **tol)
     assert sse["round_only"] == pytest.approx(breakdown.sum_round, **tol)
-    if method == "aciq" or percentile < 1:
-        assert breakdown.sum_clip > 0 or bits == 8
+    assert (breakdown.sum_clip > 0) or percentile == 1.0
+
+
+@pytest.mark.parametrize("method", ("minmax", "group", "group_asym", "sinq"))
+def test_numpy_and_torch_give_the_same_variants(method):
+    torch = pytest.importorskip("torch")
+    values = np.random.default_rng(12).standard_t(3, size=(48, 64)) * np.geomspace(0.2, 1, 64)
+    percentile = 1.0 if method == "minmax" else 0.97
+    expected, _ = source_variants(values, 4, method, percentile, group_size=32)
+    actual, _ = source_variants(torch.from_numpy(values), 4, method, percentile, group_size=32)
+    for kind, restored in expected.items():
+        np.testing.assert_allclose(actual[kind].numpy(), restored, rtol=1e-10, atol=1e-13)

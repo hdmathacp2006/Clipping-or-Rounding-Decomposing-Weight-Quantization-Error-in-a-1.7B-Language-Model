@@ -19,12 +19,14 @@ from src.complexity import ComplexityBenchmark, dequant_benchmark, matmul_benchm
 from src.config import Config
 from src.decompose import analyze_sources
 from src.early_predictions import score_e1_e3
-from src.holdout import posthoc_rule, run_timing, write_holdout
+from src.holdout import run_timing, write_holdout
 from src.io import aligned, save_table
 from src.mechanism_analysis import load_snapshot, mechanism_tables, scored_tokens
 from src.report_tables import write_report_tables
 from src.reporting import ResultReporter, coverage_rows, gpu_runs
 from src.result_rows import main_table
+from src.sinq_model import score_model
+from src.sinq_studies import run_tiles
 from src.sweep import fixture, run_a3
 from src.week8_predictions import score_week8
 
@@ -32,15 +34,13 @@ from src.week8_predictions import score_week8
 def weight_studies(config: Config, phase) -> dict:
     """Deterministic CPU studies on real and synthetic weights."""
     tables = {"methods": run_a3(config)}
-    phase("A3 sweeps, reversal and controlled studies")
+    phase("fixture sweeps and controlled studies")
     tables.update(run_blocks(config))
     phase("21-tensor block sweep, bounds and block studies")
-    tables["held_out"] = write_holdout(config)["e4_decision"]
+    tables.update(run_tiles(config))
+    phase("full-height tiles: threshold curves of the four methods, balancing, counter-experiment of SINQ128")
+    write_holdout(config)
     phase("held-out blocks: predictions E4-E17 (CPU, GPU replay)")
-    tables["posthoc"], summary = posthoc_rule(config)
-    save_table(config.path("results") / "a3/posthoc_rule.csv", tables["posthoc"])
-    save_table(config.path("results") / "a3/posthoc_rule_summary.csv", summary)
-    phase("post-hoc off-centre rule: fit on 42 blocks, test on unseen layers")
     return tables
 
 
@@ -72,7 +72,7 @@ def saved_gpu_studies(config: Config, reporter: ResultReporter, curves: list[dic
     harm, contrasts = analyze_sources(config)
     save_table(folder / "source_harm.csv", harm)
     save_table(folder / "source_contrasts.csv", contrasts)
-    save_table(folder / "e1_e3_verdicts.csv", score_e1_e3(results))
+    save_table(folder / "e1_e3_verdicts.csv", score_e1_e3(config, results))
     week8, lambda_rows = score_week8(config, fixture(config), results)
     save_table(folder / "week8_verdicts.csv", week8)
     save_table(folder / "week8_lambda.csv", lambda_rows)
@@ -81,6 +81,7 @@ def saved_gpu_studies(config: Config, reporter: ResultReporter, curves: list[dic
         save_table(folder / f"{name}.csv", rows)
     save_table(folder / "k_rule.csv", list(k_rule(config, curves, contrasts)))
     save_table(results / "gpu_runs.csv", gpu_runs(config))
+    score_model(config)
     return {"snapshots": snapshots, "harm": harm, "variants": mechanism["mechanism_variants"],
             "variant_tokens": scored_tokens(load_snapshot(config))}
 

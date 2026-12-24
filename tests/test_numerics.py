@@ -17,14 +17,10 @@ def test_build_all_strategies_has_four_canonical_methods() -> None:
     cfg = Config.load(Path(__file__).resolve().parents[1] / "config.yaml")
     assert tuple(build_all_strategies(cfg["quantization"])) == (
         "minmax",
-        "aciq_laplace",
-        "group128_asym",
         "group128_quant",
+        "group128_asym",
+        "sinq128",
     )
-
-
-
-
 
 def test_per_tensor_hand_case_ties_and_code_limits() -> None:
     """INT4, c = 7, so s = 1: ties go to even, 8.4 is clipped to 7 and -9 to -7 (code -8 is never used)."""
@@ -56,13 +52,6 @@ def test_asym_percentile_splits_the_clipped_mass_between_both_tails() -> None:
 
     restored = quantize_groupwise_asym(np.linspace(-50.0, 50.0, 101), 4, 101, percentile=0.9)[0].restored
     np.testing.assert_allclose([restored.min(), restored.max()], [-48, 42], atol=1e-9)
-
-
-def test_aciq_threshold_never_exceeds_the_largest_weight() -> None:
-    """On +-1 weights beta = max = 1 while u* > 1, so the Laplace formula alone would leave unused codes."""
-    from src.tv2_aciq import AciqLaplace
-
-    assert AciqLaplace().select(ThresholdRequest(np.tile([1.0, -1.0], 64), 4)) == 1.0
 
 
 def test_document_intervals_have_the_stated_confidence() -> None:
@@ -106,7 +95,7 @@ def test_group128_asym_integer_zp_preserves_zero_and_beats_fixture_mse() -> None
     x[5] = 0.0
     x[-1] = 0.0
     asym = Group128Asym(group_size=128)
-    res, _scales, zps = asym.quantize_with_scales_and_zps(ThresholdRequest(x, bits=4))
+    res, _scales, zps = asym.quantize_for_storage(ThresholdRequest(x, bits=4))
     assert zps.dtype == np.uint8
     assert np.all((zps >= 0) & (zps <= 15))
     assert res.restored[5] == 0.0
@@ -166,7 +155,7 @@ def test_complexity_benchmark_dispatches_group128_asym_quantize(monkeypatch: pyt
     monkeypatch.setattr(exp, "quantize_groupwise_asym", spy_asym)
     settings = {
         "seed": 23,
-        "quantization": {"group_size": 128, "aciq_iterations": 16},
+        "quantization": {"group_size": 128},
         "bits": 4,
         "chunk": 4096,
         "repeats": 1,

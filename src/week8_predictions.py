@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 
 from src.config import Config
+from src.history import frozen_verdicts
 from src.io import read_csv_rows, read_json, verify_inventory
 from src.ops import NumpyOps
 from src.quantize import qmax_for_bits, quantize_tensor
@@ -100,11 +101,9 @@ def score_week8(config: Config, values: np.ndarray, results: Path) -> tuple[list
     source = "a3/outlier_reversal_summary.csv"
     add("TV1", "TV1", "Laplace sạch, INT4: Group128 giảm MSE ≥ 50% so với MinMax (30 seed)", f"giảm {100 * drop:.1f}%",
         drop >= 0.5, source)
-    first_dense = min(pg for sev, pg, m in density if sev == "8" and pg >= 1 and m == "group128_quant")
-    r = density[("8", first_dense, "group128_quant")]
-    add("TV2", "TV2", "Ngoại lai 8σ: ACIQ vượt Group128 ở điểm đầu tiên có pG ≥ 1",
-        f"pG = {first_dense:g}: MSE ACIQ {float(r['aciq_mse']):.4f}, Group128 {float(r['method_mse']):.4f}",
-        float(r["aciq_mse"]) < float(r["method_mse"]), source)
+    # This prediction needs a method that is gone: its verdict comes from the archive.
+    old = frozen_verdicts(config, ("TV2",))[0]
+    add("TV2", "TV2", old["prediction"], old["measured"], old["verdict"] == "correct", "data/lich_su/phan_quyet_cu.csv")
     shifts = [s for s in read_csv_rows(results / "a3" / "midpoint_shift.csv") if float(s["midrange_over_span"]) > 0]
     wins = sum(float(s["asymmetric_mse"]) < float(s["symmetric_mse"]) for s in shifts)
     add("TV3", "TV3", "Mọi điểm có độ lệch tâm dương đều ưu tiên Asym", f"Asym thấp hơn ở {wins}/{len(shifts)} điểm",

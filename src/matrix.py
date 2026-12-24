@@ -14,7 +14,7 @@ from src.evaluator import ModelEvaluator, QwenModel, ReferenceCache, WindowBuild
 from src.io import ensure_clean_dir, host_peak_rss_bytes, print_progress, read_json, sha256_file, write_json
 from src.ops import ops_for
 from src.quantize import ErrorBreakdown
-from src.strategies import ClipStrategy, Group128Asym, ThresholdRequest, build_all_strategies
+from src.strategies import ClipStrategy, ThresholdRequest, build_all_strategies
 
 
 def run_directory(base_dir: str | Path, run_id: str) -> Path:
@@ -181,12 +181,9 @@ class EvaluationStage:
         variant_file = self.run_root / "variants" / f"{key}.safetensors"
         if variant_file.exists():
             return variant_file, variant_file.stat().st_size
-        group_quant_fn = None
-        if entry.get("method") == Group128Asym.name:
-            group_asym = Group128Asym(group_size=int(entry["group_size"]))
-            group_quant_fn = lambda t, b, _g: group_asym.quantize_with_scales_and_zps(
-                ThresholdRequest(t, b)
-            )
+        strategy = build_all_strategies(self.config["quantization"])[entry["method"]]
+        store = getattr(strategy, "quantize_for_storage", None)
+        group_quant_fn = (lambda t, b, _g: store(ThresholdRequest(t, b))) if store else None
         saved = codec.save_variant(
             checkpoint=checkpoint,
             tensor_names=tensor_names,
@@ -375,13 +372,7 @@ class ExperimentRunner:
         """Sweep all target linear projections for the requested strategies."""
         q_cfg = self.config["quantization"]
         strategies = build_all_strategies(q_cfg)
-        if strategy == Group128Asym.name:
-            strategies = {
-                Group128Asym.name: Group128Asym(
-                    group_size=int(q_cfg["group_size"]),
-                )
-            }
-        elif strategy:
+        if strategy:
             if strategy not in strategies:
                 raise ValueError(f"Unknown strategy {strategy!r}. Choose from {list(strategies)}.")
             strategies = {strategy: strategies[strategy]}

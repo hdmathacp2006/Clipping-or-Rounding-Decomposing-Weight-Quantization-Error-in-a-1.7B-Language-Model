@@ -7,9 +7,9 @@ import numpy as np
 
 from src.config import Config
 from src.reporting import method_label, result_row
+from src.strategies import STRATEGY_NAMES
 
-STRATEGIES = ("minmax", "aciq_laplace", "group128_asym", "group128_quant")
-BLOCK_METHODS = {"tensor": "minmax", "group": "group128_quant", "group_asym": "group128_asym"}
+BLOCK_METHODS = {"tensor": "minmax", "group": "group128_quant", "group_asym": "group128_asym", "sinq": "sinq128"}
 MATMUL_LABELS = {"float32": ("fp32_reference",), "float16_native": ("float16", "native"), "float16": ("float16",),
                  "bfloat16": ("bfloat16",), "int8_group": ("int8_group",), "int4_group": ("int4_group",),
                  "int4_group_blockwise": ("int4_group", "blockwise")}
@@ -27,10 +27,10 @@ def percentile_tag(percentile: float) -> str:
     return "p100" if percentile == 1.0 else "p" + repr(float(percentile)).removeprefix("0.")
 
 
-def block_rows(config: Config, curves: list[dict], minima: list[dict]) -> list[dict]:
-    """Main 21-block result: per-tensor MSE minimum, plus the median over tensors at every sweep point."""
+def block_rows(config: Config, samples: str, curves: list[dict], minima: list[dict]) -> list[dict]:
+    """Threshold curves on 21 real samples (main result: ``samples = "21 tiles"``): per-tensor MSE minimum, plus the median over tensors at every sweep point."""
     rows = [result_row(config, method_label(f'{BLOCK_METHODS[r["granularity"]]}_int{r["bits"]}'),
-                       f'Qwen3-1.7B-Base/21 blocks/minimum/{r["tensor"]}', r["n"], "weight_mse", r["mse_total"],
+                       f'Qwen3-1.7B-Base/{samples}/minimum/{r["tensor"]}', r["n"], "weight_mse", r["mse_total"],
                        note=f'{r["granularity"]}; best percentile {r["percentile"]}; clip MSE {r["mse_clip"]:.4g}; '
                             f'round MSE {r["mse_round"]:.4g}')
             for r in minima]
@@ -38,7 +38,7 @@ def block_rows(config: Config, curves: list[dict], minima: list[dict]) -> list[d
     for granularity, bits, percentile in keys:
         point = [r for r in curves if (r["granularity"], r["bits"], r["percentile"]) == (granularity, bits, percentile)]
         rows.append(result_row(config, method_label(f"{BLOCK_METHODS[granularity]}_int{bits}", percentile_tag(percentile)),
-                               "Qwen3-1.7B-Base/21 blocks/median over tensors", sum(r["n"] for r in point),
+                               f"Qwen3-1.7B-Base/{samples}/median over tensors", sum(r["n"] for r in point),
                                "weight_mse", float(np.median([r["mse_total"] for r in point])),
                                note=f"{granularity}; percentile {percentile}; median over {len(point)} tensors; "
                                     "kich_co = total weights"))
@@ -46,7 +46,7 @@ def block_rows(config: Config, curves: list[dict], minima: list[dict]) -> list[d
 
 
 def fixture_rows(config: Config, methods: list[dict]) -> list[dict]:
-    """Weight MSE of the four strategies on the k_proj fixture and its outlier copies."""
+    """Weight MSE of the three strategies without column scales on the k_proj fixture and its outlier copies."""
     return [result_row(config, method_label(f'{r["method"]}_int{r["bits"]}'), f'Qwen3-1.7B-Base/k_proj fixture/{r["case"]}',
                        r["n"], "weight_mse", r["mse_total"], note=f'c={r["threshold"]}') for r in methods]
 
@@ -68,15 +68,22 @@ def cost_rows(config: Config, complexity: list[dict], dequant: list[dict], matmu
     return rows
 
 
-def unseen_block_rows(config: Config, held_out: list[dict], posthoc: list[dict]) -> list[dict]:
-    """Weight MSE on blocks that no rule was built on: the E4 set and the test part of the post-hoc set."""
-    rows = [result_row(config, method_label(f'{name}_int{r["bits"]}'), f'Qwen3-1.7B-Base/held-out block/{r["tensor"]}',
-                       r["n"], "weight_mse", r[f"mse_{name}"], note=f'E4; table choice {r["table_choice"]}')
-            for r in held_out for name in STRATEGIES]
-    rows += [result_row(config, method_label(f'{name}_int{r["bits"]}'), f'Qwen3-1.7B-Base/post-hoc test block/{r["tensor"]}',
-                        r["n"], "weight_mse", r[f"mse_{name}"], note=f'POST-HOC rule choice {r["posthoc_choice"]}')
-             for r in posthoc if r["role"] == "test" for name in STRATEGIES]
-    return rows
+def tile_rows(config: Config, trace: list[dict]) -> list[dict]:
+    """Unclipped weight MSE of the four methods on every full-height tile, both sets."""
+    return [result_row(config, method_label(f'{name}_int{r["bits"]}'), f'Qwen3-1.7B-Base/{r["tile_set"]}/{r["tensor"]}',
+                       r["n"], "weight_mse", r[f"mse_{name}"], note=f'P100; lowest MSE: {r["winners"]}')
+            for r in trace for name in STRATEGY_NAMES]
+
+
+def balance_rows(config: Config, summary: list[dict]) -> list[dict]:
+    """Counter-experiment of SINQ128: mean INT4 weight MSE over the paired seeds at every setting."""
+    size = int(np.prod(config["a3"]["sinq_reversal"]["shape"]))
+    bits = config["a3"]["decision_bits"]
+    return [result_row(config, method_label(f"{name}_int{bits}"),
+                       f'synthetic/{r["axis"]} ratio {r["column_ratio"]:g} amplitude {r["amplitude"]:g}', size, "weight_mse",
+                       r["mean_mse_asym"] + (r["delta_mse"] if name == "sinq128" else 0.0),
+                       note=f'mean of {r["seeds"]} seeds; SINQ128 - Asym {r["delta_mse"]:.4g} [{r["ci_low"]:.4g}, {r["ci_high"]:.4g}]')
+            for r in summary for name in ("group128_asym", "sinq128")]
 
 
 def decode_share_rows(config: Config, rounds: list[dict]) -> list[dict]:
@@ -109,9 +116,11 @@ def main_table(config: Config, tables: dict[str, Any]) -> list[dict]:
     t = tables
     return [*fixture_rows(config, t["methods"]),
             *cost_rows(config, t["complexity"], t["dequant"], t["matmul"]),
-            *unseen_block_rows(config, t["held_out"], t["posthoc"]),
+            *tile_rows(config, t["tiles_methods"]),
+            *balance_rows(config, t["sinq_reversal"]),
             *decode_share_rows(config, t["decode_share"]),
-            *block_rows(config, t["blocks_sweep"], t["blocks_minima"]),
+            *block_rows(config, "21 tiles", t["tiles_sweep"], t["tiles_minima"]),
+            *block_rows(config, "21 blocks", t["blocks_sweep"], t["blocks_minima"]),
             *t["snapshots"],
             *threshold_rows(config, t["variants"], t["variant_tokens"]),
             *source_rows(config, t["harm"])]

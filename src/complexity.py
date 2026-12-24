@@ -147,12 +147,15 @@ def theoretical_bytes_per_weight(method: str, phase: str, group: int) -> float:
     - per-tensor ``select``: |x| (8). ``quantize`` (``quantize_tensor``): clipped 8, codes 1, restored 8,
       e_clip/e_round/e_total 24, one squared temporary 8, then |x| 8 + mask 1 for the clip count -> 50.
     - Group ``select``: padded copy 8 + |x| 8 (sym); padded copy 8 + per-group min/max work (asym).
+    - SINQ ``select``: old and new balanced copy plus one temporary (24); then row spread, spread and scaled copy (24).
+      ``quantize``: spread and scaled copy (16) stay alive under the asymmetric quantizer (57) -> 73, and the final
+      sums reach the same 16 + 57 = 73.
     - Group ``quantize``: padded copy 8, codes 1, restored 8, three error arrays 24, squared temporary 8
       -> 49; asymmetric adds the clipped copy 8 -> 57. Per-group scale/threshold arrays add c/G.
     """
-    per_group = {("minmax", "select"): (8, 0), ("aciq_laplace", "select"): (8, 0),
+    per_group = {("minmax", "select"): (8, 0), ("sinq128", "select"): (24, 56),
                  ("group128_quant", "select"): (16, 8), ("group128_asym", "select"): (8, 40),
-                 ("minmax", "quantize"): (50, 0), ("aciq_laplace", "quantize"): (50, 0),
+                 ("minmax", "quantize"): (50, 0), ("sinq128", "quantize"): (73, 72),
                  ("group128_quant", "quantize"): (49, 16), ("group128_asym", "quantize"): (57, 56)}
     base, extra = per_group[(method, phase)]
     return base + extra / group
@@ -164,7 +167,7 @@ def benchmark(job: tuple[str, str, int, dict[str, Any]]) -> list[dict[str, Any]]
     values = SyntheticGenerator.gaussian(settings["seed"], size)
     selector = build_all_strategies(settings["quantization"])[method]
     request = ThresholdRequest(values, settings["bits"], chunk_elements=settings["chunk"])
-    # Per-tensor quantize is timed with the method's own threshold (MinMax: max|x|, ACIQ: Laplace solution).
+    # Per-tensor quantize is timed with the method's own threshold (MinMax: max|x|).
     threshold = selector.select(request) if phase == "quantize" and selector.granularity == "per_tensor" else 0.0
     rows: list[dict[str, Any]] = []
     def operation() -> None:
@@ -174,6 +177,8 @@ def benchmark(job: tuple[str, str, int, dict[str, Any]]) -> list[dict[str, Any]]
             quantize_groupwise_numpy(values, settings["bits"], selector.group_size)
         elif method == "group128_asym":
             quantize_groupwise_asym(values, settings["bits"], selector.group_size, ops=NUMPY_OPS)
+        elif method == "sinq128":
+            selector.quantize(request)
         else:
             quantize_tensor(values, settings["bits"], threshold)
     for _ in range(settings.get("warmup", 0)):
@@ -407,18 +412,23 @@ def copy_control(config: Config) -> dict[str, list[dict]]:
 
 
 def decode_cost(config: Config) -> list[dict]:
-    """INT4 payload -> FP32 for the symmetric and asymmetric Group128 formats, timed in alternation."""
+    """INT4 payload -> FP32 for the Group128, Group128Asym and SINQ128 formats, timed in alternation."""
     size, group = int(config["analysis"]["decode_size"]), config["quantization"]["group_size"]
     rng = np.random.default_rng(config["seed"])
     scales = rng.uniform(0.01, 0.1, size // group).astype(np.float32)
     signed = NUMPY_OPS.pack_int4(rng.integers(-7, 8, size, dtype=np.int8))
     zeros = rng.integers(0, 16, size // group, dtype=np.uint8)
+    width = int(config["analysis"]["decode_columns"])  # SINQ128 adds one FP32 scale per column of the matrix
+    columns = rng.uniform(1, 2, width).astype(np.float32)
     operations = {
         "group128_quant": (signed.nbytes + scales.nbytes, lambda: (
             NUMPY_OPS.unpack_int4(signed, (size,)).reshape(-1, group).astype(np.float32) * scales[:, None])),
         "group128_asym": (signed.nbytes + scales.nbytes + zeros.nbytes, lambda: (
             (NUMPY_OPS.unpack_int4(signed, (size,)).reshape(-1, group).astype(np.float32)
-             - zeros.astype(np.float32)[:, None]) * scales[:, None]))}
+             - zeros.astype(np.float32)[:, None]) * scales[:, None])),
+        "sinq128": (signed.nbytes + scales.nbytes + zeros.nbytes + columns.nbytes, lambda: (
+            ((NUMPY_OPS.unpack_int4(signed, (size,)).reshape(-1, group).astype(np.float32)
+              - zeros.astype(np.float32)[:, None]) * scales[:, None]).reshape(-1, width) * columns))}
     times = {name: [] for name in operations}
     for repeat in range(int(config["analysis"]["decode_repeats"]) + 1):
         for name, (_, operation) in operations.items():

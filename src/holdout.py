@@ -3,8 +3,8 @@
 Every study follows the protocol written in the prediction file before the run: same 16-point grid,
 same tie tolerance (two MSEs within ``tie_tolerance`` of the larger one are equal, ties go to the larger
 percentile), same seeds. Each study returns its detail rows and one verdict row
-``(experiment, owner, prediction, measured, verdict)`` where ``verdict`` is ``correct``, ``wrong``,
-``insufficient`` (fewer blocks than ``min_branch_blocks``) or ``untested``.
+``(experiment, owner, prediction, measured, verdict)`` where ``verdict`` is ``correct``, ``wrong`` or ``untested``.
+E4 and E15-E17 compared a method that has left the project; their verdicts are read from ``data/lich_su``.
 
 E5 and E13 need the GPU (``scripts/run_modal.py::holdout``); E11 and E12 are timings and are written
 apart from the deterministic tables (``run_timing``).
@@ -18,19 +18,17 @@ from time import perf_counter
 
 import numpy as np
 
-from src.block_studies import (U32, U64, fit_off_centre_threshold, group_off_centre, posthoc_choice, sources_group,
-                               table_choice)
-from src.blocks import block_curves, block_traits, load_blocks
+from src.block_studies import U32, U64, sources_group
+from src.blocks import block_curves, load_blocks
 from src.config import Config
-from src.io import aligned, read_json, sha256_file, verify_inventory
+from src.history import frozen_verdicts
+from src.io import aligned, read_json, verify_inventory
 from src.quantize import quantize_groupwise_asym, quantize_groupwise_numpy, quantize_tensor
-from src.scoring import best_percentile, spearman, tied, verdict, winners
-from src.strategies import ThresholdRequest, build_all_strategies
-from src.uncertainty import interval
+from src.scoring import best_percentile, verdict
 
 
 class Holdout:
-    """Shared state of the CPU studies: held-out blocks, grid, strategies and criteria."""
+    """Shared state of the CPU studies: held-out blocks, grid and criteria."""
 
     def __init__(self, config: Config) -> None:
         self.config = config
@@ -38,56 +36,10 @@ class Holdout:
         self.criteria = self.settings["criteria"]
         self.tolerance = float(self.settings["tie_tolerance"])
         self.blocks = load_blocks(config, self.settings["blocks"])
-        self.strategies = build_all_strategies(config["quantization"])
         self.group = config["quantization"]["group_size"]
         self.analysis = config["analysis"]
 
-    # ---- Part A: which method wins, which error source dominates -------------------------------------
-    def e4_decision_table(self):
-        """Apply the decision table to the held-out blocks (INT4, G = 128) and check the 8σ branch."""
-        c = self.criteria
-        bits = self.config["a3"]["decision_bits"]
-        overhead = {"minmax": 0.0, "aciq_laplace": 0.0, "group128_quant": self.settings["scale_bits"] / self.group,
-                    "group128_asym": (self.settings["scale_bits"] + self.settings["zero_point_bits"]) / self.group}
-        traits = {t["tensor"]: t for t in block_traits(self.config, self.blocks)}
-        rows = []
-        for meta, values in self.blocks:
-            mse = {name: s.quantize(ThresholdRequest(values, bits)).breakdown.mse_total
-                   for name, s in self.strategies.items()}
-            best = winners(mse, self.tolerance)
-            t = traits[meta["tensor"]]
-            choice = table_choice(t["block_max_abs_over_sigma"], t["pG_ge_4sigma"], self.config["a3"]["decision_rule"])
-            asym_bits = bits + overhead["group128_asym"]
-            # Pareto on (MSE, stored bits per weight): no other method as good on both and better on one.
-            dominated = any(bits + overhead[n] <= asym_bits and mse[n] <= mse["group128_asym"]
-                            and (bits + overhead[n] < asym_bits or mse[n] < mse["group128_asym"])
-                            for n in mse if n != "group128_asym")
-            rows.append(dict(tensor=meta["tensor"], projection=meta["projection"], bits=bits, n=values.size,
-                             max_abs_over_sigma=t["block_max_abs_over_sigma"], pG_ge_4sigma=t["pG_ge_4sigma"],
-                             table_choice=choice, in_domain=choice in mse, measured_winners="+".join(sorted(best)),
-                             match=choice in best, asym_best=("group128_asym" in best),
-                             asym_on_pareto=not dominated,
-                             **{f"mse_{n}": v for n, v in mse.items()},
-                             **{f"bits_per_weight_{n}": bits + o for n, o in overhead.items()}))
-        chosen = [r for r in rows if r["in_domain"]]
-        correct = sum(r["match"] for r in chosen)
-        num, den = c["e4"]["correct"]
-        branch = [r for r in rows if r["max_abs_over_sigma"] >= c["e4"]["branch_sigma"]]
-        asym = sum(r["asym_best"] for r in branch)
-        first = verdict(correct * den >= num * len(chosen)) if chosen else "insufficient"
-        if len(branch) < c["min_branch_blocks"]:
-            second = "insufficient"
-        else:
-            second = verdict(asym > c["e4"]["asym_share_above"] * len(branch))
-        combined = "wrong" if "wrong" in (first, second) else "insufficient" if "insufficient" in (first, second) else "correct"
-        table_sha = sha256_file(self.config.path("results") / "a3" / "decision_table.csv")
-        measured = (f"bảng đúng {correct}/{len(chosen)} ({len(rows) - len(chosen)} khối ngoài miền); "
-                    f"≥ {c['e4']['branch_sigma']}σ: Asym thấp nhất {asym}/{len(branch)}; Asym trên biên Pareto "
-                    f"{sum(r['asym_on_pareto'] for r in rows)}/{len(rows)}")
-        return rows, dict(experiment="E4", owner="ThanhVien4, ThanhVien2",
-                          prediction="Bảng chọn đúng ≥ 2/3 khối có phương án; nhánh ≥ 8σ: Asym thấp nhất ở > 1/2 khối",
-                          measured=measured, verdict=combined, part_1=first, part_2=second, decision_table_sha256=table_sha)
-
+    # ---- Part A: which error source dominates -------------------------------------------------------
     def curves(self):
         if not hasattr(self, "_curves"):
             self._curves = list(block_curves(self.config, self.blocks))
@@ -183,94 +135,6 @@ class Holdout:
                           measured=f"đổi ở INT8 {changed[8]}/21, INT4 {changed[4]}/21; khối chọn P100: INT8 {p100[(8, 'p_star_16')]} → "
                                    f"{p100[(8, 'p_star_18')]}, INT4 {p100[(4, 'p_star_16')]} → {p100[(4, 'p_star_18')]}",
                           verdict=verdict(holds))
-
-    def per_tensor_pair(self):
-        """MinMax and ACIQ MSE on every held-out block at INT4 and INT8."""
-        rows = []
-        for meta, values in self.blocks:
-            sigma = float(values.std())
-            for bits in self.config["quantization"]["bits"]:
-                request = ThresholdRequest(values, bits)
-                minmax = self.strategies["minmax"].quantize(request).breakdown
-                aciq = self.strategies["aciq_laplace"].quantize(request).breakdown
-                rows.append(dict(tensor=meta["tensor"], bits=bits, max_abs_over_sigma=float(np.abs(values).max()) / sigma,
-                                 mse_minmax=minmax.mse_total, mse_aciq=aciq.mse_total, aciq_clip_fraction=aciq.clip_fraction,
-                                 minmax_over_aciq=minmax.mse_total / aciq.mse_total,
-                                 winner="tie" if tied(minmax.mse_total, aciq.mse_total, self.tolerance)
-                                 else "minmax" if minmax.mse_total < aciq.mse_total else "aciq_laplace"))
-        return rows
-
-    def e15_bits(self, pair):
-        c = self.criteria["e15"]
-        minmax8 = sum(r["winner"] == "minmax" for r in pair if r["bits"] == 8)
-        aciq4 = sum(r["winner"] == "aciq_laplace" for r in pair if r["bits"] == 4)
-        holds = minmax8 >= c["int8_minmax_blocks"] and aciq4 >= c["int4_aciq_blocks"]
-        return dict(experiment="E15", owner="ThanhVien1",
-                    prediction=f"Per-tensor INT8: MinMax thấp hơn ACIQ ở ≥ {c['int8_minmax_blocks']}/21 khối; INT4: ACIQ thấp hơn ở ≥ {c['int4_aciq_blocks']}/21",
-                    measured=f"INT8: MinMax thấp hơn ở {minmax8}/21; INT4: ACIQ thấp hơn ở {aciq4}/21",
-                    verdict=verdict(holds))
-
-    def e16_spearman(self, pair):
-        rows = [r for r in pair if r["bits"] == 4]
-        x = np.array([r["max_abs_over_sigma"] for r in rows])
-        y = np.array([r["minmax_over_aciq"] for r in rows])
-        rho = spearman(x, y)
-        rng = np.random.default_rng(self.analysis["bootstrap_seed"])
-        idx = rng.integers(0, x.size, size=(self.analysis["bootstrap_samples"], x.size))
-        draws = np.array([spearman(x[i], y[i]) for i in idx])
-        alpha = (1 - self.analysis["confidence"]) / 2
-        low, high = np.nanquantile(draws, [alpha, 1 - alpha])
-        holds = rho >= self.criteria["e16_spearman"] and low > 0
-        return dict(experiment="E16", owner="ThanhVien2",
-                    prediction=f"Spearman(max/σ, MSE_MinMax/MSE_ACIQ) ≥ {self.criteria['e16_spearman']}, cận dưới CI > 0",
-                    measured=f"rho {rho:.3f}, CI 95% [{low:.3f}; {high:.3f}]",
-                    verdict=verdict(holds))
-
-    def e17_reversal(self):
-        """Inject ±32σ outliers at density f into each block: ACIQ vs MinMax, per-tensor INT4."""
-        s, c = self.settings["e17"], self.criteria["e17"]
-        fractions = self.config["a3"]["reversal_fractions"]
-        seeds = range(s["first_seed"], s["first_seed"] + s["seeds"])
-        minmax, aciq = self.strategies["minmax"], self.strategies["aciq_laplace"]
-        runs, summary = [], []
-        for meta, values in self.blocks:
-            amplitude = s["amplitude_sigma"] * float(values.std())
-            for seed in seeds:
-                rng = np.random.default_rng(seed)
-                order = rng.permutation(values.size)  # shared by every density and both methods
-                signs = rng.choice((-1.0, 1.0), size=values.size)
-                for fraction in fractions:
-                    tensor = values.copy()
-                    chosen = order[: round(fraction * values.size)]
-                    tensor[chosen] = signs[chosen] * amplitude
-                    request = ThresholdRequest(tensor, s["bits"])
-                    runs.append(dict(tensor=meta["tensor"], seed=seed, outlier_fraction=fraction,
-                                     mse_minmax=minmax.quantize(request).breakdown.mse_total,
-                                     mse_aciq=aciq.quantize(request).breakdown.mse_total))
-            for fraction in fractions:
-                diff = np.array([r["mse_aciq"] - r["mse_minmax"] for r in runs
-                                 if (r["tensor"], r["outlier_fraction"]) == (meta["tensor"], fraction)])
-                point, low, high = interval(diff, np.ones_like(diff), self.analysis,
-                                            np.random.default_rng(self.analysis["bootstrap_seed"]))
-                summary.append(dict(tensor=meta["tensor"], outlier_fraction=fraction, seeds=diff.size,
-                                    delta_aciq_minus_minmax=point, ci_low=low, ci_high=high,
-                                    winner="aciq_laplace" if point < 0 else "minmax"))
-        def count(fraction, name):
-            return sum(r["winner"] == name for r in summary if r["outlier_fraction"] == fraction)
-        aciq_low = count(c["aciq_fraction"], "aciq_laplace")
-        minmax_high = count(c["minmax_fraction"], "minmax")
-        first = {}
-        for r in sorted(summary, key=lambda r: r["outlier_fraction"]):
-            if r["winner"] == "minmax":
-                first.setdefault(r["tensor"], r["outlier_fraction"])
-        for r in summary:
-            r["smallest_fraction_minmax_wins"] = first.get(r["tensor"], "")
-        holds = aciq_low >= c["blocks"] and minmax_high >= c["blocks"]
-        return runs, summary, dict(
-            experiment="E17", owner="ThanhVien2, ThanhVien1",
-            prediction=f"Ngoại lai {s['amplitude_sigma']}σ: f = 1/1024 ACIQ thắng ≥ {c['blocks']}/21 khối; f = 1/256 MinMax thắng ≥ {c['blocks']}/21",
-            measured=f"f = 1/1024: ACIQ thắng {aciq_low}/21; f = 1/256: MinMax thắng {minmax_high}/21",
-            verdict=verdict(holds))
 
     # ---- Part B: mechanisms, measuring tools ---------------------------------------------------------
     def e6_cross_term(self):
@@ -381,73 +245,30 @@ class Holdout:
                                 ("E13", "ThanhVien1, ThanhVien3", "R_8/R_all ≥ 1,05 ở P99,9; R_all(P100) < R_all(P99,9)"))]
 
 
-def posthoc_rule(config: Config) -> tuple[list[dict], list[dict]]:
-    """POST-HOC off-centre rule: threshold fitted on the fit sets (after E4), accuracy on the unseen test set.
-
-    INT4 weight MSE of the four methods at their own threshold rule, winners with the E4 tie rule.
-    Returns per-block rows and one summary row per role (fit, test).
-    """
-    a3, settings = config["a3"], config["a3"]["posthoc_rule"]
-    rule, bits, group = a3["decision_rule"], a3["decision_bits"], config["quantization"]["group_size"]
-    tolerance = float(config["holdout"]["tie_tolerance"])
-    strategies = build_all_strategies(config["quantization"])
-    rows = []
-    for role, name in [*(("fit", n) for n in settings["fit_sets"]), ("test", settings["test_set"])]:
-        blocks = load_blocks(config, name)
-        traits = {t["tensor"]: t for t in block_traits(config, blocks)}
-        for meta, values in blocks:
-            mse = {n: s.quantize(ThresholdRequest(values, bits)).breakdown.mse_total for n, s in strategies.items()}
-            t = traits[meta["tensor"]]
-            rows.append(dict(role=role, block_set=name, tensor=meta["tensor"], layer=meta["layer"],
-                             projection=meta["projection"], bits=bits, n=values.size, max_abs_over_sigma=t["block_max_abs_over_sigma"],
-                             pG_ge_4sigma=t["pG_ge_4sigma"],
-                             off_centre=float(np.quantile(group_off_centre(values, group), settings["off_centre_quantile"])),
-                             winners=winners(mse, tolerance), **{f"mse_{n}": v for n, v in mse.items()}))
-    threshold = fit_off_centre_threshold([r for r in rows if r["role"] == "fit"], rule)
-    for r in rows:
-        r["threshold"] = threshold
-        r["table_choice"] = table_choice(r["max_abs_over_sigma"], r["pG_ge_4sigma"], rule)
-        r["posthoc_choice"] = posthoc_choice(r["off_centre"], r["max_abs_over_sigma"], r["pG_ge_4sigma"], threshold, rule)
-        r["table_match"], r["posthoc_match"] = r["table_choice"] in r["winners"], r["posthoc_choice"] in r["winners"]
-        r["winners"] = "+".join(sorted(r["winners"]))
-    summary = [dict(role=role, layers="+".join(map(str, sorted({r["layer"] for r in subset}))), blocks=len(subset),
-                    threshold=threshold, posthoc_correct=sum(r["posthoc_match"] for r in subset),
-                    table_correct=sum(r["table_match"] for r in subset),
-                    asym_best=sum("group128_asym" in r["winners"].split("+") for r in subset),
-                    min_off_centre=min(r["off_centre"] for r in subset), max_off_centre=max(r["off_centre"] for r in subset))
-               for role in ("fit", "test") for subset in [[r for r in rows if r["role"] == role]]]
-    return rows, summary
-
-
 def run_holdout(config: Config) -> dict[str, list[dict]]:
-    """Deterministic CPU studies E4, E6-E10, E14-E17: detail tables plus ``holdout_verdicts``."""
+    """Deterministic CPU studies E6-E10 and E14: detail tables plus ``holdout_verdicts`` (all of E4-E17)."""
     from src.gpu_holdout import gpu_tables
 
     study = Holdout(config)
     tables, verdicts = {}, []
-    for name, method in (("e4_decision", study.e4_decision_table), ("e8_round_share", study.e8_round_share),
-                         ("e9_skew", study.e9_skew), ("e14_extra_points", study.e14_extra_points),
+    for name, method in (("e8_round_share", study.e8_round_share), ("e9_skew", study.e9_skew), ("e14_extra_points", study.e14_extra_points),
                          ("e6_cross_term", study.e6_cross_term), ("e7_dequant_bound", study.e7_dequant_bound),
                          ("e10_cluster_coverage", study.e10_cluster_coverage)):
         tables[name], row = method()
         verdicts.append(row)
-    pair = study.per_tensor_pair()
-    tables["e15_e16_minmax_aciq"] = pair
-    verdicts += [study.e15_bits(pair), study.e16_spearman(pair)]
-    tables["e17_runs"], tables["e17_summary"], row = study.e17_reversal()
-    verdicts.append(row)
     detail, gpu_verdicts = gpu_tables(config)
     tables.update(detail)
     verdicts += gpu_verdicts or study.e5_e13_pending()
     order = ["E4", "E8", "E9", "E14", "E15", "E16", "E17", "E5", "E6", "E7", "E10", "E13"]
-    # Only E4 has a two-part verdict and a frozen table; the other rows leave those columns blank.
+    # E4, E15, E16 and E17 compared a method that has left the project: archived verdicts, with their commit.
+    verdicts += frozen_verdicts(config, ("E4", "E15", "E16", "E17"))
     tables["holdout_verdicts"] = aligned(sorted(verdicts, key=lambda r: order.index(r["experiment"])))
     tables["holdout_sweep"] = study.curves()
     return tables
 
 
 def write_holdout(config: Config) -> dict[str, list[dict]]:
-    """Run E4-E17 (CPU part plus GPU replay) into ``results/a3/holdout/`` with the E8 figure."""
+    """Run E5-E14 (CPU part plus GPU replay) into ``results/a3/holdout/`` with the E8 figure."""
     from src import block_studies as studies
     from src.io import save_table
 
@@ -461,7 +282,7 @@ def write_holdout(config: Config) -> dict[str, list[dict]]:
     minima = []
     for meta, _ in study_blocks:
         for bits in config["quantization"]["bits"]:
-            for granularity in studies.GRANULARITY:
+            for granularity in ("tensor", "group", "group_asym"):
                 rows = [r for r in tables["holdout_sweep"]
                         if (r["tensor"], r["bits"], r["granularity"]) == (meta["tensor"], bits, granularity)]
                 minima.append(dict(tensor=meta["tensor"], bits=bits, granularity=granularity,

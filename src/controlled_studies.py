@@ -1,7 +1,6 @@
 """Controlled A3 experiments for outlier density, zero-point offset and float storage."""
 from __future__ import annotations
 
-import copy
 import math
 
 import numpy as np
@@ -14,7 +13,7 @@ from src.strategies import ThresholdRequest, build_all_strategies
 
 
 def outlier_density(config: Config) -> tuple[list[dict], list[dict]]:
-    """Measure paired methods under a fixed amplitude and an exact outlier count."""
+    """How many outliers does a group size survive? Paired against MinMax, with an exact outlier count."""
     settings = config["a3"]
     methods = build_all_strategies(config["quantization"])
     n, bits = settings["regime_size"], settings["decision_bits"]
@@ -33,15 +32,14 @@ def outlier_density(config: Config) -> tuple[list[dict], list[dict]]:
                 flags = np.zeros(n, dtype=bool)
                 flags[indices] = True
                 request = ThresholdRequest(data, bits)
-                baseline = {m: methods[m].quantize(request).breakdown.mse_total for m in ("minmax", "aciq_laplace")}
+                minmax = methods["minmax"].quantize(request).breakdown.mse_total
                 for group_size in settings["reversal_group_sizes"]:
                     symmetric, _ = quantize_groupwise_numpy(data, bits, group_size)
                     asymmetric, _, _ = quantize_groupwise_asym(data, bits, group_size)
                     occupied_fraction = float(np.logical_or.reduceat(flags, np.arange(0, n, group_size)).mean())
                     samples.append(dict(seed=seed, bits=bits, group_size=group_size, severity=severity,
                                         p=indices.size / n, p_times_group=indices.size * group_size / n,
-                                        groups_hit=occupied_fraction, minmax=baseline["minmax"],
-                                        aciq_laplace=baseline["aciq_laplace"], group128_quant=symmetric.breakdown.mse_total,
+                                        groups_hit=occupied_fraction, minmax=minmax, group128_quant=symmetric.breakdown.mse_total,
                                         group128_asym=asymmetric.breakdown.mse_total,
                                         sym_clip=symmetric.breakdown.mse_clip, sym_round=symmetric.breakdown.mse_round,
                                         asym_clip=asymmetric.breakdown.mse_clip, asym_round=asymmetric.breakdown.mse_round))
@@ -54,41 +52,18 @@ def outlier_density(config: Config) -> tuple[list[dict], list[dict]]:
     for (severity, p, size), runs in sorted(by_design.items()):
         for method in ("group128_quant", "group128_asym"):
             first = np.array([r[method] for r in runs])
-            aciq = np.array([r["aciq_laplace"] for r in runs])
+            minmax = np.array([r["minmax"] for r in runs])
             point, low, high = interval(
-                first - aciq, np.ones(first.size), analysis, np.random.default_rng(analysis["bootstrap_seed"])
+                first - minmax, np.ones(first.size), analysis, np.random.default_rng(analysis["bootstrap_seed"])
             )
             summaries.append(dict(severity=severity, p=p, group_size=size, p_times_group=p * size,
                                   groups_hit=np.mean([r["groups_hit"] for r in runs]), seeds=len(runs),
-                                  method=method, method_mse=first.mean(), aciq_mse=aciq.mean(),
-                                  minmax_mse=np.mean([r["minmax"] for r in runs]),
-                                  delta_vs_aciq=point, ci_low=low, ci_high=high,
-                                  winner=method if high < 0 else "aciq_laplace" if low > 0 else "uncertain"))
+                                  method=method, method_mse=first.mean(), minmax_mse=minmax.mean(),
+                                  delta_vs_minmax=point, ci_low=low, ci_high=high,
+                                  saved_share=1 - first.mean() / minmax.mean(),
+                                  # MSE falls by 4^-b with b more bits: what the scales (and zero-points) must repay
+                                  break_even_share=1 - 4 ** (-(32 if method == "group128_quant" else 40) / size)))
     return samples, summaries
-
-
-def seed_check(config: Config, summaries: list[dict]) -> list[dict]:
-    """Repeat the G = 128 outlier study on fresh, disjoint seed ranges; count how often the submitted winner returns."""
-    group, repeats = config["quantization"]["group_size"], config["a3"]["seed_check_repeats"]
-    drawn: dict[tuple, list[dict]] = {}
-    for repeat in range(1, repeats + 1):
-        data = copy.deepcopy(config.data)
-        data["a3"].update(regime_seed=data["a3"]["regime_seed"] + repeat * data["a3"]["regime_repeats"],
-                          reversal_group_sizes=[group])
-        data["analysis"]["bootstrap_seed"] += repeat
-        for row in outlier_density(Config(config.root, data, config.fingerprint))[1]:
-            drawn.setdefault((row["severity"], row["p"], row["method"]), []).append(row)
-    rows = []
-    for row in summaries:
-        if row["group_size"] != group:
-            continue
-        again = drawn[row["severity"], row["p"], row["method"]]
-        winners, deltas = [r["winner"] for r in again], [r["delta_vs_aciq"] for r in again]
-        rows.append(dict(severity=row["severity"], p_times_group=row["p_times_group"], method=row["method"],
-                         submitted_winner=row["winner"], repeats=repeats, same=winners.count(row["winner"]),
-                         uncertain=winners.count("uncertain"), method_wins=winners.count(row["method"]),
-                         aciq_wins=winners.count("aciq_laplace"), delta_min=min(deltas), delta_max=max(deltas)))
-    return rows
 
 
 def midpoint_study(config: Config) -> list[dict]:
@@ -151,14 +126,15 @@ def plot_reversal(folder, summaries):
     for axis, severity in zip(axes[0], severities):
         for size in sorted({row["group_size"] for row in summaries}):
             rows = [r for r in summaries if (r["severity"], r["group_size"], r["method"]) == (severity, size, "group128_quant")]
-            delta = np.array([r["delta_vs_aciq"] for r in rows])
-            errors = [delta - [r["ci_low"] for r in rows], [r["ci_high"] for r in rows] - delta]
+            base = np.array([r["minmax_mse"] for r in rows])
+            delta = np.array([r["delta_vs_minmax"] for r in rows]) / base
+            errors = [delta - [r["ci_low"] for r in rows] / base, [r["ci_high"] for r in rows] / base - delta]
             axis.errorbar([r["p_times_group"] for r in rows], delta, yerr=errors, fmt="o-", capsize=3, label=f"G={size}")
         axis.axhline(0, color="black", linewidth=0.7)
         axis.set_xscale("symlog", linthresh=0.1)
         # pG >= 0: drop the empty negative symlog half and leave room for the largest pG.
         axis.set_xlim(0, 1.6 * max(r["p_times_group"] for r in summaries))
-        axis.set(title=f"Outlier amplitude {severity}σ (95% CI)", xlabel="pG (symlog)", ylabel="MSE(Group) − MSE(ACIQ)")
+        axis.set(title=f"Outlier amplitude {severity}σ (95% CI)", xlabel="pG (symlog)", ylabel="MSE(Group) / MSE(MinMax) − 1")
         axis.legend()
     figure.tight_layout()
     figure.savefig(folder / "outlier_reversal.png", dpi=160)
@@ -187,7 +163,6 @@ def write_controlled_studies(config: Config, values: np.ndarray, group_rows: lis
     samples, summaries = outlier_density(config)
     save_table(folder / "outlier_reversal_runs.csv", samples)
     save_table(folder / "outlier_reversal_summary.csv", summaries)
-    save_table(folder / "seed_check.csv", seed_check(config, summaries))
     save_table(folder / "midpoint_shift.csv", midpoint_study(config))
     save_table(folder / "float_storage.csv", format_study(values))
     plot_reversal(folder, summaries)

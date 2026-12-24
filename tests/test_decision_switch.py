@@ -49,12 +49,3 @@ def test_every_saved_timing_run_reports_its_verdict():
         pytest.skip("run scripts/run_all.py first")
     rows = read_csv_rows(path)
     assert len({r["run"] for r in rows}) == 7 and {r["experiment"] for r in rows} == {"E11", "E12"}
-
-
-def test_no_repeat_of_the_outlier_study_reverses_a_winner():
-    """Section 6.2: ten fresh seed ranges may turn a boundary point inconclusive, never flip it."""
-    path = ROOT / "results/a3/seed_check.csv"
-    if not path.exists():
-        pytest.skip("run scripts/run_all.py first")
-    rows = read_csv_rows(path)
-    assert rows and all(int(r["same"]) + int(r["uncertain"]) >= int(r["repeats"]) for r in rows)

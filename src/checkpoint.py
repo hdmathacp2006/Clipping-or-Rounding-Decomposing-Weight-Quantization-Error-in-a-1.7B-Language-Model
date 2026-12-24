@@ -194,7 +194,10 @@ class VariantCodec:
         group_size: int | None = None,
         group_quant_fn: Any | None = None,
     ) -> dict[str, Any]:
-        """Quantize target weights (per-tensor or group-wise), pack INT4, and save Safetensors."""
+        """Quantize target weights (per-tensor or group-wise), pack INT4, and save Safetensors.
+
+        ``group_quant_fn`` returns ``(result, scales[, zero_points[, column_scales]])``; every part is stored.
+        """
         import torch
         from safetensors.torch import save_file
 
@@ -206,8 +209,11 @@ class VariantCodec:
                     out_tuple = group_quant_fn(tensor, bits, group_size)
                 else:
                     out_tuple = quantize_groupwise(tensor, bits=bits, group_size=group_size)
-                if len(out_tuple) == 3:
-                    res, g_scales, g_zps = out_tuple
+                if len(out_tuple) >= 3:
+                    res, g_scales, g_zps, *columns = out_tuple
+                    if columns:
+                        payload[f"{name}__cols"] = columns[0].to(dtype=torch.float32).cpu()
+                        meta["column_scales"] = True
                     payload[f"{name}__zps"] = g_zps.to(dtype=torch.uint8).cpu()
                     meta["asymmetric"] = True
                 else:
@@ -273,6 +279,8 @@ class VariantCodec:
                         int(group_size),
                         zero_points=zps,
                     )
+                    if meta.get("column_scales"):
+                        restored[name] *= handle.get_tensor(f"{name}__cols")
                 else:
                     restored[name] = codes.to(dtype=torch.float32) * float(info["scale"])
         return restored

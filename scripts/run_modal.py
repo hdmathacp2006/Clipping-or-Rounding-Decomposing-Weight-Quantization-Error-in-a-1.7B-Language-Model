@@ -116,6 +116,32 @@ def main(run_id: str, stage: str = "all", strategy: str = "") -> None:
 
 
 
+@app.function(**resources, max_containers=1)
+def tiles_remote(name: str) -> dict[str, bytes]:
+    """Cut one tile set out of the prepared checkpoint on a CPU container."""
+    import tempfile
+
+    from src.blocks import extract_set
+
+    assets.reload()
+    config = Config.load(Path("/root/qwen-a3/config.yaml"))
+    with tempfile.TemporaryDirectory() as work:
+        extract_set(config, name, Path(ASSETS_MOUNT) / "model/model.safetensors", Path(work))
+        return {path.name: path.read_bytes() for path in Path(work).iterdir()}
+
+
+@app.local_entrypoint()
+def tiles():
+    """Write ``data/tiles`` and ``data/tiles_holdout`` (CPU only, one time)."""
+    names = [name for name in ("tiles", "tiles_holdout") if not (CONFIG.path(name) / "parent.json").exists()]
+    for name, files in zip(names, tiles_remote.map(names)):
+        folder = CONFIG.path(name)
+        folder.mkdir(parents=True, exist_ok=True)
+        for filename, content in files.items():
+            (folder / filename).write_bytes(content)
+        print(folder, {filename: len(content) for filename, content in files.items()})
+
+
 @app.function(**resources, gpu=SETTINGS["gpu"], max_containers=1)
 def matrix_gpu(run_id: str, pilot: bool) -> dict:
     """Measure integer and floating-point storage variants against one FP32 reference."""
@@ -242,7 +268,7 @@ def holdout(run_id: str, stage: str = "pilot", fetch: bool = False):
 
 @app.function(**resources, gpu=SETTINGS["gpu"], max_containers=1)
 def decompose_gpu(run_id: str, pilot: bool) -> dict:
-    """Score full, clip-only and round-only variants (src.decompose.SPECS) against FP32."""
+    """Score the variants of config.yaml decompose_run (src.decompose.run_specs) against FP32."""
     import hashlib
     import importlib.metadata
     import time
@@ -268,7 +294,7 @@ def decompose_gpu(run_id: str, pilot: bool) -> dict:
     evaluation = evaluate_sources(config, asset_dir, pilot=pilot)
     payload = dict(run_id=run_id, pilot=pilot, config_fingerprint=config.fingerprint, config=config.data,
                 source_sha256=source.hexdigest(), assets=asset_manifest,
-                specs=[list(spec[:3]) + [list(spec[3])] for spec in run_specs(config)[1]],
+                specs=[{**spec, "bits": list(spec["bits"]), "kinds": list(spec["kinds"])} for spec in run_specs(config)],
                 packages={name: importlib.metadata.version(name) for name in
                           ("torch", "transformers", "numpy", "safetensors")},
                 gpu=torch.cuda.get_device_name(), cuda=torch.version.cuda,
@@ -348,7 +374,7 @@ def mechanism_gpu(run_id: str, part: str, pilot: bool) -> dict:
 
 @app.local_entrypoint()
 def mechanism(run_id: str, stage: str = "pilot", fetch: bool = False, study: str = "main"):
-    """Run the parts of one P99.9 study (``main`` or the ``local`` follow-up) in parallel; save one verified snapshot."""
+    """Run the parts of one P99.9 study (``main``, the ``local`` follow-up, or only ``layers``) in parallel; save one verified snapshot."""
     import json
     import subprocess
 
@@ -360,9 +386,9 @@ def mechanism(run_id: str, stage: str = "pilot", fetch: bool = False, study: str
     folder = run_directory(CONFIG.path("snapshots") / "mechanism", run_id) / stage
     if folder.exists():
         raise FileExistsError(f"{folder} already exists")
-    if study not in ("main", "local"):
-        raise ValueError("study must be main or local")
-    parts = [*job_groups(CONFIG), "layers"] if study == "main" else list(local_groups(CONFIG))
+    if study not in ("main", "local", "layers"):
+        raise ValueError("study must be main, local or layers")
+    parts = {"main": [*job_groups(CONFIG), "layers"], "local": list(local_groups(CONFIG)), "layers": ["layers"]}[study]
     commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     if fetch:
         payloads = [json.loads(b"".join(runs.read_file(f"mechanism/{run_id}/{stage}/{part}.json"))) for part in parts]

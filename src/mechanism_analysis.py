@@ -1,15 +1,16 @@
-"""Replay the P99.9 study (src/threshold_mechanism.py): tables, verdicts P1-P7 and the 196-tensor decision check."""
+"""Replay the P99.9 study (src/threshold_mechanism.py): tables, verdicts P1-P7 and the zero-point rule on 196 tensors."""
 from __future__ import annotations
 
 import math
 
 import numpy as np
 
+from src.block_studies import bit_penalty, predicted_asym_ratio
 from src.config import Config
 from src.io import read_json, verify_inventory
 from src.scoring import spearman, winners
+from src.strategies import STRATEGY_NAMES
 
-METHODS = ("minmax", "aciq_laplace", "group128_quant", "group128_asym")
 
 
 def load_snapshot(config: Config, key: str = "snapshot") -> dict[str, dict]:
@@ -64,7 +65,7 @@ def layer_table(runs: dict[str, dict]) -> list[dict]:
     sigma2 = {r["tensor"]: r["sigma"] ** 2 for r in runs["layers"]["result"]["traits"]}
     p100 = {r["tensor"]: r for r in errors if r["variant"] == "p100_full"}
     rows = []
-    for name in dict.fromkeys(r["variant"] for r in errors):
+    for name in dict.fromkeys(r["variant"] for r in errors if not r["variant"].startswith("aciq")):  # retired method
         subset = [r for r in errors if r["variant"] == name]
         relative = np.array([r["out_rest"] / r["signal_rest"] for r in subset])
         reference = np.array([p100[r["tensor"]]["out_rest"] / p100[r["tensor"]]["signal_rest"] for r in subset])
@@ -86,57 +87,43 @@ def real_input_k(runs: dict[str, dict]) -> list[dict]:
     """Output error per unit of weight MSE, clipping over rounding, with the real inputs of every layer."""
     errors = {(r["variant"], r["tensor"]): r for r in runs["layers"]["result"]["errors"]}
     rows = []
-    for method in ("aciq", "p99.75"):
-        for tensor in dict.fromkeys(t for _, t in errors):
-            clip, rnd = (errors[(f"{method}_{kind}_sources", tensor)] for kind in ("clip_only", "round_only"))
-            if clip["sse"]:
-                rows.append(dict(method=method, tensor=tensor, projection=tensor.split(".")[-2],
-                                 clip_per_sse=clip["out_rest"] / clip["sse"], round_per_sse=rnd["out_rest"] / rnd["sse"],
-                                 k_output=(clip["out_rest"] / clip["sse"]) / (rnd["out_rest"] / rnd["sse"])))
+    for tensor in dict.fromkeys(t for _, t in errors):
+        clip, rnd = (errors[(f"p99.75_{kind}_sources", tensor)] for kind in ("clip_only", "round_only"))
+        if clip["sse"]:
+            rows.append(dict(method="p99.75", tensor=tensor, projection=tensor.split(".")[-2],
+                             clip_per_sse=clip["out_rest"] / clip["sse"], round_per_sse=rnd["out_rest"] / rnd["sse"],
+                             k_output=(clip["out_rest"] / clip["sse"]) / (rnd["out_rest"] / rnd["sse"])))
     return rows
 
 
 def decision_check(config: Config, runs: dict[str, dict]) -> tuple[list[dict], list[dict]]:
-    """Regret of each selection rule on the 196 full tensors; layers that built any rule are reported apart."""
-    from src.block_studies import bit_penalty, posthoc_choice, predicted_asym_ratio, table_choice
-    from src.io import read_csv_rows
+    """Weight MSE of the methods on the 196 full tensors, and the zero-point rule: does the off-centre d predict it?
 
-    rule = config["a3"]["decision_rule"]
-    fitted = float(read_csv_rows(config.path("results") / "a3" / "posthoc_rule_summary.csv")[0]["threshold"])
-    used = {layer for name in ("blocks", "blocks_holdout", "blocks_posthoc") for layer in config[name]["layers"]}
+    The rule has no fitted number: Group128Asym if the step-size formula at the tensor's d saves more MSE than the
+    0.0625 extra bit per weight would.
+    """
     extra = bit_penalty(config["quantization"]["group_size"])
     tolerance = float(config["holdout"]["tie_tolerance"])
     rows = []
     for t in runs["layers"]["result"]["traits"]:
-        layer = int(t["tensor"].split(".")[2])
         for bits in config["quantization"]["bits"]:
-            mse = {m: t[f"mse_{m}_int{bits}"] for m in METHODS}
-            best = min(mse.values())
+            mse = {m: t[f"mse_{m}_int{bits}"] for m in STRATEGY_NAMES if f"mse_{m}_int{bits}" in t}
             ratio = mse["group128_asym"] / mse["group128_quant"]
-            choices = {
-                "table": table_choice(t["max_abs_over_sigma"], t["pG_ge_4sigma"], rule),
-                "posthoc": posthoc_choice(t["off_centre"], t["max_abs_over_sigma"], t["pG_ge_4sigma"], fitted, rule),
-                "always_asym": "group128_asym"}
-            row = dict(tensor=t["tensor"], layer=layer, projection=t["tensor"].split(".")[-2], bits=bits,
-                       unseen=layer not in used, max_abs_over_sigma=t["max_abs_over_sigma"], pG_ge_4sigma=t["pG_ge_4sigma"],
-                       off_centre=t["off_centre"], winners="+".join(sorted(winners(mse, tolerance))),
-                       asym_over_sym=ratio, predicted_asym_over_sym=predicted_asym_ratio(t["off_centre"], bits),
-                       asym_wins_per_bit=ratio < extra,
-                       predicted_wins_per_bit=predicted_asym_ratio(t["off_centre"], bits) < extra)
-            for name, choice in choices.items():
-                row[f"{name}_choice"] = choice
-                row[f"{name}_regret"] = mse[choice] / best - 1 if choice in mse else ""
-            rows.append(row)
+            predicted = predicted_asym_ratio(t["off_centre"], bits)
+            rows.append(dict(tensor=t["tensor"], layer=int(t["tensor"].split(".")[2]), projection=t["tensor"].split(".")[-2],
+                             bits=bits, max_abs_over_sigma=t["max_abs_over_sigma"], pG_ge_4sigma=t["pG_ge_4sigma"],
+                             off_centre=t["off_centre"], winners="+".join(sorted(winners(mse, tolerance))),
+                             minmax_over_group=mse["minmax"] / mse["group128_quant"], asym_over_sym=ratio,
+                             predicted_asym_over_sym=predicted, asym_pays=ratio < extra, predicted_pays=predicted < extra))
     summary = []
     for bits in config["quantization"]["bits"]:
-        for scope in ("unseen", "all"):
-            subset = [r for r in rows if r["bits"] == bits and (scope == "all" or r["unseen"])]
-            for name in ("table", "posthoc", "always_asym"):
-                decided = [r for r in subset if r[f"{name}_regret"] != ""]
-                regret = np.array([r[f"{name}_regret"] for r in decided])
-                summary.append(dict(bits=bits, scope=scope, rule=name, tensors=len(subset), decided=len(decided),
-                                    correct=sum(r[f"{name}_choice"] in r["winners"].split("+") for r in decided),
-                                    mean_regret=float(regret.mean()), max_regret=float(regret.max())))
+        part = [r for r in rows if r["bits"] == bits]
+        ratios, against = ([r[key] for r in part] for key in ("asym_over_sym", "minmax_over_group"))
+        summary.append(dict(bits=bits, tensors=len(part), rule_correct=sum(r["asym_pays"] == r["predicted_pays"] for r in part),
+                            asym_pays=sum(r["asym_pays"] for r in part), min_asym_over_sym=min(ratios),
+                            max_asym_over_sym=max(ratios), min_minmax_over_group=min(against),
+                            median_minmax_over_group=float(np.median(against)),
+                            min_off_centre=min(r["off_centre"] for r in part), max_off_centre=max(r["off_centre"] for r in part)))
     return rows, summary
 
 
@@ -183,7 +170,8 @@ def score_predictions(config: Config, variants: list[dict], layers: list[dict], 
     harm = np.array([v[n]["dnll"] for n in common])
     rho_out = spearman(np.array([layer[n]["mean_output_error"] for n in common]), harm)
     rho_mse = spearman(np.array([layer[n]["mse"] for n in common]), harm)
-    asym = sum("group128_asym" in r["winners"].split("+") for r in decision if r["bits"] == 4)
+    # P7 was written before SINQ128 existed: Asym against MinMax and the symmetric groups.
+    asym = sum(r["asym_over_sym"] < min(1, r["minmax_over_group"]) for r in decision if r["bits"] == 4)
     out, ref = layer["p99.9_full"]["mean_output_error"], layer["p100_full"]["mean_output_error"]
     rows = [
         ("P1", "Độ lệch chuẩn ΔNLL của 4 lượt xáo ≥ 0,02", f"{shuffled.std(ddof=1):.4f}", shuffled.std(ddof=1) >= 0.02),
