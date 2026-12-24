@@ -1,0 +1,2787 @@
+{
+  "assets": {
+    "dataset_parquet": "dataset/wikitext-2-raw-v1/test-00000-of-00001.parquet",
+    "dataset_repo": "Salesforce/wikitext",
+    "dataset_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "dataset_sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+    "model_repo": "Qwen/Qwen3-1.7B-Base",
+    "model_revision": "ea980cb0a6c2ae4b936e82123acc929f1cec04c1"
+  },
+  "checkout_commit": "d375db7e9846f59a59beb35d6ac535aa3dc1b07c",
+  "config": {
+    "a3": {
+      "center_shifts": [
+        0,
+        0.0625,
+        0.125,
+        0.25,
+        0.375,
+        0.5,
+        0.625,
+        0.75,
+        0.875,
+        1
+      ],
+      "decision_bits": 4,
+      "decision_rule": {
+        "aciq_pg_min": 2,
+        "asym_amplitude": 8,
+        "group_pg_max": 0.5
+      },
+      "group_sizes": [
+        32,
+        64,
+        128,
+        256,
+        512
+      ],
+      "k_rule": {
+        "sources": {
+          "aciq_laplace": "tensor",
+          "group128_p9975": "group"
+        }
+      },
+      "outlier_fractions": [
+        0.001,
+        0.01,
+        0.05
+      ],
+      "outlier_severities": [
+        4,
+        8,
+        16,
+        32,
+        64
+      ],
+      "posthoc_rule": {
+        "fit_sets": [
+          "blocks",
+          "blocks_holdout"
+        ],
+        "off_centre_quantile": 0.5,
+        "test_set": "blocks_posthoc"
+      },
+      "refinement_percentiles": [
+        0.985,
+        0.9925,
+        0.9975,
+        0.99925,
+        0.99975,
+        0.99995,
+        0.99999
+      ],
+      "regime_repeats": 30,
+      "regime_seed": 23,
+      "regime_size": 8192,
+      "reversal_fractions": [
+        0,
+        0.0009765625,
+        0.001953125,
+        0.00390625,
+        0.0078125,
+        0.015625,
+        0.03125
+      ],
+      "reversal_group_sizes": [
+        32,
+        64,
+        128
+      ],
+      "reversal_severities": [
+        4,
+        8
+      ],
+      "signal_probes": {
+        "count": 64,
+        "group_percentile": 0.9975,
+        "seed": 29
+      },
+      "trait_snapshot": "matrix/a3-final-20261206-232708/full",
+      "week8": {
+        "bins": 128,
+        "lambda_snapshot": "lambda_pair/tv3-20261206-160353",
+        "lambdas": [
+          0.5,
+          1,
+          2,
+          5,
+          10
+        ],
+        "outlier_multiplier": 10
+      }
+    },
+    "analysis": {
+      "archived_run": "qwen1p7b-b2",
+      "bootstrap_samples": 2000,
+      "bootstrap_seed": 23,
+      "complexity_repeats": 5,
+      "complexity_sizes": [
+        4096,
+        16384,
+        65536,
+        131072,
+        262144,
+        524288,
+        1048576,
+        2097152,
+        4194304
+      ],
+      "complexity_sizes_large": [
+        8388608,
+        16777216
+      ],
+      "complexity_warmup": 1,
+      "confidence": 0.95,
+      "coverage_bootstrap_samples": 1000,
+      "coverage_cluster_sizes": [
+        2,
+        4
+      ],
+      "coverage_delta_nll": 0.1,
+      "coverage_pair": [
+        "fp32_reference",
+        "group128_quant_int4"
+      ],
+      "coverage_paired_halfwidth": 0.2,
+      "coverage_sizes": [
+        8,
+        16,
+        32,
+        62
+      ],
+      "coverage_snapshot": "matrix/a3-final-20261206-232708/full",
+      "coverage_trials": 1000,
+      "l3_fallback_bytes": 33554432,
+      "large_n_minimum": 262144,
+      "matmul_block_elements": 262144,
+      "matmul_shapes": [
+        [
+          2048,
+          2048
+        ],
+        [
+          6144,
+          2048
+        ]
+      ],
+      "matmul_tokens": 16,
+      "matmul_weight_scale": 0.02,
+      "matmul_x_seed": 413,
+      "repeats": 5,
+      "slope_bootstrap_samples": 1000,
+      "timing_snapshot": "timing/timing-20261221-141737",
+      "token_block_size": 32
+    },
+    "blocks": {
+      "layers": [
+        0,
+        13,
+        27
+      ],
+      "rows": 32
+    },
+    "blocks_holdout": {
+      "anchor": "middle",
+      "layers": [
+        3,
+        15,
+        24
+      ],
+      "rows": 32
+    },
+    "blocks_posthoc": {
+      "anchor": "middle",
+      "layers": [
+        7,
+        19,
+        26
+      ],
+      "rows": 32
+    },
+    "dataset": {
+      "article_heading": "^\\s*=\\s*[^=]+?\\s*=\\s*$",
+      "file": "wikitext-2-raw-v1/test-00000-of-00001.parquet",
+      "repo": "Salesforce/wikitext",
+      "revision": "b08601e04326c79dfdd32d625aee71d232d685c3"
+    },
+    "decompose_run": {
+      "bits": [
+        4
+      ],
+      "logits_positions_per_window": 8,
+      "specs": [
+        [
+          "group128_p100",
+          "group",
+          1.0,
+          [
+            "full"
+          ]
+        ],
+        [
+          "group128_pk",
+          "group",
+          0.999,
+          [
+            "full"
+          ]
+        ]
+      ]
+    },
+    "evaluation": {
+      "attention": "sdpa",
+      "batch_size": 128,
+      "context": 256,
+      "include_bfloat16_storage": true,
+      "include_fp16_storage": true,
+      "logits_positions_per_window": 1,
+      "pilot_articles": 2,
+      "pilot_windows": 4,
+      "repeat_fp32_reference": true,
+      "stride": 128,
+      "timing_repeats": 3,
+      "timing_windows": 8,
+      "warmup": 2
+    },
+    "fixture_study": {
+      "bins": 128,
+      "bits": [
+        4,
+        8
+      ],
+      "outlier_multiplier": 10,
+      "percentiles": [
+        90,
+        95,
+        97,
+        99,
+        99.5,
+        99.9,
+        100
+      ]
+    },
+    "holdout": {
+      "blocks": "blocks_holdout",
+      "criteria": {
+        "e10_gap": 0.1,
+        "e11_gap": 0.1,
+        "e12": {
+          "drop": 0.3,
+          "t1_share": 0.8
+        },
+        "e13": {
+          "ratio_8_over_all": 1.05
+        },
+        "e14": {
+          "int4_max_changed": 2,
+          "int8_min_changed": 3
+        },
+        "e15": {
+          "int4_aciq_blocks": 19,
+          "int8_minmax_blocks": 11
+        },
+        "e16_spearman": 0.5,
+        "e17": {
+          "aciq_fraction": 0.0009765625,
+          "blocks": 16,
+          "minmax_fraction": 0.00390625
+        },
+        "e4": {
+          "asym_share_above": 0.5,
+          "branch_sigma": 8,
+          "correct": [
+            2,
+            3
+          ]
+        },
+        "e5": {
+          "ci_low": 2,
+          "ratio": [
+            5,
+            40
+          ]
+        },
+        "e6_share": 0.6,
+        "e8": {
+          "gain": 0.03,
+          "gain_blocks": 11,
+          "round_blocks": 14,
+          "round_share": 0.7
+        },
+        "e9_gap": 0.1,
+        "min_branch_blocks": 3
+      },
+      "e10": {
+        "bootstrap": 1000,
+        "clusters": 20,
+        "copies": 3,
+        "pair": [
+          "group128_quant_int4",
+          "group128_asym_int4"
+        ],
+        "seed": 410,
+        "simulations": 1000
+      },
+      "e11": {
+        "bits": 4,
+        "flush_multiple": 4,
+        "pairs": 15,
+        "processes": 3,
+        "seed": 411,
+        "sizes": [
+          65536,
+          2097152
+        ]
+      },
+      "e12": {
+        "blas_threads": 1,
+        "repeats": 5,
+        "seed": 412,
+        "shape": [
+          6144,
+          2048
+        ],
+        "tokens": [
+          1,
+          128
+        ],
+        "weight_std": 0.02
+      },
+      "e17": {
+        "amplitude_sigma": 32,
+        "bits": 4,
+        "first_seed": 23,
+        "seeds": 30
+      },
+      "e6": {
+        "boost": 4,
+        "percentile": 0.999
+      },
+      "e7": {
+        "log2_scale": [
+          -20,
+          8
+        ],
+        "samples_per_format": 2048,
+        "seed": 104,
+        "ulps": 8
+      },
+      "e9_bits": 8,
+      "extra_percentiles": [
+        0.999995,
+        0.999999
+      ],
+      "gpu": {
+        "batch_size": 32,
+        "bits": 4,
+        "k_percentiles": [
+          0.9975,
+          0.999
+        ],
+        "l2_percentiles": [
+          0.999,
+          1.0
+        ],
+        "logits_positions": 8
+      },
+      "scale_bits": 16,
+      "tie_tolerance": 1e-10,
+      "timing_rounds": 3,
+      "zero_point_bits": 8
+    },
+    "mechanism": {
+      "batch_size": 64,
+      "bits": 4,
+      "curve_percentiles": [
+        0.99,
+        0.995,
+        0.9975,
+        0.9995
+      ],
+      "percentile": 0.999,
+      "projections": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj"
+      ],
+      "shuffle_seeds": [
+        501,
+        502,
+        503,
+        504
+      ],
+      "split_percentiles": [
+        0.99,
+        0.995
+      ],
+      "step_factors": [
+        0.98,
+        0.99,
+        0.995,
+        1.005,
+        1.01,
+        1.02
+      ],
+      "top_dims": 8
+    },
+    "modal": {
+      "assets_volume": "a3-qwen1p7b-assets",
+      "cpu": 8,
+      "gpu": "A100-80GB",
+      "memory_mib": 65536,
+      "runs_volume": "a3-qwen1p7b-runs",
+      "timeout_s": 86400
+    },
+    "model": {
+      "layers": 28,
+      "projections": {
+        "mlp": [
+          "gate_proj",
+          "up_proj",
+          "down_proj"
+        ],
+        "self_attn": [
+          "q_proj",
+          "k_proj",
+          "v_proj",
+          "o_proj"
+        ]
+      },
+      "repo": "Qwen/Qwen3-1.7B-Base",
+      "revision": "ea980cb0a6c2ae4b936e82123acc929f1cec04c1"
+    },
+    "owners": {
+      "aciq_laplace": "ThanhVien2",
+      "bfloat16": "ThanhVien1",
+      "bfloat16_storage": "ThanhVien1",
+      "clip_weighted_hist": "ThanhVien3",
+      "float16": "ThanhVien1",
+      "float16_storage": "ThanhVien1",
+      "fp32_reference": "ThanhVien1",
+      "group128_asym": "ThanhVien3",
+      "group128_quant": "ThanhVien4",
+      "int4_group": "ThanhVien4",
+      "int8_group": "ThanhVien4",
+      "minmax": "ThanhVien1"
+    },
+    "paths": {
+      "assets": "data/assets",
+      "blocks": "data/blocks",
+      "blocks_holdout": "data/blocks_holdout",
+      "blocks_posthoc": "data/blocks_posthoc",
+      "fixture": "data/tv3",
+      "results": "results",
+      "runs": "data/runs",
+      "snapshots": "data/saved_runs"
+    },
+    "quantization": {
+      "aciq_iterations": 64,
+      "bits": [
+        4,
+        8
+      ],
+      "chunk_elements": 4194304,
+      "group_size": 128,
+      "histogram_bins": 2048,
+      "percentiles": [
+        0.9,
+        0.95,
+        0.98,
+        0.99,
+        0.995,
+        0.999,
+        0.9995,
+        0.9999,
+        1.0
+      ]
+    },
+    "report_seed": 24110053,
+    "seed": 24110053
+  },
+  "config_fingerprint": "cda4dd79d02e20c0d7c01fa79ef0aa9513d4a8eb4f41f5876153e059534d93cd",
+  "cuda": "13.2",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "gpu_function_seconds": 825.664806018,
+  "launcher_sha256": "a44a4438dc970e5949e119cdea5603cfb22f75bacb559fd0ea328f2bd05fcb57",
+  "packages": {
+    "numpy": "2.5.4",
+    "safetensors": "0.8.0",
+    "torch": "2.15.0",
+    "transformers": "4.57.6"
+  },
+  "part": "shuffle",
+  "pilot": false,
+  "result": {
+    "fp32_reference": {
+      "doc_stats": [
+        {
+          "doc_index": 0,
+          "nll": 3551.437920565757,
+          "tokens": 1382
+        },
+        {
+          "doc_index": 1,
+          "nll": 14747.811943382261,
+          "tokens": 5462
+        },
+        {
+          "doc_index": 2,
+          "nll": 7145.879331037002,
+          "tokens": 3012
+        },
+        {
+          "doc_index": 3,
+          "nll": 20781.58449223066,
+          "tokens": 9481
+        },
+        {
+          "doc_index": 4,
+          "nll": 6066.537257156546,
+          "tokens": 2562
+        },
+        {
+          "doc_index": 5,
+          "nll": 7188.574992091405,
+          "tokens": 2975
+        },
+        {
+          "doc_index": 6,
+          "nll": 32623.62267444673,
+          "tokens": 12443
+        },
+        {
+          "doc_index": 7,
+          "nll": 7172.120482799526,
+          "tokens": 2970
+        },
+        {
+          "doc_index": 8,
+          "nll": 32815.18200203148,
+          "tokens": 13389
+        },
+        {
+          "doc_index": 9,
+          "nll": 5660.0715530381785,
+          "tokens": 1987
+        },
+        {
+          "doc_index": 10,
+          "nll": 9802.787474376488,
+          "tokens": 3471
+        },
+        {
+          "doc_index": 11,
+          "nll": 23850.394326739442,
+          "tokens": 10977
+        },
+        {
+          "doc_index": 12,
+          "nll": 2782.478536884417,
+          "tokens": 1205
+        },
+        {
+          "doc_index": 13,
+          "nll": 6697.057178466544,
+          "tokens": 2723
+        },
+        {
+          "doc_index": 14,
+          "nll": 1174.3302817892836,
+          "tokens": 642
+        },
+        {
+          "doc_index": 15,
+          "nll": 3905.161038904629,
+          "tokens": 2246
+        },
+        {
+          "doc_index": 16,
+          "nll": 17211.114013538958,
+          "tokens": 8681
+        },
+        {
+          "doc_index": 17,
+          "nll": 3565.0297790466648,
+          "tokens": 1309
+        },
+        {
+          "doc_index": 18,
+          "nll": 13762.926044772925,
+          "tokens": 4540
+        },
+        {
+          "doc_index": 19,
+          "nll": 11623.31791010051,
+          "tokens": 4351
+        },
+        {
+          "doc_index": 20,
+          "nll": 14250.485782271835,
+          "tokens": 5197
+        },
+        {
+          "doc_index": 21,
+          "nll": 3569.7782495047068,
+          "tokens": 1617
+        },
+        {
+          "doc_index": 22,
+          "nll": 11376.02758813199,
+          "tokens": 4641
+        },
+        {
+          "doc_index": 23,
+          "nll": 29524.015320493734,
+          "tokens": 13681
+        },
+        {
+          "doc_index": 24,
+          "nll": 6404.076286828636,
+          "tokens": 2933
+        },
+        {
+          "doc_index": 25,
+          "nll": 22576.280067299755,
+          "tokens": 8363
+        },
+        {
+          "doc_index": 26,
+          "nll": 29520.707636670682,
+          "tokens": 13212
+        },
+        {
+          "doc_index": 27,
+          "nll": 3418.05378959261,
+          "tokens": 1489
+        },
+        {
+          "doc_index": 28,
+          "nll": 154.76592771383002,
+          "tokens": 34
+        },
+        {
+          "doc_index": 29,
+          "nll": 780.3754535835469,
+          "tokens": 283
+        },
+        {
+          "doc_index": 30,
+          "nll": 14320.354881145637,
+          "tokens": 5164
+        },
+        {
+          "doc_index": 31,
+          "nll": 4238.973578929852,
+          "tokens": 1919
+        },
+        {
+          "doc_index": 32,
+          "nll": 17237.95283012758,
+          "tokens": 7277
+        },
+        {
+          "doc_index": 33,
+          "nll": 5121.578653624958,
+          "tokens": 1940
+        },
+        {
+          "doc_index": 34,
+          "nll": 26413.19402997291,
+          "tokens": 10847
+        },
+        {
+          "doc_index": 35,
+          "nll": 20048.335127585822,
+          "tokens": 8656
+        },
+        {
+          "doc_index": 36,
+          "nll": 4633.406429310047,
+          "tokens": 1863
+        },
+        {
+          "doc_index": 37,
+          "nll": 47665.95186828056,
+          "tokens": 16349
+        },
+        {
+          "doc_index": 38,
+          "nll": 12248.430363712425,
+          "tokens": 4906
+        },
+        {
+          "doc_index": 39,
+          "nll": 27247.733753697175,
+          "tokens": 11280
+        },
+        {
+          "doc_index": 40,
+          "nll": 30526.412049421728,
+          "tokens": 12938
+        },
+        {
+          "doc_index": 41,
+          "nll": 6762.134295847434,
+          "tokens": 2943
+        },
+        {
+          "doc_index": 42,
+          "nll": 3966.7212805480012,
+          "tokens": 1302
+        },
+        {
+          "doc_index": 43,
+          "nll": 15990.866993329344,
+          "tokens": 6027
+        },
+        {
+          "doc_index": 44,
+          "nll": 6727.864349277603,
+          "tokens": 2743
+        },
+        {
+          "doc_index": 45,
+          "nll": 3158.2464900584164,
+          "tokens": 1362
+        },
+        {
+          "doc_index": 46,
+          "nll": 4244.533750914517,
+          "tokens": 1522
+        },
+        {
+          "doc_index": 47,
+          "nll": 19820.40241540101,
+          "tokens": 8620
+        },
+        {
+          "doc_index": 48,
+          "nll": 3923.124311443764,
+          "tokens": 1709
+        },
+        {
+          "doc_index": 49,
+          "nll": 5100.985849404497,
+          "tokens": 1761
+        },
+        {
+          "doc_index": 50,
+          "nll": 8253.35614650969,
+          "tokens": 3423
+        },
+        {
+          "doc_index": 51,
+          "nll": 8080.712972239769,
+          "tokens": 3403
+        },
+        {
+          "doc_index": 52,
+          "nll": 3109.0177929289857,
+          "tokens": 1268
+        },
+        {
+          "doc_index": 53,
+          "nll": 2849.493926855266,
+          "tokens": 1297
+        },
+        {
+          "doc_index": 54,
+          "nll": 3376.0512362545232,
+          "tokens": 1188
+        },
+        {
+          "doc_index": 55,
+          "nll": 2712.9410495123557,
+          "tokens": 1169
+        },
+        {
+          "doc_index": 56,
+          "nll": 20668.74123855003,
+          "tokens": 8268
+        },
+        {
+          "doc_index": 57,
+          "nll": 1595.5781822120334,
+          "tokens": 622
+        },
+        {
+          "doc_index": 58,
+          "nll": 7741.0401344246475,
+          "tokens": 4257
+        },
+        {
+          "doc_index": 59,
+          "nll": 17673.020048945444,
+          "tokens": 6628
+        },
+        {
+          "doc_index": 60,
+          "nll": 11844.996979736003,
+          "tokens": 4909
+        },
+        {
+          "doc_index": 61,
+          "nll": 11011.73799747752,
+          "tokens": 4058
+        }
+      ],
+      "ppl": 11.579419798960531,
+      "total_nll": 732015.8763431703,
+      "total_tokens": 298876
+    },
+    "p100_full": {
+      "bits": 4,
+      "doc_stats": [
+        {
+          "doc_index": 0,
+          "nll": 3795.0084200169786,
+          "tokens": 1382
+        },
+        {
+          "doc_index": 1,
+          "nll": 16042.15719601408,
+          "tokens": 5462
+        },
+        {
+          "doc_index": 2,
+          "nll": 7874.866078690154,
+          "tokens": 3012
+        },
+        {
+          "doc_index": 3,
+          "nll": 22701.835618716148,
+          "tokens": 9481
+        },
+        {
+          "doc_index": 4,
+          "nll": 6607.425535250073,
+          "tokens": 2562
+        },
+        {
+          "doc_index": 5,
+          "nll": 7857.734325886604,
+          "tokens": 2975
+        },
+        {
+          "doc_index": 6,
+          "nll": 35161.258044289876,
+          "tokens": 12443
+        },
+        {
+          "doc_index": 7,
+          "nll": 7632.346942495935,
+          "tokens": 2970
+        },
+        {
+          "doc_index": 8,
+          "nll": 36062.45760861824,
+          "tokens": 13389
+        },
+        {
+          "doc_index": 9,
+          "nll": 6103.525086048663,
+          "tokens": 1987
+        },
+        {
+          "doc_index": 10,
+          "nll": 10697.613669077575,
+          "tokens": 3471
+        },
+        {
+          "doc_index": 11,
+          "nll": 26289.48678852993,
+          "tokens": 10977
+        },
+        {
+          "doc_index": 12,
+          "nll": 3085.4615282202567,
+          "tokens": 1205
+        },
+        {
+          "doc_index": 13,
+          "nll": 7418.09550106755,
+          "tokens": 2723
+        },
+        {
+          "doc_index": 14,
+          "nll": 1267.3235520275339,
+          "tokens": 642
+        },
+        {
+          "doc_index": 15,
+          "nll": 4310.336307979205,
+          "tokens": 2246
+        },
+        {
+          "doc_index": 16,
+          "nll": 19128.44389075985,
+          "tokens": 8681
+        },
+        {
+          "doc_index": 17,
+          "nll": 3872.61046219508,
+          "tokens": 1309
+        },
+        {
+          "doc_index": 18,
+          "nll": 14978.71885926482,
+          "tokens": 4540
+        },
+        {
+          "doc_index": 19,
+          "nll": 12727.689860153301,
+          "tokens": 4351
+        },
+        {
+          "doc_index": 20,
+          "nll": 15457.972596723164,
+          "tokens": 5197
+        },
+        {
+          "doc_index": 21,
+          "nll": 3949.073520434722,
+          "tokens": 1617
+        },
+        {
+          "doc_index": 22,
+          "nll": 12302.247261063974,
+          "tokens": 4641
+        },
+        {
+          "doc_index": 23,
+          "nll": 32553.344839643916,
+          "tokens": 13681
+        },
+        {
+          "doc_index": 24,
+          "nll": 6993.307538109566,
+          "tokens": 2933
+        },
+        {
+          "doc_index": 25,
+          "nll": 24667.100843931785,
+          "tokens": 8363
+        },
+        {
+          "doc_index": 26,
+          "nll": 32498.693172132203,
+          "tokens": 13212
+        },
+        {
+          "doc_index": 27,
+          "nll": 3641.670719946371,
+          "tokens": 1489
+        },
+        {
+          "doc_index": 28,
+          "nll": 156.6144086383283,
+          "tokens": 34
+        },
+        {
+          "doc_index": 29,
+          "nll": 851.1598564066808,
+          "tokens": 283
+        },
+        {
+          "doc_index": 30,
+          "nll": 15610.837818520955,
+          "tokens": 5164
+        },
+        {
+          "doc_index": 31,
+          "nll": 4678.379652947471,
+          "tokens": 1919
+        },
+        {
+          "doc_index": 32,
+          "nll": 18944.58436725497,
+          "tokens": 7277
+        },
+        {
+          "doc_index": 33,
+          "nll": 5664.241234349516,
+          "tokens": 1940
+        },
+        {
+          "doc_index": 34,
+          "nll": 28664.313584346193,
+          "tokens": 10847
+        },
+        {
+          "doc_index": 35,
+          "nll": 21989.833418216833,
+          "tokens": 8656
+        },
+        {
+          "doc_index": 36,
+          "nll": 5074.622393377814,
+          "tokens": 1863
+        },
+        {
+          "doc_index": 37,
+          "nll": 51996.06341193683,
+          "tokens": 16349
+        },
+        {
+          "doc_index": 38,
+          "nll": 13301.601276930985,
+          "tokens": 4906
+        },
+        {
+          "doc_index": 39,
+          "nll": 30105.752435772258,
+          "tokens": 11280
+        },
+        {
+          "doc_index": 40,
+          "nll": 33039.13450221467,
+          "tokens": 12938
+        },
+        {
+          "doc_index": 41,
+          "nll": 7369.699529631942,
+          "tokens": 2943
+        },
+        {
+          "doc_index": 42,
+          "nll": 4291.732122355548,
+          "tokens": 1302
+        },
+        {
+          "doc_index": 43,
+          "nll": 17496.008547030167,
+          "tokens": 6027
+        },
+        {
+          "doc_index": 44,
+          "nll": 7253.664106190743,
+          "tokens": 2743
+        },
+        {
+          "doc_index": 45,
+          "nll": 3335.3766848950036,
+          "tokens": 1362
+        },
+        {
+          "doc_index": 46,
+          "nll": 4537.414006554332,
+          "tokens": 1522
+        },
+        {
+          "doc_index": 47,
+          "nll": 21369.280010619463,
+          "tokens": 8620
+        },
+        {
+          "doc_index": 48,
+          "nll": 4225.371713664303,
+          "tokens": 1709
+        },
+        {
+          "doc_index": 49,
+          "nll": 5615.419562865834,
+          "tokens": 1761
+        },
+        {
+          "doc_index": 50,
+          "nll": 9025.892275879689,
+          "tokens": 3423
+        },
+        {
+          "doc_index": 51,
+          "nll": 8645.634490574103,
+          "tokens": 3403
+        },
+        {
+          "doc_index": 52,
+          "nll": 3366.9223930417065,
+          "tokens": 1268
+        },
+        {
+          "doc_index": 53,
+          "nll": 3096.3820492265195,
+          "tokens": 1297
+        },
+        {
+          "doc_index": 54,
+          "nll": 3520.7495124579136,
+          "tokens": 1188
+        },
+        {
+          "doc_index": 55,
+          "nll": 2914.8973941122213,
+          "tokens": 1169
+        },
+        {
+          "doc_index": 56,
+          "nll": 22493.819493946692,
+          "tokens": 8268
+        },
+        {
+          "doc_index": 57,
+          "nll": 1700.5267427650979,
+          "tokens": 622
+        },
+        {
+          "doc_index": 58,
+          "nll": 8445.48025993889,
+          "tokens": 4257
+        },
+        {
+          "doc_index": 59,
+          "nll": 19312.518537359945,
+          "tokens": 6628
+        },
+        {
+          "doc_index": 60,
+          "nll": 13163.766964965032,
+          "tokens": 4909
+        },
+        {
+          "doc_index": 61,
+          "nll": 12246.439386308024,
+          "tokens": 4058
+        }
+      ],
+      "job": {
+        "kind": "full",
+        "percentile": 1.0
+      },
+      "mse": 1.9151959246979083e-05,
+      "n": 1409286144,
+      "ppl": 14.497239179390787,
+      "total_nll": 799181.9399125843,
+      "total_tokens": 298876
+    },
+    "p99.9_full": {
+      "bits": 4,
+      "doc_stats": [
+        {
+          "doc_index": 0,
+          "nll": 3900.6256558364366,
+          "tokens": 1382
+        },
+        {
+          "doc_index": 1,
+          "nll": 16331.447878575242,
+          "tokens": 5462
+        },
+        {
+          "doc_index": 2,
+          "nll": 7991.511006663049,
+          "tokens": 3012
+        },
+        {
+          "doc_index": 3,
+          "nll": 23171.227280763567,
+          "tokens": 9481
+        },
+        {
+          "doc_index": 4,
+          "nll": 6717.961444144217,
+          "tokens": 2562
+        },
+        {
+          "doc_index": 5,
+          "nll": 8134.339622773951,
+          "tokens": 2975
+        },
+        {
+          "doc_index": 6,
+          "nll": 36166.256368966664,
+          "tokens": 12443
+        },
+        {
+          "doc_index": 7,
+          "nll": 7731.527588604349,
+          "tokens": 2970
+        },
+        {
+          "doc_index": 8,
+          "nll": 36797.10469657596,
+          "tokens": 13389
+        },
+        {
+          "doc_index": 9,
+          "nll": 6238.602465802636,
+          "tokens": 1987
+        },
+        {
+          "doc_index": 10,
+          "nll": 10928.216568300268,
+          "tokens": 3471
+        },
+        {
+          "doc_index": 11,
+          "nll": 26732.159486392313,
+          "tokens": 10977
+        },
+        {
+          "doc_index": 12,
+          "nll": 3174.2636108091515,
+          "tokens": 1205
+        },
+        {
+          "doc_index": 13,
+          "nll": 7537.086620075352,
+          "tokens": 2723
+        },
+        {
+          "doc_index": 14,
+          "nll": 1304.4382807568327,
+          "tokens": 642
+        },
+        {
+          "doc_index": 15,
+          "nll": 4366.631152871739,
+          "tokens": 2246
+        },
+        {
+          "doc_index": 16,
+          "nll": 19486.07002684383,
+          "tokens": 8681
+        },
+        {
+          "doc_index": 17,
+          "nll": 3959.579328177366,
+          "tokens": 1309
+        },
+        {
+          "doc_index": 18,
+          "nll": 15170.680542630405,
+          "tokens": 4540
+        },
+        {
+          "doc_index": 19,
+          "nll": 13034.085019045726,
+          "tokens": 4351
+        },
+        {
+          "doc_index": 20,
+          "nll": 15850.721416749955,
+          "tokens": 5197
+        },
+        {
+          "doc_index": 21,
+          "nll": 4034.057429909997,
+          "tokens": 1617
+        },
+        {
+          "doc_index": 22,
+          "nll": 12473.751570676723,
+          "tokens": 4641
+        },
+        {
+          "doc_index": 23,
+          "nll": 33499.27324320405,
+          "tokens": 13681
+        },
+        {
+          "doc_index": 24,
+          "nll": 7146.72477501641,
+          "tokens": 2933
+        },
+        {
+          "doc_index": 25,
+          "nll": 25240.917880346376,
+          "tokens": 8363
+        },
+        {
+          "doc_index": 26,
+          "nll": 32998.33692035334,
+          "tokens": 13212
+        },
+        {
+          "doc_index": 27,
+          "nll": 3707.2842641026073,
+          "tokens": 1489
+        },
+        {
+          "doc_index": 28,
+          "nll": 157.94972505536862,
+          "tokens": 34
+        },
+        {
+          "doc_index": 29,
+          "nll": 874.5131234460714,
+          "tokens": 283
+        },
+        {
+          "doc_index": 30,
+          "nll": 15929.980332324774,
+          "tokens": 5164
+        },
+        {
+          "doc_index": 31,
+          "nll": 4822.506136370317,
+          "tokens": 1919
+        },
+        {
+          "doc_index": 32,
+          "nll": 19244.334700032265,
+          "tokens": 7277
+        },
+        {
+          "doc_index": 33,
+          "nll": 5742.089884258479,
+          "tokens": 1940
+        },
+        {
+          "doc_index": 34,
+          "nll": 29339.314267315673,
+          "tokens": 10847
+        },
+        {
+          "doc_index": 35,
+          "nll": 22453.09542298306,
+          "tokens": 8656
+        },
+        {
+          "doc_index": 36,
+          "nll": 5178.463395751617,
+          "tokens": 1863
+        },
+        {
+          "doc_index": 37,
+          "nll": 53074.115557136756,
+          "tokens": 16349
+        },
+        {
+          "doc_index": 38,
+          "nll": 13673.509336345443,
+          "tokens": 4906
+        },
+        {
+          "doc_index": 39,
+          "nll": 30477.25793801172,
+          "tokens": 11280
+        },
+        {
+          "doc_index": 40,
+          "nll": 33920.014610937855,
+          "tokens": 12938
+        },
+        {
+          "doc_index": 41,
+          "nll": 7548.813632821071,
+          "tokens": 2943
+        },
+        {
+          "doc_index": 42,
+          "nll": 4335.8807361394865,
+          "tokens": 1302
+        },
+        {
+          "doc_index": 43,
+          "nll": 17865.745807542688,
+          "tokens": 6027
+        },
+        {
+          "doc_index": 44,
+          "nll": 7402.488628590647,
+          "tokens": 2743
+        },
+        {
+          "doc_index": 45,
+          "nll": 3456.962841665154,
+          "tokens": 1362
+        },
+        {
+          "doc_index": 46,
+          "nll": 4599.045267910478,
+          "tokens": 1522
+        },
+        {
+          "doc_index": 47,
+          "nll": 21740.34769514742,
+          "tokens": 8620
+        },
+        {
+          "doc_index": 48,
+          "nll": 4309.667732844857,
+          "tokens": 1709
+        },
+        {
+          "doc_index": 49,
+          "nll": 5700.57881307153,
+          "tokens": 1761
+        },
+        {
+          "doc_index": 50,
+          "nll": 9237.832956730956,
+          "tokens": 3423
+        },
+        {
+          "doc_index": 51,
+          "nll": 8820.11777313237,
+          "tokens": 3403
+        },
+        {
+          "doc_index": 52,
+          "nll": 3445.476102321016,
+          "tokens": 1268
+        },
+        {
+          "doc_index": 53,
+          "nll": 3166.9364974597775,
+          "tokens": 1297
+        },
+        {
+          "doc_index": 54,
+          "nll": 3578.2881630880256,
+          "tokens": 1188
+        },
+        {
+          "doc_index": 55,
+          "nll": 2937.038510794013,
+          "tokens": 1169
+        },
+        {
+          "doc_index": 56,
+          "nll": 22858.817491249407,
+          "tokens": 8268
+        },
+        {
+          "doc_index": 57,
+          "nll": 1728.4841693100752,
+          "tokens": 622
+        },
+        {
+          "doc_index": 58,
+          "nll": 8682.594587676538,
+          "tokens": 4257
+        },
+        {
+          "doc_index": 59,
+          "nll": 19825.28550076972,
+          "tokens": 6628
+        },
+        {
+          "doc_index": 60,
+          "nll": 13325.222843959138,
+          "tokens": 4909
+        },
+        {
+          "doc_index": 61,
+          "nll": 12468.826981267975,
+          "tokens": 4058
+        }
+      ],
+      "job": {
+        "kind": "full",
+        "percentile": 0.999
+      },
+      "mse": 1.850259779635808e-05,
+      "n": 1409286144,
+      "ppl": 15.323399081851441,
+      "total_nll": 815746.4793084302,
+      "total_tokens": 298876
+    },
+    "p99.9_shuffled_501": {
+      "bits": 4,
+      "doc_stats": [
+        {
+          "doc_index": 0,
+          "nll": 3831.085320078999,
+          "tokens": 1382
+        },
+        {
+          "doc_index": 1,
+          "nll": 16057.13943696548,
+          "tokens": 5462
+        },
+        {
+          "doc_index": 2,
+          "nll": 7880.81187253401,
+          "tokens": 3012
+        },
+        {
+          "doc_index": 3,
+          "nll": 22847.683836786393,
+          "tokens": 9481
+        },
+        {
+          "doc_index": 4,
+          "nll": 6636.645651263167,
+          "tokens": 2562
+        },
+        {
+          "doc_index": 5,
+          "nll": 7951.666483571947,
+          "tokens": 2975
+        },
+        {
+          "doc_index": 6,
+          "nll": 35451.974011367245,
+          "tokens": 12443
+        },
+        {
+          "doc_index": 7,
+          "nll": 7625.803374858562,
+          "tokens": 2970
+        },
+        {
+          "doc_index": 8,
+          "nll": 36267.28808460462,
+          "tokens": 13389
+        },
+        {
+          "doc_index": 9,
+          "nll": 6155.242880656311,
+          "tokens": 1987
+        },
+        {
+          "doc_index": 10,
+          "nll": 10756.719284357212,
+          "tokens": 3471
+        },
+        {
+          "doc_index": 11,
+          "nll": 26470.132369453557,
+          "tokens": 10977
+        },
+        {
+          "doc_index": 12,
+          "nll": 3104.1493256262966,
+          "tokens": 1205
+        },
+        {
+          "doc_index": 13,
+          "nll": 7347.266958797758,
+          "tokens": 2723
+        },
+        {
+          "doc_index": 14,
+          "nll": 1285.0495860372612,
+          "tokens": 642
+        },
+        {
+          "doc_index": 15,
+          "nll": 4353.571801479915,
+          "tokens": 2246
+        },
+        {
+          "doc_index": 16,
+          "nll": 19189.59241967849,
+          "tokens": 8681
+        },
+        {
+          "doc_index": 17,
+          "nll": 3902.0503026088263,
+          "tokens": 1309
+        },
+        {
+          "doc_index": 18,
+          "nll": 15004.472597093287,
+          "tokens": 4540
+        },
+        {
+          "doc_index": 19,
+          "nll": 12744.927938574678,
+          "tokens": 4351
+        },
+        {
+          "doc_index": 20,
+          "nll": 15684.972702900515,
+          "tokens": 5197
+        },
+        {
+          "doc_index": 21,
+          "nll": 3993.511092995468,
+          "tokens": 1617
+        },
+        {
+          "doc_index": 22,
+          "nll": 12335.298320260965,
+          "tokens": 4641
+        },
+        {
+          "doc_index": 23,
+          "nll": 32900.92688684931,
+          "tokens": 13681
+        },
+        {
+          "doc_index": 24,
+          "nll": 7004.158310883369,
+          "tokens": 2933
+        },
+        {
+          "doc_index": 25,
+          "nll": 24862.26589250218,
+          "tokens": 8363
+        },
+        {
+          "doc_index": 26,
+          "nll": 32551.49251637437,
+          "tokens": 13212
+        },
+        {
+          "doc_index": 27,
+          "nll": 3654.4655043646926,
+          "tokens": 1489
+        },
+        {
+          "doc_index": 28,
+          "nll": 155.82844027807005,
+          "tokens": 34
+        },
+        {
+          "doc_index": 29,
+          "nll": 850.701393134601,
+          "tokens": 283
+        },
+        {
+          "doc_index": 30,
+          "nll": 15710.393878662017,
+          "tokens": 5164
+        },
+        {
+          "doc_index": 31,
+          "nll": 4742.79825479634,
+          "tokens": 1919
+        },
+        {
+          "doc_index": 32,
+          "nll": 19017.889029152062,
+          "tokens": 7277
+        },
+        {
+          "doc_index": 33,
+          "nll": 5662.941699399396,
+          "tokens": 1940
+        },
+        {
+          "doc_index": 34,
+          "nll": 28894.347727150325,
+          "tokens": 10847
+        },
+        {
+          "doc_index": 35,
+          "nll": 22081.122998863913,
+          "tokens": 8656
+        },
+        {
+          "doc_index": 36,
+          "nll": 5106.529830057596,
+          "tokens": 1863
+        },
+        {
+          "doc_index": 37,
+          "nll": 52070.9123023879,
+          "tokens": 16349
+        },
+        {
+          "doc_index": 38,
+          "nll": 13429.94747391071,
+          "tokens": 4906
+        },
+        {
+          "doc_index": 39,
+          "nll": 30077.365904817263,
+          "tokens": 11280
+        },
+        {
+          "doc_index": 40,
+          "nll": 33279.01557804958,
+          "tokens": 12938
+        },
+        {
+          "doc_index": 41,
+          "nll": 7405.035552017471,
+          "tokens": 2943
+        },
+        {
+          "doc_index": 42,
+          "nll": 4282.56537921993,
+          "tokens": 1302
+        },
+        {
+          "doc_index": 43,
+          "nll": 17646.869689269784,
+          "tokens": 6027
+        },
+        {
+          "doc_index": 44,
+          "nll": 7264.972928155745,
+          "tokens": 2743
+        },
+        {
+          "doc_index": 45,
+          "nll": 3380.0185101423413,
+          "tokens": 1362
+        },
+        {
+          "doc_index": 46,
+          "nll": 4545.013320422651,
+          "tokens": 1522
+        },
+        {
+          "doc_index": 47,
+          "nll": 21524.88892435156,
+          "tokens": 8620
+        },
+        {
+          "doc_index": 48,
+          "nll": 4250.431856203708,
+          "tokens": 1709
+        },
+        {
+          "doc_index": 49,
+          "nll": 5610.825560292724,
+          "tokens": 1761
+        },
+        {
+          "doc_index": 50,
+          "nll": 9068.647216095816,
+          "tokens": 3423
+        },
+        {
+          "doc_index": 51,
+          "nll": 8688.385214483114,
+          "tokens": 3403
+        },
+        {
+          "doc_index": 52,
+          "nll": 3392.959557539689,
+          "tokens": 1268
+        },
+        {
+          "doc_index": 53,
+          "nll": 3134.360845546181,
+          "tokens": 1297
+        },
+        {
+          "doc_index": 54,
+          "nll": 3560.3195427402206,
+          "tokens": 1188
+        },
+        {
+          "doc_index": 55,
+          "nll": 2911.3309350187683,
+          "tokens": 1169
+        },
+        {
+          "doc_index": 56,
+          "nll": 22566.341954070613,
+          "tokens": 8268
+        },
+        {
+          "doc_index": 57,
+          "nll": 1702.5787636671448,
+          "tokens": 622
+        },
+        {
+          "doc_index": 58,
+          "nll": 8593.561382889147,
+          "tokens": 4257
+        },
+        {
+          "doc_index": 59,
+          "nll": 19490.535004343288,
+          "tokens": 6628
+        },
+        {
+          "doc_index": 60,
+          "nll": 13177.562401093895,
+          "tokens": 4909
+        },
+        {
+          "doc_index": 61,
+          "nll": 12300.891557413535,
+          "tokens": 4058
+        }
+      ],
+      "job": {
+        "kind": "shuffled",
+        "percentile": 0.999,
+        "seed": 501
+      },
+      "mse": 1.8603215515069913e-05,
+      "n": 1409286144,
+      "ppl": 14.704680521572122,
+      "total_nll": 803428.255369162,
+      "total_tokens": 298876
+    },
+    "p99.9_shuffled_502": {
+      "bits": 4,
+      "doc_stats": [
+        {
+          "doc_index": 0,
+          "nll": 3839.0372031855422,
+          "tokens": 1382
+        },
+        {
+          "doc_index": 1,
+          "nll": 16168.82326615178,
+          "tokens": 5462
+        },
+        {
+          "doc_index": 2,
+          "nll": 7977.333220692497,
+          "tokens": 3012
+        },
+        {
+          "doc_index": 3,
+          "nll": 22801.24687667661,
+          "tokens": 9481
+        },
+        {
+          "doc_index": 4,
+          "nll": 6670.278371598062,
+          "tokens": 2562
+        },
+        {
+          "doc_index": 5,
+          "nll": 8012.256553749483,
+          "tokens": 2975
+        },
+        {
+          "doc_index": 6,
+          "nll": 35679.67205893349,
+          "tokens": 12443
+        },
+        {
+          "doc_index": 7,
+          "nll": 7671.8950237004865,
+          "tokens": 2970
+        },
+        {
+          "doc_index": 8,
+          "nll": 36247.40956683978,
+          "tokens": 13389
+        },
+        {
+          "doc_index": 9,
+          "nll": 6189.891862897544,
+          "tokens": 1987
+        },
+        {
+          "doc_index": 10,
+          "nll": 10779.563870257261,
+          "tokens": 3471
+        },
+        {
+          "doc_index": 11,
+          "nll": 26576.85978162362,
+          "tokens": 10977
+        },
+        {
+          "doc_index": 12,
+          "nll": 3075.317014634047,
+          "tokens": 1205
+        },
+        {
+          "doc_index": 13,
+          "nll": 7459.2695806971315,
+          "tokens": 2723
+        },
+        {
+          "doc_index": 14,
+          "nll": 1295.8028249458002,
+          "tokens": 642
+        },
+        {
+          "doc_index": 15,
+          "nll": 4332.1277524993475,
+          "tokens": 2246
+        },
+        {
+          "doc_index": 16,
+          "nll": 19206.769737062976,
+          "tokens": 8681
+        },
+        {
+          "doc_index": 17,
+          "nll": 3929.5545183318027,
+          "tokens": 1309
+        },
+        {
+          "doc_index": 18,
+          "nll": 15046.531804775776,
+          "tokens": 4540
+        },
+        {
+          "doc_index": 19,
+          "nll": 12804.362124548314,
+          "tokens": 4351
+        },
+        {
+          "doc_index": 20,
+          "nll": 15637.273602261444,
+          "tokens": 5197
+        },
+        {
+          "doc_index": 21,
+          "nll": 3969.765876799189,
+          "tokens": 1617
+        },
+        {
+          "doc_index": 22,
+          "nll": 12369.33178532084,
+          "tokens": 4641
+        },
+        {
+          "doc_index": 23,
+          "nll": 32925.47048917085,
+          "tokens": 13681
+        },
+        {
+          "doc_index": 24,
+          "nll": 7038.625663869563,
+          "tokens": 2933
+        },
+        {
+          "doc_index": 25,
+          "nll": 24950.11310941197,
+          "tokens": 8363
+        },
+        {
+          "doc_index": 26,
+          "nll": 32795.394685023304,
+          "tokens": 13212
+        },
+        {
+          "doc_index": 27,
+          "nll": 3698.385936662409,
+          "tokens": 1489
+        },
+        {
+          "doc_index": 28,
+          "nll": 154.08303914195858,
+          "tokens": 34
+        },
+        {
+          "doc_index": 29,
+          "nll": 861.192737377598,
+          "tokens": 283
+        },
+        {
+          "doc_index": 30,
+          "nll": 15780.790921417154,
+          "tokens": 5164
+        },
+        {
+          "doc_index": 31,
+          "nll": 4757.850232936153,
+          "tokens": 1919
+        },
+        {
+          "doc_index": 32,
+          "nll": 19094.92180873594,
+          "tokens": 7277
+        },
+        {
+          "doc_index": 33,
+          "nll": 5770.36498057871,
+          "tokens": 1940
+        },
+        {
+          "doc_index": 34,
+          "nll": 28964.406727716323,
+          "tokens": 10847
+        },
+        {
+          "doc_index": 35,
+          "nll": 22164.922815827078,
+          "tokens": 8656
+        },
+        {
+          "doc_index": 36,
+          "nll": 5123.593778718576,
+          "tokens": 1863
+        },
+        {
+          "doc_index": 37,
+          "nll": 52489.46292178756,
+          "tokens": 16349
+        },
+        {
+          "doc_index": 38,
+          "nll": 13471.692760980919,
+          "tokens": 4906
+        },
+        {
+          "doc_index": 39,
+          "nll": 30257.006771777793,
+          "tokens": 11280
+        },
+        {
+          "doc_index": 40,
+          "nll": 33588.05543031445,
+          "tokens": 12938
+        },
+        {
+          "doc_index": 41,
+          "nll": 7465.2993309662415,
+          "tokens": 2943
+        },
+        {
+          "doc_index": 42,
+          "nll": 4315.182323111658,
+          "tokens": 1302
+        },
+        {
+          "doc_index": 43,
+          "nll": 17672.885554845598,
+          "tokens": 6027
+        },
+        {
+          "doc_index": 44,
+          "nll": 7335.983122366219,
+          "tokens": 2743
+        },
+        {
+          "doc_index": 45,
+          "nll": 3384.9697865928756,
+          "tokens": 1362
+        },
+        {
+          "doc_index": 46,
+          "nll": 4552.273370147861,
+          "tokens": 1522
+        },
+        {
+          "doc_index": 47,
+          "nll": 21642.00444944147,
+          "tokens": 8620
+        },
+        {
+          "doc_index": 48,
+          "nll": 4274.516072150451,
+          "tokens": 1709
+        },
+        {
+          "doc_index": 49,
+          "nll": 5620.276891169371,
+          "tokens": 1761
+        },
+        {
+          "doc_index": 50,
+          "nll": 9110.82717590122,
+          "tokens": 3423
+        },
+        {
+          "doc_index": 51,
+          "nll": 8819.351975963225,
+          "tokens": 3403
+        },
+        {
+          "doc_index": 52,
+          "nll": 3417.9697821906157,
+          "tokens": 1268
+        },
+        {
+          "doc_index": 53,
+          "nll": 3155.6508329187436,
+          "tokens": 1297
+        },
+        {
+          "doc_index": 54,
+          "nll": 3563.1100535983055,
+          "tokens": 1188
+        },
+        {
+          "doc_index": 55,
+          "nll": 2941.3042462380326,
+          "tokens": 1169
+        },
+        {
+          "doc_index": 56,
+          "nll": 22656.101002336523,
+          "tokens": 8268
+        },
+        {
+          "doc_index": 57,
+          "nll": 1701.9907059695106,
+          "tokens": 622
+        },
+        {
+          "doc_index": 58,
+          "nll": 8571.223867540273,
+          "tokens": 4257
+        },
+        {
+          "doc_index": 59,
+          "nll": 19546.10092363671,
+          "tokens": 6628
+        },
+        {
+          "doc_index": 60,
+          "nll": 13224.76625025944,
+          "tokens": 4909
+        },
+        {
+          "doc_index": 61,
+          "nll": 12371.787377099095,
+          "tokens": 4058
+        }
+      ],
+      "job": {
+        "kind": "shuffled",
+        "percentile": 0.999,
+        "seed": 502
+      },
+      "mse": 1.8603100863246257e-05,
+      "n": 1409286144,
+      "ppl": 14.879984846363108,
+      "total_nll": 806970.2841840746,
+      "total_tokens": 298876
+    },
+    "p99.9_shuffled_503": {
+      "bits": 4,
+      "doc_stats": [
+        {
+          "doc_index": 0,
+          "nll": 3882.252338831131,
+          "tokens": 1382
+        },
+        {
+          "doc_index": 1,
+          "nll": 16196.5615442682,
+          "tokens": 5462
+        },
+        {
+          "doc_index": 2,
+          "nll": 7903.198684022398,
+          "tokens": 3012
+        },
+        {
+          "doc_index": 3,
+          "nll": 22781.828927658673,
+          "tokens": 9481
+        },
+        {
+          "doc_index": 4,
+          "nll": 6594.490777076346,
+          "tokens": 2562
+        },
+        {
+          "doc_index": 5,
+          "nll": 7931.340284656428,
+          "tokens": 2975
+        },
+        {
+          "doc_index": 6,
+          "nll": 35425.229358679106,
+          "tokens": 12443
+        },
+        {
+          "doc_index": 7,
+          "nll": 7673.457408111781,
+          "tokens": 2970
+        },
+        {
+          "doc_index": 8,
+          "nll": 36236.78074001582,
+          "tokens": 13389
+        },
+        {
+          "doc_index": 9,
+          "nll": 6179.361818786507,
+          "tokens": 1987
+        },
+        {
+          "doc_index": 10,
+          "nll": 10741.027373277393,
+          "tokens": 3471
+        },
+        {
+          "doc_index": 11,
+          "nll": 26358.818365385727,
+          "tokens": 10977
+        },
+        {
+          "doc_index": 12,
+          "nll": 3093.512038889782,
+          "tokens": 1205
+        },
+        {
+          "doc_index": 13,
+          "nll": 7419.435524586865,
+          "tokens": 2723
+        },
+        {
+          "doc_index": 14,
+          "nll": 1289.5616647285206,
+          "tokens": 642
+        },
+        {
+          "doc_index": 15,
+          "nll": 4314.183064215233,
+          "tokens": 2246
+        },
+        {
+          "doc_index": 16,
+          "nll": 19165.67399596778,
+          "tokens": 8681
+        },
+        {
+          "doc_index": 17,
+          "nll": 3905.6486208839924,
+          "tokens": 1309
+        },
+        {
+          "doc_index": 18,
+          "nll": 15030.014330751808,
+          "tokens": 4540
+        },
+        {
+          "doc_index": 19,
+          "nll": 12810.26112301427,
+          "tokens": 4351
+        },
+        {
+          "doc_index": 20,
+          "nll": 15640.580639183683,
+          "tokens": 5197
+        },
+        {
+          "doc_index": 21,
+          "nll": 3951.5634556673976,
+          "tokens": 1617
+        },
+        {
+          "doc_index": 22,
+          "nll": 12367.106167098424,
+          "tokens": 4641
+        },
+        {
+          "doc_index": 23,
+          "nll": 32769.940284214885,
+          "tokens": 13681
+        },
+        {
+          "doc_index": 24,
+          "nll": 7009.277693184058,
+          "tokens": 2933
+        },
+        {
+          "doc_index": 25,
+          "nll": 24841.750483912714,
+          "tokens": 8363
+        },
+        {
+          "doc_index": 26,
+          "nll": 32595.740108796756,
+          "tokens": 13212
+        },
+        {
+          "doc_index": 27,
+          "nll": 3670.6001380282178,
+          "tokens": 1489
+        },
+        {
+          "doc_index": 28,
+          "nll": 157.12123476120178,
+          "tokens": 34
+        },
+        {
+          "doc_index": 29,
+          "nll": 858.4836793095747,
+          "tokens": 283
+        },
+        {
+          "doc_index": 30,
+          "nll": 15729.551382561283,
+          "tokens": 5164
+        },
+        {
+          "doc_index": 31,
+          "nll": 4754.239583769862,
+          "tokens": 1919
+        },
+        {
+          "doc_index": 32,
+          "nll": 18995.435381972224,
+          "tokens": 7277
+        },
+        {
+          "doc_index": 33,
+          "nll": 5727.363033700425,
+          "tokens": 1940
+        },
+        {
+          "doc_index": 34,
+          "nll": 28851.148188779844,
+          "tokens": 10847
+        },
+        {
+          "doc_index": 35,
+          "nll": 22090.353444823697,
+          "tokens": 8656
+        },
+        {
+          "doc_index": 36,
+          "nll": 5099.441316862554,
+          "tokens": 1863
+        },
+        {
+          "doc_index": 37,
+          "nll": 52307.69348877318,
+          "tokens": 16349
+        },
+        {
+          "doc_index": 38,
+          "nll": 13400.002876771567,
+          "tokens": 4906
+        },
+        {
+          "doc_index": 39,
+          "nll": 30105.04881052375,
+          "tokens": 11280
+        },
+        {
+          "doc_index": 40,
+          "nll": 33369.343558718836,
+          "tokens": 12938
+        },
+        {
+          "doc_index": 41,
+          "nll": 7399.014383058679,
+          "tokens": 2943
+        },
+        {
+          "doc_index": 42,
+          "nll": 4323.193105533646,
+          "tokens": 1302
+        },
+        {
+          "doc_index": 43,
+          "nll": 17594.485286686173,
+          "tokens": 6027
+        },
+        {
+          "doc_index": 44,
+          "nll": 7289.661699073433,
+          "tokens": 2743
+        },
+        {
+          "doc_index": 45,
+          "nll": 3360.4288321507483,
+          "tokens": 1362
+        },
+        {
+          "doc_index": 46,
+          "nll": 4532.060867026121,
+          "tokens": 1522
+        },
+        {
+          "doc_index": 47,
+          "nll": 21532.649653138174,
+          "tokens": 8620
+        },
+        {
+          "doc_index": 48,
+          "nll": 4234.022297698844,
+          "tokens": 1709
+        },
+        {
+          "doc_index": 49,
+          "nll": 5595.838765108812,
+          "tokens": 1761
+        },
+        {
+          "doc_index": 50,
+          "nll": 9084.467078614898,
+          "tokens": 3423
+        },
+        {
+          "doc_index": 51,
+          "nll": 8675.960130034262,
+          "tokens": 3403
+        },
+        {
+          "doc_index": 52,
+          "nll": 3377.562405444849,
+          "tokens": 1268
+        },
+        {
+          "doc_index": 53,
+          "nll": 3135.703045172275,
+          "tokens": 1297
+        },
+        {
+          "doc_index": 54,
+          "nll": 3539.9199714463975,
+          "tokens": 1188
+        },
+        {
+          "doc_index": 55,
+          "nll": 2914.54963236563,
+          "tokens": 1169
+        },
+        {
+          "doc_index": 56,
+          "nll": 22577.58781269036,
+          "tokens": 8268
+        },
+        {
+          "doc_index": 57,
+          "nll": 1706.8097039113054,
+          "tokens": 622
+        },
+        {
+          "doc_index": 58,
+          "nll": 8492.895802152541,
+          "tokens": 4257
+        },
+        {
+          "doc_index": 59,
+          "nll": 19452.034341486706,
+          "tokens": 6628
+        },
+        {
+          "doc_index": 60,
+          "nll": 13171.360062522657,
+          "tokens": 4909
+        },
+        {
+          "doc_index": 61,
+          "nll": 12295.688126046727,
+          "tokens": 4058
+        }
+      ],
+      "job": {
+        "kind": "shuffled",
+        "percentile": 0.999,
+        "seed": 503
+      },
+      "mse": 1.860292240908354e-05,
+      "n": 1409286144,
+      "ppl": 14.708718450670386,
+      "total_nll": 803510.3159365851,
+      "total_tokens": 298876
+    },
+    "p99.9_shuffled_504": {
+      "bits": 4,
+      "doc_stats": [
+        {
+          "doc_index": 0,
+          "nll": 3842.062018938388,
+          "tokens": 1382
+        },
+        {
+          "doc_index": 1,
+          "nll": 16026.497880823032,
+          "tokens": 5462
+        },
+        {
+          "doc_index": 2,
+          "nll": 7853.453294889268,
+          "tokens": 3012
+        },
+        {
+          "doc_index": 3,
+          "nll": 22804.380374352648,
+          "tokens": 9481
+        },
+        {
+          "doc_index": 4,
+          "nll": 6617.948144894581,
+          "tokens": 2562
+        },
+        {
+          "doc_index": 5,
+          "nll": 7948.1523355273475,
+          "tokens": 2975
+        },
+        {
+          "doc_index": 6,
+          "nll": 35397.12586461271,
+          "tokens": 12443
+        },
+        {
+          "doc_index": 7,
+          "nll": 7632.948824995587,
+          "tokens": 2970
+        },
+        {
+          "doc_index": 8,
+          "nll": 36132.93518811723,
+          "tokens": 13389
+        },
+        {
+          "doc_index": 9,
+          "nll": 6131.494722378586,
+          "tokens": 1987
+        },
+        {
+          "doc_index": 10,
+          "nll": 10758.487642815075,
+          "tokens": 3471
+        },
+        {
+          "doc_index": 11,
+          "nll": 26449.090095128904,
+          "tokens": 10977
+        },
+        {
+          "doc_index": 12,
+          "nll": 3062.426916382094,
+          "tokens": 1205
+        },
+        {
+          "doc_index": 13,
+          "nll": 7402.458833238925,
+          "tokens": 2723
+        },
+        {
+          "doc_index": 14,
+          "nll": 1285.9454651257474,
+          "tokens": 642
+        },
+        {
+          "doc_index": 15,
+          "nll": 4322.000631388351,
+          "tokens": 2246
+        },
+        {
+          "doc_index": 16,
+          "nll": 19132.576684633575,
+          "tokens": 8681
+        },
+        {
+          "doc_index": 17,
+          "nll": 3881.5720153280126,
+          "tokens": 1309
+        },
+        {
+          "doc_index": 18,
+          "nll": 14972.426100708384,
+          "tokens": 4540
+        },
+        {
+          "doc_index": 19,
+          "nll": 12721.4969578523,
+          "tokens": 4351
+        },
+        {
+          "doc_index": 20,
+          "nll": 15514.814486623221,
+          "tokens": 5197
+        },
+        {
+          "doc_index": 21,
+          "nll": 3948.547852858115,
+          "tokens": 1617
+        },
+        {
+          "doc_index": 22,
+          "nll": 12328.888772075217,
+          "tokens": 4641
+        },
+        {
+          "doc_index": 23,
+          "nll": 32797.39298659445,
+          "tokens": 13681
+        },
+        {
+          "doc_index": 24,
+          "nll": 6998.709920304696,
+          "tokens": 2933
+        },
+        {
+          "doc_index": 25,
+          "nll": 24803.971401672377,
+          "tokens": 8363
+        },
+        {
+          "doc_index": 26,
+          "nll": 32566.42589424835,
+          "tokens": 13212
+        },
+        {
+          "doc_index": 27,
+          "nll": 3672.086876642621,
+          "tokens": 1489
+        },
+        {
+          "doc_index": 28,
+          "nll": 155.41313418536447,
+          "tokens": 34
+        },
+        {
+          "doc_index": 29,
+          "nll": 858.1169480521057,
+          "tokens": 283
+        },
+        {
+          "doc_index": 30,
+          "nll": 15662.719458657675,
+          "tokens": 5164
+        },
+        {
+          "doc_index": 31,
+          "nll": 4701.735776047979,
+          "tokens": 1919
+        },
+        {
+          "doc_index": 32,
+          "nll": 18914.956799272397,
+          "tokens": 7277
+        },
+        {
+          "doc_index": 33,
+          "nll": 5687.869472376164,
+          "tokens": 1940
+        },
+        {
+          "doc_index": 34,
+          "nll": 28627.71567187217,
+          "tokens": 10847
+        },
+        {
+          "doc_index": 35,
+          "nll": 22055.062617552358,
+          "tokens": 8656
+        },
+        {
+          "doc_index": 36,
+          "nll": 5116.306407983496,
+          "tokens": 1863
+        },
+        {
+          "doc_index": 37,
+          "nll": 52071.60094569662,
+          "tokens": 16349
+        },
+        {
+          "doc_index": 38,
+          "nll": 13420.669563134239,
+          "tokens": 4906
+        },
+        {
+          "doc_index": 39,
+          "nll": 30055.071220359656,
+          "tokens": 11280
+        },
+        {
+          "doc_index": 40,
+          "nll": 33299.33435139347,
+          "tokens": 12938
+        },
+        {
+          "doc_index": 41,
+          "nll": 7419.928982034253,
+          "tokens": 2943
+        },
+        {
+          "doc_index": 42,
+          "nll": 4271.147732756741,
+          "tokens": 1302
+        },
+        {
+          "doc_index": 43,
+          "nll": 17557.62508969046,
+          "tokens": 6027
+        },
+        {
+          "doc_index": 44,
+          "nll": 7297.657163921176,
+          "tokens": 2743
+        },
+        {
+          "doc_index": 45,
+          "nll": 3363.5822929666174,
+          "tokens": 1362
+        },
+        {
+          "doc_index": 46,
+          "nll": 4529.752812551698,
+          "tokens": 1522
+        },
+        {
+          "doc_index": 47,
+          "nll": 21450.817963158173,
+          "tokens": 8620
+        },
+        {
+          "doc_index": 48,
+          "nll": 4234.123771973813,
+          "tokens": 1709
+        },
+        {
+          "doc_index": 49,
+          "nll": 5609.738352219778,
+          "tokens": 1761
+        },
+        {
+          "doc_index": 50,
+          "nll": 9041.006705610987,
+          "tokens": 3423
+        },
+        {
+          "doc_index": 51,
+          "nll": 8683.027611342635,
+          "tokens": 3403
+        },
+        {
+          "doc_index": 52,
+          "nll": 3396.2107869134525,
+          "tokens": 1268
+        },
+        {
+          "doc_index": 53,
+          "nll": 3096.942346873304,
+          "tokens": 1297
+        },
+        {
+          "doc_index": 54,
+          "nll": 3528.760269868766,
+          "tokens": 1188
+        },
+        {
+          "doc_index": 55,
+          "nll": 2896.2650701258463,
+          "tokens": 1169
+        },
+        {
+          "doc_index": 56,
+          "nll": 22431.885976602756,
+          "tokens": 8268
+        },
+        {
+          "doc_index": 57,
+          "nll": 1694.728500921221,
+          "tokens": 622
+        },
+        {
+          "doc_index": 58,
+          "nll": 8480.989947742266,
+          "tokens": 4257
+        },
+        {
+          "doc_index": 59,
+          "nll": 19463.668925202735,
+          "tokens": 6628
+        },
+        {
+          "doc_index": 60,
+          "nll": 13144.780988137427,
+          "tokens": 4909
+        },
+        {
+          "doc_index": 61,
+          "nll": 12304.506861559206,
+          "tokens": 4058
+        }
+      ],
+      "job": {
+        "kind": "shuffled",
+        "percentile": 0.999,
+        "seed": 504
+      },
+      "mse": 1.86029474129256e-05,
+      "n": 1409286144,
+      "ppl": 14.611584328668707,
+      "total_nll": 801530.0387019068,
+      "total_tokens": 298876
+    }
+  },
+  "run_id": "p999-20261224",
+  "source_sha256": "3dc13915d77ed981574328147b2cfacb78e39611b5c2e3906ad6f6369bcd076a"
+}

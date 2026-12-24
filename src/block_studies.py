@@ -104,31 +104,42 @@ def plot_bands(path: Path, bands, minima, scale: str = "σ²") -> None:
     """Main figure: median MSE/σ² of each source across 21 real tensors with a P10–P90 band."""
     from matplotlib import pyplot as plt
 
+    series = (("mse_clip", "Cắt", "#257de0", "o"), ("mse_round", "Làm tròn", "#f47230", "s"),
+              ("mse_total", "Tổng", "#191919", ""))
     bits_values = sorted({r["bits"] for r in bands})
-    fig, axes = plt.subplots(3, len(bits_values), figsize=(5.2 * len(bits_values), 11), squeeze=False)
-    for column, bits in enumerate(bits_values):
-        for axis, granularity in zip(axes[:, column], GRANULARITY):
+    # Drawn at the printed width (178 mm), so font sizes below are the sizes on paper.
+    fig, axes = plt.subplots(len(bits_values), len(GRANULARITY), figsize=(7.0, 2.2 * len(bits_values)),
+                             squeeze=False, sharex=True, sharey="row")
+    for row, bits in enumerate(bits_values):
+        for axis, granularity in zip(axes[row], GRANULARITY):
             rows = sorted((r for r in bands if (r["bits"], r["granularity"]) == (bits, granularity)),
                           key=lambda r: r["percentile"])
             xs = [100 * (1 - r["percentile"]) for r in rows]
-            for metric, label in (("mse_clip", "Clipping"), ("mse_round", "Rounding"), ("mse_total", "Total")):
-                line, = axis.plot(xs, [r[f"{metric}_p50"] for r in rows], ".-", label=f"{label} (median)")
-                axis.fill_between(xs, [r[f"{metric}_p10"] for r in rows], [r[f"{metric}_p90"] for r in rows],
-                                  color=line.get_color(), alpha=0.18, linewidth=0)
+            for metric, label, color, marker in series:
+                # Clipping MSE is exactly 0 at P100, which a log axis cannot draw: keep it out of the polygon,
+                # otherwise matplotlib drops the vertex and leaves a hole in the band.
+                band = [(x, r[f"{metric}_p10"], r[f"{metric}_p90"]) for x, r in zip(xs, rows) if r[f"{metric}_p10"] > 0]
+                axis.fill_between(*zip(*band), color=color, alpha=0.13, linewidth=0)
+                axis.plot(xs, [r[f"{metric}_p50"] for r in rows], marker=marker, markersize=3, color=color,
+                          linewidth=1.8 if metric == "mse_total" else 1.3, label=label)
             best = [r["percentile"] for r in minima if (r["bits"], r["granularity"]) == (bits, granularity)]
             p_star = float(np.median(best))
-            axis.axvline(100 * (1 - p_star), color="black", linestyle=":",
-                         label=f"median p* = P{100 * p_star:g}")
+            axis.axvline(100 * (1 - p_star), color="#666666", linestyle=":", linewidth=1.2, label="Trung vị p*")
             axis.set_xscale("symlog", linthresh=0.001)
             axis.set_yscale("log", nonpositive="mask")
-            axis.invert_xaxis()
+            axis.set_ylim(bottom=max(axis.get_ylim()[0], 1e-6))
+            axis.invert_xaxis() if not axis.xaxis_inverted() else None
             axis.set_xlim(right=0)  # P100 is x = 0; nothing lies beyond it
-            axis.set(xlabel="100·(1 − p), percent of |w| above the threshold (symlog)",
-                     ylabel=f"MSE / {scale} (log), band = P10–P90 of 21 tensors",
-                     title=f"INT{bits} | {GRANULARITY[granularity]}")
-            axis.legend(fontsize=7)
-    fig.tight_layout()
-    fig.savefig(path, dpi=150)
+            axis.set_title(f"INT{bits} · {GRANULARITY[granularity]} · p* = P{100 * p_star:g}".replace(".", ","), fontsize=8)
+            axis.tick_params(labelsize=7.5)
+            axis.grid(True, color="#e6e6e6", linewidth=0.5)
+            axis.spines[["top", "right"]].set_visible(False)
+        axes[row][0].set_ylabel(f"MSE / {scale}", fontsize=8.5)
+    fig.supxlabel("Phần trăm |w| nằm trên ngưỡng, 100·(1 − p); bên phải là P100", fontsize=8.5)
+    handles, labels = axes[0][0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", ncol=len(labels), fontsize=8.5, frameon=False)
+    fig.tight_layout(rect=(0, 0, 1, 0.95), pad=0.5)
+    fig.savefig(path, dpi=300)
     plt.close(fig)
 
 

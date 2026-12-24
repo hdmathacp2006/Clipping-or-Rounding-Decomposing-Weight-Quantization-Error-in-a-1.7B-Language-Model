@@ -38,6 +38,11 @@ def job_label(job: dict) -> str:
         return f"p{100 * job['percentile']:g}_exact_top"
     if kind == "projection":
         return f"p{100 * job['percentile']:g}_only_{job['projection']}"
+    if kind == "layer":
+        return f"p{100 * job['percentile']:g}_only_{job['projection']}_L{job['layer']}"
+    if kind == "except":
+        where = "" if job["layer"] is None else f"_L{job['layer']}"
+        return f"p{100 * job['percentile']:g}_except_{job['projection']}{where}"
     raise ValueError(f"Unknown job kind {kind}")
 
 
@@ -56,6 +61,17 @@ def job_groups(config: Config) -> dict[str, list[dict]]:
     }
 
 
+def local_groups(config: Config) -> dict[str, list[dict]]:
+    """Follow-up of the projection result (``--study local``): P99.9 in one layer of one projection at a time,
+    and P99.9 everywhere except there. Protocol: section "Lượt định vị" of report/giao_thuc_P999.md."""
+    m = config["mechanism"]
+    p, name, parts = float(m["percentile"]), m["local_projection"], int(m["local_parts"])
+    layers = range(int(config["model"]["layers"]))
+    jobs = [dict(kind="except", percentile=p, projection=name, layer=layer) for layer in (None, m["local_suspect"])]
+    jobs += [dict(kind="layer", percentile=p, projection=name, layer=layer) for layer in layers]
+    return {f"local_{i}": jobs[i::parts] for i in range(parts)}
+
+
 def group_thresholds(values: Any, percentile: float, group: int):
     """Clipping bound of each group (torch or NumPy), as used by the symmetric Group-G quantizer."""
     return quantize_groupwise(values, 4, group, percentile=percentile)[1] * qmax_for_bits(4)
@@ -66,8 +82,9 @@ def restored_for(job: dict, name: str, index: int, values: Any, bits: int, group
     kind = job["kind"]
     if kind in ("full", "clip_only", "round_unbounded"):
         return variant(values, bits, job["percentile"], group, kind)[0]
-    if kind == "projection":
-        percentile = job["percentile"] if f".{job['projection']}." in name else 1.0
+    if kind in ("projection", "layer", "except"):
+        inside = f".{job['projection']}." in name and job.get("layer") in (None, int(name.split(".")[2]))
+        percentile = job["percentile"] if inside != (kind == "except") else 1.0
         return variant(values, bits, percentile, group, "full")[0]
     if kind == "exact_top":
         restored = variant(values, bits, job["percentile"], group, "full")[0].reshape(-1, group)
@@ -141,7 +158,7 @@ def evaluate_jobs(config: Config, assets_root: Path, group_name: str, pilot: boo
 
     results = {"fp32_reference": score()}
     state = qwen.model.state_dict()
-    plan = [dict(kind="full", percentile=1.0), *job_groups(config)[group_name]]
+    plan = [dict(kind="full", percentile=1.0), *{**job_groups(config), **local_groups(config)}[group_name]]
     for number, job in enumerate(plan, start=1):
         sse, size = 0.0, 0
         with torch.no_grad():

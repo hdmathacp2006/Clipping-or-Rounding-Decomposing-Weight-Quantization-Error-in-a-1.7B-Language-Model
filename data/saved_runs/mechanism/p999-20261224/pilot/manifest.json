@@ -1,0 +1,9 @@
+{
+  "files": {
+    "curve.json": "0d14d0d6616753073c01c9cec96925e8eae0177f49bac809e8fe535444e1f16d",
+    "layers.json": "670833cfe9b9abf3e430589be4165377d7be5e5e10b340518ff4a76739fd59f9",
+    "projection.json": "a36b696a78274ce5da8cc6ff103508913b2d8aadd23e6359c02923829e1f87ff",
+    "shuffle.json": "d074f9fd407087d4ba33e723d501d209de6c3a5cb5c842ed7ed9ece4352b82e8",
+    "step.json": "60fc80012b983ccfb593d93bc155b226b806d0bc1229cd80d88fabe4f35e1f99"
+  }
+}

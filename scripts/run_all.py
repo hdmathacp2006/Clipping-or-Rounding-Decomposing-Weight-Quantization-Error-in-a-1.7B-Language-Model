@@ -13,12 +13,13 @@ sys.path.insert(0, str(ROOT))
 
 from src.block_studies import k_rule
 from src.blocks import run_blocks
-from src.complexity import ComplexityBenchmark, dequant_benchmark, matmul_benchmark, replay_timing
+from src.complexity import ComplexityBenchmark, dequant_benchmark, matmul_benchmark, replay_controls, replay_timing
 from src.config import Config
 from src.decompose import analyze_sources
 from src.early_predictions import score_e1_e3
 from src.holdout import posthoc_rule, run_timing, write_holdout
 from src.io import save_table
+from src.mechanism_analysis import mechanism_tables
 from src.reporting import ResultReporter, method_label, result_row
 from src.report_tables import write_report_tables
 from src.sweep import fixture, run_a3
@@ -129,6 +130,7 @@ def main() -> None:
     for name, rows in timing.items():
         save_table(folder / "tv3" / f"{name}.csv", rows)
     replay_timing(config, folder)
+    replay_controls(config, folder)
     phase("timing predictions E11, E12; replay of the saved timing run")
 
     bits = config["quantization"]["bits"][0]
@@ -187,6 +189,15 @@ def main() -> None:
     week8, lambda_rows = score_week8(config, fixture(config), folder)
     save_table(folder / "a3" / "week8_verdicts.csv", week8)
     save_table(folder / "a3" / "week8_lambda.csv", lambda_rows)
+    mechanism = mechanism_tables(config)
+    for name, rows in mechanism.items():
+        save_table(folder / "a3" / f"{name}.csv", rows)
+    main_rows.extend(
+        result_row(config, method_label("group128_quant_int4", r["variant"].replace(".", "").replace("*", "")),
+                   "Qwen3-1.7B-Base/WikiText-2 GPU/P99.9 study", 298876, "delta_nll", r["dnll"],
+                   note=f'weight MSE {r["mse"]:.4g}; gap to P100 {r["gap_to_p100"]:.4g} [{r["gap_low"]:.4g}, {r["gap_high"]:.4g}]')
+        for r in mechanism["mechanism_variants"]
+    )
     save_table(folder / "a3" / "k_rule.csv", list(k_rule(config, block_tables["blocks_curves"], contrasts)))
     main_rows.extend(
         result_row(config, source_label(r["method"], r["bits"], r["kind"]),

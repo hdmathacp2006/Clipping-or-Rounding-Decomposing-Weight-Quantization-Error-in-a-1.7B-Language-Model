@@ -8,7 +8,7 @@ import pytest
 
 from src.config import Config
 from src.io import save_table
-from src.threshold_mechanism import group_thresholds, job_groups, job_label, restored_for
+from src.threshold_mechanism import group_thresholds, job_groups, job_label, local_groups, restored_for
 
 ROOT = Path(__file__).resolve().parents[1]
 W = np.random.default_rng(3).laplace(size=(8, 256))
@@ -52,6 +52,16 @@ def test_shuffled_steps_keep_the_ratio_distribution_but_not_the_pairing():
 def test_projection_job_touches_only_the_named_projection():
     assert np.array_equal(apply(kind="projection", percentile=0.999, projection="q_proj"), apply(kind="full", percentile=1.0))
     assert np.array_equal(apply(kind="projection", percentile=0.999, projection="down_proj"), apply(kind="full", percentile=0.999))
+
+
+def test_layer_jobs_split_the_projection_job():
+    full, p100 = apply(kind="full", percentile=0.999), apply(kind="full", percentile=1.0)
+    assert np.array_equal(apply(kind="layer", percentile=0.999, projection="down_proj", layer=0), full)
+    assert np.array_equal(apply(kind="layer", percentile=0.999, projection="down_proj", layer=10), p100)
+    assert np.array_equal(apply(kind="except", percentile=0.999, projection="down_proj", layer=None), p100)
+    assert np.array_equal(apply(kind="except", percentile=0.999, projection="down_proj", layer=2), full)
+    jobs = [job for part in local_groups(Config.load(ROOT / "config.yaml")).values() for job in part]
+    assert len({job_label(j) for j in jobs}) == len(jobs) == 28 + 2
 
 
 def test_gram_identity_used_for_the_real_input_error():

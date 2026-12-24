@@ -36,6 +36,29 @@ def replay_timing(config: Config, results: Path) -> None:
                        read_csv_rows(large / "cache_levels.csv"), config["analysis"])
 
 
+def replay_controls(config: Config, results: Path) -> list[dict]:
+    """Replay the memory-copy control and decode cost, and list the E11/E12 verdict of every saved timing run."""
+    target = results / TIMING_REPORT
+    target.mkdir(parents=True, exist_ok=True)
+    verdicts = []
+    for key in ("controls_snapshot", "timing_reruns"):
+        folder = config.path("snapshots") / config["analysis"][key]
+        files = read_json(folder / "manifest.json")["files"]
+        verify_inventory(folder, files)
+        for name in files:
+            if key == "controls_snapshot":
+                path = target / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes((folder / name).read_bytes())
+            elif name.endswith("timing_verdicts.csv"):
+                verdicts += [dict(run=f"{folder.name}/{name.split('-')[0]}", experiment=r["experiment"],
+                                  measured=r["measured"], verdict=r["verdict"]) for r in read_csv_rows(folder / name)]
+    saved = [dict(run=config["analysis"]["timing_snapshot"].split("/")[-1], experiment=r["experiment"],
+                  measured=r["measured"], verdict=r["verdict"]) for r in read_csv_rows(target / "timing_verdicts.csv")]
+    save_table(target / "timing_verdicts_all_runs.csv", saved + verdicts)
+    return saved + verdicts
+
+
 def log_log_slope(sizes: Sequence[int], times_s: Sequence[float]) -> tuple[float, float]:
     """Estimate empirical complexity exponent via ordinary least squares on log-log scale."""
     lx = np.log(np.asarray(sizes, dtype=np.float64))
@@ -302,6 +325,88 @@ def memory_constants(summaries: list[dict]):
         theory = rows[-1]["theory_bytes_per_weight"]
         yield dict(method=method, phase=phase, theory_bytes_per_weight=theory, measured_bytes_per_weight=measured,
                    relative_gap=(measured - theory) / theory)
+
+
+def copy_job(job: tuple[int, int, int, int]) -> list[dict]:
+    """Time writing ``arrays`` copies of an N-vector: freshly allocated, and into arrays touched beforehand.
+
+    Both are one pass of memory traffic with no arithmetic, so their log-log slope against N shows what
+    the allocator and RAM alone add to an O(N) algorithm.
+    """
+    size, arrays, repeats, seed = job
+    x = np.random.default_rng([seed, size]).normal(size=size)
+    ready = [np.ones(size) for _ in range(arrays)]
+    rows = []
+    for repeat in range(repeats + 1):
+        start = perf_counter()
+        fresh = [x.copy() for _ in range(arrays)]
+        middle = perf_counter()
+        for target in ready:
+            np.copyto(target, x)
+        end = perf_counter()
+        del fresh
+        if repeat:  # the first pass only warms up
+            rows += [dict(kind="fresh", size=size, repeat=repeat, seconds=middle - start),
+                     dict(kind="preallocated", size=size, repeat=repeat, seconds=end - middle)]
+    return rows
+
+
+def copy_control(config: Config) -> dict[str, list[dict]]:
+    """Memory-only control for the beyond-L3 slopes: same bytes per weight as ``quantize``, no arithmetic."""
+    from concurrent.futures import ProcessPoolExecutor
+
+    analysis = config["analysis"]
+    arrays = int(analysis["copy_arrays"])
+    sizes = [n for n in analysis["complexity_sizes"] + analysis["complexity_sizes_large"] if n >= analysis["copy_minimum"]]
+    runs = []
+    for size in sizes:  # one process per size, one at a time, as in the main benchmark
+        with ProcessPoolExecutor(max_workers=1) as pool:
+            runs += pool.submit(copy_job, (size, arrays, analysis["complexity_repeats"], config["seed"])).result()
+    rng = np.random.default_rng(analysis["bootstrap_seed"])
+    slopes = []
+    for kind in ("fresh", "preallocated"):
+        times = {n: np.array([r["seconds"] for r in runs if (r["kind"], r["size"]) == (kind, n)]) for n in sizes}
+        medians = {n: float(np.median(t)) for n, t in times.items()}
+        slope, r2 = log_log_slope(sizes, list(medians.values()))
+        low, high = bootstrap_slope_ci(times, rng, analysis["slope_bootstrap_samples"], (1 - analysis["confidence"]) / 2)
+        slopes.append(dict(kind=kind, arrays=arrays, min_size=min(sizes), max_size=max(sizes), points=len(sizes),
+                           slope=slope, r2=r2, ci_low=low, ci_high=high,
+                           gib_per_second_small=8 * arrays * sizes[0] / medians[sizes[0]] / 2**30,
+                           gib_per_second_large=8 * arrays * sizes[-1] / medians[sizes[-1]] / 2**30))
+    return {"copy_runs": runs, "copy_slopes": slopes}
+
+
+def decode_cost(config: Config) -> list[dict]:
+    """INT4 payload -> FP32 for the symmetric and asymmetric Group128 formats, timed in alternation."""
+    size, group = int(config["analysis"]["decode_size"]), config["quantization"]["group_size"]
+    rng = np.random.default_rng(config["seed"])
+    scales = rng.uniform(0.01, 0.1, size // group).astype(np.float32)
+    signed = NUMPY_OPS.pack_int4(rng.integers(-7, 8, size, dtype=np.int8))
+    zeros = rng.integers(0, 16, size // group, dtype=np.uint8)
+    operations = {
+        "group128_quant": (signed.nbytes + scales.nbytes, lambda: (
+            NUMPY_OPS.unpack_int4(signed, (size,)).reshape(-1, group).astype(np.float32) * scales[:, None])),
+        "group128_asym": (signed.nbytes + scales.nbytes + zeros.nbytes, lambda: (
+            (NUMPY_OPS.unpack_int4(signed, (size,)).reshape(-1, group).astype(np.float32)
+             - zeros.astype(np.float32)[:, None]) * scales[:, None]))}
+    times = {name: [] for name in operations}
+    for repeat in range(int(config["analysis"]["decode_repeats"]) + 1):
+        for name, (_, operation) in operations.items():
+            start = perf_counter()
+            operation()
+            if repeat:
+                times[name].append(perf_counter() - start)
+    base = np.array(times["group128_quant"])
+    boot = np.random.default_rng(config["analysis"]["bootstrap_seed"]).integers(
+        base.size, size=(config["analysis"]["bootstrap_samples"], base.size))
+    rows = []
+    for name, (stored, _) in operations.items():
+        t = np.array(times[name])
+        ratios = np.median(t[boot], axis=1) / np.median(base[boot], axis=1)  # same repeat drawn for both formats
+        rows.append(dict(method=name, size=size, bits_per_weight=8 * stored / size, repeats=t.size,
+                         median_seconds=float(np.median(t)), time_over_symmetric=float(np.median(t) / np.median(base)),
+                         ratio_low=float(np.quantile(ratios, 0.025)), ratio_high=float(np.quantile(ratios, 0.975))))
+    return rows
 
 
 def cache_sizes() -> dict[str, int]:

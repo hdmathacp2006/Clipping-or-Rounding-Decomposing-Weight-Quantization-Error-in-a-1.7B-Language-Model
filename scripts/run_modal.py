@@ -347,20 +347,22 @@ def mechanism_gpu(run_id: str, part: str, pilot: bool) -> dict:
 
 
 @app.local_entrypoint()
-def mechanism(run_id: str, stage: str = "pilot", fetch: bool = False):
-    """Run the five parts of the P99.9 study in parallel and save one verified snapshot folder."""
+def mechanism(run_id: str, stage: str = "pilot", fetch: bool = False, study: str = "main"):
+    """Run the parts of one P99.9 study (``main`` or the ``local`` follow-up) in parallel; save one verified snapshot."""
     import json
     import subprocess
 
     from src.io import sha256_file, write_json
-    from src.threshold_mechanism import job_groups
+    from src.threshold_mechanism import job_groups, local_groups
 
     if stage not in ("pilot", "full"):
         raise ValueError("stage must be pilot or full")
     folder = run_directory(CONFIG.path("snapshots") / "mechanism", run_id) / stage
     if folder.exists():
         raise FileExistsError(f"{folder} already exists")
-    parts = [*job_groups(CONFIG), "layers"]
+    if study not in ("main", "local"):
+        raise ValueError("study must be main or local")
+    parts = [*job_groups(CONFIG), "layers"] if study == "main" else list(local_groups(CONFIG))
     commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     if fetch:
         payloads = [json.loads(b"".join(runs.read_file(f"mechanism/{run_id}/{stage}/{part}.json"))) for part in parts]

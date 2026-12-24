@@ -96,6 +96,57 @@ def leave_one_layer(config: Config, minima):
                        grid_above=float(grid[grid > median][0]) if median < grid[-1] else None)
 
 
+def fine_minima(config: Config, blocks) -> tuple[list[dict], list[dict]]:
+    """Optimum p* of each block on a dense grid, and a bootstrap CI of its median over blocks.
+
+    The main sweep has 14 grid points, so most Group128 INT4 blocks share P99.5 and the CI of the median
+    collapses to one point. Here the step is ``fine_grid.step`` and p* varies between blocks. Blocks of one
+    layer are not independent, so the CI is computed twice: resampling blocks, and resampling layers.
+    """
+    settings, analysis = config["a3"]["fine_grid"], config["analysis"]
+    group = config["quantization"]["group_size"]
+    rng = np.random.default_rng(analysis["bootstrap_seed"])
+    alpha = (1 - analysis["confidence"]) / 2
+    rows, summary = [], []
+    for bits, (low, high, step) in settings.items():
+        grid = [round(low + i * step, 10) for i in range(int(round((high - low) / step)) + 1)]
+        for meta, values in blocks:
+            magnitude = np.abs(values)
+            curves = {
+                "tensor": [quantize_tensor(values, bits, float(t)) for t in np.quantile(magnitude, grid)],
+                "group": [quantize_groupwise_numpy(values, bits, group, percentile=p)[0] for p in grid],
+                "group_asym": [quantize_groupwise_asym(values, bits, group, percentile=p)[0] for p in grid]}
+            for granularity, results in curves.items():
+                totals = np.array([r.breakdown.mse_total for r in results])
+                i = int(totals.argmin())
+                b = results[i].breakdown
+                rows.append(dict(tensor=meta["tensor"], layer=meta["layer"], projection=meta["projection"], bits=bits,
+                                 granularity=granularity, percentile=grid[i], mse_total=b.mse_total,
+                                 round_share=b.mse_round / b.mse_total, gain_over_p100=1 - totals[i] / totals[-1],
+                                 # the flat part of the curve: thresholds within 1% of the minimum
+                                 within_1pct_low=grid[int(np.flatnonzero(totals <= 1.01 * totals[i])[0])],
+                                 within_1pct_high=grid[int(np.flatnonzero(totals <= 1.01 * totals[i])[-1])]))
+        for granularity in ("tensor", "group", "group_asym"):
+            subset = [r for r in rows if (r["bits"], r["granularity"]) == (bits, granularity)]
+            p = np.array([r["percentile"] for r in subset])
+            layers = sorted({r["layer"] for r in subset})
+            by_layer = [np.array([r["percentile"] for r in subset if r["layer"] == layer]) for layer in layers]
+            draws = analysis["bootstrap_samples"]
+            blocks_ci = np.quantile(np.median(rng.choice(p, size=(draws, p.size)), axis=1), [alpha, 1 - alpha])
+            picks = rng.integers(len(layers), size=(draws, len(layers)))
+            layers_ci = np.quantile([np.median(np.concatenate([by_layer[i] for i in pick])) for pick in picks],
+                                    [alpha, 1 - alpha])
+            summary.append(dict(bits=bits, granularity=granularity, tensors=p.size, step=step, median_p=float(np.median(p)),
+                                ci_low=float(blocks_ci[0]), ci_high=float(blocks_ci[1]),
+                                layer_ci_low=float(layers_ci[0]), layer_ci_high=float(layers_ci[1]),
+                                min_p=float(p.min()), max_p=float(p.max()), distinct=int(np.unique(p).size),
+                                median_round_share=float(np.median([r["round_share"] for r in subset])),
+                                median_gain_over_p100=float(np.median([r["gain_over_p100"] for r in subset])),
+                                median_flat_low=float(np.median([r["within_1pct_low"] for r in subset])),
+                                median_flat_high=float(np.median([r["within_1pct_high"] for r in subset]))))
+    return rows, summary
+
+
 def block_traits(config: Config, blocks):
     """Amplitude, kurtosis and outlier density pG of each real block: the decision-table axes."""
     from src.sweep import tensor_traits
@@ -137,6 +188,7 @@ def run_blocks(config: Config) -> dict[str, list[dict]]:
               "signal_correlation": signal, "signal_correlation_summary": list(studies.signal_summary(signal)),
               "identity_bound": list(studies.identity_bounds({"fixture": fixture_curves, "blocks": curves})),
               "fp32_dequant_bound": list(studies.fp32_dequant_bounds(config, blocks))}
+    tables["blocks_fine_minima"], tables["blocks_fine_summary"] = fine_minima(config, blocks)
     for name, rows in tables.items():
         save_table(folder / f"{name}.csv", rows)
     studies.plot_bands(folder / "blocks_threshold_curves.png", bands, minima)

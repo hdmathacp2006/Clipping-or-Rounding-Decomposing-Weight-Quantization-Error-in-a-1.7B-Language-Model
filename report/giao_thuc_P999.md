@@ -37,3 +37,20 @@ Ngoài ΔNLL: sai số đầu ra của từng lớp với đầu vào thật, `�
 CI: bootstrap ghép cặp theo tài liệu, 2.000 mẫu, seed 23, 95%. Nếu P1–P4 đều sai thì báo cáo ghi "chưa giải thích được" cùng số đo.
 
 Mã: [threshold_mechanism.py](../src/threshold_mechanism.py). Chạy: `modal run scripts/run_modal.py::mechanism --run-id <id> --stage full`.
+
+## Lượt định vị (viết sau khi đã xem P1–P7)
+
+> **Người viết:** công cụ AI (Claude), 24/12/2026. Đây là câu hỏi **hậu nghiệm**: nó nảy ra từ kết quả của lượt đầy đủ `p999-20261224/full`. Mục này được commit và đẩy lên trước khi chạy lượt định vị, và lượt đó không có bản chạy thử.
+
+Đã biết: G = 0,0554; P99,9 chỉ ở `down_proj` tốn 0,0348 (63% của G); 7 phép chiếu cộng lại được 95% của G; xáo vị trí ngưỡng còn 0,28·G; giữ đỉnh lấy lại 18%. Ở `layers.2.mlp.down_proj`, P99,9 làm sai số đầu ra với đầu vào thật tăng 9,3 lần (0,00105 → 0,00974), 98% nằm ở 8 chiều đầu vào mạnh nhất; giữ đỉnh đưa sai số lớp này về 0,00102. Chưa biết: ΔNLL khi chỉ đổi từng lớp.
+
+Biến thể: P99,9 chỉ ở `down_proj` của một lớp (28 lượt); P99,9 mọi nơi trừ `down_proj`; P99,9 mọi nơi trừ `down_proj` lớp 2.
+
+| Mã | Dự đoán | Coi là sai khi | Mức tin |
+| --- | --- | --- | --- |
+| Q1 | Riêng `down_proj` lớp 2 gây ≥ 25% khoảng chênh của `down_proj` (≥ 0,0087) | < 25% | 55% |
+| Q2 | Tổng 28 khoảng chênh một lớp nằm trong ±25% của 0,0348 | Ngoài khoảng đó | 60% |
+| Q3 | P99,9 trừ `down_proj` còn ≤ 0,45·G | > 0,45·G | 75% |
+| Q4 | Bỏ `down_proj` lớp 2 khỏi P99,9 lấy lại ≤ 35% của G, tức là một lớp không đủ giải thích | > 35% | 65% |
+
+Chạy: `modal run scripts/run_modal.py::mechanism --run-id <id> --stage full --study local`.
