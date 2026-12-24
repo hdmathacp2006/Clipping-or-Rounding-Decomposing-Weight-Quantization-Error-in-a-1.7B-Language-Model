@@ -166,8 +166,7 @@ def block_traits(config: Config, blocks):
 def run_blocks(config: Config) -> dict[str, list[dict]]:
     """Write ``results/a3/blocks_*.csv``, the identity and FP32 bounds and the block figures."""
     from src import block_studies as studies
-    from src.io import read_csv_rows
-    from src.reporting import save_table
+    from src.io import read_csv_rows, save_table
 
     folder = config.path("results") / "a3"
     blocks = load_blocks(config)

@@ -100,23 +100,6 @@ class WindowBuilder:
         return batches
 
 
-def build_windows(
-    doc_tokens: Sequence[Sequence[int]],
-    context: int,
-    stride: int,
-) -> tuple[TokenWindow, ...]:
-    """Compatibility wrapper calling ``WindowBuilder(context, stride).build(doc_tokens)``."""
-    return WindowBuilder(context=context, stride=stride).build(doc_tokens)
-
-
-def verify_no_duplicate_scored_tokens(
-    windows: Sequence[TokenWindow],
-    doc_lengths: Sequence[int],
-) -> None:
-    """Compatibility wrapper calling ``WindowBuilder.verify_no_duplicates(...)``."""
-    WindowBuilder.verify_no_duplicates(windows, doc_lengths)
-
-
 @runtime_checkable
 class LogitsModel(Protocol):
     """Minimal protocol abstracting a causal LM for deterministic evaluation."""

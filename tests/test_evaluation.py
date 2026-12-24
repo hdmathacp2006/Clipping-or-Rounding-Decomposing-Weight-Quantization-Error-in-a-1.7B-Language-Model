@@ -11,10 +11,8 @@ from src.evaluator import (
     ReferenceCache,
     TokenWindow,
     WindowBuilder,
-    build_windows,
-    verify_no_duplicate_scored_tokens,
 )
-from src.uncertainty import paired_document_bootstrap, token_iid_bootstrap
+from src.uncertainty import ratio_interval
 
 
 class FixedLogitsModel:
@@ -46,21 +44,21 @@ class FixedLogitsModel:
 def test_sliding_windows_cover_every_token_once() -> None:
     """Verify sliding-window construction never double-scores tokens."""
     docs = [list(range(10)), list(range(25))]
-    windows = build_windows(docs, context=8, stride=4)
-    verify_no_duplicate_scored_tokens(windows, [len(d) for d in docs])
+    windows = WindowBuilder(context=8, stride=4).build(docs)
+    WindowBuilder.verify_no_duplicates(windows, [len(d) for d in docs])
 
     # Fault injection: duplicating a window must raise ValueError.
     bad = list(windows) + [
         TokenWindow(doc_index=0, window_index=99, token_ids=windows[0].token_ids, scored_start=1)
     ]
     with pytest.raises(ValueError, match="Duplicate token scoring"):
-        verify_no_duplicate_scored_tokens(bad, [len(d) for d in docs])
+        WindowBuilder.verify_no_duplicates(bad, [len(d) for d in docs])
 
 
 def test_model_evaluator_ppl_and_logits_l2() -> None:
     """Verify exact zero logit error for FP32 reference and positive error under perturbation."""
     docs = [[i % 16 for i in range(18)], [(i * 3) % 16 for i in range(20)]]
-    windows = build_windows(docs, context=10, stride=5)
+    windows = WindowBuilder(context=10, stride=5).build(docs)
     cache = ReferenceCache()
 
     ref_eval = ModelEvaluator(FixedLogitsModel(16, noise=0.0), windows, cache).evaluate(
@@ -90,20 +88,17 @@ def test_paired_bootstrap_vs_token_iid_width() -> None:
     """Verify paired document bootstrap is deterministic and wider than naive token i.i.d."""
     rng = np.random.default_rng(123)
     n_docs, block = 32, 32
-    shared = rng.uniform(-0.3, 0.3, size=n_docs)
     delta = rng.uniform(-0.15, 0.15, size=n_docs) + 0.1
     tok = np.full(n_docs, block, dtype=np.int64)
-    doc_ref = (2.0 + shared) * tok
-    doc_q = (2.0 + shared + delta) * tok
+    differences = delta * tok
 
-    ci1 = paired_document_bootstrap(doc_ref, doc_q, tok, n_bootstrap=400, confidence=0.95, seed=7)
-    ci2 = paired_document_bootstrap(doc_ref, doc_q, tok, n_bootstrap=400, confidence=0.95, seed=7)
-    assert ci1 == ci2
+    def width(diff: np.ndarray, tokens: np.ndarray) -> float:
+        _, low, high = ratio_interval(diff, tokens, 400, 0.95, np.random.default_rng(7))
+        return high - low
 
-    tok_ref = np.repeat(2.0 + shared, block)
-    tok_q = np.repeat(2.0 + shared + delta, block)
-    ci_tok = token_iid_bootstrap(tok_ref, tok_q, n_bootstrap=400, confidence=0.95, seed=7)
-    assert ci_tok.width < ci1.width
+    assert width(differences, tok) == width(differences, tok)
+    # Resampling single tokens treats the 32 equal tokens of one document as independent.
+    assert width(np.repeat(delta, block), np.ones(n_docs * block)) < width(differences, tok)
 
 
 def test_window_builder_rejects_invalid_stride_and_groups_by_length() -> None:

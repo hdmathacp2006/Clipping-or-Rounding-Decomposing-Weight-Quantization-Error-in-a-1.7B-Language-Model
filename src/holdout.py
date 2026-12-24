@@ -18,54 +18,15 @@ from time import perf_counter
 
 import numpy as np
 
-from src.block_studies import _sources_group, fit_off_centre_threshold, group_off_centre, posthoc_choice, table_choice
+from src.block_studies import (U32, U64, fit_off_centre_threshold, group_off_centre, posthoc_choice, sources_group,
+                               table_choice)
 from src.blocks import block_curves, block_traits, load_blocks
 from src.config import Config
 from src.io import aligned, read_json, sha256_file, verify_inventory
 from src.quantize import quantize_groupwise_asym, quantize_groupwise_numpy, quantize_tensor
+from src.scoring import best_percentile, spearman, tied, verdict, winners
 from src.strategies import ThresholdRequest, build_all_strategies
 from src.uncertainty import interval
-
-U32 = 2.0**-24
-U64 = 2.0**-53
-
-
-def verdict(holds: bool) -> str:
-    return "correct" if holds else "wrong"
-
-
-def tied(a: float, b: float, tolerance: float) -> bool:
-    return abs(a - b) <= tolerance * max(abs(a), abs(b))
-
-
-def best_percentile(scores: dict[float, float], tolerance: float) -> float:
-    """Grid minimum; among MSEs tied with the minimum the larger percentile wins."""
-    low = min(scores.values())
-    return max(p for p, v in scores.items() if tied(v, low, tolerance))
-
-
-def winners(mse: dict[str, float], tolerance: float) -> set[str]:
-    low = min(mse.values())
-    return {name for name, v in mse.items() if tied(v, low, tolerance)}
-
-
-def rank(values: np.ndarray) -> np.ndarray:
-    """Average ranks (ties share the mean rank), as used by Spearman's coefficient."""
-    order = np.argsort(values, kind="mergesort")
-    inverse = np.empty_like(order)
-    inverse[order] = np.arange(order.size)
-    ordered = values[order]
-    first = np.r_[True, ordered[1:] != ordered[:-1]]
-    dense = first.cumsum()[inverse]
-    edges = np.r_[np.nonzero(first)[0], values.size]
-    return 0.5 * (edges[dense] + edges[dense - 1] + 1)
-
-
-def spearman(x: np.ndarray, y: np.ndarray) -> float:
-    rx, ry = rank(x), rank(y)
-    if rx.std() == 0 or ry.std() == 0:
-        return float("nan")
-    return float(np.corrcoef(rx, ry)[0, 1])
 
 
 class Holdout:
@@ -317,7 +278,7 @@ class Holdout:
         s = self.settings["e6"]
         rows = []
         for meta, values in self.blocks:
-            e_clip, e_round, _ = _sources_group(values, 4, self.group, s["percentile"])
+            e_clip, e_round, _ = sources_group(values, 4, self.group, s["percentile"])
             w = values.reshape(meta["rows"], -1)
             for index, (wr, ec, er) in enumerate(zip(w, e_clip.reshape(w.shape), e_round.reshape(w.shape))):
                 if not (np.any(ec != 0) and np.any(er != 0)):

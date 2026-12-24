@@ -17,6 +17,47 @@
 
 Chi tiết phân công và mục báo cáo: [report/phan_cong.md](report/phan_cong.md).
 
+### Sơ đồ mã trong `src/`
+
+`scripts/run_all.py` chỉ gọi các thí nghiệm theo thứ tự. Mã chia bốn tầng: 1 nền, 2 lượng tử, 3 thí nghiệm, 4 chấm và báo cáo. Một tệp chỉ được gọi tệp cùng tầng hoặc tầng dưới; [tests/test_structure.py](tests/test_structure.py) đọc bảng này và báo lỗi khi mã làm trái hoặc bảng thiếu tệp. Thêm phương án mới: viết một tệp ở tầng 2 theo `strategy.py`, đăng ký trong `strategies.py`, khai người phụ trách trong `config.yaml`, rồi bổ sung tên vào các bảng so sánh.
+
+| Tầng | Tệp | Việc |
+| --- | --- | --- |
+| 1 | [config.py](src/config.py) | Nạp và kiểm `config.yaml`, một hạt giống cho mọi nguồn ngẫu nhiên |
+| 1 | [io.py](src/io.py) | Đọc ghi CSV/JSON, kiểm SHA-256 |
+| 1 | [ops.py](src/ops.py) | Phép toán mảng, hai bản NumPy và PyTorch |
+| 1 | [scoring.py](src/scoring.py) | Luật chung khi chấm: hòa, bên thắng, hạng, đúng/sai |
+| 1 | [synthetic.py](src/synthetic.py) | Sinh dữ liệu tổng hợp |
+| 1 | [uncertainty.py](src/uncertainty.py) | Bootstrap ghép cặp theo tài liệu, độ phủ của CI |
+| 2 | [quantize.py](src/quantize.py) | Lượng tử, tách MSE cắt và MSE tròn |
+| 2 | [strategy.py](src/strategy.py) | Giao diện chung của bốn phương án |
+| 2 | [tv1_minmax.py](src/tv1_minmax.py) | Phương án TV1: MinMax |
+| 2 | [tv2_aciq.py](src/tv2_aciq.py) | Phương án TV2: ACIQ-Laplace |
+| 2 | [tv3_group128_asym.py](src/tv3_group128_asym.py) | Phương án TV3: Group128Asym |
+| 2 | [tv4_group128.py](src/tv4_group128.py) | Phương án TV4: Group128 đối xứng |
+| 2 | [strategies.py](src/strategies.py) | Danh sách bốn phương án |
+| 3 | [sweep.py](src/sweep.py) | Quét ngưỡng trên mẫu `k_proj` (fixture) |
+| 3 | [blocks.py](src/blocks.py) | Quét ngưỡng trên 21 khối của checkpoint |
+| 3 | [block_studies.py](src/block_studies.py) | Cận sai số, độ lệch tâm, điểm đổi, tương quan với tín hiệu trên 21 khối |
+| 3 | [reversal.py](src/reversal.py) | Dữ liệu tổng hợp: chọn phương án theo mật độ và biên độ ngoại lai |
+| 3 | [controlled_studies.py](src/controlled_studies.py) | Thí nghiệm nghịch: ngoại lai dày, dịch tâm, lưu trữ FP16/BF16 |
+| 3 | [complexity.py](src/complexity.py) | Đo thời gian, bộ nhớ, độ dốc log–log |
+| 3 | [holdout.py](src/holdout.py) | E4–E17 trên khối giữ lại (phần CPU) |
+| 3 | [checkpoint.py](src/checkpoint.py) | GPU: tải và mã hóa trọng số |
+| 3 | [evaluator.py](src/evaluator.py) | GPU: perplexity theo cửa sổ trượt |
+| 3 | [matrix.py](src/matrix.py) | GPU: ma trận phương án × số bit |
+| 3 | [decompose.py](src/decompose.py) | GPU: chỉ cắt hoặc chỉ làm tròn |
+| 3 | [gpu_holdout.py](src/gpu_holdout.py) | GPU: E5 và E13 |
+| 3 | [threshold_mechanism.py](src/threshold_mechanism.py) | GPU: vì sao P99,9 tệ hơn P100 |
+| 4 | [week8_predictions.py](src/week8_predictions.py) | Chấm bảy dự đoán tuần 8 |
+| 4 | [early_predictions.py](src/early_predictions.py) | Chấm E1–E3 |
+| 4 | [mechanism_analysis.py](src/mechanism_analysis.py) | Chấm P1–P7, Q1–Q4; bảng quyết định trên 196 tensor |
+| 4 | [model_comparisons.py](src/model_comparisons.py) | CI ghép cặp giữa hai lượt GPU |
+| 4 | [reporting.py](src/reporting.py) | Nhãn và khuôn dòng của `ket_qua.csv`, phát lại snapshot, hình chi phí |
+| 4 | [result_rows.py](src/result_rows.py) | Dựng các dòng của `ket_qua.csv` |
+| 4 | [report_tables.py](src/report_tables.py) | Dựng các bảng trong báo cáo |
+| 4 | [traceability.py](src/traceability.py) | Dò từng số trong báo cáo về `results/` |
+
 ## 2. Cách cài
 
 Chỉ cần Python 3.12 hoặc 3.13 và các gói trong `requirements.txt`. Từ thư mục gốc:

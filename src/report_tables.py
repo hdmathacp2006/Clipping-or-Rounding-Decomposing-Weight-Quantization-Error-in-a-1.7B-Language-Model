@@ -26,10 +26,6 @@ def _short(value: str) -> str:
     return f"{float(value):.3g}" if value else "—"
 
 
-def _ci(row: dict, point: str) -> str:
-    return f'Δ = {float(row[point]):.3g}, CI [{float(row["ci_low"]):.2g}; {float(row["ci_high"]):.2g}]'
-
-
 def decision_table(results: Path) -> str:
     """Rule table 'measured trait X -> choose Y -> evidence Z -> price', computed from the CSVs.
 

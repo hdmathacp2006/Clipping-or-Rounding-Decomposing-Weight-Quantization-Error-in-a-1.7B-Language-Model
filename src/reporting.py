@@ -10,6 +10,7 @@ from src.config import Config
 from src.io import read_csv_rows, read_json, save_table, verify_inventory
 from src.model_comparisons import matrix_intervals, paired_row, reference_matches
 from src.strategies import STRATEGY_NAMES
+from src.uncertainty import coverage, plasmode_coverage
 
 # Every ``ket_qua.csv`` row states which error measure ``sai_so`` holds ("none" for pure cost rows).
 METRICS = ("weight_mse", "logits_l2", "delta_nll", "delta_ppl", "none")
@@ -239,6 +240,30 @@ class ResultReporter:
         return f"ResultReporter(root={self.config.root.name!r})"
 
 
-def write_figures(folder: Path) -> None:
-    """Compatibility wrapper calling ``ResultReporter.write_figures(folder)``."""
-    ResultReporter.write_figures(folder)
+def coverage_rows(config: Config) -> list[dict]:
+    """Gaussian coverage check plus the plasmode check on real per-document NLL differences."""
+    analysis = config["analysis"]
+    folder = config.path("snapshots") / analysis["coverage_snapshot"]
+    verify_inventory(folder, read_json(folder / "manifest.json")["files"])
+    evaluation = read_json(folder / "matrix.json")["evaluation"]
+    first, second = (evaluation[name]["doc_stats"] for name in analysis["coverage_pair"])
+    differences = [b["nll"] - a["nll"] for a, b in zip(first, second, strict=True)]
+    tokens = [a["tokens"] for a in first]
+    return [*coverage(analysis), *plasmode_coverage(analysis, differences, tokens)]
+
+
+def gpu_runs(config: Config) -> list[dict]:
+    """GPU-function seconds and hardware of every verified snapshot, so report timings are traceable."""
+    rows = []
+    for manifest in sorted(config.path("snapshots").rglob("*manifest.json")):
+        verify_inventory(manifest.parent, read_json(manifest)["files"])
+        for name in read_json(manifest)["files"]:
+            if not name.endswith(".json"):  # CSVs of the saved CPU timing run
+                continue
+            run = read_json(manifest.parent / name)
+            seconds = run.get("gpu_function_seconds", run.get("elapsed_gpu_function_s"))
+            if seconds is not None:
+                rows.append(dict(snapshot=(manifest.parent / name).relative_to(config.path("snapshots")).as_posix(),
+                                 run_id=run.get("run_id", ""), pilot=run.get("pilot", ""), gpu=run.get("gpu", ""),
+                                 gpu_function_seconds=seconds))
+    return rows

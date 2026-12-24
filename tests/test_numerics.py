@@ -67,16 +67,13 @@ def test_aciq_threshold_never_exceeds_the_largest_weight() -> None:
 
 def test_document_intervals_have_the_stated_confidence() -> None:
     """With equal token counts the 95% interval of the mean is close to +-1.96 SD/sqrt(n); 90% would be 16% shorter."""
-    from src.uncertainty import BootstrapUQ
+    from src.uncertainty import ratio_interval
 
     n, tokens = 400, np.full(400, 10.0)
     diff = np.random.default_rng(5).normal(0.0, 1.0, n)
     expected = 2 * 1.96 * diff.std() / np.sqrt(n) / 10
-    uq = BootstrapUQ(4000, 0.95, 3)
-    _, low, high = uq.ratio_interval(diff, tokens, np.random.default_rng(3))
+    _, low, high = ratio_interval(diff, tokens, 4000, 0.95, np.random.default_rng(3))
     assert high - low == pytest.approx(expected, rel=0.06)
-    # exp is linear for small NLL, so the same width holds for the perplexity interval
-    assert uq.delta_ppl(np.zeros(n), diff * 1e-6, tokens).width == pytest.approx(expected * 1e-6, rel=0.06)
 
 
 def test_group128_hand_computed_two_groups() -> None:

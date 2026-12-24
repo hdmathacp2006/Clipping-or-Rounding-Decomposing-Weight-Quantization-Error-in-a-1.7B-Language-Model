@@ -8,7 +8,7 @@ import numpy as np
 from src.blocks import load_blocks
 from src.config import Config
 from src.gpu_holdout import variant
-from src.holdout import best_percentile, rank, spearman
+from src.scoring import best_percentile, rank, spearman
 
 ROOT = Path(__file__).resolve().parents[1]
 

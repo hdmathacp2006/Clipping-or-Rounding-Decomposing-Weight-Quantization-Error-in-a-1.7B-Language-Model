@@ -2,13 +2,12 @@
 from __future__ import annotations
 
 import math
-from pathlib import Path
 
 import numpy as np
 
 from src.config import Config
-from src.holdout import spearman, winners
 from src.io import read_json, verify_inventory
+from src.scoring import spearman, winners
 
 METHODS = ("minmax", "aciq_laplace", "group128_quant", "group128_asym")
 
@@ -18,6 +17,11 @@ def load_snapshot(config: Config, key: str = "snapshot") -> dict[str, dict]:
     files = read_json(folder / "manifest.json")["files"]
     verify_inventory(folder, files)
     return {name.removesuffix(".json"): read_json(folder / name) for name in files}
+
+
+def scored_tokens(runs: dict[str, dict]) -> int:
+    """Tokens behind every dNLL of the study (``variant_table`` checks that all variants share them)."""
+    return runs["curve"]["result"]["fp32_reference"]["total_tokens"]
 
 
 def variant_table(config: Config, runs: dict[str, dict]) -> tuple[list[dict], dict]:

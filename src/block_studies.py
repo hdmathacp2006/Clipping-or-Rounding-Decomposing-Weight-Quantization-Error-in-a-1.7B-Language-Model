@@ -302,7 +302,7 @@ def signal_correlation(config: Config, blocks):
         for bits in config["quantization"]["bits"]:
             variants = {
                 "aciq_laplace": _sources_tensor(values, bits, aciq.select(ThresholdRequest(values, bits))),
-                "group128_p9975": _sources_group(values, bits, group, settings["group_percentile"]),
+                "group128_p9975": sources_group(values, bits, group, settings["group_percentile"]),
             }
             for method, (e_clip, e_round, clipped) in variants.items():
                 y_c = e_clip.reshape(rows, -1) @ probes
@@ -329,7 +329,7 @@ def _sources_tensor(values, bits, threshold):
     return values - clipped, clipped - result.restored, np.abs(values) > threshold
 
 
-def _sources_group(values, bits, group, percentile):
+def sources_group(values, bits, group, percentile):
     result, scales = quantize_groupwise_numpy(values, bits, group, percentile=percentile)
     bound = np.repeat(scales * ((1 << (bits - 1)) - 1), group)[: values.size]
     clipped = np.clip(values, -bound, bound)
