@@ -36,6 +36,18 @@ def compile_tex(engine: str, job: str, source: str, build: Path, timeout: int = 
     return build / f"{job}.pdf"
 
 
+def write_png(name: str) -> None:
+    """README copy of a figure: ``hinh/<name>.pdf`` as PNG with a white margin (GitHub shows no PDF inline)."""
+    from PIL import Image, ImageOps
+
+    target = REPORT / f"latex/hinh/{name}.png"
+    subprocess.run(["pdftocairo", "-png", "-r", "200", "-singlefile", str(target.with_suffix(".pdf")), str(target.with_suffix(""))],
+                   check=True, capture_output=True)
+    with Image.open(target) as image:
+        padded = ImageOps.expand(image.convert("RGB"), border=24, fill="white")
+    padded.save(target, optimize=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build the A3 report from report/bao_cao.tex and results/.")
     parser.add_argument("--data-only", action="store_true", help="only write report/latex/bang and report/latex/data")
@@ -55,6 +67,11 @@ def main() -> None:
                 compile_tex(engine, name, rf"\def\tenhinh{{{name}}}\input{{latex/hinh/khung}}", build), REPORT / f"latex/hinh/{name}.pdf")
             with ThreadPoolExecutor(3) as pool:
                 list(pool.map(figure, FIGURES))
+        if shutil.which("pdftocairo"):
+            for name in FIGURES:
+                write_png(name)
+        else:
+            print("pdftocairo not found: the PNG figures of README.md were not updated")
         shutil.copyfile(compile_tex(engine, "bao_cao", "bao_cao.tex", build), SUBMISSION_PDF)
 
 

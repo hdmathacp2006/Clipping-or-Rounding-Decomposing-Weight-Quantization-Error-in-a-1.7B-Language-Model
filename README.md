@@ -6,6 +6,10 @@
 
 Đồ án tách sai số cắt biên và sai số làm tròn khi lượng tử trọng số Qwen3-1.7B-Base, quét ngưỡng cắt để tìm cực tiểu, rồi đo hậu quả trên perplexity WikiText-2. Mô hình và dữ liệu cố định; biến độc lập là lưới lượng tử và luật chọn ngưỡng.
 
+![Trên một trục số có các vạch của lưới: weight w1 nằm giữa hai vạch bị kéo về vạch gần nhất (rounding error), weight w2 nằm ngoài threshold c bị kéo về c (clipping error)](report/latex/hinh/co_che.png)
+
+*Hai nguồn sai số trên lưới INT4. Kết quả đo ở [mục 6](#6-kết-quả-chính), bản đầy đủ trong [báo cáo PDF](report/Nhom01_BaoCao.pdf).*
+
 ## 1. Thành viên và phương án phụ trách
 
 | Khóa trong `config.yaml` | Thành viên | Phương án | Mã |
@@ -138,7 +142,10 @@ Phiên bản GPU được ghi trong snapshot và ghim trong [requirements-gpu.tx
 
 ## 6. Kết quả chính
 
-[results/a3/tiles_threshold_curves.png](results/a3/tiles_threshold_curves.png): trung vị và dải P10–P90 của MSE cắt, MSE tròn và MSE tổng theo ngưỡng, cho bốn phương án ở INT4 và INT8. Mẫu là 21 mảnh lấy từ checkpoint, mỗi mảnh gồm mọi hàng của 128 cột liền nhau.
+![Tám ô: hàng trên INT4, hàng dưới INT8, mỗi cột một phương án; đường clipping giảm và đường rounding tăng khi nới threshold](report/latex/hinh/nguong.png)
+
+**Hình kết quả chính.** MSE chia cho phương sai σ² của mảnh, theo threshold. Đường là trung vị, dải mờ là P10–P90 của 21 mảnh lấy từ checkpoint, mỗi mảnh gồm mọi hàng của 128 cột liền nhau. Đi sang phải là cắt ít dần; vạch đứng là ngưỡng tối ưu trung vị, ghi trong ngoặc. Số: [tiles_curve_bands.csv](results/a3/tiles_curve_bands.csv).
+
 - **Ngưỡng tối ưu:** trung vị INT4 là P98,95 (per-tensor), P99,45 (Group128) và P99,5 (Group128Asym, SINQ128). Tại đó làm tròn chiếm 65% MSE của per-tensor và 90–94% MSE của ba phương án theo nhóm. Ở INT8 cắt gần như không giúp phương án theo nhóm: MSE giảm chưa tới 0,1% so với P100.
 - **SINQ128 không phải lúc nào cũng tốt hơn Asym về MSE trọng số:** MSE thấp hơn ở 15/21 mảnh giữ lại, tỉ số 0,92–1,02. Lý do: cột có σ lớn chưa chắc giữ cực trị của hàng, mà cực trị mới quyết định bước lượng tử. Công thức theo bước (ρ) đoán đúng phía ở 41/42 mảnh ([tiles_methods.csv](results/a3/tiles_methods.csv)); trên dữ liệu tổng hợp MSE đổi từ −55% đến +131% ([sinq_reversal.csv](results/a3/sinq_reversal.csv)).
 - **Cắt hại hơn làm tròn:** với Group128 INT4, mỗi đơn vị MSE cắt làm tăng NLL/token gấp 5,1 lần một đơn vị MSE tròn. Cơ chế: sai số cắt tương quan dương với đầu ra của lớp, sai số tròn ≈ 0.
@@ -146,6 +153,22 @@ Phiên bản GPU được ghi trong snapshot và ghim trong [requirements-gpu.tx
 - **Bảng quyết định có điểm đổi đo được:** ở INT8, zero-point của Asym đáng thêm bit khi độ lệch tâm của nhóm d ≥ 0,04. Công thức bước dự báo 0,040; ép d trên nhóm thật thì lựa chọn đổi giữa 0,04 và 0,05 ([switch_summary.csv](results/a3/switch_summary.csv)). Trên 196 tensor đầy đủ Asym có MSE thấp nhất ở mọi tensor ([tensor_decision.csv](results/a3/tensor_decision.csv)).
 - **Cấp mô hình:** SINQ128 cho PPL thấp nhất ở INT4: 12,82, so với 14,15 của Group128Asym, 14,50 của Group128 và 11,58 của FP32. ΔNLL/token SINQ128 − Asym = −0,0990 [−0,1057; −0,0921], 62 tài liệu ghép cặp. Ở INT8 hai phương án chỉ chênh −0,0008 ([paired_ci.csv](results/matrix/a3-sinq-20261224/full/paired_ci.csv)).
 - **Vì sao, dù MSE trọng số gần bằng nhau:** sai số đầu ra với đầu vào thật của SINQ128 INT4 thấp hơn Asym ở 192/196 ma trận, trung vị −24%, trong khi MSE trọng số chỉ giảm 1% ([sinq_output_summary.csv](results/a3/sinq_output_summary.csv)).
+
+**MSE nhỏ nhất không cho mô hình tốt nhất.** Group128 INT4: MSE của trọng số thấp nhất ở P99,5, nhưng ΔNLL thấp nhất ở P100, tức không cắt ([mechanism_variants.csv](results/a3/mechanism_variants.csv)).
+
+![Hai đồ thị theo sáu threshold: MSE thấp nhất ở P99,5, ΔNLL trên mỗi token thấp nhất ở P100](report/latex/hinh/mo_hinh_theo_nguong.png)
+
+**SINQ128 thắng nhờ chỗ đặt sai số.** Mỗi chấm là một trong 196 ma trận, SINQ128 chia cho Group128Asym ở INT4. MSE trọng số gần như bằng nhau, nhưng sai số đầu ra thấp hơn ở 192 ma trận ([sinq_output.csv](results/a3/sinq_output.csv)).
+
+<img src="report/latex/hinh/dau_ra.png" width="460" alt="Đồ thị phân tán: tỉ số MSE của trọng số quanh 1, tỉ số sai số đầu ra phần lớn dưới 1">
+
+**Thí nghiệm nghịch.** Đổi từng đặc tính của dữ liệu cho tới khi bên thắng đổi, rồi so với công thức dự báo ([sinq_reversal.csv](results/a3/sinq_reversal.csv), [switch_summary.csv](results/a3/switch_summary.csv)).
+
+![Ba đồ thị: SINQ128 thắng khi độ lệch chuẩn các cột chênh nhau, thua khi đỉnh nằm ở cột có σ nhỏ; zero-point hết đáng dùng khi độ lệch tâm d nhỏ hơn khoảng 0,04](report/latex/hinh/nghich.png)
+
+**Chi phí.** SINQ128 quantize chậm hơn Group128Asym 6–10 lần; cả bốn phương án có thời gian tăng gần tuyến tính theo số trọng số ([complexity_summary.csv](results/tv3/large/complexity_summary.csv)).
+
+![Hai đồ thị log–log theo số trọng số N: tổng thời gian và thời gian mỗi trọng số của bốn phương án](report/latex/hinh/thoi_gian.png)
 
 Chi tiết trong [báo cáo](report/Nhom01_BaoCao.pdf).
 
@@ -193,7 +216,7 @@ E11 và E12 là phép bấm giờ, lặp 3 vòng và chỉ nhận đúng/sai khi
 - [Báo cáo PDF](report/Nhom01_BaoCao.pdf), [nguồn LaTeX](report/bao_cao.tex), [dự đoán tuần 8](report/du_doan.md), [nguồn từng số trong báo cáo](report/nguon_so.csv), [phân công](report/phan_cong.md).
 - Tệp trong `data/saved_runs/` giữ nguyên byte để kiểm SHA-256 (`.gitattributes` tắt chuyển dòng). [Nguồn và giấy phép dữ liệu](data/SOURCE_AND_LICENSE.md).
 - Đóng gói: `python scripts/package_submission.py` kiểm lại mọi manifest SHA-256, chạy `pytest -q`, rồi tạo `01_A3.zip` cạnh thư mục repo với gốc `doan-A3-01/`. Tệp nén bỏ `.venv/`, `__pycache__/`, `.pytest_cache/`, `data/assets/`, `data/runs/`, mọi `*.log` và tệp nháp ở gốc; nếu thiếu tệp của E4–E17 (`data/blocks_holdout/`, `src/holdout.py`, `src/gpu_holdout.py`, kiểm thử) hoặc vượt 100 MB thì dừng.
-- Render lại báo cáo (tách khỏi phần tái lập CPU, cần XeLaTeX của TeX Live hoặc MiKTeX): `python scripts/render_report.py` sinh thân bảng và dữ liệu hình từ `results/` vào [report/latex/](report/latex/dinh_dang.tex), vẽ sáu hình, rồi biên dịch `report/Nhom01_BaoCao.pdf`. Thêm `--data-only` để chỉ sinh bảng và dữ liệu, `--keep-figures` để dùng lại hình cũ.
+- Render lại báo cáo (tách khỏi phần tái lập CPU, cần XeLaTeX của TeX Live hoặc MiKTeX): `python scripts/render_report.py` sinh thân bảng và dữ liệu hình từ `results/` vào [report/latex/](report/latex/dinh_dang.tex), vẽ sáu hình (PDF cho báo cáo, PNG cho README này nếu máy có `pdftocairo`), rồi biên dịch `report/Nhom01_BaoCao.pdf`. Thêm `--data-only` để chỉ sinh bảng và dữ liệu, `--keep-figures` để dùng lại hình cũ.
 
 ### Chạy lại ma trận GPU trên Modal
 

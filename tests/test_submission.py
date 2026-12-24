@@ -134,7 +134,8 @@ def test_report_section_references_in_assignment_exist():
 @pytest.mark.parametrize("filename", ("README.md", "report/phan_cong.md", "results/bang_bao_cao.md"))
 def test_local_report_links_exist(filename):
     path = ROOT / filename
-    targets = re.findall(r"\]\(([^#)]+)(?:#[^)]*)?\)", path.read_text(encoding="utf-8"))
+    text = path.read_text(encoding="utf-8")
+    targets = re.findall(r"\]\(([^#)]+)(?:#[^)]*)?\)", text) + re.findall(r'<img src="([^"]+)"', text)
     missing = [target for target in targets if "://" not in target and not (path.parent / target).exists()]
     assert missing == []
 
