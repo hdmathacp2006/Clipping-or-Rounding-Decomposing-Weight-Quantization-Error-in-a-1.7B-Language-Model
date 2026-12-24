@@ -11,8 +11,8 @@
 | Khóa trong `config.yaml` | Thành viên | Phương án | Mã |
 | --- | --- | --- | --- |
 | `ThanhVien1` | Phi Hùng | MinMax toàn tensor; lưu trữ FP16/BF16 | [src/tv1_minmax.py](src/tv1_minmax.py) |
-| `ThanhVien2` | Quang Nhật | ACIQ-Laplace | [src/tv2_aciq.py](src/tv2_aciq.py) |
-| `ThanhVien3` | Phước Hùng | Group128Asym (zero-point nguyên) | [src/tv3_group128_asym.py](src/tv3_group128_asym.py) |
+| `ThanhVien2` | Quang Nhật | Group128Asym (zero-point nguyên) | [src/tv2_group128_asym.py](src/tv2_group128_asym.py) |
+| `ThanhVien3` | Phước Hùng | SINQ128 (cân bằng hàng và cột rồi lượng tử như Asym) | [src/tv3_sinq.py](src/tv3_sinq.py) |
 | `ThanhVien4` | Phúc Tài | Group128 đối xứng; codec INT4/INT8 | [src/tv4_group128.py](src/tv4_group128.py) |
 
 Chi tiết phân công và mục báo cáo: [report/phan_cong.md](report/phan_cong.md).
@@ -24,6 +24,7 @@ Chi tiết phân công và mục báo cáo: [report/phan_cong.md](report/phan_co
 | Tầng | Tệp | Việc |
 | --- | --- | --- |
 | 1 | [config.py](src/config.py) | Nạp và kiểm `config.yaml`, một hạt giống cho mọi nguồn ngẫu nhiên |
+| 1 | [history.py](src/history.py) | Đọc phán quyết đã đóng băng của phương án đã bỏ |
 | 1 | [io.py](src/io.py) | Đọc ghi CSV/JSON, kiểm SHA-256 |
 | 1 | [ops.py](src/ops.py) | Phép toán mảng, hai bản NumPy và PyTorch |
 | 1 | [scoring.py](src/scoring.py) | Luật chung khi chấm: hòa, bên thắng, hạng, đúng/sai |
@@ -32,14 +33,14 @@ Chi tiết phân công và mục báo cáo: [report/phan_cong.md](report/phan_co
 | 2 | [quantize.py](src/quantize.py) | Lượng tử, tách MSE cắt và MSE tròn |
 | 2 | [strategy.py](src/strategy.py) | Giao diện chung của bốn phương án |
 | 2 | [tv1_minmax.py](src/tv1_minmax.py) | Phương án TV1: MinMax |
-| 2 | [tv2_aciq.py](src/tv2_aciq.py) | Phương án TV2: ACIQ-Laplace |
-| 2 | [tv3_group128_asym.py](src/tv3_group128_asym.py) | Phương án TV3: Group128Asym |
+| 2 | [tv2_group128_asym.py](src/tv2_group128_asym.py) | Phương án TV2: Group128Asym |
+| 2 | [tv3_sinq.py](src/tv3_sinq.py) | Phương án TV3: SINQ128, thuật toán 1 của bài SINQ |
 | 2 | [tv4_group128.py](src/tv4_group128.py) | Phương án TV4: Group128 đối xứng |
 | 2 | [strategies.py](src/strategies.py) | Danh sách bốn phương án |
 | 3 | [sweep.py](src/sweep.py) | Quét ngưỡng trên mẫu `k_proj` (fixture) |
 | 3 | [blocks.py](src/blocks.py) | Quét ngưỡng trên 21 khối của checkpoint |
+| 3 | [sinq_studies.py](src/sinq_studies.py) | Kết quả chính: đường cong ngưỡng của bốn phương án trên 21 mảnh đủ hàng; thí nghiệm nghịch và dự đoán S1–S6 của SINQ128 |
 | 3 | [block_studies.py](src/block_studies.py) | Cận sai số, độ lệch tâm, điểm đổi, tương quan với tín hiệu trên 21 khối |
-| 3 | [reversal.py](src/reversal.py) | Dữ liệu tổng hợp: chọn phương án theo mật độ và biên độ ngoại lai |
 | 3 | [controlled_studies.py](src/controlled_studies.py) | Thí nghiệm nghịch: ngoại lai dày, dịch tâm, lưu trữ FP16/BF16 |
 | 3 | [complexity.py](src/complexity.py) | Đo thời gian, bộ nhớ, độ dốc log–log |
 | 3 | [holdout.py](src/holdout.py) | E4–E17 trên khối giữ lại (phần CPU) |
@@ -52,6 +53,7 @@ Chi tiết phân công và mục báo cáo: [report/phan_cong.md](report/phan_co
 | 4 | [week8_predictions.py](src/week8_predictions.py) | Chấm bảy dự đoán tuần 8 |
 | 4 | [early_predictions.py](src/early_predictions.py) | Chấm E1–E3 |
 | 4 | [mechanism_analysis.py](src/mechanism_analysis.py) | Chấm P1–P7, Q1–Q4; bảng quyết định trên 196 tensor |
+| 4 | [sinq_model.py](src/sinq_model.py) | Chấm S2–S4: SINQ128 trên mô hình và trên 196 ma trận |
 | 4 | [model_comparisons.py](src/model_comparisons.py) | CI ghép cặp giữa hai lượt GPU |
 | 4 | [reporting.py](src/reporting.py) | Nhãn và khuôn dòng của `ket_qua.csv`, phát lại snapshot, hình chi phí |
 | 4 | [result_rows.py](src/result_rows.py) | Dựng các dòng của `ket_qua.csv` |
@@ -92,7 +94,8 @@ Sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy cùng quy trình rồi tr
 
 | Lệnh | Thời gian | Máy |
 | --- | --- | --- |
-| `run_all.py` (bản nộp, 24/12/2026) | 216 s (khoảng 3,6 phút) | Windows 11, Intel Core Ultra 7 155H, còn khoảng 2,9 GB RAM trống, Python 3.12 |
+| `run_all.py` (có SINQ128 và mảnh đủ hàng, 24/12/2026) | 519 s (khoảng 8,7 phút) | Windows 11, Intel Core Ultra 7 155H chạy bằng pin, còn khoảng 2,5 GB RAM trống, Python 3.12 |
+| `run_all.py` (trước khi có SINQ128, 24/12/2026) | 216 s (khoảng 3,6 phút) | Windows 11, Intel Core Ultra 7 155H, còn khoảng 2,9 GB RAM trống, Python 3.12 |
 | `run_all.py` (có E4–E17 và phát lại GPU E5/E13) | 382 s (khoảng 6,4 phút), gồm E11/E12 lặp 3 vòng | Windows 11, Intel Core Ultra 5 125H, 16 GB, Python 3.12.10, trong khi các phiên khác cùng chạy trên máy |
 | `run_all.py` (trước khi thêm E4–E17) | khoảng 3 phút (182 s) | Windows 11, Intel Core Ultra 5 125H, 16 GB, còn ≥ 3 GB RAM trống, Python 3.12.10 |
 | `run_all.py` | 491 s (khoảng 8 phút), benchmark độ phức tạp 367 s | cùng máy, còn 2,5 GB RAM trống |
@@ -129,38 +132,42 @@ Measure-Command { .\.venv\Scripts\python.exe scripts/bench_large.py --config con
 | Đọc/ghi checkpoint lượng tử | safetensors 0.8.0 |
 | Hình | matplotlib 3.9.2 |
 
-Phiên bản GPU được ghi trong snapshot và ghim trong [requirements-gpu.txt](requirements-gpu.txt). Phần nhóm tự viết: phân rã sai số, chia đôi ACIQ, codec INT4, bootstrap ghép cặp, benchmark và hồi quy log–log.
+Phiên bản GPU được ghi trong snapshot và ghim trong [requirements-gpu.txt](requirements-gpu.txt). Phần nhóm tự viết: phân rã sai số, cân bằng hàng–cột của SINQ, codec INT4, bootstrap ghép cặp, benchmark và hồi quy log–log.
 
 ## 6. Kết quả chính
 
-[results/a3/blocks_threshold_curves.png](results/a3/blocks_threshold_curves.png): trung vị và dải P10–P90 của MSE cắt, MSE tròn và MSE tổng theo ngưỡng trên 21 khối liền kề lấy từ checkpoint, cho ba lưới ở INT4 và INT8.
-- **Ngưỡng tối ưu:** trung vị INT4 là P99,25 (per-tensor) và P99,5 (theo nhóm); tại đó làm tròn chiếm 89% MSE theo nhóm. Ở INT8 trung vị là P99,999.
-- **Cắt hại hơn làm tròn:** mỗi đơn vị MSE cắt làm tăng NLL/token gấp 5,1 lần (Group128 INT4) đến 16,9 lần (ACIQ INT4) một đơn vị MSE tròn. Cơ chế: sai số cắt tương quan +0,22 với đầu ra của lớp, sai số tròn ≈ 0.
+[results/a3/tiles_threshold_curves.png](results/a3/tiles_threshold_curves.png): trung vị và dải P10–P90 của MSE cắt, MSE tròn và MSE tổng theo ngưỡng, cho bốn phương án ở INT4 và INT8. Mẫu là 21 mảnh lấy từ checkpoint, mỗi mảnh gồm mọi hàng của 128 cột liền nhau.
+- **Ngưỡng tối ưu:** trung vị INT4 là P98,95 (per-tensor), P99,45 (Group128) và P99,5 (Group128Asym, SINQ128). Tại đó làm tròn chiếm 65% MSE của per-tensor và 90–94% MSE của ba phương án theo nhóm. Ở INT8 cắt gần như không giúp phương án theo nhóm: MSE giảm chưa tới 0,1% so với P100.
+- **SINQ128 không phải lúc nào cũng tốt hơn Asym về MSE trọng số:** MSE thấp hơn ở 15/21 mảnh giữ lại, tỉ số 0,92–1,02. Lý do: cột có σ lớn chưa chắc giữ cực trị của hàng, mà cực trị mới quyết định bước lượng tử. Công thức theo bước (ρ) đoán đúng phía ở 41/42 mảnh ([tiles_methods.csv](results/a3/tiles_methods.csv)); trên dữ liệu tổng hợp MSE đổi từ −55% đến +131% ([sinq_reversal.csv](results/a3/sinq_reversal.csv)).
+- **Cắt hại hơn làm tròn:** với Group128 INT4, mỗi đơn vị MSE cắt làm tăng NLL/token gấp 5,1 lần một đơn vị MSE tròn. Cơ chế: sai số cắt tương quan dương với đầu ra của lớp, sai số tròn ≈ 0.
 - **MSE trọng số chọn sai ngưỡng:** từ P100 xuống P99,5, MSE giảm nhưng ΔNLL tăng; P100 tốt nhất trong 6 ngưỡng đo trên mô hình ([mechanism_variants.csv](results/a3/mechanism_variants.csv)). Quy tắc k (chọn P99,9) vì vậy sai: ΔNLL +0,0554 [0,0506; 0,0599], PPL 15,32 so với 14,50.
-- **Bảng quyết định có điểm đổi đo được:** ở INT8, zero-point của Asym đáng thêm bit khi độ lệch tâm của nhóm d ≥ 0,04. Công thức bước dự báo 0,040; ép d trên nhóm thật thì lựa chọn đổi giữa 0,04 và 0,05 ([switch_summary.csv](results/a3/switch_summary.csv)). Trên 196 tensor đầy đủ Asym có MSE thấp nhất ở mọi tensor ([tensor_decision.csv](results/a3/tensor_decision.csv)); bảng cũ dựa trên max/σ và pG sai ở 13 tensor.
-- **Cấp mô hình:** Group128Asym cho PPL thấp nhất (14,15 ở INT4, 11,59 ở INT8).
+- **Bảng quyết định có điểm đổi đo được:** ở INT8, zero-point của Asym đáng thêm bit khi độ lệch tâm của nhóm d ≥ 0,04. Công thức bước dự báo 0,040; ép d trên nhóm thật thì lựa chọn đổi giữa 0,04 và 0,05 ([switch_summary.csv](results/a3/switch_summary.csv)). Trên 196 tensor đầy đủ Asym có MSE thấp nhất ở mọi tensor ([tensor_decision.csv](results/a3/tensor_decision.csv)).
+- **Cấp mô hình:** trong các phương án đã đo, Group128Asym cho PPL thấp nhất (14,15 ở INT4, 11,59 ở INT8). SINQ128 chưa đo trên mô hình.
 
 Chi tiết trong [báo cáo](report/bao_cao.md).
 
 ### 6.1 Các tệp dự đoán
+
+Ngày 24/12/2026 nhóm thay ACIQ-Laplace bằng SINQ128. Những dự đoán cần ACIQ (E4, E15, E16, E17, một dự đoán tuần 8, hai hàng E2) không chạy lại được; phán quyết của chúng, gồm cả các dự đoán sai, đọc từ [data/lich_su](data/lich_su/README.md) và vẫn nằm trong các bảng dưới.
 
 | Tệp | Nội dung | Có commit trước lượt đo? | Chấm ở |
 | --- | --- | --- | --- |
 | [du_doan.md](report/du_doan.md) | 7 dự đoán nộp tuần 8. Nội dung trùng bản commit `e2e68de` (07/12/2026); ngày 21/12 phần E1–E3 từng được nối vào tệp này, ngày 24/12 đã tách ra tệp dưới | Ba dự đoán λ: có, trước số liệu 1.7B (05/12), khi đã biết kết quả trên fixture cũ. Bốn dự đoán TV1–TV4: không chứng thực được, commit cùng đợt với kết quả (07/12, 00:55) | [week8_verdicts.csv](results/a3/week8_verdicts.csv): đúng 6/7 |
 | [du_doan_bo_sung.md](report/du_doan_bo_sung.md) | E1–E3, AI viết | Có | [e1_e3_verdicts.csv](results/a3/e1_e3_verdicts.csv): đúng 19/22 |
 | [du_doan_E4_E17.md](report/du_doan_E4_E17.md) | E4–E17 trên khối giữ lại | Không | [holdout_verdicts.csv](results/a3/holdout/holdout_verdicts.csv), [timing_verdicts.csv](results/tv3/report_run/timing_verdicts.csv): đúng 6, sai 6, E11 và E12 không kết luận |
+| [du_doan_sinq.md](report/du_doan_sinq.md) | S1–S6 về SINQ128, AI viết | Có, commit `8d3d0a4` trước mọi phép đo SINQ128 | [sinq_verdicts.csv](results/a3/sinq_verdicts.csv): S1, S5 đúng; S6 sai; S2–S4 chờ lượt GPU |
 | [giao_thuc_P999.md](report/giao_thuc_P999.md) | P1–P7 và Q1–Q4 về P99,9, AI viết | Có, trước lượt đầy đủ; lượt chạy thử chạy trước commit vài phút (ghi trong tệp) | [mechanism_verdicts.csv](results/a3/mechanism_verdicts.csv): đúng 7/11 |
 
 E4–E17 đo trên [data/blocks_holdout/](data/blocks_holdout/README.md): 21 khối từ lớp 3, 15, 24, lấy 32 hàng giữa tensor. Mã: [src/holdout.py](src/holdout.py) (CPU) và [src/gpu_holdout.py](src/gpu_holdout.py) (GPU).
 
 | Dự đoán | Nội dung | Phụ trách | Chạy ở đâu | Kết quả |
 | --- | --- | --- | --- | --- |
-| E4 | Bảng quyết định trên khối chưa dùng | TV4, TV2 | CPU | [e4_decision.csv](results/a3/holdout/e4_decision.csv) |
+| E4 | Bảng quyết định trên khối chưa dùng | TV4, TV2 | Đã đóng băng | [phan_quyet_cu.csv](data/lich_su/phan_quyet_cu.csv) |
 | E8 | Nguồn sai số tại cực tiểu, Group128 INT4 | TV1 | CPU | [e8_round_share.csv](results/a3/holdout/e8_round_share.csv), [hình](results/a3/holdout/e8_threshold_curves.png) |
 | E9 | Lợi thế Asym theo độ lệch nhóm, INT8 | TV3 | CPU | [e9_skew.csv](results/a3/holdout/e9_skew.csv) |
 | E14 | Hai phân vị mới sát P100 | TV2 | CPU | [e14_extra_points.csv](results/a3/holdout/e14_extra_points.csv) |
-| E15, E16 | MinMax so với ACIQ theo số bit và theo độ nặng đuôi | TV1; TV2 | CPU | [e15_e16_minmax_aciq.csv](results/a3/holdout/e15_e16_minmax_aciq.csv) |
-| E17 | Thí nghiệm nghịch: ACIQ thua MinMax khi ngoại lai dày | TV2, TV1 | CPU | [e17_summary.csv](results/a3/holdout/e17_summary.csv) |
+| E15, E16 | MinMax so với ACIQ theo số bit và theo độ nặng đuôi | TV1; TV2 | Đã đóng băng | [phan_quyet_cu.csv](data/lich_su/phan_quyet_cu.csv) |
+| E17 | Thí nghiệm nghịch: ACIQ thua MinMax khi ngoại lai dày | TV2, TV1 | Đã đóng băng | [phan_quyet_cu.csv](data/lich_su/phan_quyet_cu.csv) |
 | E6 | Hạng tương tác với đầu vào có hướng ưu tiên | TV2 | CPU | [e6_cross_term.csv](results/a3/holdout/e6_cross_term.csv) |
 | E7 | Cận giải lượng tử FP32 trên ca kiểm mới | TV1 | CPU | [e7_dequant_bound.csv](results/a3/holdout/e7_dequant_bound.csv) |
 | E10 | Độ phủ bootstrap theo cụm | TV3 | CPU | [e10_cluster_coverage.csv](results/a3/holdout/e10_cluster_coverage.csv) |
@@ -194,10 +201,8 @@ E11 và E12 là phép bấm giờ, lặp 3 vòng và chỉ nhận đúng/sai khi
 $RunId = 'a3-final-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
 .\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::matrix' --run-id $RunId --stage pilot
 .\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::matrix' --run-id $RunId --stage full
-# Biến thể chỉ cắt / chỉ làm tròn (lượt E2 đã lưu dùng SPECS mặc định, tức khi bỏ mục decompose_run); thêm --fetch để chỉ tải lại lượt đã xong
-.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::decompose' --run-id e2-20261207 --stage full
-# Lượt kiểm quy tắc k (mục decompose_run của config.yaml): Group128 INT4 tại P100 và P99,9, 8 vị trí logit mỗi cửa sổ; đã lưu: krule-20261208
-.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::decompose' --run-id krule-20261208 --stage full
+# Biến thể chỉ cắt / chỉ làm tròn: danh sách ở mục decompose_run của config.yaml; thêm --fetch để chỉ tải lại lượt đã xong
+.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::decompose' --run-id e2-sinq --stage full
 # E5 và E13 trên tập khối giữ lại; snapshot ghi vào data/saved_runs/holdout_gpu/<run-id>/<stage>/; thêm --fetch để chỉ tải lại lượt đã xong
 .\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::holdout' --run-id holdout-20261214 --stage pilot
 .\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::holdout' --run-id holdout-20261214 --stage full
@@ -207,6 +212,6 @@ $RunId = 'a3-final-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
 .\.venv\Scripts\python.exe scripts/run_all.py --config config.yaml
 ```
 
-Các khối liền kề trong `data/blocks/` được trích một lần từ checkpoint đã ghim ([nguồn và cách trích](data/blocks/README.md)). Tải và kiểm SHA-256 tài sản (khoảng 3,4 GB): `python scripts/download_assets.py`; chỉ kiểm tệp đã có: `python scripts/download_assets.py --verify-only`. Trích lại: `python scripts/extract_blocks.py --checkpoint data/assets/model/model.safetensors`. Tập khối giữ lại cho E4–E17 trích từ cùng checkpoint: `python scripts/extract_blocks.py --set blocks_holdout` ([cách chọn hàng](data/blocks_holdout/README.md)).
+Các khối liền kề trong `data/blocks/` được trích một lần từ checkpoint đã ghim ([nguồn và cách trích](data/blocks/README.md)). Tải và kiểm SHA-256 tài sản (khoảng 3,4 GB): `python scripts/download_assets.py`; chỉ kiểm tệp đã có: `python scripts/download_assets.py --verify-only`. Trích lại: `python scripts/extract_blocks.py --checkpoint data/assets/model/model.safetensors`. Tập khối giữ lại cho E4–E17 trích từ cùng checkpoint: `python scripts/extract_blocks.py --set blocks_holdout` ([cách chọn hàng](data/blocks_holdout/README.md)). Mảnh đủ hàng: `--set tiles` và `--set tiles_holdout` ([cách chọn cột](data/tiles/README.md)).
 
 Ma trận dùng cùng checkpoint, tài liệu và cửa sổ cho FP32, FP16, BF16 và bốn phương án ở INT4/INT8; mỗi lượt ghi GPU, phiên bản gói, kích thước tệp và thời gian khôi phục.
