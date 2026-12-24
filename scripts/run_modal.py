@@ -152,8 +152,7 @@ def matrix_gpu(run_id: str, pilot: bool) -> dict:
 
     import torch
 
-    from src.config import compute_fingerprint
-    from src.io import sha256_file
+    from src.io import sha256_file, write_json
 
     start = time.perf_counter()
     assets.reload()
@@ -179,18 +178,24 @@ def matrix_gpu(run_id: str, pilot: bool) -> dict:
         evaluation_start = time.perf_counter()
         evaluation = runner.evaluate(pilot=pilot)
         evaluation_seconds = time.perf_counter() - evaluation_start
-    return dict(run_id=run_id, pilot=pilot, config_fingerprint=config.fingerprint, config=config.data,
+    payload = dict(run_id=run_id, pilot=pilot, config_fingerprint=config.fingerprint, config=config.data,
                 source_sha256=source.hexdigest(), assets=asset_manifest, strategy_names=list(STRATEGY_NAMES),
                 packages={name: importlib.metadata.version(name) for name in
                           ("torch", "transformers", "numpy", "safetensors")},
                 gpu=torch.cuda.get_device_name(), cuda=torch.version.cuda,
                 gpu_function_seconds=time.perf_counter()-start, sweep_seconds=evaluation_start-sweep_start,
                 evaluation_seconds=evaluation_seconds, sweep=sweep, evaluation=evaluation)
+    # Persist on the volume too, so a dropped client connection does not lose the run.
+    write_json(Path(RUNS_MOUNT) / "matrix" / run_id / ("pilot.json" if pilot else "full.json"), payload)
+    runs.commit()
+    return payload
 
 
 @app.local_entrypoint()
-def matrix(run_id: str, stage: str = "pilot"):
-    """Run a standalone pilot or full calibration and evaluate all storage modes."""
+def matrix(run_id: str, stage: str = "pilot", fetch: bool = False):
+    """Run a standalone pilot or full calibration and evaluate all storage modes (``--fetch``: download a finished run)."""
+    import json
+
     from src.io import sha256_file, write_json
 
     if stage not in ("pilot", "full"):
@@ -199,7 +204,10 @@ def matrix(run_id: str, stage: str = "pilot"):
     path = folder / "matrix.json"
     if path.exists():
         raise FileExistsError(f"{path} already exists")
-    payload = matrix_gpu.remote(run_id, stage == "pilot")
+    if fetch:
+        payload = json.loads(b"".join(runs.read_file(f"matrix/{run_id}/{stage}.json")))
+    else:
+        payload = matrix_gpu.remote(run_id, stage == "pilot")
     payload["launcher_sha256"] = sha256_file(Path(__file__))
     write_json(path, payload)
     write_json(folder / "manifest.json", {"files": {path.name: sha256_file(path)}})
