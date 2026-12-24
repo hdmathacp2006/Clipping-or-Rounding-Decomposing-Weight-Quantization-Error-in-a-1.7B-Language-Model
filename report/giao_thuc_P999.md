@@ -2,7 +2,7 @@
 
 > **Người viết:** công cụ AI (Claude) viết giao thức và dự đoán này ngày 24/12/2026, theo yêu cầu của nhóm. Không phải dự đoán của một thành viên.
 >
-> **Thời điểm:** commit và đẩy lên GitHub trước lượt đo đầu tiên. Đã biết trước khi viết: mọi kết quả trong `results/` tính đến commit `a17873c`, gồm E5 (P99,9 tốn ΔNLL 0,280 so với 0,225 ở P100) và MSE của các đối chứng trên 21 khối. Chưa biết: ΔNLL của mọi biến thể mới dưới đây, sai số đầu ra với đầu vào thật, và đặc tính của 196 tensor đầy đủ.
+> **Thời điểm:** commit và đẩy lên GitHub trước lượt đo đầy đủ (stage `full`). Lượt chạy thử `p999-20261224/pilot` (ít cửa sổ, để kiểm mã chạy được) đã chạy vài phút trước commit này vì lệnh commit đầu tiên bị lỗi; lúc commit chưa ai mở kết quả của nó và nó không dùng để chấm. Đã biết trước khi viết: mọi kết quả trong `results/` tính đến commit `a17873c`, gồm E5 (P99,9 tốn ΔNLL 0,280 so với 0,225 ở P100) và MSE của các đối chứng trên 21 khối. Chưa biết: ΔNLL của mọi biến thể mới dưới đây, sai số đầu ra với đầu vào thật, và đặc tính của 196 tensor đầy đủ.
 
 ## Câu hỏi
 
