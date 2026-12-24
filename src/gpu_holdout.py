@@ -1,4 +1,4 @@
-"""GPU part of the predictions in ``report/du_doan.md``: E5 (relative harm k across thresholds) and E13
+"""GPU part of the predictions in ``report/du_doan_E4_E17.md``: E5 (relative harm k across thresholds) and E13
 (logit L2 on the last 8 scored positions vs every scored position), measured in one run.
 
 E5, Group128 INT4 at P99.75 and P99.9: FP32, clip only, round only on the unclamped grid of the same
@@ -120,13 +120,13 @@ def evaluate_holdout(config: Config, assets_root: Path, pilot: bool, device: str
     return results
 
 
-def gpu_tables(config: Config) -> tuple[list[dict], list[dict]]:
-    """Replay the verified holdout GPU snapshot: E5 and E13 detail rows and verdicts ([] if absent)."""
+def gpu_tables(config: Config) -> tuple[dict[str, list[dict]], list[dict]]:
+    """Replay the verified holdout GPU snapshot: E5 and E13 detail tables and verdicts (empty if absent)."""
     from src.io import read_json, verify_inventory
 
     folders = sorted((config.path("snapshots") / "holdout_gpu").glob("*/full"))
     if not folders:
-        return [], []
+        return {}, []
     folder = folders[-1]
     verify_inventory(folder, read_json(folder / "manifest.json")["files"])
     run = read_json(folder / "holdout.json")
@@ -171,11 +171,12 @@ def gpu_tables(config: Config) -> tuple[list[dict], list[dict]]:
                        f"[{r_low:.3g}; {r_high:.3g}]",
               verdict="untested" if unstable else
               ("correct" if band[0] <= ratio <= band[1] and r_low >= criteria["e5"]["ci_low"] else "wrong"))
-    rows.append(dict(experiment="E5", percentile="ratio", k=ratio, k_low=r_low, k_high=r_high))
+    rows.append({**dict.fromkeys(rows[0], ""), **dict(experiment="E5", percentile="ratio", k=ratio, k_low=r_low, k_high=r_high)})
     l2 = {p: results[label(p, bits, "full")] for p in map(float, gpu["l2_percentiles"])}
     p999, p100 = (float(p) for p in gpu["l2_percentiles"])
+    positions = []
     for p, r in l2.items():
-        rows.append(dict(experiment="E13", percentile=p, r_last=r["r_last"], r_all=r["r_all"],
+        positions.append(dict(experiment="E13", percentile=p, r_last=r["r_last"], r_all=r["r_all"],
                          r_last_over_r_all=r["r_last"] / r["r_all"], positions_all=r["positions_all"],
                          positions_last=r["positions_last"], ppl=r["ppl"]))
     share = l2[p999]["r_last"] / l2[p999]["r_all"]
@@ -185,4 +186,4 @@ def gpu_tables(config: Config) -> tuple[list[dict], list[dict]]:
                         f"{l2[p999]['r_all']:.4f} (P99,9)",
                verdict="correct" if share >= criteria["e13"]["ratio_8_over_all"]
                and l2[p100]["r_all"] < l2[p999]["r_all"] else "wrong")
-    return rows, [e5, e13]
+    return {"e5_error_sources": rows, "e13_logit_positions": positions}, [e5, e13]

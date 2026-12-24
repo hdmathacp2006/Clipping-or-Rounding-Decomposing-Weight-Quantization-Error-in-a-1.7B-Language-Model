@@ -1,4 +1,4 @@
-"""Score the early predictions E1-E3 (report/du_doan.md) against results already on disk."""
+"""Score the early predictions E1-E3 (report/du_doan_bo_sung.md) against results already on disk."""
 from __future__ import annotations
 
 from math import exp

@@ -1,4 +1,4 @@
-"""Checks of the helpers behind predictions E4-E17 (report/du_doan.md)."""
+"""Checks of the helpers behind predictions E4-E17 (report/du_doan_E4_E17.md)."""
 from __future__ import annotations
 
 from pathlib import Path

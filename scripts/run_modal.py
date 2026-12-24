@@ -182,7 +182,7 @@ def matrix(run_id: str, stage: str = "pilot"):
 
 @app.function(**resources, gpu=SETTINGS["gpu"], max_containers=1)
 def holdout_gpu(run_id: str, pilot: bool) -> dict:
-    """E5 and E13 of report/du_doan.md (src.gpu_holdout): k across thresholds, logit L2 on every position."""
+    """E5 and E13 of report/du_doan_E4_E17.md (src.gpu_holdout): k across thresholds, logit L2 on every position."""
     import hashlib
     import importlib.metadata
     import time
@@ -305,6 +305,71 @@ def decompose(run_id: str, stage: str = "pilot", fetch: bool = False):
     payload["launcher_sha256"] = sha256_file(Path(__file__))
     write_json(path, payload)
     write_json(folder / "manifest.json", {"files": {path.name: sha256_file(path)}})
+    print(folder)
+
+
+@app.function(**resources, gpu=SETTINGS["gpu"], max_containers=5)
+def mechanism_gpu(run_id: str, part: str, pilot: bool) -> dict:
+    """One part of report/giao_thuc_P999.md: a job group of src.threshold_mechanism, or ``layers``."""
+    import hashlib
+    import importlib.metadata
+    import time
+
+    import torch
+
+    from src.io import sha256_file, write_json
+    from src.threshold_mechanism import evaluate_jobs, layer_errors
+
+    start = time.perf_counter()
+    assets.reload()
+    asset_dir = Path(ASSETS_MOUNT)
+    config = Config.load(Path("/root/qwen-a3/config.yaml"))
+    asset_manifest = read_json(asset_dir / "manifest.json")
+    if (asset_manifest["model_revision"] != config["model"]["revision"]
+            or asset_manifest["dataset_revision"] != config["dataset"]["revision"]):
+        raise ValueError("Prepared assets differ from the configured revisions")
+    if sha256_file(asset_dir / asset_manifest["dataset_parquet"]) != asset_manifest["dataset_sha256"]:
+        raise ValueError("Dataset checksum mismatch")
+    source = hashlib.sha256()
+    for path in sorted((config.root / "src").rglob("*.py")):
+        source.update(path.name.encode() + sha256_file(path).encode())
+    result = (layer_errors(config, asset_dir, pilot) if part == "layers"
+              else evaluate_jobs(config, asset_dir, part, pilot))
+    payload = dict(run_id=run_id, part=part, pilot=pilot, config_fingerprint=config.fingerprint, config=config.data,
+                   source_sha256=source.hexdigest(), assets=asset_manifest,
+                   packages={name: importlib.metadata.version(name) for name in
+                             ("torch", "transformers", "numpy", "safetensors")},
+                   gpu=torch.cuda.get_device_name(), cuda=torch.version.cuda,
+                   gpu_function_seconds=time.perf_counter() - start, result=result)
+    write_json(Path(RUNS_MOUNT) / "mechanism" / run_id / ("pilot" if pilot else "full") / f"{part}.json", payload)
+    runs.commit()
+    return payload
+
+
+@app.local_entrypoint()
+def mechanism(run_id: str, stage: str = "pilot", fetch: bool = False):
+    """Run the five parts of the P99.9 study in parallel and save one verified snapshot folder."""
+    import json
+    import subprocess
+
+    from src.io import sha256_file, write_json
+    from src.threshold_mechanism import job_groups
+
+    if stage not in ("pilot", "full"):
+        raise ValueError("stage must be pilot or full")
+    folder = run_directory(CONFIG.path("snapshots") / "mechanism", run_id) / stage
+    if folder.exists():
+        raise FileExistsError(f"{folder} already exists")
+    parts = [*job_groups(CONFIG), "layers"]
+    commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    if fetch:
+        payloads = [json.loads(b"".join(runs.read_file(f"mechanism/{run_id}/{stage}/{part}.json"))) for part in parts]
+    else:
+        payloads = list(mechanism_gpu.starmap([(run_id, part, stage == "pilot") for part in parts]))
+    for part, payload in zip(parts, payloads, strict=True):
+        payload.update(launcher_sha256=sha256_file(Path(__file__)), checkout_commit=commit or None)
+        write_json(folder / f"{part}.json", payload)
+    write_json(folder / "manifest.json", {"files": {f"{p}.json": sha256_file(folder / f"{p}.json") for p in parts}})
     print(folder)
 
 

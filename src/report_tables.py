@@ -416,7 +416,7 @@ OWNER = {f"ThanhVien{i}": f"TV{i}" for i in range(1, 5)}
 
 
 def predictions_table(results: Path) -> str:
-    """E4-E17 of report/du_doan.md: prediction, measurement and verdict, from the verdict CSVs."""
+    """E4-E17 of report/du_doan_E4_E17.md: prediction, measurement and verdict, from the verdict CSVs."""
     rows = []
     for path in (results / "a3/holdout/holdout_verdicts.csv", results / "tv3/report_run/timing_verdicts.csv"):
         if path.exists():
@@ -425,7 +425,7 @@ def predictions_table(results: Path) -> str:
     rows.sort(key=lambda r: order.index(r["experiment"]))
     body = [(f'{r["experiment"]} ({", ".join(OWNER.get(o.strip(), o.strip()) for o in r["owner"].split(","))})',
              r["prediction"], r["measured"].replace("|", "/"), VERDICT[r["verdict"]]) for r in rows]
-    return table("Đối chiếu dự đoán E4–E17 (du_doan.md) với số đo", "a3/holdout/holdout_verdicts.csv",
+    return table("Đối chiếu dự đoán E4–E17 (du_doan_E4_E17.md) với số đo", "a3/holdout/holdout_verdicts.csv",
                  ("Mã (người dự đoán)", "Dự đoán", "Đo được", "Kết quả"), body)
 
 

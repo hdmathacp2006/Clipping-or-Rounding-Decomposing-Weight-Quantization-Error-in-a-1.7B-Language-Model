@@ -1,0 +1,65 @@
+"""Checks of the P99.9 study (src/threshold_mechanism.py) on small arrays with known answers."""
+from __future__ import annotations
+
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from src.config import Config
+from src.io import save_table
+from src.threshold_mechanism import group_thresholds, job_groups, job_label, restored_for
+
+ROOT = Path(__file__).resolve().parents[1]
+W = np.random.default_rng(3).laplace(size=(8, 256))
+
+
+def apply(**job):
+    return restored_for(job, "model.layers.0.mlp.down_proj.weight", 0, W, 4, 128)
+
+
+def test_labels_are_unique_and_parts_share_the_protocol():
+    jobs = [job for group in job_groups(Config.load(ROOT / "config.yaml")).values() for job in group]
+    assert len({job_label(j) for j in jobs}) == len(jobs) == 6 + 1 + 1 + 4 + 7 + 4 + 4
+
+
+def test_factor_one_is_p100_and_other_factors_scale_the_step():
+    assert np.array_equal(apply(kind="factor", factor=1.0), apply(kind="full", percentile=1.0))
+    peak = group_thresholds(W, 1.0, 128)
+    codes = apply(kind="factor", factor=0.99).reshape(-1, 128) / (0.99 * peak[:, None] / 7)
+    assert np.allclose(codes, np.rint(codes)) and np.abs(codes).max() < 7.001
+
+
+def test_exact_top_changes_only_the_largest_weight_of_each_group():
+    full, exact = (apply(kind=k, percentile=0.999).reshape(-1, 128) for k in ("full", "exact_top"))
+    flat = W.reshape(-1, 128)
+    top = np.abs(flat).argmax(axis=1)
+    rows = np.arange(len(flat))
+    assert np.array_equal(exact[rows, top], flat[rows, top])
+    assert (full != exact).sum() == len(flat)
+
+
+def test_shuffled_steps_keep_the_ratio_distribution_but_not_the_pairing():
+    peak = group_thresholds(W, 1.0, 128)
+    ratio = group_thresholds(W, 0.999, 128) / peak
+    order = np.random.default_rng([501, 0]).permutation(len(peak))
+    assert not np.array_equal(order, np.arange(len(peak)))
+    restored = apply(kind="shuffled", percentile=0.999, seed=501).reshape(-1, 128)
+    codes = restored / (peak * ratio[order] / 7)[:, None]
+    assert np.allclose(codes, np.rint(codes))
+
+
+def test_projection_job_touches_only_the_named_projection():
+    assert np.array_equal(apply(kind="projection", percentile=0.999, projection="q_proj"), apply(kind="full", percentile=1.0))
+    assert np.array_equal(apply(kind="projection", percentile=0.999, projection="down_proj"), apply(kind="full", percentile=0.999))
+
+
+def test_gram_identity_used_for_the_real_input_error():
+    x = np.random.default_rng(4).normal(size=(500, 256))
+    error = W - apply(kind="full", percentile=1.0)
+    assert np.isclose(((error @ (x.T @ x)) * error).sum(), ((x @ error.T) ** 2).sum())
+
+
+def test_save_table_refuses_rows_with_other_columns(tmp_path):
+    with pytest.raises(ValueError, match="differs in columns"):
+        save_table(tmp_path / "t.csv", [{"a": 1}, {"a": 2, "b": 3}])

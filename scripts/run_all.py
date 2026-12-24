@@ -21,8 +21,9 @@ from src.holdout import posthoc_rule, run_timing, write_holdout
 from src.io import save_table
 from src.reporting import ResultReporter, method_label, result_row
 from src.report_tables import write_report_tables
-from src.sweep import run_a3
+from src.sweep import fixture, run_a3
 from src.uncertainty import coverage, plasmode_coverage
+from src.week8_predictions import score_week8
 
 
 BLOCK_METHODS = {"tensor": "minmax", "group": "group128_quant", "group_asym": "group128_asym"}
@@ -183,6 +184,9 @@ def main() -> None:
     save_table(folder / "a3" / "source_harm.csv", harm)
     save_table(folder / "a3" / "source_contrasts.csv", contrasts)
     save_table(folder / "a3" / "e1_e3_verdicts.csv", score_e1_e3(folder))
+    week8, lambda_rows = score_week8(config, fixture(config), folder)
+    save_table(folder / "a3" / "week8_verdicts.csv", week8)
+    save_table(folder / "a3" / "week8_lambda.csv", lambda_rows)
     save_table(folder / "a3" / "k_rule.csv", list(k_rule(config, block_tables["blocks_curves"], contrasts)))
     main_rows.extend(
         result_row(config, source_label(r["method"], r["bits"], r["kind"]),

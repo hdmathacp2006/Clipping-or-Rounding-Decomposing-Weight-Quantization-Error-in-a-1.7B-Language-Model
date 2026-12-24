@@ -130,21 +130,25 @@ def read_csv_rows(path: str | Path) -> list[dict[str, str]]:
 
 
 def save_table(path: str | Path, rows: Iterable[dict[str, Any]]) -> Path:
-    """Write a non-empty sequence of row dictionaries to CSV using the first row's keys.
+    """Write a non-empty sequence of row dictionaries sharing one set of columns to CSV.
 
     Args:
         path: Destination CSV path.
-        rows: Iterable of row dictionaries sharing consistent keys.
+        rows: Iterable of row dictionaries with identical keys.
 
     Returns:
         Destination ``Path``.
 
     Raises:
-        ValueError: If ``rows`` is empty.
+        ValueError: If ``rows`` is empty or a row has missing or extra columns (its values would be lost).
     """
     materialized = list(rows)
     if not materialized:
         raise ValueError(f"Cannot save empty table to {path}.")
+    columns = set(materialized[0])
+    for index, row in enumerate(materialized):
+        if set(row) != columns:
+            raise ValueError(f"Row {index} of {path} differs in columns: {sorted(columns ^ set(row))}")
     return write_csv_rows(path, tuple(materialized[0]), materialized)
 
 

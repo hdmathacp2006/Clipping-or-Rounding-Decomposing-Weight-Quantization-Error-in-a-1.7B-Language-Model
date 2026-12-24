@@ -1,4 +1,4 @@
-"""Experiments E4-E17 of ``report/du_doan.md`` on the held-out block set (layers 3, 15, 24, middle rows).
+"""Experiments E4-E17 of ``report/du_doan_E4_E17.md`` on the held-out block set (layers 3, 15, 24, middle rows).
 
 Every study follows the protocol written in the prediction file before the run: same 16-point grid,
 same tie tolerance (two MSEs within ``tie_tolerance`` of the larger one are equal, ties go to the larger
@@ -475,9 +475,8 @@ def run_holdout(config: Config) -> dict[str, list[dict]]:
     verdicts += [study.e15_bits(pair), study.e16_spearman(pair)]
     tables["e17_runs"], tables["e17_summary"], row = study.e17_reversal()
     verdicts.append(row)
-    gpu_rows, gpu_verdicts = gpu_tables(config)
-    if gpu_rows:
-        tables["e5_e13_gpu"] = gpu_rows
+    detail, gpu_verdicts = gpu_tables(config)
+    tables.update(detail)
     verdicts += gpu_verdicts or study.e5_e13_pending()
     order = ["E4", "E8", "E9", "E14", "E15", "E16", "E17", "E5", "E6", "E7", "E10", "E13"]
     tables["holdout_verdicts"] = sorted(verdicts, key=lambda r: order.index(r["experiment"]))
@@ -493,7 +492,7 @@ def write_holdout(config: Config) -> dict[str, list[dict]]:
     folder = config.path("results") / "a3" / "holdout"
     tables = run_holdout(config)
     study_blocks = load_blocks(config, config["holdout"]["blocks"])
-    # du_doan.md normalises shapes by mean(w²); curve_bands divides by the square of the given scale
+    # du_doan_E4_E17.md normalises shapes by mean(w²); curve_bands divides by the square of the given scale
     scale = {meta["tensor"]: float(np.sqrt(np.mean(values**2))) for meta, values in study_blocks}
     tables["holdout_bands"] = list(studies.curve_bands(tables["holdout_sweep"], scale))
     tolerance = float(config["holdout"]["tie_tolerance"])
