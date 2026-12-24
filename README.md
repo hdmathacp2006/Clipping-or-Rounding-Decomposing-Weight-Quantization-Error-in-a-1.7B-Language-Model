@@ -94,7 +94,7 @@ Sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy cùng quy trình rồi tr
 
 | Lệnh | Thời gian | Máy |
 | --- | --- | --- |
-| `run_all.py` (có SINQ128 và mảnh đủ hàng, 24/12/2026) | 519 s (khoảng 8,7 phút) | Windows 11, Intel Core Ultra 7 155H chạy bằng pin, còn khoảng 2,5 GB RAM trống, Python 3.12 |
+| `run_all.py` (có SINQ128 và mảnh đủ hàng, 24/12/2026) | 239–250 s (khoảng 4 phút) khi cắm sạc; 519 s khi chạy bằng pin | Windows 11, Intel Core Ultra 7 155H, Python 3.12 |
 | `run_all.py` (trước khi có SINQ128, 24/12/2026) | 216 s (khoảng 3,6 phút) | Windows 11, Intel Core Ultra 7 155H, còn khoảng 2,9 GB RAM trống, Python 3.12 |
 | `run_all.py` (có E4–E17 và phát lại GPU E5/E13) | 382 s (khoảng 6,4 phút), gồm E11/E12 lặp 3 vòng | Windows 11, Intel Core Ultra 5 125H, 16 GB, Python 3.12.10, trong khi các phiên khác cùng chạy trên máy |
 | `run_all.py` (trước khi thêm E4–E17) | khoảng 3 phút (182 s) | Windows 11, Intel Core Ultra 5 125H, 16 GB, còn ≥ 3 GB RAM trống, Python 3.12.10 |
@@ -107,7 +107,7 @@ Sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy cùng quy trình rồi tr
 
 Khi so hai lần chạy, bỏ qua cột `thoi_gian_s` và `bo_nho_byte` của `ket_qua.csv`. Các tệp benchmark (`results/tv3/complexity_*.csv`, `beyond_l3_slopes.csv`, `dequant_*.csv`), các tệp bấm giờ của E11/E12 (`results/tv3/e11_cache*.csv`, `e12_decode_share.csv`, `timing_verdicts.csv`), `matmul_cost.csv` và các hình vẽ từ chúng đo thời gian/bộ nhớ nên thay đổi giữa các lần chạy; mọi tệp còn lại là tất định.
 
-Vì vậy mọi số bấm giờ trong báo cáo lấy từ một lượt đo cố định, [data/saved_runs/timing/timing-20261221-141737/](data/saved_runs/timing/timing-20261221-141737/manifest.json) (`analysis.timing_snapshot`). `run_all.py` kiểm SHA-256 rồi phát lại lượt này vào [results/tv3/report_run/](results/tv3/report_run/matmul_cost.csv) và `results/tv3/large/`; số đo của chính lần chạy hiện tại nằm ngay trong `results/tv3/`. Nếu hệ điều hành không báo cỡ L2/L3, `cache_levels.csv` để trống hai cột `cache_bytes` và `crossing_n`, các phép đo khác vẫn chạy.
+Vì vậy mọi số bấm giờ trong báo cáo lấy từ một lượt đo cố định, [data/saved_runs/timing/timing-20261224-sinq/](data/saved_runs/timing/timing-20261224-sinq/manifest.json) (`analysis.timing_snapshot`). `run_all.py` kiểm SHA-256 rồi phát lại lượt này vào [results/tv3/report_run/](results/tv3/report_run/matmul_cost.csv) và `results/tv3/large/`; số đo của chính lần chạy hiện tại nằm ngay trong `results/tv3/`. Nếu hệ điều hành không báo cỡ L2/L3, `cache_levels.csv` để trống hai cột `cache_bytes` và `crossing_n`, các phép đo khác vẫn chạy.
 
 ### Phần chạy riêng, không nằm trong `run_all.py`
 
@@ -142,7 +142,8 @@ Phiên bản GPU được ghi trong snapshot và ghim trong [requirements-gpu.tx
 - **Cắt hại hơn làm tròn:** với Group128 INT4, mỗi đơn vị MSE cắt làm tăng NLL/token gấp 5,1 lần một đơn vị MSE tròn. Cơ chế: sai số cắt tương quan dương với đầu ra của lớp, sai số tròn ≈ 0.
 - **MSE trọng số chọn sai ngưỡng:** từ P100 xuống P99,5, MSE giảm nhưng ΔNLL tăng; P100 tốt nhất trong 6 ngưỡng đo trên mô hình ([mechanism_variants.csv](results/a3/mechanism_variants.csv)). Quy tắc k (chọn P99,9) vì vậy sai: ΔNLL +0,0554 [0,0506; 0,0599], PPL 15,32 so với 14,50.
 - **Bảng quyết định có điểm đổi đo được:** ở INT8, zero-point của Asym đáng thêm bit khi độ lệch tâm của nhóm d ≥ 0,04. Công thức bước dự báo 0,040; ép d trên nhóm thật thì lựa chọn đổi giữa 0,04 và 0,05 ([switch_summary.csv](results/a3/switch_summary.csv)). Trên 196 tensor đầy đủ Asym có MSE thấp nhất ở mọi tensor ([tensor_decision.csv](results/a3/tensor_decision.csv)).
-- **Cấp mô hình:** trong các phương án đã đo, Group128Asym cho PPL thấp nhất (14,15 ở INT4, 11,59 ở INT8). SINQ128 chưa đo trên mô hình.
+- **Cấp mô hình:** SINQ128 cho PPL thấp nhất ở INT4: 12,82, so với 14,15 của Group128Asym, 14,50 của Group128 và 11,58 của FP32. ΔNLL/token SINQ128 − Asym = −0,0990 [−0,1057; −0,0921], 62 tài liệu ghép cặp. Ở INT8 hai phương án chỉ chênh −0,0008 ([paired_ci.csv](results/matrix/a3-sinq-20261224/full/paired_ci.csv)).
+- **Vì sao, dù MSE trọng số gần bằng nhau:** sai số đầu ra với đầu vào thật của SINQ128 INT4 thấp hơn Asym ở 192/196 ma trận, trung vị −24%, trong khi MSE trọng số chỉ giảm 1% ([sinq_output_summary.csv](results/a3/sinq_output_summary.csv)).
 
 Chi tiết trong [báo cáo](report/bao_cao.md).
 
@@ -155,7 +156,7 @@ Ngày 24/12/2026 nhóm thay ACIQ-Laplace bằng SINQ128. Những dự đoán c�
 | [du_doan.md](report/du_doan.md) | 7 dự đoán nộp tuần 8. Nội dung trùng bản commit `e2e68de` (07/12/2026); ngày 21/12 phần E1–E3 từng được nối vào tệp này, ngày 24/12 đã tách ra tệp dưới | Ba dự đoán λ: có, trước số liệu 1.7B (05/12), khi đã biết kết quả trên fixture cũ. Bốn dự đoán TV1–TV4: không chứng thực được, commit cùng đợt với kết quả (07/12, 00:55) | [week8_verdicts.csv](results/a3/week8_verdicts.csv): đúng 6/7 |
 | [du_doan_bo_sung.md](report/du_doan_bo_sung.md) | E1–E3, AI viết | Có | [e1_e3_verdicts.csv](results/a3/e1_e3_verdicts.csv): đúng 19/22 |
 | [du_doan_E4_E17.md](report/du_doan_E4_E17.md) | E4–E17 trên khối giữ lại | Không | [holdout_verdicts.csv](results/a3/holdout/holdout_verdicts.csv), [timing_verdicts.csv](results/tv3/report_run/timing_verdicts.csv): đúng 6, sai 6, E11 và E12 không kết luận |
-| [du_doan_sinq.md](report/du_doan_sinq.md) | S1–S6 về SINQ128, AI viết | Có, commit `8d3d0a4` trước mọi phép đo SINQ128 | [sinq_verdicts.csv](results/a3/sinq_verdicts.csv): S1, S5 đúng; S6 sai; S2–S4 chờ lượt GPU |
+| [du_doan_sinq.md](report/du_doan_sinq.md) | S1–S6 về SINQ128, AI viết | Có, commit `8d3d0a4` trước mọi phép đo SINQ128 | [sinq_verdicts.csv](results/a3/sinq_verdicts.csv): S1–S5 đúng, S6 sai |
 | [giao_thuc_P999.md](report/giao_thuc_P999.md) | P1–P7 và Q1–Q4 về P99,9, AI viết | Có, trước lượt đầy đủ; lượt chạy thử chạy trước commit vài phút (ghi trong tệp) | [mechanism_verdicts.csv](results/a3/mechanism_verdicts.csv): đúng 7/11 |
 
 E4–E17 đo trên [data/blocks_holdout/](data/blocks_holdout/README.md): 21 khối từ lớp 3, 15, 24, lấy 32 hàng giữa tensor. Mã: [src/holdout.py](src/holdout.py) (CPU) và [src/gpu_holdout.py](src/gpu_holdout.py) (GPU).
@@ -198,7 +199,7 @@ E11 và E12 là phép bấm giờ, lặp 3 vòng và chỉ nhận đúng/sai khi
 .\.venv\Scripts\python.exe -m pip install modal
 .\.venv\Scripts\python.exe -m modal setup
 .\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::main' --run-id a3-assets --stage prepare
-$RunId = 'a3-final-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
+$RunId = 'a3-sinq-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
 .\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::matrix' --run-id $RunId --stage pilot
 .\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::matrix' --run-id $RunId --stage full
 # Biến thể chỉ cắt / chỉ làm tròn: danh sách ở mục decompose_run của config.yaml; thêm --fetch để chỉ tải lại lượt đã xong
@@ -206,6 +207,8 @@ $RunId = 'a3-final-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
 # E5 và E13 trên tập khối giữ lại; snapshot ghi vào data/saved_runs/holdout_gpu/<run-id>/<stage>/; thêm --fetch để chỉ tải lại lượt đã xong
 .\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::holdout' --run-id holdout-20261214 --stage pilot
 .\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::holdout' --run-id holdout-20261214 --stage full
+# Sai số đầu ra của cả 196 ma trận, có SINQ128 (S2), khoảng 5 phút
+.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::mechanism' --run-id layers-sinq --stage full --study layers
 # Vì sao P99,9 tệ hơn P100: lượt chính (5 máy, khoảng 21 phút) và lượt từng lớp down_proj (4 máy)
 .\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::mechanism' --run-id p999-20261224 --stage full
 .\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::mechanism' --run-id p999-local-20261224 --stage full --study local

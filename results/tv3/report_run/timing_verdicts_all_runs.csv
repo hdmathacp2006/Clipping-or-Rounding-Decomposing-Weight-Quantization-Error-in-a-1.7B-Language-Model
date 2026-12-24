@@ -1,6 +1,6 @@
 run,experiment,measured,verdict,lowest,highest
-timing-20261221-141737,E11,"hiệu lạnh/ấm theo vòng: -0.030, -0.085, -0.113 (3 vòng, mỗi vòng trung vị 3 tiến trình)",wrong,-0.113,-0.03
-timing-20261221-141737,E12,"phần giải lượng tử theo vòng: T = 1: 0.974, 0.957, 0.962; T = 128: 0.633, 0.617, 0.607; 1 luồng BLAS",correct,0.34,0.355
+timing-20261224-sinq,E11,"hiệu lạnh/ấm theo vòng: 0.210, 0.042, 0.203 (3 vòng, mỗi vòng trung vị 3 tiến trình)",unstable,0.042,0.21
+timing-20261224-sinq,E12,"phần giải lượng tử theo vòng: T = 1: 0.984, 0.973, 0.971; T = 128: 0.662, 0.698, 0.656; 1 luồng BLAS",unstable,0.275,0.322
 reruns-20261224/runA,E11,"hiệu lạnh/ấm theo vòng: 0.227, 0.218, 0.039 (3 vòng, mỗi vòng trung vị 3 tiến trình)",unstable,0.039,0.227
 reruns-20261224/runA,E12,"phần giải lượng tử theo vòng: T = 1: 0.972, 0.974, 0.966; T = 128: 0.613, 0.602, 0.480; 1 luồng BLAS",correct,0.359,0.486
 reruns-20261224/runB,E11,"hiệu lạnh/ấm theo vòng: 0.123, 0.072, 0.244 (3 vòng, mỗi vòng trung vị 3 tiến trình)",unstable,0.072,0.244

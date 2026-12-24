@@ -11,128 +11,128 @@ group128_asym/INT4,Qwen3-1.7B-Base/k_proj fixture/outlier,8192,4.12827171543e-05
 minmax/INT8,Qwen3-1.7B-Base/k_proj fixture/outlier,8192,4.21220617582e-05,,,ThanhVien1; metric=weight_mse; c=2.8515625
 group128_quant/INT8,Qwen3-1.7B-Base/k_proj fixture/outlier,8192,7.30137192698e-07,,,ThanhVien4; metric=weight_mse; c=0.17186737060546875
 group128_asym/INT8,Qwen3-1.7B-Base/k_proj fixture/outlier,8192,2.42426165858e-07,,,ThanhVien2; metric=weight_mse; c=0.134613037109375
-minmax/INT4,CPU benchmark/select,4096,,1.41999917105e-05,40005632,ThanhVien1; metric=none; median runtime; peak RSS
-minmax/INT4,CPU benchmark/select,16384,,2.13000457734e-05,39432192,ThanhVien1; metric=none; median runtime; peak RSS
-minmax/INT4,CPU benchmark/select,65536,,5.80999767408e-05,40140800,ThanhVien1; metric=none; median runtime; peak RSS
-minmax/INT4,CPU benchmark/select,131072,,0.000510599929839,41472000,ThanhVien1; metric=none; median runtime; peak RSS
-minmax/INT4,CPU benchmark/select,262144,,0.0014516999945,43835392,ThanhVien1; metric=none; median runtime; peak RSS
-minmax/INT4,CPU benchmark/select,524288,,0.00358280004002,48680960,ThanhVien1; metric=none; median runtime; peak RSS
-minmax/INT4,CPU benchmark/select,1048576,,0.00650080002379,56020992,ThanhVien1; metric=none; median runtime; peak RSS
-minmax/INT4,CPU benchmark/select,2097152,,0.0154035000596,72933376,ThanhVien1; metric=none; median runtime; peak RSS
-minmax/INT4,CPU benchmark/select,4194304,,0.0317261000164,106373120,ThanhVien1; metric=none; median runtime; peak RSS
-minmax/INT4,CPU benchmark/quantize,4096,,0.000205999938771,39297024,ThanhVien1; metric=none; median runtime; peak RSS
-minmax/INT4,CPU benchmark/quantize,16384,,0.00152629998047,40087552,ThanhVien1; metric=none; median runtime; peak RSS
-minmax/INT4,CPU benchmark/quantize,65536,,0.00487139995676,42573824,ThanhVien1; metric=none; median runtime; peak RSS
-minmax/INT4,CPU benchmark/quantize,131072,,0.0111103999661,46600192,ThanhVien1; metric=none; median runtime; peak RSS
-minmax/INT4,CPU benchmark/quantize,262144,,0.0201186999911,55001088,ThanhVien1; metric=none; median runtime; peak RSS
-minmax/INT4,CPU benchmark/quantize,524288,,0.0391126999166,69771264,ThanhVien1; metric=none; median runtime; peak RSS
-minmax/INT4,CPU benchmark/quantize,1048576,,0.0790327000432,100069376,ThanhVien1; metric=none; median runtime; peak RSS
-minmax/INT4,CPU benchmark/quantize,2097152,,0.15403580002,160882688,ThanhVien1; metric=none; median runtime; peak RSS
-minmax/INT4,CPU benchmark/quantize,4194304,,0.365053000045,282501120,ThanhVien1; metric=none; median runtime; peak RSS
-group128_quant/INT4,CPU benchmark/select,4096,,9.10999951884e-05,39628800,ThanhVien4; metric=none; median runtime; peak RSS
-group128_quant/INT4,CPU benchmark/select,16384,,0.000196199980564,39743488,ThanhVien4; metric=none; median runtime; peak RSS
-group128_quant/INT4,CPU benchmark/select,65536,,0.000437599956058,40964096,ThanhVien4; metric=none; median runtime; peak RSS
-group128_quant/INT4,CPU benchmark/select,131072,,0.00165440002456,42508288,ThanhVien4; metric=none; median runtime; peak RSS
-group128_quant/INT4,CPU benchmark/select,262144,,0.00294629996642,45703168,ThanhVien4; metric=none; median runtime; peak RSS
-group128_quant/INT4,CPU benchmark/select,524288,,0.0053568999283,52342784,ThanhVien4; metric=none; median runtime; peak RSS
-group128_quant/INT4,CPU benchmark/select,1048576,,0.0119698999915,65064960,ThanhVien4; metric=none; median runtime; peak RSS
-group128_quant/INT4,CPU benchmark/select,2097152,,0.0232201999752,89645056,ThanhVien4; metric=none; median runtime; peak RSS
-group128_quant/INT4,CPU benchmark/select,4194304,,0.0431499000406,140185600,ThanhVien4; metric=none; median runtime; peak RSS
-group128_quant/INT4,CPU benchmark/quantize,4096,,0.000323500018567,39833600,ThanhVien4; metric=none; median runtime; peak RSS
-group128_quant/INT4,CPU benchmark/quantize,16384,,0.000770900049247,39854080,ThanhVien4; metric=none; median runtime; peak RSS
-group128_quant/INT4,CPU benchmark/quantize,65536,,0.00501729990356,43397120,ThanhVien4; metric=none; median runtime; peak RSS
-group128_quant/INT4,CPU benchmark/quantize,131072,,0.00938210007735,46432256,ThanhVien4; metric=none; median runtime; peak RSS
-group128_quant/INT4,CPU benchmark/quantize,262144,,0.0192004999844,55152640,ThanhVien4; metric=none; median runtime; peak RSS
-group128_quant/INT4,CPU benchmark/quantize,524288,,0.0260511001106,69271552,ThanhVien4; metric=none; median runtime; peak RSS
-group128_quant/INT4,CPU benchmark/quantize,1048576,,0.0501928000012,99184640,ThanhVien4; metric=none; median runtime; peak RSS
-group128_quant/INT4,CPU benchmark/quantize,2097152,,0.118435300072,159375360,ThanhVien4; metric=none; median runtime; peak RSS
-group128_quant/INT4,CPU benchmark/quantize,4194304,,0.265613100026,279724032,ThanhVien4; metric=none; median runtime; peak RSS
-group128_asym/INT4,CPU benchmark/select,4096,,0.000126500031911,39305216,ThanhVien2; metric=none; median runtime; peak RSS
-group128_asym/INT4,CPU benchmark/select,16384,,8.03000293672e-05,39677952,ThanhVien2; metric=none; median runtime; peak RSS
-group128_asym/INT4,CPU benchmark/select,65536,,0.00015999993775,39739392,ThanhVien2; metric=none; median runtime; peak RSS
-group128_asym/INT4,CPU benchmark/select,131072,,0.00066199991852,41541632,ThanhVien2; metric=none; median runtime; peak RSS
-group128_asym/INT4,CPU benchmark/select,262144,,0.00114930002019,43495424,ThanhVien2; metric=none; median runtime; peak RSS
-group128_asym/INT4,CPU benchmark/select,524288,,0.00248829997145,47800320,ThanhVien2; metric=none; median runtime; peak RSS
-group128_asym/INT4,CPU benchmark/select,1048576,,0.00504800002091,56598528,ThanhVien2; metric=none; median runtime; peak RSS
-group128_asym/INT4,CPU benchmark/select,2097152,,0.0104591000127,73101312,ThanhVien2; metric=none; median runtime; peak RSS
-group128_asym/INT4,CPU benchmark/select,4194304,,0.0246804999188,107675648,ThanhVien2; metric=none; median runtime; peak RSS
-group128_asym/INT4,CPU benchmark/quantize,4096,,0.000238699954934,39284736,ThanhVien2; metric=none; median runtime; peak RSS
-group128_asym/INT4,CPU benchmark/quantize,16384,,0.00086920009926,40722432,ThanhVien2; metric=none; median runtime; peak RSS
-group128_asym/INT4,CPU benchmark/quantize,65536,,0.00312230002601,43823104,ThanhVien2; metric=none; median runtime; peak RSS
-group128_asym/INT4,CPU benchmark/quantize,131072,,0.019532199949,48140288,ThanhVien2; metric=none; median runtime; peak RSS
-group128_asym/INT4,CPU benchmark/quantize,262144,,0.027625799994,56827904,ThanhVien2; metric=none; median runtime; peak RSS
-group128_asym/INT4,CPU benchmark/quantize,524288,,0.0615658999886,73900032,ThanhVien2; metric=none; median runtime; peak RSS
-group128_asym/INT4,CPU benchmark/quantize,1048576,,0.135084599955,108290048,ThanhVien2; metric=none; median runtime; peak RSS
-group128_asym/INT4,CPU benchmark/quantize,2097152,,0.231749799917,176758784,ThanhVien2; metric=none; median runtime; peak RSS
-group128_asym/INT4,CPU benchmark/quantize,4194304,,0.493613799918,313921536,ThanhVien2; metric=none; median runtime; peak RSS
-sinq128/INT4,CPU benchmark/select,4096,,0.00650559994392,39641088,ThanhVien3; metric=none; median runtime; peak RSS
-sinq128/INT4,CPU benchmark/select,16384,,0.0102991000749,39972864,ThanhVien3; metric=none; median runtime; peak RSS
-sinq128/INT4,CPU benchmark/select,65536,,0.0418826999376,41586688,ThanhVien3; metric=none; median runtime; peak RSS
-sinq128/INT4,CPU benchmark/select,131072,,0.0958401999669,43409408,ThanhVien3; metric=none; median runtime; peak RSS
-sinq128/INT4,CPU benchmark/select,262144,,0.161152600078,47878144,ThanhVien3; metric=none; median runtime; peak RSS
-sinq128/INT4,CPU benchmark/select,524288,,0.290994499926,56401920,ThanhVien3; metric=none; median runtime; peak RSS
-sinq128/INT4,CPU benchmark/select,1048576,,0.785107199918,72486912,ThanhVien3; metric=none; median runtime; peak RSS
-sinq128/INT4,CPU benchmark/select,2097152,,1.18187209999,106909696,ThanhVien3; metric=none; median runtime; peak RSS
-sinq128/INT4,CPU benchmark/select,4194304,,2.94636659999,175185920,ThanhVien3; metric=none; median runtime; peak RSS
-sinq128/INT4,CPU benchmark/quantize,4096,,0.00678519997746,39723008,ThanhVien3; metric=none; median runtime; peak RSS
-sinq128/INT4,CPU benchmark/quantize,16384,,0.0134575000266,40542208,ThanhVien3; metric=none; median runtime; peak RSS
-sinq128/INT4,CPU benchmark/quantize,65536,,0.0500427000225,44646400,ThanhVien3; metric=none; median runtime; peak RSS
-sinq128/INT4,CPU benchmark/quantize,131072,,0.134828799986,49823744,ThanhVien3; metric=none; median runtime; peak RSS
-sinq128/INT4,CPU benchmark/quantize,262144,,0.255443000002,60862464,ThanhVien3; metric=none; median runtime; peak RSS
-sinq128/INT4,CPU benchmark/quantize,524288,,0.490398800001,82898944,ThanhVien3; metric=none; median runtime; peak RSS
-sinq128/INT4,CPU benchmark/quantize,1048576,,0.84649279993,125337600,ThanhVien3; metric=none; median runtime; peak RSS
-sinq128/INT4,CPU benchmark/quantize,2097152,,1.3896923,209997824,ThanhVien3; metric=none; median runtime; peak RSS
-sinq128/INT4,CPU benchmark/quantize,4194304,,3.29402799997,381337600,ThanhVien3; metric=none; median runtime; peak RSS
-group128_quant/INT4,CPU benchmark/dequantize to FP32,4096,,9.02999890968e-05,2176,ThanhVien4; metric=none; median runtime; stored payload bytes
-group128_quant/INT8,CPU benchmark/dequantize to FP32,4096,,2.20999354497e-05,4224,ThanhVien4; metric=none; median runtime; stored payload bytes
-float16,CPU benchmark/dequantize to FP32,4096,,1.93000305444e-05,8192,ThanhVien1; metric=none; median runtime; stored payload bytes
-bfloat16,CPU benchmark/dequantize to FP32,4096,,1.85000244528e-05,8192,ThanhVien1; metric=none; median runtime; stored payload bytes
-group128_quant/INT4,CPU benchmark/dequantize to FP32,16384,,0.000173099921085,8704,ThanhVien4; metric=none; median runtime; stored payload bytes
-group128_quant/INT8,CPU benchmark/dequantize to FP32,16384,,2.71999742836e-05,16896,ThanhVien4; metric=none; median runtime; stored payload bytes
-float16,CPU benchmark/dequantize to FP32,16384,,3.45999142155e-05,32768,ThanhVien1; metric=none; median runtime; stored payload bytes
-bfloat16,CPU benchmark/dequantize to FP32,16384,,2.16999324039e-05,32768,ThanhVien1; metric=none; median runtime; stored payload bytes
-group128_quant/INT4,CPU benchmark/dequantize to FP32,65536,,0.000651300069876,34816,ThanhVien4; metric=none; median runtime; stored payload bytes
-group128_quant/INT8,CPU benchmark/dequantize to FP32,65536,,9.96999442577e-05,67584,ThanhVien4; metric=none; median runtime; stored payload bytes
-float16,CPU benchmark/dequantize to FP32,65536,,0.000248500029556,131072,ThanhVien1; metric=none; median runtime; stored payload bytes
-bfloat16,CPU benchmark/dequantize to FP32,65536,,8.18999251351e-05,131072,ThanhVien1; metric=none; median runtime; stored payload bytes
-group128_quant/INT4,CPU benchmark/dequantize to FP32,131072,,0.000915199983865,69632,ThanhVien4; metric=none; median runtime; stored payload bytes
-group128_quant/INT8,CPU benchmark/dequantize to FP32,131072,,0.000315699959174,135168,ThanhVien4; metric=none; median runtime; stored payload bytes
-float16,CPU benchmark/dequantize to FP32,131072,,0.000268399948254,262144,ThanhVien1; metric=none; median runtime; stored payload bytes
-bfloat16,CPU benchmark/dequantize to FP32,131072,,0.000153800006956,262144,ThanhVien1; metric=none; median runtime; stored payload bytes
-group128_quant/INT4,CPU benchmark/dequantize to FP32,262144,,0.00204120005947,139264,ThanhVien4; metric=none; median runtime; stored payload bytes
-group128_quant/INT8,CPU benchmark/dequantize to FP32,262144,,0.00180089997593,270336,ThanhVien4; metric=none; median runtime; stored payload bytes
-float16,CPU benchmark/dequantize to FP32,262144,,0.00119990005624,524288,ThanhVien1; metric=none; median runtime; stored payload bytes
-bfloat16,CPU benchmark/dequantize to FP32,262144,,0.00134169997182,524288,ThanhVien1; metric=none; median runtime; stored payload bytes
-group128_quant/INT4,CPU benchmark/dequantize to FP32,524288,,0.00564190000296,278528,ThanhVien4; metric=none; median runtime; stored payload bytes
-group128_quant/INT8,CPU benchmark/dequantize to FP32,524288,,0.0032244999893,540672,ThanhVien4; metric=none; median runtime; stored payload bytes
-float16,CPU benchmark/dequantize to FP32,524288,,0.00297509995289,1048576,ThanhVien1; metric=none; median runtime; stored payload bytes
-bfloat16,CPU benchmark/dequantize to FP32,524288,,0.00271280005109,1048576,ThanhVien1; metric=none; median runtime; stored payload bytes
-group128_quant/INT4,CPU benchmark/dequantize to FP32,1048576,,0.0122832000488,557056,ThanhVien4; metric=none; median runtime; stored payload bytes
-group128_quant/INT8,CPU benchmark/dequantize to FP32,1048576,,0.00663349998649,1081344,ThanhVien4; metric=none; median runtime; stored payload bytes
-float16,CPU benchmark/dequantize to FP32,1048576,,0.00517150002997,2097152,ThanhVien1; metric=none; median runtime; stored payload bytes
-bfloat16,CPU benchmark/dequantize to FP32,1048576,,0.005873600021,2097152,ThanhVien1; metric=none; median runtime; stored payload bytes
-group128_quant/INT4,CPU benchmark/dequantize to FP32,2097152,,0.0337922000326,1114112,ThanhVien4; metric=none; median runtime; stored payload bytes
-group128_quant/INT8,CPU benchmark/dequantize to FP32,2097152,,0.0147104000207,2162688,ThanhVien4; metric=none; median runtime; stored payload bytes
-float16,CPU benchmark/dequantize to FP32,2097152,,0.0106844000984,4194304,ThanhVien1; metric=none; median runtime; stored payload bytes
-bfloat16,CPU benchmark/dequantize to FP32,2097152,,0.0144690000452,4194304,ThanhVien1; metric=none; median runtime; stored payload bytes
-group128_quant/INT4,CPU benchmark/dequantize to FP32,4194304,,0.054704500013,2228224,ThanhVien4; metric=none; median runtime; stored payload bytes
-group128_quant/INT8,CPU benchmark/dequantize to FP32,4194304,,0.0223330999725,4325376,ThanhVien4; metric=none; median runtime; stored payload bytes
-float16,CPU benchmark/dequantize to FP32,4194304,,0.0203000999754,8388608,ThanhVien1; metric=none; median runtime; stored payload bytes
-bfloat16,CPU benchmark/dequantize to FP32,4194304,,0.0207527000457,8388608,ThanhVien1; metric=none; median runtime; stored payload bytes
-fp32_reference,CPU benchmark/matmul 2048x2048 @ 16 tokens,4194304,,0.0042932999786,16777216,ThanhVien1; metric=none; decode + W @ X; relative output error 0
-float16/native,CPU benchmark/matmul 2048x2048 @ 16 tokens,4194304,,0.618866899982,8388608,ThanhVien1; metric=none; decode + W @ X; relative output error 0.000358
-float16,CPU benchmark/matmul 2048x2048 @ 16 tokens,4194304,,0.0265511000762,8388608,ThanhVien1; metric=none; decode + W @ X; relative output error 0.000207
-bfloat16,CPU benchmark/matmul 2048x2048 @ 16 tokens,4194304,,0.0266573999543,8388608,ThanhVien1; metric=none; decode + W @ X; relative output error 0.00165
-group128_quant/INT8,CPU benchmark/matmul 2048x2048 @ 16 tokens,4194304,,0.0304470000556,4325376,ThanhVien4; metric=none; decode + W @ X; relative output error 0.00641
-group128_quant/INT4,CPU benchmark/matmul 2048x2048 @ 16 tokens,4194304,,0.0611671999795,2228224,ThanhVien4; metric=none; decode + W @ X; relative output error 0.117
-group128_quant/INT4/blockwise,CPU benchmark/matmul 2048x2048 @ 16 tokens,4194304,,0.0647606999846,2228224,ThanhVien4; metric=none; decode + W @ X; relative output error 0.117
-fp32_reference,CPU benchmark/matmul 6144x2048 @ 16 tokens,12582912,,0.00820860010572,50331648,ThanhVien1; metric=none; decode + W @ X; relative output error 0
-float16/native,CPU benchmark/matmul 6144x2048 @ 16 tokens,12582912,,1.84864370001,25165824,ThanhVien1; metric=none; decode + W @ X; relative output error 0.000358
-float16,CPU benchmark/matmul 6144x2048 @ 16 tokens,12582912,,0.0740573999938,25165824,ThanhVien1; metric=none; decode + W @ X; relative output error 0.000207
-bfloat16,CPU benchmark/matmul 6144x2048 @ 16 tokens,12582912,,0.069301999989,25165824,ThanhVien1; metric=none; decode + W @ X; relative output error 0.00165
-group128_quant/INT8,CPU benchmark/matmul 6144x2048 @ 16 tokens,12582912,,0.0726944999769,12976128,ThanhVien4; metric=none; decode + W @ X; relative output error 0.00642
-group128_quant/INT4,CPU benchmark/matmul 6144x2048 @ 16 tokens,12582912,,0.162425599992,6684672,ThanhVien4; metric=none; decode + W @ X; relative output error 0.117
-group128_quant/INT4/blockwise,CPU benchmark/matmul 6144x2048 @ 16 tokens,12582912,,0.191342000035,6684672,ThanhVien4; metric=none; decode + W @ X; relative output error 0.117
+minmax/INT4,CPU benchmark/select,4096,,7.39993993193e-06,40165376,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/select,16384,,1.22999772429e-05,39829504,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/select,65536,,4.13999659941e-05,40955904,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/select,131072,,0.000324299908243,41762816,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/select,262144,,0.000647100037895,43790336,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/select,524288,,0.00132779998239,48136192,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/select,1048576,,0.00285869999789,56442880,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/select,2097152,,0.00595310004428,73277440,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/select,4194304,,0.0155176999979,106819584,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/quantize,4096,,4.79000154883e-05,39976960,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/quantize,16384,,9.70999244601e-05,40595456,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/quantize,65536,,0.0017419999931,42921984,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/quantize,131072,,0.00484839989804,46899200,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/quantize,262144,,0.0104228999699,54325248,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/quantize,524288,,0.0213447000133,70291456,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/quantize,1048576,,0.0524541999912,100786176,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/quantize,2097152,,0.126530500012,161210368,ThanhVien1; metric=none; median runtime; peak RSS
+minmax/INT4,CPU benchmark/quantize,4194304,,0.240096600028,282918912,ThanhVien1; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/select,4096,,2.9299990274e-05,39530496,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/select,16384,,3.67999309674e-05,39817216,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/select,65536,,0.000368100008927,40996864,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/select,131072,,0.000772400060669,43094016,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/select,262144,,0.00162929994985,46018560,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/select,524288,,0.00269730004948,52379648,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/select,1048576,,0.00614950002637,64716800,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/select,2097152,,0.0145554000046,90075136,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/select,4194304,,0.0365485000657,140443648,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/quantize,4096,,9.15999989957e-05,40079360,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/quantize,16384,,0.000139100011438,40382464,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/quantize,65536,,0.00137519999407,42860544,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/quantize,131072,,0.00594130007084,47321088,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/quantize,262144,,0.0121858000057,55341056,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/quantize,524288,,0.0230268000159,70283264,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/quantize,1048576,,0.0498764000367,100057088,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/quantize,2097152,,0.115544799948,159490048,ThanhVien4; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/quantize,4194304,,0.248081299942,279195648,ThanhVien4; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/select,4096,,3.5300035961e-05,39931904,ThanhVien2; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/select,16384,,4.38999850303e-05,40058880,ThanhVien2; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/select,65536,,7.72000057623e-05,40837120,ThanhVien2; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/select,131072,,0.00045739999041,41869312,ThanhVien2; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/select,262144,,0.000759200076573,43950080,ThanhVien2; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/select,524288,,0.0015833999496,48222208,ThanhVien2; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/select,1048576,,0.003332399996,56528896,ThanhVien2; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/select,2097152,,0.00714990007691,73801728,ThanhVien2; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/select,4194304,,0.0162856000243,108363776,ThanhVien2; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/quantize,4096,,0.000124800018966,40140800,ThanhVien2; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/quantize,16384,,0.000984300044365,40562688,ThanhVien2; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/quantize,65536,,0.00208090001252,43880448,ThanhVien2; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/quantize,131072,,0.00553309998941,48504832,ThanhVien2; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/quantize,262144,,0.011007699999,57044992,ThanhVien2; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/quantize,524288,,0.023093799944,73822208,ThanhVien2; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/quantize,1048576,,0.0587684999919,108228608,ThanhVien2; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/quantize,2097152,,0.128409900004,176992256,ThanhVien2; metric=none; median runtime; peak RSS
+group128_asym/INT4,CPU benchmark/quantize,4194304,,0.262055700063,314376192,ThanhVien2; metric=none; median runtime; peak RSS
+sinq128/INT4,CPU benchmark/select,4096,,0.00117730000056,40079360,ThanhVien3; metric=none; median runtime; peak RSS
+sinq128/INT4,CPU benchmark/select,16384,,0.00200320000295,40112128,ThanhVien3; metric=none; median runtime; peak RSS
+sinq128/INT4,CPU benchmark/select,65536,,0.0131488000043,41562112,ThanhVien3; metric=none; median runtime; peak RSS
+sinq128/INT4,CPU benchmark/select,131072,,0.0277035000036,44138496,ThanhVien3; metric=none; median runtime; peak RSS
+sinq128/INT4,CPU benchmark/select,262144,,0.0519163999707,48451584,ThanhVien3; metric=none; median runtime; peak RSS
+sinq128/INT4,CPU benchmark/select,524288,,0.104247799958,56766464,ThanhVien3; metric=none; median runtime; peak RSS
+sinq128/INT4,CPU benchmark/select,1048576,,0.221766900038,73162752,ThanhVien3; metric=none; median runtime; peak RSS
+sinq128/INT4,CPU benchmark/select,2097152,,0.458972000051,107417600,ThanhVien3; metric=none; median runtime; peak RSS
+sinq128/INT4,CPU benchmark/select,4194304,,0.961419299943,175267840,ThanhVien3; metric=none; median runtime; peak RSS
+sinq128/INT4,CPU benchmark/quantize,4096,,0.00133079988882,40038400,ThanhVien3; metric=none; median runtime; peak RSS
+sinq128/INT4,CPU benchmark/quantize,16384,,0.00258950004354,40853504,ThanhVien3; metric=none; median runtime; peak RSS
+sinq128/INT4,CPU benchmark/quantize,65536,,0.0143364999676,44802048,ThanhVien3; metric=none; median runtime; peak RSS
+sinq128/INT4,CPU benchmark/quantize,131072,,0.0387880000053,50282496,ThanhVien3; metric=none; median runtime; peak RSS
+sinq128/INT4,CPU benchmark/quantize,262144,,0.0717065000208,61673472,ThanhVien3; metric=none; median runtime; peak RSS
+sinq128/INT4,CPU benchmark/quantize,524288,,0.145726799965,82948096,ThanhVien3; metric=none; median runtime; peak RSS
+sinq128/INT4,CPU benchmark/quantize,1048576,,0.300883899909,125227008,ThanhVien3; metric=none; median runtime; peak RSS
+sinq128/INT4,CPU benchmark/quantize,2097152,,0.660237499978,210976768,ThanhVien3; metric=none; median runtime; peak RSS
+sinq128/INT4,CPU benchmark/quantize,4194304,,1.40808860003,382124032,ThanhVien3; metric=none; median runtime; peak RSS
+group128_quant/INT4,CPU benchmark/dequantize to FP32,4096,,1.86000252143e-05,2176,ThanhVien4; metric=none; median runtime; stored payload bytes
+group128_quant/INT8,CPU benchmark/dequantize to FP32,4096,,3.80002893507e-06,4224,ThanhVien4; metric=none; median runtime; stored payload bytes
+float16,CPU benchmark/dequantize to FP32,4096,,4.00003045797e-06,8192,ThanhVien1; metric=none; median runtime; stored payload bytes
+bfloat16,CPU benchmark/dequantize to FP32,4096,,1.21999764815e-05,8192,ThanhVien1; metric=none; median runtime; stored payload bytes
+group128_quant/INT4,CPU benchmark/dequantize to FP32,16384,,3.93000664189e-05,8704,ThanhVien4; metric=none; median runtime; stored payload bytes
+group128_quant/INT8,CPU benchmark/dequantize to FP32,16384,,1.01999612525e-05,16896,ThanhVien4; metric=none; median runtime; stored payload bytes
+float16,CPU benchmark/dequantize to FP32,16384,,1.43999932334e-05,32768,ThanhVien1; metric=none; median runtime; stored payload bytes
+bfloat16,CPU benchmark/dequantize to FP32,16384,,9.29995439947e-06,32768,ThanhVien1; metric=none; median runtime; stored payload bytes
+group128_quant/INT4,CPU benchmark/dequantize to FP32,65536,,0.000134999980219,34816,ThanhVien4; metric=none; median runtime; stored payload bytes
+group128_quant/INT8,CPU benchmark/dequantize to FP32,65536,,3.56000382453e-05,67584,ThanhVien4; metric=none; median runtime; stored payload bytes
+float16,CPU benchmark/dequantize to FP32,65536,,5.82999782637e-05,131072,ThanhVien1; metric=none; median runtime; stored payload bytes
+bfloat16,CPU benchmark/dequantize to FP32,65536,,3.43000283465e-05,131072,ThanhVien1; metric=none; median runtime; stored payload bytes
+group128_quant/INT4,CPU benchmark/dequantize to FP32,131072,,0.000238499953412,69632,ThanhVien4; metric=none; median runtime; stored payload bytes
+group128_quant/INT8,CPU benchmark/dequantize to FP32,131072,,6.72000460327e-05,135168,ThanhVien4; metric=none; median runtime; stored payload bytes
+float16,CPU benchmark/dequantize to FP32,131072,,0.000115799950436,262144,ThanhVien1; metric=none; median runtime; stored payload bytes
+bfloat16,CPU benchmark/dequantize to FP32,131072,,6.70999288559e-05,262144,ThanhVien1; metric=none; median runtime; stored payload bytes
+group128_quant/INT4,CPU benchmark/dequantize to FP32,262144,,0.000923600047827,139264,ThanhVien4; metric=none; median runtime; stored payload bytes
+group128_quant/INT8,CPU benchmark/dequantize to FP32,262144,,0.00056040007621,270336,ThanhVien4; metric=none; median runtime; stored payload bytes
+float16,CPU benchmark/dequantize to FP32,262144,,0.000391299952753,524288,ThanhVien1; metric=none; median runtime; stored payload bytes
+bfloat16,CPU benchmark/dequantize to FP32,262144,,0.000545400078408,524288,ThanhVien1; metric=none; median runtime; stored payload bytes
+group128_quant/INT4,CPU benchmark/dequantize to FP32,524288,,0.0022583999671,278528,ThanhVien4; metric=none; median runtime; stored payload bytes
+group128_quant/INT8,CPU benchmark/dequantize to FP32,524288,,0.00113880005665,540672,ThanhVien4; metric=none; median runtime; stored payload bytes
+float16,CPU benchmark/dequantize to FP32,524288,,0.000782800023444,1048576,ThanhVien1; metric=none; median runtime; stored payload bytes
+bfloat16,CPU benchmark/dequantize to FP32,524288,,0.00106479995884,1048576,ThanhVien1; metric=none; median runtime; stored payload bytes
+group128_quant/INT4,CPU benchmark/dequantize to FP32,1048576,,0.00497010000981,557056,ThanhVien4; metric=none; median runtime; stored payload bytes
+group128_quant/INT8,CPU benchmark/dequantize to FP32,1048576,,0.00229709991254,1081344,ThanhVien4; metric=none; median runtime; stored payload bytes
+float16,CPU benchmark/dequantize to FP32,1048576,,0.00159460003488,2097152,ThanhVien1; metric=none; median runtime; stored payload bytes
+bfloat16,CPU benchmark/dequantize to FP32,1048576,,0.00210249994416,2097152,ThanhVien1; metric=none; median runtime; stored payload bytes
+group128_quant/INT4,CPU benchmark/dequantize to FP32,2097152,,0.0089791000355,1114112,ThanhVien4; metric=none; median runtime; stored payload bytes
+group128_quant/INT8,CPU benchmark/dequantize to FP32,2097152,,0.00400089996401,2162688,ThanhVien4; metric=none; median runtime; stored payload bytes
+float16,CPU benchmark/dequantize to FP32,2097152,,0.00296379998326,4194304,ThanhVien1; metric=none; median runtime; stored payload bytes
+bfloat16,CPU benchmark/dequantize to FP32,2097152,,0.00419299991336,4194304,ThanhVien1; metric=none; median runtime; stored payload bytes
+group128_quant/INT4,CPU benchmark/dequantize to FP32,4194304,,0.0188445000676,2228224,ThanhVien4; metric=none; median runtime; stored payload bytes
+group128_quant/INT8,CPU benchmark/dequantize to FP32,4194304,,0.00965269992594,4325376,ThanhVien4; metric=none; median runtime; stored payload bytes
+float16,CPU benchmark/dequantize to FP32,4194304,,0.00659779994749,8388608,ThanhVien1; metric=none; median runtime; stored payload bytes
+bfloat16,CPU benchmark/dequantize to FP32,4194304,,0.00923600001261,8388608,ThanhVien1; metric=none; median runtime; stored payload bytes
+fp32_reference,CPU benchmark/matmul 2048x2048 @ 16 tokens,4194304,,0.00117790000513,16777216,ThanhVien1; metric=none; decode + W @ X; relative output error 0
+float16/native,CPU benchmark/matmul 2048x2048 @ 16 tokens,4194304,,0.180985999992,8388608,ThanhVien1; metric=none; decode + W @ X; relative output error 0.000358
+float16,CPU benchmark/matmul 2048x2048 @ 16 tokens,4194304,,0.00849969999399,8388608,ThanhVien1; metric=none; decode + W @ X; relative output error 0.000207
+bfloat16,CPU benchmark/matmul 2048x2048 @ 16 tokens,4194304,,0.0125576000428,8388608,ThanhVien1; metric=none; decode + W @ X; relative output error 0.00165
+group128_quant/INT8,CPU benchmark/matmul 2048x2048 @ 16 tokens,4194304,,0.0133630000055,4325376,ThanhVien4; metric=none; decode + W @ X; relative output error 0.00641
+group128_quant/INT4,CPU benchmark/matmul 2048x2048 @ 16 tokens,4194304,,0.0229262000648,2228224,ThanhVien4; metric=none; decode + W @ X; relative output error 0.117
+group128_quant/INT4/blockwise,CPU benchmark/matmul 2048x2048 @ 16 tokens,4194304,,0.0204704999924,2228224,ThanhVien4; metric=none; decode + W @ X; relative output error 0.117
+fp32_reference,CPU benchmark/matmul 6144x2048 @ 16 tokens,12582912,,0.00295980006922,50331648,ThanhVien1; metric=none; decode + W @ X; relative output error 0
+float16/native,CPU benchmark/matmul 6144x2048 @ 16 tokens,12582912,,0.520903900033,25165824,ThanhVien1; metric=none; decode + W @ X; relative output error 0.000358
+float16,CPU benchmark/matmul 6144x2048 @ 16 tokens,12582912,,0.0247685000068,25165824,ThanhVien1; metric=none; decode + W @ X; relative output error 0.000207
+bfloat16,CPU benchmark/matmul 6144x2048 @ 16 tokens,12582912,,0.0407906000037,25165824,ThanhVien1; metric=none; decode + W @ X; relative output error 0.00165
+group128_quant/INT8,CPU benchmark/matmul 6144x2048 @ 16 tokens,12582912,,0.0418554999633,12976128,ThanhVien4; metric=none; decode + W @ X; relative output error 0.00642
+group128_quant/INT4,CPU benchmark/matmul 6144x2048 @ 16 tokens,12582912,,0.0738647999242,6684672,ThanhVien4; metric=none; decode + W @ X; relative output error 0.117
+group128_quant/INT4/blockwise,CPU benchmark/matmul 6144x2048 @ 16 tokens,12582912,,0.0611502999673,6684672,ThanhVien4; metric=none; decode + W @ X; relative output error 0.117
 minmax/INT4,Qwen3-1.7B-Base/tiles/model.layers.0.self_attn.q_proj.weight,262144,0.00064896450666,,,ThanhVien1; metric=weight_mse; P100; lowest MSE: sinq128
 group128_quant/INT4,Qwen3-1.7B-Base/tiles/model.layers.0.self_attn.q_proj.weight,262144,2.19244053834e-05,,,ThanhVien4; metric=weight_mse; P100; lowest MSE: sinq128
 group128_asym/INT4,Qwen3-1.7B-Base/tiles/model.layers.0.self_attn.q_proj.weight,262144,1.51525454009e-05,,,ThanhVien2; metric=weight_mse; P100; lowest MSE: sinq128
@@ -501,12 +501,12 @@ group128_asym/INT4,synthetic/spike ratio 4 amplitude 16,131072,0.195297739265,,,
 sinq128/INT4,synthetic/spike ratio 4 amplitude 16,131072,0.262900088995,,,"ThanhVien3; metric=weight_mse; mean of 30 seeds; SINQ128 - Asym 0.0676 [0.05941, 0.07638]"
 group128_asym/INT4,synthetic/spike ratio 4 amplitude 32,131072,0.561854476431,,,"ThanhVien2; metric=weight_mse; mean of 30 seeds; SINQ128 - Asym -0.04032 [-0.04136, -0.03938]"
 sinq128/INT4,synthetic/spike ratio 4 amplitude 32,131072,0.521535670081,,,"ThanhVien3; metric=weight_mse; mean of 30 seeds; SINQ128 - Asym -0.04032 [-0.04136, -0.03938]"
-group128_quant/INT4/decode_t1_r0,"CPU benchmark/E12 decode + matmul 6144x2048 @ 1 tokens, round 0",1,,0.17474399996,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.72e-07
-group128_quant/INT4/decode_t128_r0,"CPU benchmark/E12 decode + matmul 6144x2048 @ 128 tokens, round 0",128,,0.32808789995,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.85e-07
-group128_quant/INT4/decode_t1_r1,"CPU benchmark/E12 decode + matmul 6144x2048 @ 1 tokens, round 1",1,,0.0903485999443,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.72e-07
-group128_quant/INT4/decode_t128_r1,"CPU benchmark/E12 decode + matmul 6144x2048 @ 128 tokens, round 1",128,,0.144672400085,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.85e-07
-group128_quant/INT4/decode_t1_r2,"CPU benchmark/E12 decode + matmul 6144x2048 @ 1 tokens, round 2",1,,0.0988364999648,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.72e-07
-group128_quant/INT4/decode_t128_r2,"CPU benchmark/E12 decode + matmul 6144x2048 @ 128 tokens, round 2",128,,0.141048199963,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.85e-07
+group128_quant/INT4/decode_t1_r0,"CPU benchmark/E12 decode + matmul 6144x2048 @ 1 tokens, round 0",1,,0.0705842999741,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.72e-07
+group128_quant/INT4/decode_t128_r0,"CPU benchmark/E12 decode + matmul 6144x2048 @ 128 tokens, round 0",128,,0.104028100031,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.85e-07
+group128_quant/INT4/decode_t1_r1,"CPU benchmark/E12 decode + matmul 6144x2048 @ 1 tokens, round 1",1,,0.0670816998463,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.72e-07
+group128_quant/INT4/decode_t128_r1,"CPU benchmark/E12 decode + matmul 6144x2048 @ 128 tokens, round 1",128,,0.101395500009,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.85e-07
+group128_quant/INT4/decode_t1_r2,"CPU benchmark/E12 decode + matmul 6144x2048 @ 1 tokens, round 2",1,,0.0736241000704,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.72e-07
+group128_quant/INT4/decode_t128_r2,"CPU benchmark/E12 decode + matmul 6144x2048 @ 128 tokens, round 2",128,,0.114420799888,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.85e-07
 minmax/INT4,Qwen3-1.7B-Base/21 tiles/minimum/model.layers.0.self_attn.q_proj.weight,262144,3.47352472819e-05,,,ThanhVien1; metric=weight_mse; tensor; best percentile 0.993; clip MSE 1.56e-05; round MSE 1.914e-05
 group128_quant/INT4,Qwen3-1.7B-Base/21 tiles/minimum/model.layers.0.self_attn.q_proj.weight,262144,1.96369364982e-05,,,ThanhVien4; metric=weight_mse; group; best percentile 0.9955; clip MSE 1.733e-06; round MSE 1.79e-05
 group128_asym/INT4,Qwen3-1.7B-Base/21 tiles/minimum/model.layers.0.self_attn.q_proj.weight,262144,1.45265464185e-05,,,ThanhVien2; metric=weight_mse; group_asym; best percentile 0.997; clip MSE 5.524e-07; round MSE 1.397e-05
@@ -1150,42 +1150,17 @@ group128_quant/INT4,WikiText-2/archived/qwen1p7b-b2,298876,26805.9461604,118.582
 group128_quant/INT8,WikiText-2/archived/qwen1p7b-b2,298876,2341.81351143,118.737096174,1453394840,ThanhVien4; metric=logits_l2; PPL=11.628835524070325; elapsed evaluation seconds; saved variant bytes
 minmax/INT4,WikiText-2/archived/qwen1p7b-b2,298876,218556.947515,117.658309421,704689664,ThanhVien1; metric=logits_l2; PPL=16250839.000047158; elapsed evaluation seconds; saved variant bytes
 minmax/INT8,WikiText-2/archived/qwen1p7b-b2,298876,11667.6210171,118.126907353,1409333672,ThanhVien1; metric=logits_l2; PPL=12.35162112024364; elapsed evaluation seconds; saved variant bytes
-bfloat16,WikiText-2/matrix/a3-final-20261206-232708/full,298876,0,0.520672049,4063581558,ThanhVien1; metric=logits_l2; PPL=11.579419803644045; sampled logits L2; median forward seconds
-float16,WikiText-2/matrix/a3-final-20261206-232708/full,298876,0.244397166969,0.520901441,4063581241,ThanhVien1; metric=logits_l2; PPL=11.579419971077947; sampled logits L2; median forward seconds
-fp32_reference,WikiText-2/matrix/a3-final-20261206-232708/full,298876,0,0.521328278,6882415323,ThanhVien1; metric=logits_l2; PPL=11.579419803644045; sampled logits L2; median forward seconds
-group128_asym/INT4,WikiText-2/matrix/a3-final-20261206-232708/full,298876,23413.3792049,0.524001761,2004977043,ThanhVien2; metric=logits_l2; PPL=14.151181137250092; sampled logits L2; median forward seconds
-group128_asym/INT8,WikiText-2/matrix/a3-final-20261206-232708/full,298876,1968.40625587,0.52505984,2709620803,ThanhVien2; metric=logits_l2; PPL=11.589236102413004; sampled logits L2; median forward seconds
-group128_quant/INT4,WikiText-2/matrix/a3-final-20261206-232708/full,298876,26805.9461604,0.523610957,1993944851,ThanhVien4; metric=logits_l2; PPL=14.497238535372059; sampled logits L2; median forward seconds
-group128_quant/INT8,WikiText-2/matrix/a3-final-20261206-232708/full,298876,2341.81351143,0.525269951,2698588459,ThanhVien4; metric=logits_l2; PPL=11.628835524070325; sampled logits L2; median forward seconds
-minmax/INT4,WikiText-2/matrix/a3-final-20261206-232708/full,298876,218556.947515,0.520564585,1949883283,ThanhVien1; metric=logits_l2; PPL=16250839.000047158; sampled logits L2; median forward seconds
-minmax/INT8,WikiText-2/matrix/a3-final-20261206-232708/full,298876,11667.6210171,0.523718855,2654527291,ThanhVien1; metric=logits_l2; PPL=12.35162112024364; sampled logits L2; median forward seconds
-bfloat16,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,0,0.266570954,4063581558,ThanhVien1; metric=logits_l2; PPL=13.226159511372954; sampled logits L2; median forward seconds
-float16,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,0.00750359962745,0.264552081,4063581241,ThanhVien1; metric=logits_l2; PPL=13.226152848795342; sampled logits L2; median forward seconds
-fp32_reference,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,0,0.270036292,6882415323,ThanhVien1; metric=logits_l2; PPL=13.226159511372954; sampled logits L2; median forward seconds
-group128_asym/INT4,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,798.192100438,0.266601574,2004977043,ThanhVien2; metric=logits_l2; PPL=16.018075937263273; sampled logits L2; median forward seconds
-group128_asym/INT8,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,72.6825071272,0.266830787,2709620803,ThanhVien2; metric=logits_l2; PPL=13.308703468004488; sampled logits L2; median forward seconds
-group128_quant/INT4,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,901.191952625,0.265210326,1993944851,ThanhVien4; metric=logits_l2; PPL=16.078409840048742; sampled logits L2; median forward seconds
-group128_quant/INT8,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,74.2624333115,0.265347166,2698588459,ThanhVien4; metric=logits_l2; PPL=13.335640851753737; sampled logits L2; median forward seconds
-minmax/INT4,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,9156.51778697,0.265694757,1949883283,ThanhVien1; metric=logits_l2; PPL=23848016.314151175; sampled logits L2; median forward seconds
-minmax/INT8,WikiText-2/matrix/a3-final-20261206-232708/pilot,766,373.577334223,0.267636783,2654527291,ThanhVien1; metric=logits_l2; PPL=13.845718979020377; sampled logits L2; median forward seconds
-clip_weighted_hist/INT4,WikiText-2/matrix/matrix-20261206-160353/full,298876,70003.7802443,0.521708812,1949885315,ThanhVien3; metric=logits_l2; PPL=85.90237918740283; sampled logits L2; median forward seconds
-clip_weighted_hist/INT8,WikiText-2/matrix/matrix-20261206-160353/full,298876,17617.9522886,0.515546449,2654529051,ThanhVien3; metric=logits_l2; PPL=12.113033934418356; sampled logits L2; median forward seconds
-float16,WikiText-2/matrix/matrix-20261206-160353/full,298876,0.244397166969,0.544572355,4063557850,ThanhVien1; metric=logits_l2; PPL=11.579419971077947; sampled logits L2; median forward seconds
-fp32_reference,WikiText-2/matrix/matrix-20261206-160353/full,298876,0,0.528083974,6882415323,ThanhVien1; metric=logits_l2; PPL=11.579419803644045; sampled logits L2; median forward seconds
-group128_quant/INT4,WikiText-2/matrix/matrix-20261206-160353/full,298876,26805.9461604,0.514574654,1993944851,ThanhVien4; metric=logits_l2; PPL=14.497238535372059; sampled logits L2; median forward seconds
-group128_quant/INT8,WikiText-2/matrix/matrix-20261206-160353/full,298876,2341.81351143,0.520413552,2698588459,ThanhVien4; metric=logits_l2; PPL=11.628835524070325; sampled logits L2; median forward seconds
-minmax/INT4,WikiText-2/matrix/matrix-20261206-160353/full,298876,218556.947515,0.562159919,1949883283,ThanhVien1; metric=logits_l2; PPL=16250839.000047158; sampled logits L2; median forward seconds
-minmax/INT8,WikiText-2/matrix/matrix-20261206-160353/full,298876,11667.6210171,0.546312147,2654527291,ThanhVien1; metric=logits_l2; PPL=12.35162112024364; sampled logits L2; median forward seconds
-float16,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,0.00750359962745,0.261017629,4063557850,ThanhVien1; metric=logits_l2; PPL=13.226152848795342; sampled logits L2; median forward seconds
-fp32_reference,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,0,0.258535809,6882415323,ThanhVien1; metric=logits_l2; PPL=13.226159511372954; sampled logits L2; median forward seconds
-group128_asym/INT4,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,798.192100438,0.26089462,2004977043,ThanhVien2; metric=logits_l2; PPL=16.018075937263273; sampled logits L2; median forward seconds
-group128_asym/INT8,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,72.6825071272,0.263123601,2709620803,ThanhVien2; metric=logits_l2; PPL=13.308703468004488; sampled logits L2; median forward seconds
-group128_quant/INT4,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,901.191952625,0.260737593,1993944851,ThanhVien4; metric=logits_l2; PPL=16.078409840048742; sampled logits L2; median forward seconds
-group128_quant/INT8,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,74.2624333115,0.261307619,2698588459,ThanhVien4; metric=logits_l2; PPL=13.335640851753737; sampled logits L2; median forward seconds
-minmax/INT4,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,9156.51778697,0.261432816,1949883283,ThanhVien1; metric=logits_l2; PPL=23848016.314151175; sampled logits L2; median forward seconds
-minmax/INT8,WikiText-2/matrix/pilot-verify-20261206-185212/pilot,766,373.577334223,0.261169654,2654527291,ThanhVien1; metric=logits_l2; PPL=13.845718979020377; sampled logits L2; median forward seconds
-fp32_reference,WikiText-2/group_asym/gasym-20261206-160353/full,298876,0,0.503654231,6882415323,ThanhVien1; metric=logits_l2; PPL=11.579419803644045; sampled logits L2; median forward seconds
-group128_asym/INT4,WikiText-2/group_asym/gasym-20261206-160353/full,298876,23413.3792049,0.509230576,2004977043,ThanhVien2; metric=logits_l2; PPL=14.151181137250092; sampled logits L2; median forward seconds
+bfloat16,WikiText-2/matrix/a3-sinq-20261224/full,298876,0,0.517144234,4063581558,ThanhVien1; metric=logits_l2; PPL=11.579419803644045; sampled logits L2; median forward seconds
+float16,WikiText-2/matrix/a3-sinq-20261224/full,298876,0.244397166969,0.515535451,4063581241,ThanhVien1; metric=logits_l2; PPL=11.579419971077947; sampled logits L2; median forward seconds
+fp32_reference,WikiText-2/matrix/a3-sinq-20261224/full,298876,0,0.513103758,6882415323,ThanhVien1; metric=logits_l2; PPL=11.579419803644045; sampled logits L2; median forward seconds
+group128_asym/INT4,WikiText-2/matrix/a3-sinq-20261224/full,298876,23413.3792049,0.516375004,2004977043,ThanhVien2; metric=logits_l2; PPL=14.151181137250092; sampled logits L2; median forward seconds
+group128_asym/INT8,WikiText-2/matrix/a3-sinq-20261224/full,298876,1968.40625587,0.516824243,2709620803,ThanhVien2; metric=logits_l2; PPL=11.589236102413004; sampled logits L2; median forward seconds
+group128_quant/INT4,WikiText-2/matrix/a3-sinq-20261224/full,298876,26805.9461604,0.518709845,1993944851,ThanhVien4; metric=logits_l2; PPL=14.497238535372059; sampled logits L2; median forward seconds
+group128_quant/INT8,WikiText-2/matrix/a3-sinq-20261224/full,298876,2341.81351143,0.519081574,2698588459,ThanhVien4; metric=logits_l2; PPL=11.628835524070325; sampled logits L2; median forward seconds
+minmax/INT4,WikiText-2/matrix/a3-sinq-20261224/full,298876,218556.947515,0.51695316,1949883283,ThanhVien1; metric=logits_l2; PPL=16250839.000047158; sampled logits L2; median forward seconds
+minmax/INT8,WikiText-2/matrix/a3-sinq-20261224/full,298876,11667.6210171,0.516417862,2654527291,ThanhVien1; metric=logits_l2; PPL=12.35162112024364; sampled logits L2; median forward seconds
+sinq128/INT4,WikiText-2/matrix/a3-sinq-20261224/full,298876,16259.9572071,0.517289017,2007063475,ThanhVien3; metric=logits_l2; PPL=12.816976530737286; sampled logits L2; median forward seconds
+sinq128/INT8,WikiText-2/matrix/a3-sinq-20261224/full,298876,1274.22999976,0.51645793,2711707235,ThanhVien3; metric=logits_l2; PPL=11.579813878662888; sampled logits L2; median forward seconds
 group128_quant/INT4/p100_full,Qwen3-1.7B-Base/WikiText-2 GPU/P99.9 study,298876,0.224728862704,,,"ThanhVien4; metric=delta_nll; weight MSE 1.915e-05; gap to P100 0 [0, 0]"
 group128_quant/INT4/p995_clip_only,Qwen3-1.7B-Base/WikiText-2 GPU/P99.9 study,298876,0.133445222776,,,"ThanhVien4; metric=delta_nll; weight MSE 1.357e-06; gap to P100 -0.09128 [-0.1005, -0.08228]"
 group128_quant/INT4/p995_full,Qwen3-1.7B-Base/WikiText-2 GPU/P99.9 study,298876,0.473550310923,,,"ThanhVien4; metric=delta_nll; weight MSE 1.721e-05; gap to P100 0.2488 [0.2416, 0.2561]"
@@ -1244,15 +1219,23 @@ group128_quant/INT4/p999_only_down_proj_l21,Qwen3-1.7B-Base/WikiText-2 GPU/P99.9
 group128_quant/INT4/p999_only_down_proj_l25,Qwen3-1.7B-Base/WikiText-2 GPU/P99.9 study,298876,0.224829713494,,,"ThanhVien4; metric=delta_nll; weight MSE 1.915e-05; gap to P100 0.0001009 [-6.828e-05, 0.0002712]"
 group128_quant/INT4/p999_only_down_proj_l5,Qwen3-1.7B-Base/WikiText-2 GPU/P99.9 study,298876,0.222976065809,,,"ThanhVien4; metric=delta_nll; weight MSE 1.915e-05; gap to P100 -0.001753 [-0.001987, -0.001513]"
 group128_quant/INT4/p999_only_down_proj_l9,Qwen3-1.7B-Base/WikiText-2 GPU/P99.9 study,298876,0.224468830462,,,"ThanhVien4; metric=delta_nll; weight MSE 1.915e-05; gap to P100 -0.00026 [-0.0004852, -6.344e-05]"
-group128_quant/INT4/p100_full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,2.91781934577,,,"ThanhVien4; metric=delta_ppl; weight MSE 1.915e-05; dNLL/token 0.2247 [0.216, 0.2334]"
-group128_quant/INT8/p100_full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,0.0494161809326,,,"ThanhVien4; metric=delta_ppl; weight MSE 5.833e-08; dNLL/token 0.004259 [0.003862, 0.004733]"
-group128_quant/INT4/p9975_clip_only,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,0.306017457043,,,"ThanhVien4; metric=delta_ppl; weight MSE 3.392e-07; dNLL/token 0.02608 [0.02397, 0.02808]"
-group128_quant/INT4/p9975_full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,4.08274511902,,,"ThanhVien4; metric=delta_ppl; weight MSE 1.777e-05; dNLL/token 0.302 [0.2936, 0.3104]"
-group128_quant/INT4/p9975_round_only,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,3.46270448009,,,"ThanhVien4; metric=delta_ppl; weight MSE 1.744e-05; dNLL/token 0.2616 [0.2535, 0.27]"
-group128_quant/INT8/p9975_clip_only,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,0.306017457043,,,"ThanhVien4; metric=delta_ppl; weight MSE 3.392e-07; dNLL/token 0.02608 [0.02397, 0.02808]"
-group128_quant/INT8/p9975_full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,0.359875421191,,,"ThanhVien4; metric=delta_ppl; weight MSE 3.922e-07; dNLL/token 0.03061 [0.02847, 0.03267]"
-group128_quant/INT8/p9975_round_only,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,0.0351728950246,,,"ThanhVien4; metric=delta_ppl; weight MSE 5.301e-08; dNLL/token 0.003033 [0.002611, 0.003489]"
-minmax/INT4/full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,16250821.1826,,,"ThanhVien1; metric=delta_ppl; weight MSE 0.0006049; dNLL/token 14.15 [14.07, 14.23]"
-minmax/INT8/full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-20261207,1409286144,0.772201529453,,,"ThanhVien1; metric=delta_ppl; weight MSE 2.36e-06; dNLL/token 0.06456 [0.06158, 0.06784]"
+group128_quant/INT4/p100_full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-sinq,1409286144,2.91781934577,,,"ThanhVien4; metric=delta_ppl; weight MSE 1.915e-05; dNLL/token 0.2247 [0.216, 0.2334]"
+group128_quant/INT8/p100_full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-sinq,1409286144,0.0494161809326,,,"ThanhVien4; metric=delta_ppl; weight MSE 5.833e-08; dNLL/token 0.004259 [0.003862, 0.004733]"
+group128_quant/INT4/p9975_clip_only,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-sinq,1409286144,0.306017457043,,,"ThanhVien4; metric=delta_ppl; weight MSE 3.392e-07; dNLL/token 0.02608 [0.02397, 0.02808]"
+group128_quant/INT4/p9975_full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-sinq,1409286144,4.08274511902,,,"ThanhVien4; metric=delta_ppl; weight MSE 1.777e-05; dNLL/token 0.302 [0.2936, 0.3104]"
+group128_quant/INT4/p9975_round_only,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-sinq,1409286144,3.46270448009,,,"ThanhVien4; metric=delta_ppl; weight MSE 1.744e-05; dNLL/token 0.2616 [0.2535, 0.27]"
+group128_quant/INT8/p9975_clip_only,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-sinq,1409286144,0.306017457043,,,"ThanhVien4; metric=delta_ppl; weight MSE 3.392e-07; dNLL/token 0.02608 [0.02397, 0.02808]"
+group128_quant/INT8/p9975_full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-sinq,1409286144,0.359875421191,,,"ThanhVien4; metric=delta_ppl; weight MSE 3.922e-07; dNLL/token 0.03061 [0.02847, 0.03267]"
+group128_quant/INT8/p9975_round_only,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-sinq,1409286144,0.0351728950246,,,"ThanhVien4; metric=delta_ppl; weight MSE 5.301e-08; dNLL/token 0.003033 [0.002611, 0.003489]"
+group128_asym/INT4/g64_full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-sinq,1409286144,2.51004096406,,,"ThanhVien2; metric=delta_ppl; weight MSE 1.097e-05; dNLL/token 0.1962 [0.1888, 0.2031]"
+minmax/INT4/full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-sinq,1409286144,16250821.1826,,,"ThanhVien1; metric=delta_ppl; weight MSE 0.0006049; dNLL/token 14.15 [14.07, 14.23]"
+minmax/INT8/full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-sinq,1409286144,0.772201529453,,,"ThanhVien1; metric=delta_ppl; weight MSE 2.36e-06; dNLL/token 0.06456 [0.06158, 0.06784]"
+sinq128/INT4/p9975_clip_only,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-sinq,1409286144,0.520939543348,,,"ThanhVien3; metric=delta_ppl; weight MSE 3.35e-07; dNLL/token 0.04401 [0.04217, 0.04574]"
+sinq128/INT4/p9975_full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-sinq,1409286144,1.85729063611,,,"ThanhVien3; metric=delta_ppl; weight MSE 1.301e-05; dNLL/token 0.1488 [0.1421, 0.1555]"
+sinq128/INT4/p9975_round_only,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-sinq,1409286144,1.04572185688,,,"ThanhVien3; metric=delta_ppl; weight MSE 1.268e-05; dNLL/token 0.08646 [0.08169, 0.09129]"
+sinq128/INT8/p9975_clip_only,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-sinq,1409286144,0.514960197095,,,"ThanhVien3; metric=delta_ppl; weight MSE 1.661e-07; dNLL/token 0.04351 [0.04175, 0.0453]"
+sinq128/INT8/p9975_full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-sinq,1409286144,0.53368037013,,,"ThanhVien3; metric=delta_ppl; weight MSE 2.099e-07; dNLL/token 0.04506 [0.04327, 0.04691]"
+sinq128/INT8/p9975_round_only,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-sinq,1409286144,0.0153655182582,,,"ThanhVien3; metric=delta_ppl; weight MSE 4.378e-08; dNLL/token 0.001326 [0.001165, 0.001488]"
+sinq128/INT4/g64_full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/e2-sinq,1409286144,0.929295184159,,,"ThanhVien3; metric=delta_ppl; weight MSE 1.086e-05; dNLL/token 0.0772 [0.07386, 0.08027]"
 group128_quant/INT4/p100_full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/krule-20261208,1409286144,2.91781934577,,,"ThanhVien4; metric=delta_ppl; weight MSE 1.915e-05; dNLL/token 0.2247 [0.216, 0.2334]"
 group128_quant/INT4/pk_full,Qwen3-1.7B-Base/WikiText-2 GPU/error source/krule-20261208,1409286144,3.74397927411,,,"ThanhVien4; metric=delta_ppl; weight MSE 1.85e-05; dNLL/token 0.2802 [0.2706, 0.2902]"

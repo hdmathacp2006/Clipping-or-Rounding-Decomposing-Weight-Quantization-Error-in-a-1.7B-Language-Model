@@ -76,6 +76,8 @@
 | --- | --- | --- | --- | --- | --- |
 | Group128@P99,75 INT4 | 3.39e-07 | +0.0261 [+0.0240; +0.0281] | 1.74e-05 | +0.2616 [+0.2535; +0.2700] | 5.12 [4.7; 5.55] |
 | Group128@P99,75 INT8 | 3.39e-07 | +0.0261 [+0.0240; +0.0281] | 5.3e-08 | +0.0030 [+0.0026; +0.0035] | 1.34 [1.13; 1.6] |
+| SINQ128@P99,75 INT4 | 3.35e-07 | +0.0440 [+0.0422; +0.0457] | 1.27e-05 | +0.0865 [+0.0817; +0.0913] | 19.3 [18.3; 20.3] |
+| SINQ128@P99,75 INT8 | 1.66e-07 | +0.0435 [+0.0418; +0.0453] | 4.38e-08 | +0.0013 [+0.0012; +0.0015] | 8.65 [7.67; 9.88] |
 
 [Nguồn · a3/source_harm.csv](../results/a3/source_harm.csv)
 
@@ -149,9 +151,9 @@
 | Mã | Dự đoán | Đo được | Kết quả |
 | --- | --- | --- | --- |
 | S1 | INT4, tập giữ lại: SINQ128 không luôn giảm MSE trọng số so với Group128Asym | SINQ128 thấp hơn ở 15/21 mảnh | Đúng |
-| S2 | INT4: sai số đầu ra của SINQ128 thấp hơn ở ≥ 118/196 ma trận | chưa có lượt GPU trong data/saved_runs | Chưa kiểm được |
-| S3 | INT4: PPL của SINQ128 thấp hơn Group128Asym, CI ghép cặp dưới 0 | chưa có lượt GPU trong data/saved_runs | Chưa kiểm được |
-| S4 | INT8: chênh NLL/token trong ±0,005 | chưa có lượt GPU trong data/saved_runs | Chưa kiểm được |
+| S2 | INT4: sai số đầu ra của SINQ128 thấp hơn ở ≥ 118/196 ma trận | SINQ128 thấp hơn ở 192/196 ma trận | Đúng |
+| S3 | INT4: PPL của SINQ128 thấp hơn Group128Asym, CI ghép cặp dưới 0 | NLL(SINQ128) − NLL(Asym) = -0.0990 [-0.1057; -0.0921] | Đúng |
+| S4 | INT8: chênh NLL/token trong ±0,005 | NLL(SINQ128) − NLL(Asym) = -0.0008 [-0.0012; -0.0004] | Đúng |
 | S5 | INT4: trung vị phân vị tối ưu của SINQ128 trong [P99; P99,9], làm tròn trên 50 % MSE | trung vị P99.50, làm tròn 93.7 % | Đúng |
 | S6 | κ = 1: SINQ128 không thấp hơn; κ = 100: thấp hơn | κ = 1: Δ MSE -1.92e-05 [-2.52e-05; -1.27e-05]; κ = 100: Δ MSE -0.00116 [-0.00117; -0.00115] | **Sai** |
 
@@ -162,14 +164,14 @@
 
 | Phương án | Pha | Bậc thời gian | Độ dốc thời gian | Độ dốc cấp phát | c lý thuyết / đo (B/trọng số) | N vượt L3 | ns/trọng số trong L2 / ngoài L3 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| minmax | select | O(N) | 1.15 / 0.99 [0.97; 1.03] | 1.000 | 8.00 / 8.00 | 1,179,648 | 3.53 / 3.87 |
-| minmax | quantize | O(N) | 1.24 / 0.97 [0.90; 1.02] | 1.000 | 50.00 / 50.00 | 325,420 | 42 / 65 |
-| aciq_laplace | select | O(N) | 0.93 / 1.02 [0.94; 1.13] | 1.000 | 8.00 / 8.00 | 1,179,648 | 3.92 / 4.19 |
-| aciq_laplace | quantize | O(N) | 1.15 / 0.93 [0.88; 1.03] | 1.000 | 50.00 / 50.00 | 325,420 | 39.8 / 53.8 |
-| group128_asym | select | O(N) | 0.86 / 1.03 [0.99; 1.13] | 1.000 | 8.31 / 8.31 | 1,157,049 | 6.04 / 5.97 |
-| group128_asym | quantize | O(N) | 1.00 / 1.03 [0.97; 1.10] | 1.000 | 57.44 / 57.45 | 288,434 | 75.7 / 66.6 |
-| group128_quant | select | O(N) | 0.92 / 1.04 [0.96; 1.16] | 1.000 | 16.06 / 16.06 | 784,389 | 8.71 / 6.26 |
-| group128_quant | quantize | O(N) | 1.09 / 0.99 [0.92; 1.04] | 1.000 | 49.12 / 49.12 | 330,405 | 43.6 / 50.4 |
+| minmax | select | O(N) | 1.28 / 1.15 [1.01; 1.29] | 1.000 | 8.00 / 8.00 | 1,572,864 | 3.75 / 5.49 |
+| minmax | quantize | O(N) | 1.31 / 1.08 [0.85; 1.14] | 1.000 | 50.00 / 50.00 | 433,894 | 59.2 / 76.5 |
+| group128_quant | select | O(N) | 0.97 / 1.33 [1.25; 1.39] | 1.000 | 16.06 / 16.06 | 1,045,852 | 5.77 / 7.1 |
+| group128_quant | quantize | O(N) | 1.05 / 0.98 [0.71; 1.07] | 1.000 | 49.12 / 49.12 | 440,540 | 45.6 / 53.1 |
+| group128_asym | select | O(N) | 0.86 / 0.92 [0.70; 0.97] | 1.000 | 8.31 / 8.31 | 1,542,733 | 4.41 / 3.73 |
+| group128_asym | quantize | O(N) | 1.10 / 1.14 [0.95; 1.32] | 1.000 | 57.44 / 57.45 | 384,578 | 63.8 / 74.9 |
+| sinq128 | select | O(N·R) | 0.89 / 0.76 [0.69; 0.90] | 0.996 | 24.44 / 24.31 | 775,825 | 615 / 356 |
+| sinq128 | quantize | O(N·R) | 1.05 / 1.07 [1.00; 1.15] | 1.000 | 73.56 / 73.51 | 308,547 | 391 / 470 |
 
 [Nguồn · tv3/report_run/complexity_slopes.csv](../results/tv3/report_run/complexity_slopes.csv) · [memory_constant.csv](../results/tv3/report_run/memory_constant.csv) · [cache_levels.csv](../results/tv3/report_run/cache_levels.csv) · [complexity_summary.csv](../results/tv3/report_run/complexity_summary.csv)
 
@@ -180,16 +182,36 @@
 | --- | --- | --- | --- |
 | INT4, tối đa 39% nhóm có trọng số 8σ | Group128 | MSE giảm 46% so với MinMax, cao hơn mức hòa vốn 29% (tổng hợp); 196/196 tensor Qwen: MinMax/Group128 ≥ 3,9 lần | +0,25 bit/trọng số |
 | INT4, từ 63% nhóm có trọng số 8σ | MinMax | Group128 chỉ còn giảm 28% MSE, không bù được 0,25 bit (tổng hợp) | Mất phần lợi nếu ngoại lai thưa đi |
-| INT8, độ lệch tâm d ≥ 0,04 | Group128Asym | 196/196 tensor: MSE Asym/đối xứng 0,76–0,84; điểm đổi đo được: 1/21 khối ở d = 0,04, 21/21 ở d = 0,05 | +0,0625 bit/trọng số; giải lượng tử INT4 chậm 1,24 lần Group128 [1,12; 1,28] |
+| INT8, độ lệch tâm d ≥ 0,04 | Group128Asym | 196/196 tensor: MSE Asym/đối xứng 0,76–0,84; điểm đổi đo được: 1/21 khối ở d = 0,04, 21/21 ở d = 0,05 | +0,0625 bit/trọng số; giải lượng tử INT4 chậm 1,32 lần Group128 [1,21; 1,85] |
 | INT8, d < 0,04 | Group128 | Khối thật ép d = 0: Asym/đối xứng 1,04, đáng thêm bit ở 0/21 khối | Mất phần lợi của Asym nếu đo sai d |
-| Cột có σ lớn cũng giữ cực trị của hàng: ρ < 1 | SINQ128 | σ cột chênh 10 lần: MSE so với Asym −49% (Δ MSE [−0,0021; −0,0021]); dấu của ρ − 1 đúng ở 41/42 mảnh thật | Thêm một scale mỗi cột; chi phí giải lượng tử chưa đo |
-| Cực trị của hàng nằm ngoài các cột có σ lớn: ρ > 1 | Group128Asym | Đỉnh 8σ ở cột σ nhỏ: MSE SINQ128 so với Asym +131% (Δ MSE [0,1; 0,1]) | Như hàng Asym |
-| INT4 theo nhóm, chọn ngưỡng cho mô hình | P100 (không cắt) | ΔNLL thấp nhất trong 6 ngưỡng; ngưỡng gần nhất, P99,95, thêm +0,029 [0,026; 0,031] | MSE trọng số cao hơn |
+| INT4, mục tiêu là chất lượng mô hình, có dữ liệu chạy thử để đo sai số đầu ra | SINQ128 | PPL 12,82 so với 14,15 của Asym, ΔNLL −0,099 [−0,106; −0,092]; sai số đầu ra thấp hơn ở 192/196 ma trận | Thêm một scale mỗi cột; giải lượng tử INT4 chậm 1,44 lần Group128 [1,27; 1,59] |
+| Chỉ có trọng số; cột σ lớn cũng giữ cực trị của hàng: ρ < 1 | SINQ128 | σ cột chênh 10 lần: MSE so với Asym −49% (Δ MSE [−0,0021; −0,0021]); dấu của ρ − 1 đúng ở 41/42 mảnh thật | Như hàng trên |
+| Chỉ có trọng số; cực trị của hàng nằm ngoài các cột σ lớn: ρ > 1 | Group128Asym | Đỉnh 8σ ở cột σ nhỏ: MSE SINQ128 so với Asym +131% (Δ MSE [0,1; 0,1]) | Có thể chọn sai: 53/53 ma trận Qwen có MSE của SINQ128 cao hơn vẫn có sai số đầu ra thấp hơn |
+| INT4 theo nhóm, chọn ngưỡng cho mô hình | P100 (không cắt) | SINQ128: PPL 13,44 ở P99,75 so với 12,82 ở P100. Group128: ΔNLL thấp nhất trong 6 ngưỡng; ngưỡng gần nhất, P99,95, thêm +0,029 [0,026; 0,031] | MSE trọng số cao hơn |
 | INT8 theo nhóm | P100 (không cắt) | Ngưỡng tốt nhất chỉ giảm 0,08% MSE (trung vị 21 mảnh) | — |
 
 [Nguồn · a3/tensor_decision_summary.csv](../results/a3/tensor_decision_summary.csv) · [switch_summary.csv](../results/a3/switch_summary.csv) · [sinq_reversal.csv](../results/a3/sinq_reversal.csv) · [tiles_methods.csv](../results/a3/tiles_methods.csv) · [mechanism_variants.csv](../results/a3/mechanism_variants.csv) · [outlier_reversal_summary.csv](../results/a3/outlier_reversal_summary.csv)
 
-ρ = mean(r²)·mean(t²)/mean(s²): bình phương bước của SINQ128 chia cho của Group128Asym; r, t là scale hàng và cột, s là scale của Asym. Tính ρ chỉ cần chạy bước cân bằng, không cần lượng tử.
+ρ chỉ dự báo MSE trọng số, không dự báo sai số đầu ra. ρ = mean(r²)·mean(t²)/mean(s²): bình phương bước của SINQ128 chia cho của Group128Asym; r, t là scale hàng và cột, s là scale của Asym. Tính ρ chỉ cần chạy bước cân bằng, không cần lượng tử.
+
+<!-- sinq_output -->
+### SINQ128 so với Group128Asym trên 196 ma trận, đầu vào thật của mô hình
+
+| Phép chiếu | Sai số đầu ra thấp hơn | Tỉ số đầu ra (trung vị) | MSE trọng số thấp hơn | Tỉ số MSE (trung vị) | R² giữa 1/σ cột và độ lớn đầu vào |
+| --- | --- | --- | --- | --- | --- |
+| Mọi phép chiếu INT4 | 192/196 | 0,756 | 143/196 | 0,990 | 0,125 |
+| q_proj INT4 | 28/28 | 0,619 | 24/28 | 0,992 | 0,065 |
+| Mọi phép chiếu INT8 | 193/196 | 0,756 | 147/196 | 0,990 | 0,125 |
+| k_proj INT4 | 26/28 | 0,802 | 26/28 | 0,984 | 0,055 |
+| v_proj INT4 | 28/28 | 0,507 | 25/28 | 0,978 | 0,353 |
+| o_proj INT4 | 28/28 | 0,859 | 26/28 | 0,989 | 0,174 |
+| gate_proj INT4 | 27/28 | 0,898 | 8/28 | 1,004 | 0,001 |
+| up_proj INT4 | 28/28 | 0,700 | 6/28 | 1,003 | 0,055 |
+| down_proj INT4 | 27/28 | 0,794 | 28/28 | 0,965 | 0,221 |
+
+[Nguồn · a3/sinq_output_summary.csv](../results/a3/sinq_output_summary.csv)
+
+Nhóm 64 trọng số, INT4 (cỡ nhóm của paper): PPL SINQ 12,51, Asym 14,09; ΔNLL/token −0,1190 [−0,1260; −0,1114] ([source_contrasts.csv](../results/a3/source_contrasts.csv)).
 
 <!-- traits -->
 ### Đặc tính đo được của tensor thật
@@ -207,10 +229,10 @@
 
 | Định dạng | Độ dốc | ns/trọng số | GB/s |
 | --- | --- | --- | --- |
-| int4_group | 1.045 / 0.974 | 6.08 | 0.746 |
-| int8_group | 1.217 / 0.964 | 3.2 | 1.57 |
-| float16 | 1.105 / 0.929 | 2.29 | 2.62 |
-| bfloat16 | 1.186 / 0.907 | 2.58 | 2.33 |
+| int4_group | 1.290 / 1.722 | 20.6 | 0.22 |
+| int8_group | 1.364 / 1.160 | 5.4 | 0.932 |
+| float16 | 1.397 / 1.725 | 6.82 | 0.88 |
+| bfloat16 | 1.395 / 1.387 | 3.92 | 1.53 |
 
 [Nguồn · tv3/report_run/dequant_cost.csv](../results/tv3/report_run/dequant_cost.csv) · [dequant_slopes.csv](../results/tv3/report_run/dequant_slopes.csv)
 
@@ -252,14 +274,14 @@
 
 | Phương án | Pha | c lý thuyết | c đo | Lệch | N vượt L2 / L3 | ns/trọng số trong L2 / ngoài L3 |
 | --- | --- | --- | --- | --- | --- | --- |
-| minmax | select | 8.00 | 8.00 | +0.0% | 917,504 / 1,179,648 | 3.53 / 3.87 |
-| minmax | quantize | 50.00 | 50.00 | +0.0% | 253,105 / 325,420 | 42 / 65 |
-| aciq_laplace | select | 8.00 | 8.00 | +0.0% | 917,504 / 1,179,648 | 3.92 / 4.19 |
-| aciq_laplace | quantize | 50.00 | 50.00 | +0.0% | 253,105 / 325,420 | 39.8 / 53.8 |
-| group128_asym | select | 8.31 | 8.31 | +0.0% | 899,927 / 1,157,049 | 6.04 / 5.97 |
-| group128_asym | quantize | 57.44 | 57.45 | +0.0% | 224,337 / 288,434 | 75.7 / 66.6 |
-| group128_quant | select | 16.06 | 16.06 | +0.0% | 610,081 / 784,389 | 8.71 / 6.26 |
-| group128_quant | quantize | 49.12 | 49.12 | +0.0% | 256,981 / 330,405 | 43.6 / 50.4 |
+| minmax | select | 8.00 | 8.00 | +0.0% | 1,179,648 / 1,572,864 | 3.75 / 5.49 |
+| minmax | quantize | 50.00 | 50.00 | +0.0% | 325,420 / 433,894 | 59.2 / 76.5 |
+| group128_quant | select | 16.06 | 16.06 | +0.0% | 784,389 / 1,045,852 | 5.77 / 7.1 |
+| group128_quant | quantize | 49.12 | 49.12 | +0.0% | 330,405 / 440,540 | 45.6 / 53.1 |
+| group128_asym | select | 8.31 | 8.31 | +0.0% | 1,157,049 / 1,542,733 | 4.41 / 3.73 |
+| group128_asym | quantize | 57.44 | 57.45 | +0.0% | 288,434 / 384,578 | 63.8 / 74.9 |
+| sinq128 | select | 24.44 | 24.31 | -0.5% | 581,869 / 775,825 | 615 / 356 |
+| sinq128 | quantize | 73.56 | 73.51 | -0.1% | 231,410 / 308,547 | 391 / 470 |
 
 [Nguồn · tv3/report_run/memory_constant.csv](../results/tv3/report_run/memory_constant.csv) · [cache_levels.csv](../results/tv3/report_run/cache_levels.csv)
 
@@ -268,13 +290,13 @@
 
 | Định dạng | MiB lưu | ms | × FP32 | Sai số tương đối của y |
 | --- | --- | --- | --- | --- |
-| float32 | 48.0 | 4.75 | 1 | 0 |
-| float16_native | 24.0 | 669 | 141 | 0.00036 |
-| float16 | 24.0 | 36.4 | 7.67 | 0.00021 |
-| bfloat16 | 24.0 | 48.6 | 10.2 | 0.0017 |
-| int8_group | 12.4 | 49.6 | 10.5 | 0.0064 |
-| int4_group | 6.4 | 89.9 | 18.9 | 0.12 |
-| int4_group_blockwise | 6.4 | 103 | 21.7 | 0.12 |
+| float32 | 48.0 | 9.89 | 1 | 0 |
+| float16_native | 24.0 | 753 | 76.2 | 0.00036 |
+| float16 | 24.0 | 50.5 | 5.11 | 0.00021 |
+| bfloat16 | 24.0 | 54.3 | 5.49 | 0.0017 |
+| int8_group | 12.4 | 61.7 | 6.24 | 0.0064 |
+| int4_group | 6.4 | 122 | 12.4 | 0.12 |
+| int4_group_blockwise | 6.4 | 1.1e+03 | 111 | 0.12 |
 
 [Nguồn · tv3/report_run/matmul_cost.csv](../results/tv3/report_run/matmul_cost.csv)
 
@@ -317,8 +339,8 @@
 | E15 (TV1) | Per-tensor INT8: MinMax thấp hơn ACIQ ở ≥ 11/21 khối; INT4: ACIQ thấp hơn ở ≥ 19/21 | INT8: MinMax thấp hơn ở 1/21; INT4: ACIQ thấp hơn ở 21/21 | **Sai** |
 | E5 (TV4) | k(P99,9)/k(P99,75) trong [5; 40], cận dưới CI ≥ 2 | k(P99,75) 5.28, k(P99,9) 4.77, tỉ số 0.904 [0.768; 1.02] | **Sai** |
 | E6 (TV2) | Hạng chéo 2·e_cᵀΣe_r > 0 ở ≥ 60% hàng hợp lệ | dương ở 295/672 hàng (0.439); Σ = I: max abs(2·e_cᵀe_r) = 0 | **Sai** |
-| E11 (TV3, TV1) | Tỉ số lạnh/ấm ở N = 65536 lớn hơn ở N = 2097152 ít nhất 0.1 | hiệu lạnh/ấm theo vòng: -0.030, -0.085, -0.113 (3 vòng, mỗi vòng trung vị 3 tiến trình) | Không kết luận |
-| E12 (TV4, TV3) | Phần giải lượng tử ≥ 0.8 ở T = 1, giảm ≥ 0.3 ở T = 128 | phần giải lượng tử theo vòng: T = 1: 0.974, 0.957, 0.962; T = 128: 0.633, 0.617, 0.607; 1 luồng BLAS | Không kết luận |
+| E11 (TV3, TV1) | Tỉ số lạnh/ấm ở N = 65536 lớn hơn ở N = 2097152 ít nhất 0.1 | hiệu lạnh/ấm theo vòng: 0.210, 0.042, 0.203 (3 vòng, mỗi vòng trung vị 3 tiến trình) | Không kết luận |
+| E12 (TV4, TV3) | Phần giải lượng tử ≥ 0.8 ở T = 1, giảm ≥ 0.3 ở T = 128 | phần giải lượng tử theo vòng: T = 1: 0.984, 0.973, 0.971; T = 128: 0.662, 0.698, 0.656; 1 luồng BLAS | Không kết luận |
 | E13 (TV1, TV3) | R_8/R_all ≥ 1.05 ở P99,9; R_all(P100) < R_all(P99,9) | R_8/R_all 0.991 ở P99,9; R_all 0.1485 (P100), 0.1555 (P99,9) | **Sai** |
 
 [Nguồn · a3/holdout/holdout_verdicts.csv](../results/a3/holdout/holdout_verdicts.csv)
@@ -406,17 +428,19 @@
 
 | Cấu hình | PPL | MSE cắt | MSE tròn | Phần cắt / MSE | Trọng số bị cắt | Byte trọng số | Forward (s) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| bfloat16_storage | 11.579 | — | — | — | — | 4063581558 | 0.5207 |
-| float16_storage | 11.579 | — | — | — | — | 4063581241 | 0.5209 |
-| fp32_reference | 11.579 | — | — | — | — | 6882415323 | 0.5213 |
-| group128_asym_int4 | 14.151 | 1.17e-07 | 1.35e-05 | 0.9% | 0.9515% | 2004977043 | 0.5240 |
-| group128_asym_int8 | 11.589 | 3.77e-10 | 4.69e-08 | 0.8% | 0.7849% | 2709620803 | 0.5251 |
-| group128_quant_int4 | 14.497 | 0 | 1.92e-05 | 0.0% | 0.0000% | 1993944851 | 0.5236 |
-| group128_quant_int8 | 11.629 | 0 | 5.83e-08 | 0.0% | 0.0000% | 2698588459 | 0.5253 |
-| minmax_int4 | 1.6251e+07 | 0 | 0.000605 | 0.0% | 0.0000% | 1949883283 | 0.5206 |
-| minmax_int8 | 12.352 | 0 | 2.36e-06 | 0.0% | 0.0000% | 2654527291 | 0.5237 |
+| bfloat16_storage | 11.579 | — | — | — | — | 4063581558 | 0.5171 |
+| float16_storage | 11.579 | — | — | — | — | 4063581241 | 0.5155 |
+| fp32_reference | 11.579 | — | — | — | — | 6882415323 | 0.5131 |
+| group128_asym_int4 | 14.151 | 1.17e-07 | 1.35e-05 | 0.9% | 0.9515% | 2004977043 | 0.5164 |
+| group128_asym_int8 | 11.589 | 3.77e-10 | 4.69e-08 | 0.8% | 0.7849% | 2709620803 | 0.5168 |
+| group128_quant_int4 | 14.497 | 0 | 1.92e-05 | 0.0% | 0.0000% | 1993944851 | 0.5187 |
+| group128_quant_int8 | 11.629 | 0 | 5.83e-08 | 0.0% | 0.0000% | 2698588459 | 0.5191 |
+| minmax_int4 | 1.6251e+07 | 0 | 0.000605 | 0.0% | 0.0000% | 1949883283 | 0.5170 |
+| minmax_int8 | 12.352 | 0 | 2.36e-06 | 0.0% | 0.0000% | 2654527291 | 0.5164 |
+| sinq128_int4 | 12.817 | 1.14e-07 | 1.34e-05 | 0.8% | 0.9598% | 2007063475 | 0.5173 |
+| sinq128_int8 | 11.58 | 3.63e-10 | 4.65e-08 | 0.8% | 0.7905% | 2711707235 | 0.5165 |
 
-[Nguồn · matrix/a3-final-20261206-232708/full/format_comparison.csv](../results/matrix/a3-final-20261206-232708/full/format_comparison.csv)
+[Nguồn · matrix/a3-sinq-20261224/full/format_comparison.csv](../results/matrix/a3-sinq-20261224/full/format_comparison.csv)
 
 <!-- model_ci -->
 ### CI ghép cặp theo tài liệu
@@ -427,7 +451,9 @@
 | fp32_reference | group128_quant_int4 | 62 | +0.22473 | [+0.21605; +0.23339] |
 | fp32_reference | group128_quant_int8 | 62 | +0.00426 | [+0.00386; +0.00473] |
 | group128_asym_int4 | group128_quant_int4 | 62 | +0.02416 | [+0.01752; +0.03040] |
+| group128_asym_int4 | sinq128_int4 | 62 | -0.09903 | [-0.10573; -0.09208] |
 | group128_quant_int4 | minmax_int4 | 62 | +13.92970 | [+13.84075; +14.01313] |
+| group128_asym_int8 | sinq128_int8 | 62 | -0.00081 | [-0.00121; -0.00039] |
 | float16_storage | bfloat16_storage | 62 | -0.00000 | [-0.00000; +0.00000] |
 
-[Nguồn · matrix/a3-final-20261206-232708/full/paired_ci.csv](../results/matrix/a3-final-20261206-232708/full/paired_ci.csv)
+[Nguồn · matrix/a3-sinq-20261224/full/paired_ci.csv](../results/matrix/a3-sinq-20261224/full/paired_ci.csv)
