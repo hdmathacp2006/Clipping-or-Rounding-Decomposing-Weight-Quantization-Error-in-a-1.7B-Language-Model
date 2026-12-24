@@ -1,0 +1,16 @@
+\pgfplotsset{sau/.style={width=0.5\linewidth,height=42mm,xmin=-0.4,xmax=5.4,xtick={0,...,5},
+  xticklabels={P99,{P99,5},{P99,75},{P99,9},{P99,95},P100},
+  /pgf/number format/use comma,nodes near coords,every node near coord/.append style={font=\footnotesize,ink,anchor=south,yshift=1.5pt}}}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=14mm}]
+\nextgroupplot[sau,title={MSE của weight ($\times10^{-5}$)},ymin=1.65,ymax=1.98,ytick={1.7,1.8,1.9},yticklabels={{1,7},{1,8},{1,9}},
+  nodes near coords={\pgfmathprintnumber[fixed,fixed zerofill,precision=3]{\pgfplotspointmeta}}]
+  \addplot[clipc,line width=1.3pt,mark=*,mark size=2pt] table[x=x,y=mse] {latex/data/mo_hinh_theo_nguong.dat};
+  \node[ink,font=\footnotesize\bfseries,anchor=north] at (axis cs:1,1.708) {thấp nhất};
+\nextgroupplot[sau,title={$\Delta$NLL/token so với FP32},ymode=log,ymin=0.1,ymax=4,ytick={0.1,0.2,0.5,1,2},yticklabels={{0,1},{0,2},{0,5},1,2},
+  nodes near coords={\pgfmathprintnumber[fixed,fixed zerofill,precision=2]{\pgfplotspointmeta}},point meta=explicit,every node near coord/.append style={xshift=3pt}]
+  \addplot[roundc,line width=1.3pt,mark=*,mark size=2pt,error bars/.cd,y dir=both,y explicit,error bar style={ink,line width=0.7pt}]
+    table[x=x,y=dnll,meta=dnll,y error plus=plus,y error minus=minus] {latex/data/mo_hinh_theo_nguong.dat};
+  \node[ink,font=\footnotesize\bfseries,anchor=north] at (axis cs:4.75,0.2) {thấp nhất};
+\end{groupplot}
+\end{tikzpicture}

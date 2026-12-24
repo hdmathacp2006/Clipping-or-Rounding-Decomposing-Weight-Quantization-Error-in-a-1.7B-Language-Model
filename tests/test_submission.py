@@ -11,6 +11,7 @@ from src.model_comparisons import paired_row
 from src.quantize import quantize_groupwise_asym, quantize_groupwise_numpy
 from src.tv2_group128_asym import Group128Asym
 from src.strategy import ThresholdRequest
+from src.traceability import report_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -106,7 +107,7 @@ def test_archive_keeps_holdout_files_and_drops_scratch(tmp_path):
 
 
 def test_report_has_the_eight_required_sections_in_order():
-    headings = re.findall(r"^## (.+)$", (ROOT / "report/bao_cao.md").read_text(encoding="utf-8"), flags=re.M)
+    headings = re.findall(r"^## (.+)$", report_text((ROOT / "report/bao_cao.tex").read_text(encoding="utf-8")), flags=re.M)
     assert headings == [
         "1. Bài toán, dữ liệu và sự thật đối chứng",
         "2. Các phương án số học được so sánh",
@@ -120,7 +121,7 @@ def test_report_has_the_eight_required_sections_in_order():
 
 
 def test_report_section_references_in_assignment_exist():
-    report = (ROOT / "report/bao_cao.md").read_text(encoding="utf-8")
+    report = report_text((ROOT / "report/bao_cao.tex").read_text(encoding="utf-8"))
     sections = set(re.findall(r"^#{2,3} (\d+(?:\.\d+)?)\.? ", report, flags=re.M))
     cited = set()
     for first, last in re.findall(r"§(\d+(?:\.\d+)?)(?:–(\d+(?:\.\d+)?))?", (ROOT / "report/phan_cong.md").read_text(encoding="utf-8")):
@@ -130,12 +131,18 @@ def test_report_section_references_in_assignment_exist():
     assert cited <= sections
 
 
-@pytest.mark.parametrize("filename", ("README.md", "report/bao_cao.md", "report/phan_cong.md", "results/bang_bao_cao.md"))
+@pytest.mark.parametrize("filename", ("README.md", "report/phan_cong.md", "results/bang_bao_cao.md"))
 def test_local_report_links_exist(filename):
     path = ROOT / filename
     targets = re.findall(r"\]\(([^#)]+)(?:#[^)]*)?\)", path.read_text(encoding="utf-8"))
     missing = [target for target in targets if "://" not in target and not (path.parent / target).exists()]
     assert missing == []
+
+
+def test_files_linked_from_the_pdf_exist():
+    tex = (ROOT / "report/bao_cao.tex").read_text(encoding="utf-8")
+    targets = re.findall(r"\\repo\{([^}]+)\}", tex) + [f"results/{t}" for t in re.findall(r"\\kq\{([^}]+)\}", tex)]
+    assert len(targets) > 20 and [t for t in targets if not (ROOT / t).exists()] == []
 
 
 def test_result_csv_has_required_fields_and_benchmarks():

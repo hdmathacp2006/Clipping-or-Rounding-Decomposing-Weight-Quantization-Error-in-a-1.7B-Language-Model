@@ -2,8 +2,6 @@
 import csv
 from pathlib import Path
 
-import pytest
-
 from src.complexity import TIMING_REPORT, cache_crossings, replay_timing
 from src.config import Config
 from src.io import read_csv_rows, read_json, save_table
@@ -35,13 +33,3 @@ def test_timing_replay_rebuilds_results_from_the_saved_run(tmp_path):
     for name in files:
         target = tmp_path / "tv3" / name if name.startswith("large/") else tmp_path / TIMING_REPORT / name
         assert target.read_bytes() == (folder / name).read_bytes()
-
-
-@pytest.mark.parametrize("name", ("float16", "bfloat16", "int8_group", "int4_group", "float16_native"))
-def test_report_quotes_the_matmul_ratios_of_the_saved_run(name):
-    """Section 4.2 quotes each ratio in prose; whole numbers would escape test_traceability's scanner."""
-    prose = (ROOT / "report/bao_cao.md").read_text(encoding="utf-8").split("### 4.2")[1].split("### 4.3")[0]
-    row = next(r for r in read_csv_rows(ROOT / "results" / TIMING_REPORT / "matmul_cost.csv")
-               if (r["format"], r["out_features"]) == (name, "6144"))
-    digits = 1 if name == "float16_native" else 2
-    assert f'{float(row["time_over_float32"]):.{digits}f}'.replace(".", ",") in prose

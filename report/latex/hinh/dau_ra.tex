@@ -1,0 +1,10 @@
+\begin{tikzpicture}
+\begin{axis}[width=72mm,height=58mm,xmin=0.88,xmax=1.08,ymode=log,ymin=0.15,ymax=2.2,
+  xtick={0.9,0.95,1,1.05},xticklabels={{0,9},{0,95},1,{1,05}},ytick={0.2,0.5,1,2},yticklabels={{0,2},{0,5},1,2},
+  xlabel={Tỉ số MSE của weight},ylabel={Tỉ số sai số đầu ra}]
+  \draw[ink,line width=0.8pt] (axis cs:0.88,1) -- (axis cs:1.08,1);
+  \draw[ink,line width=0.8pt] (axis cs:1,0.15) -- (axis cs:1,2.2);
+  \addplot[only marks,mark=*,mark size=1.7pt,mark options={fill=clipc,draw=white,line width=0.3pt},fill opacity=0.8] table[x=mse,y=out] {latex/data/dau_ra.dat};
+  \node[muted,font=\footnotesize,anchor=north west,align=left] at (axis cs:0.882,2.1) {trên vạch ngang:\\SINQ128 tệ hơn ở đầu ra};
+\end{axis}
+\end{tikzpicture}

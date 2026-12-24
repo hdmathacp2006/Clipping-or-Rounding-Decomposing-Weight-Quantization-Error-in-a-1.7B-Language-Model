@@ -1,0 +1,78 @@
+% Phông, lề, bảng và các lệnh riêng của báo cáo.
+\usepackage[a4paper,margin=19mm,top=15mm,bottom=17mm,footskip=8mm]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{LibertinusSerif}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\setsansfont{LibertinusSans}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic]
+\setmonofont{LibertinusMono-Regular.otf}[Scale=0.88]
+\setmathfont{LibertinusMath-Regular.otf}
+\usepackage{graphicx}
+\usepackage{icomma}                       % dấu phẩy thập phân trong công thức
+\usepackage{microtype}
+\hyphenpenalty=10000 \exhyphenpenalty=10000 \emergencystretch=3em
+
+\usepackage{xcolor}
+\definecolor{clipc}{HTML}{257DE0}
+\definecolor{roundc}{HTML}{F47230}
+\definecolor{aquac}{HTML}{00B894}
+\definecolor{yellowc}{HTML}{F2A600}
+\definecolor{ink}{HTML}{191919}
+\definecolor{muted}{HTML}{666666}
+\definecolor{gridc}{HTML}{E6E6E6}
+\definecolor{linkc}{HTML}{1757AC}
+
+\usepackage{booktabs,tabularx,array,float}
+\newcolumntype{L}[1]{>{\hsize=#1\hsize\linewidth=\hsize\raggedright\arraybackslash}X}
+\renewcommand{\tabularxcolumn}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.06}
+\AtBeginEnvironment{table}{\small}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}\setlength{\floatsep}{7pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.85}
+
+\usepackage[font=small,labelfont=bf,skip=4pt,justification=raggedright,singlelinecheck=false]{caption}
+\AtBeginDocument{\renewcommand{\figurename}{Hình}\renewcommand{\tablename}{Bảng}}
+
+\usepackage{enumitem}
+\setlist{leftmargin=1.5em,itemsep=1.5pt,topsep=2pt,parsep=0pt}
+
+\RedeclareSectionCommand[beforeskip=10pt plus 2pt,afterskip=4pt]{section}
+\RedeclareSectionCommand[beforeskip=7pt plus 2pt,afterskip=2pt]{subsection}
+\setkomafont{section}{\rmfamily\bfseries\Large}
+\setkomafont{subsection}{\rmfamily\bfseries\large}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt plus 1pt}
+
+\usepackage[most]{tcolorbox}
+\newtcolorbox{ketquachinh}{enhanced,colback=white,colframe=linkc,boxrule=0.7pt,arc=1mm,
+  title={KẾT QUẢ CHÍNH CỦA ĐỒ ÁN},fonttitle=\bfseries\small,coltitle=white,
+  left=2.5mm,right=2.5mm,top=1.5mm,bottom=1mm,middle=1.5mm,segmentation hidden,before skip=5pt,after skip=7pt}
+
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18,
+  every axis/.append style={axis lines=left,axis line style={ink,-},tick style={ink},grid=major,grid style={gridc,line width=0.4pt},
+    tick label style={font=\footnotesize},label style={font=\small},title style={font=\small,yshift=-1.5mm},tick align=outside}}
+\usetikzlibrary{arrows.meta,calc}
+
+\usepackage[colorlinks,allcolors=linkc]{hyperref}
+\hypersetup{pdftitle={Cắt biên hay làm tròn? Đồ án A3, nhóm 01}}
+\newcommand{\repourl}{https://github.com/hdmathacp2006/Clipping-or-Rounding-Decomposing-Weight-Quantization-Error-in-a-1.7B-Language-Model/blob/main}
+\newcommand{\repo}[2]{\href{\repourl/#1}{#2}}
+\makeatletter
+\newcommand{\kq}[1]{\href{\repourl/results/#1}{\filename@parse{#1}\texttt{\detokenize\expandafter{\filename@base.csv}}}}
+\makeatother
+\newcommand{\nguon}[1]{\par\vspace{1.5pt}{\footnotesize\raggedright\color{muted}Nguồn: #1\par}}
+\newcommand{\term}[1]{\textbf{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+% Thân bảng sinh từ results/ bởi scripts/render_report.py; không gõ số vào đó.
+\newcommand{\bang}[1]{\csname @@input\endcsname latex/bang/#1.tex }
+\newcommand{\hinh}[1]{\includegraphics{latex/hinh/#1.pdf}}
+% Phần mô tả một phương án: \y{Ý tưởng}
+\newcommand{\y}[1]{\textbf{#1}\enspace}
+\newlist{buoc}{enumerate}{1}
+\setlist[buoc]{label=\textit{Bước \arabic*.},leftmargin=*,itemsep=1pt,topsep=1pt,parsep=0pt}
+\newlist{mota}{description}{1}
+\setlist[mota]{labelwidth=19mm,labelsep=1mm,leftmargin=20mm,font=\rmfamily\bfseries,itemsep=0pt,topsep=1pt,parsep=0pt}

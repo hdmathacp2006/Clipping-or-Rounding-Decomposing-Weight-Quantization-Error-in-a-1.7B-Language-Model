@@ -1,0 +1,7 @@
+% Một hình thành một PDF:  xelatex -jobname=<tên> "\def\tenhinh{<tên>}\input{latex/hinh/khung}"  (chạy từ report/)
+\documentclass[10pt,a4paper]{scrartcl}
+\input{latex/dinh_dang}
+\usepackage[active,tightpage]{preview}
+\begin{document}
+\begin{preview}\input{latex/hinh/\tenhinh}\end{preview}
+\end{document}

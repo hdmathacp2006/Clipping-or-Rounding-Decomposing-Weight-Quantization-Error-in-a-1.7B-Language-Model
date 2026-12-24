@@ -1,7 +1,7 @@
-"""Every decimal number and whole percentage typed in the report must follow from the cells named in report/nguon_so.csv.
+"""Every number typed in report/bao_cao.tex must follow from the cells named in report/nguon_so.csv.
 
-Most tables in report/bao_cao_full.md are generated from the CSVs; numbers in the prose and in the tables of
-sections 5.1 and 7 are typed by hand, so each one names its file, column, row filter and formula. See src/traceability.py for the format.
+Table bodies and figure data are generated from the CSVs instead; the last test compares them with ``results/``.
+See src/traceability.py for the source format.
 """
 import csv
 import re
@@ -10,51 +10,59 @@ from pathlib import Path
 import pytest
 import yaml
 
-from src.traceability import problems, prose_numbers
+from src.report_latex import generated_files
+from src.traceability import problems, prose_numbers, report_text
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORT = (ROOT / "report/bao_cao.md").read_text(encoding="utf-8")
+REPORT = report_text((ROOT / "report/bao_cao.tex").read_text(encoding="utf-8"))
 
 
 @pytest.fixture(scope="module")
 def registry() -> list[dict]:
     config = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))
     if config["seed"] != config["report_seed"]:
-        pytest.skip("report prose quotes the submitted seed; other seeds change seed-dependent numbers")
+        pytest.skip("the report quotes the submitted seed; other seeds change seed-dependent numbers")
     with (ROOT / "report/nguon_so.csv").open(encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))
 
 
-def test_full_report_has_no_unfilled_table():
-    path = ROOT / "report/bao_cao_full.md"
-    if not path.exists():
-        pytest.skip("run scripts/render_report.py to write bao_cao_full.md")
-    assert "<!-- table:" not in path.read_text(encoding="utf-8")
+def test_latex_is_read_as_numbered_sections_and_plain_numbers():
+    tex = (r"\begin{document}\section{A}" "\n" r"\subsection{B}\label{x}" "\n" r"tăng 5,5\% % 9,9" "\n"
+           r"$-2{,}7\cdot10^{-4}$ ở 3/21 tile, Bảng~\ref{t:1,5}")
+    found = [(section, text) for section, text, *_ in prose_numbers(report_text(tex))]
+    assert found == [("1.1", "5,5%"), ("1.1", "−2,7·10⁻⁴"), ("1.1", "3/21")]
 
 
 def test_every_prose_number_follows_from_its_named_source(registry):
-    assert len(list(prose_numbers(REPORT))) > 100  # the scanner still sees the prose
+    assert len(list(prose_numbers(REPORT))) > 200  # the scanner still sees the prose
     assert problems(ROOT, REPORT, registry) == []
 
 
 def test_changing_any_single_prose_number_is_caught(registry):
     """Injected error: add 3 to the last digit of each number in turn; every one of them must be reported."""
-    lines = REPORT.splitlines()
     section, missed, tried = "0", [], 0
-    for line in lines:
+    for line in REPORT.splitlines():
         heading = re.match(r"#{2,3} (\d+(?:\.\d+)?)", line)
         section = heading.group(1) if heading else section
         for _, text, *_ in prose_numbers(line):
-            digit = re.search(r"(,\d*)(\d)", text) or re.search(r"()(\d)%", text)
+            digit = re.search(r"(,\d*)(\d)", text) or re.search(r"()(\d)(?:%|/|$)", text)
             changed = text[: digit.start(2)] + str((int(digit.group(2)) + 3) % 10) + text[digit.end(2):]
-            fake = f"## {section}\n{changed}"
+            fake = f"## {section}\n{changed}" + ("–99%" if changed.isdigit() else "")
             rows = [dict(r, so=changed) for r in registry if (r["muc"], r["so"]) == (section, text)]
             tried += 1
-            if not any("gives" in p for p in problems(ROOT, fake, rows)):
+            if not any(f"{changed}: " in p and "gives" in p for p in problems(ROOT, fake, rows)):
                 missed.append((section, text))
-    assert tried > 100 and missed == []
+    assert tried > 200 and missed == []
 
 
 def test_number_without_a_registered_source_is_caught(registry):
-    extra = REPORT.replace("## 4. ", "PPL là 4,2424, tăng 42%.\n\n## 4. ", 1)
-    assert problems(ROOT, extra, registry) == ["§3.5 4,2424: no source", "§3.5 42%: no source"]
+    extra = REPORT.replace("## 4. ", "PPL là 4,2424, tăng 42% ở 17/21 tile.\n\n## 4. ", 1)
+    assert problems(ROOT, extra, registry) == [f"§3.5 {number}: no source" for number in ("17/21", "4,2424", "42%")]
+
+
+def test_generated_tables_and_figure_data_match_results(registry):
+    """scripts/render_report.py was run after the last change of results/, and nobody edited its output."""
+    folder = ROOT / "report/latex"
+    generated = generated_files(ROOT / "results")
+    assert {p.relative_to(folder).as_posix() for d in ("bang", "data") for p in (folder / d).iterdir()} == set(generated)
+    assert [name for name, text in generated.items() if (folder / name).read_text(encoding="utf-8") != text] == []

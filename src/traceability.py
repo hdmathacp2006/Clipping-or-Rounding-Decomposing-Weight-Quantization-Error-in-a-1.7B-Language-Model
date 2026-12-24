@@ -1,9 +1,14 @@
-"""Trace every decimal number and whole percentage in the report prose to named cells of ``results/``.
+"""Trace every number typed in the report to named cells of ``results/``.
+
+Checked: decimal numbers, whole percentages and counts such as "15/21". Table bodies under ``report/latex/bang`` are
+generated from the CSVs and are compared with them by ``tests/test_report_latex.py`` instead.
 
 ``report/nguon_so.csv`` has one row per number and section: ``muc`` (heading number), ``so`` (the text as
 printed), ``nguon`` (cells ``file | column | condition``, several joined by `` ;; `` and called a, b, c, ...)
 and ``cong_thuc`` (an expression in a, b, c). A condition is ``col=value`` or ``col>value`` / ``col<value`` /
-``col~text`` (contains), joined by ``&``. ``config.yaml | key.path |`` reads a parameter.
+``col~text`` (contains), joined by ``&``. A column written ``measured@2`` is the second decimal number inside a text cell; the column ``#`` gives 1 for
+every matching row, to count them. Fractions of pure theory are written ``{14}/15`` in the source and are not traced.
+``config.yaml | key.path |`` reads a parameter.
 The expression must reproduce the number after rounding to the printed decimals.
 """
 from __future__ import annotations
@@ -18,13 +23,51 @@ import numpy as np
 
 SUPERSCRIPT = str.maketrans("⁻⁰¹²³⁴⁵⁶⁷⁸⁹", "-0123456789")
 NUMBER = re.compile(r"(?<![\w.,/])(−?\d+(?:\.\d{3})*,\d+)(?:\s*·\s*10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)|e([−-]\d+))?(%?)"
-                    r"|(?<![\w.,/])(−?\d+%)")
-FUNCTIONS = {name: getattr(np, name) for name in ("min", "max", "median", "mean", "sum", "abs", "exp", "sqrt", "std", "log10")}
+                    r"|(?<![\w.,/])(−?\d+(?:%|(?=–\d+%)))|(?<![\w.,/])(\d+/\d+)(?![\w,/])")
+FUNCTIONS = {name: getattr(np, name) for name in ("min", "max", "median", "mean", "sum", "abs", "exp", "sqrt", "std", "log10", "size")}
+TO_SUPERSCRIPT = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+
+def spearman(a: np.ndarray, b: np.ndarray) -> float:
+    """Rank correlation (the traced columns have no ties)."""
+    ranks = [np.argsort(np.argsort(v)) for v in (a, b)]
+    return float(np.corrcoef(*ranks)[0, 1])
+
+
+FUNCTIONS["spearman"] = spearman
+
+
+def report_text(tex: str) -> str:
+    """``report/bao_cao.tex`` as plain text with ``## 1. Title`` headings, numbered as LaTeX numbers them.
+
+    Comments, references, file names, column specifications and inputs of generated tables are dropped; links stay as
+    ``[label](target)``; ``$2,7\\cdot10^{-4}$`` becomes ``2,7·10⁻⁴``.
+    """
+    body = re.sub(r"(?<!\\)%.*", "", tex.split(r"\begin{document}")[-1])
+    body = re.sub(r"\\repo\{([^}]*)\}\{([^}]*)\}", r"[\2](\1)", body)
+    body = re.sub(r"\\kq\{([^}]*)\}", r"[csv](results/\1)", body)
+    body = re.sub(r"\\(?:label|ref|eqref|cite|bang|hinh|vspace\*?|hspace\*?|setlength\{[^}]*\})\{[^}]*\}", "", body)
+    body = re.sub(r"\\begin\{(minipage|tabular[*x]?|table|figure|thebibliography)\}.*", "", body)
+    body = re.sub(r"\\\\\[[^\]]*\]", " ", body)
+    count = [0, 0]
+
+    def heading(match: re.Match) -> str:
+        if match[1]:
+            count[1] += 1
+            return f"\n### {count[0]}.{count[1]} {match[2]}\n"
+        count[:] = [count[0] + 1, 0]
+        return f"\n## {count[0]}. {match[2]}\n"
+
+    body = re.sub(r"\\(sub)?section\{(.*)\}", heading, body)
+    body = re.sub(r"\s*\\cdot\s*10\^\{?(-?\d+)\}?", lambda m: "·10" + m[1].translate(TO_SUPERSCRIPT), body)
+    body = body.replace("{,}", ",").replace(r"\%", "%").replace(r"\,", "").replace("$", "").replace(r"\_", "_")
+    body = re.sub(r"\\[A-Za-z]+", " ", body)
+    return re.sub(r"(?<![\w}).])-(?=\d)", "−", body)
 
 
 def prose_numbers(markdown: str):
-    """Yield ``(section, text, value, half_unit)`` for every decimal number and whole percentage of report/bao_cao.md,
-    hand-typed tables included (generated tables are placeholders there). "95%" naming a confidence level is skipped."""
+    """Yield ``(section, text, value, half_unit)`` for every number of ``report_text`` that needs a source.
+    "95%" naming a confidence level is skipped. For a count "15/21" the value is the first number."""
     section = "0"
     for line in markdown.splitlines():
         heading = re.match(r"#{2,3} (\d+(?:\.\d+)?)", line)
@@ -34,10 +77,13 @@ def prose_numbers(markdown: str):
             continue
         clean = re.sub(r"\]\([^)]*\)", "]", line)  # link targets and file names are not measurements
         for match in NUMBER.finditer(clean):
-            mantissa, power, exponent, percent, whole = match.groups()
+            mantissa, power, exponent, percent, whole, count = match.groups()
+            if count:
+                yield section, count, float(count.split("/")[0]), 0.4
+                continue
             if whole:
                 if not (whole == "95%" and clean[: match.start()].endswith(("CI ", "percentile "))):
-                    yield section, whole, float(whole[:-1].replace("−", "-")), 0.5
+                    yield section, whole, float(whole.rstrip("%").replace("−", "-")), 0.5
                 continue
             digits = mantissa.replace("−", "-").replace(".", "")
             scale = int((power or "").translate(SUPERSCRIPT) or (exponent or "0").replace("−", "-"))
@@ -79,9 +125,14 @@ def cells(root: Path, source: str) -> np.ndarray:
         for key in column.split("."):
             value = value[int(key)] if isinstance(value, list) or key not in value else value[key]
         return np.atleast_1d(np.asarray(value, dtype=float))
+    column, _, position = column.partition("@")
+    if column == "#":
+        return np.ones(sum(_matches(row, condition) for row in _table(str(root / "results" / path))))
     found = [row[column] for row in _table(str(root / "results" / path)) if _matches(row, condition)]
     if not found:
         raise LookupError(f"No row for {source}")
+    if position:
+        found = [re.findall(r"-?\d+\.\d+", text)[int(position) - 1] for text in found]
     return np.array([float({"true": 1, "false": 0}.get(v.lower(), v)) for v in found if v != ""])
 
 

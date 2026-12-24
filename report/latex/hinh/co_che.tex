@@ -1,0 +1,15 @@
+\begin{tikzpicture}[x=9.6mm,y=1cm,font=\small]
+  \draw[ink] (-7.4,0) -- (9.6,0);
+  \foreach \i in {-7,...,7} \draw[ink] (\i,-0.09) -- (\i,0.09);
+  \foreach \i/\t in {-7/{$-c$},0/{$0$},7/{$c$ (threshold)}} \node[below=2pt] at (\i,-0.05) {\t};
+  \draw[<->,muted] (-5,-0.28) -- (-4,-0.28) node[midway,below=0pt] {step size $s$};
+  % rounding
+  \fill[ink] (2.38,0) circle (1.7pt) node[below=2pt,anchor=north west] {$w_1$};
+  \draw[roundc,line width=1.6pt,-{Stealth[length=2mm]}] (2.42,0.25) -- (1.94,0.25);
+  \node[roundc!80!black,anchor=south] at (2.18,0.32) {rounding error $e_r$};
+  \node[anchor=north east] at (2.12,-0.05) {$\hat w_1$};
+  % clipping
+  \fill[ink] (9,0) circle (1.7pt) node[below=2pt] {$w_2$};
+  \draw[clipc,line width=1.6pt,-{Stealth[length=2mm]}] (9,0.25) -- (7,0.25);
+  \node[clipc!85!black] at (8,0.55) {clipping error $e_c$};
+\end{tikzpicture}

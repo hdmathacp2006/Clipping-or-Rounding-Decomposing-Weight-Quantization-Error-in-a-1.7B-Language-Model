@@ -1,0 +1,29 @@
+\newcommand{\dai}[3]{\addplot[draw=none,fill=#3,fill opacity=0.14,forget plot] table[x=x,y=y] {latex/data/nguong_#1_#2_dai.dat} -- cycle;}
+\newcommand{\baduong}[1]{%
+  \dai{#1}{total}{ink}\dai{#1}{clip}{clipc}\dai{#1}{round}{roundc}
+  \addplot[ink,line width=1.4pt] table[x=x,y=y] {latex/data/nguong_#1_total.dat};
+  \addplot[clipc,line width=1.1pt] table[x=x,y=y] {latex/data/nguong_#1_clip.dat};
+  \addplot[roundc,line width=1.1pt,dashed] table[x=x,y=y] {latex/data/nguong_#1_round.dat};
+  \addplot[muted,line width=0.9pt] table[x=x,y=y] {latex/data/nguong_#1_pstar.dat};}
+\pgfplotsset{bon/.style={xmin=-1,xmax=1.35,xtick={-1,0,0.30103,1},xticklabels={10,1,{0,5},{0,1}},ymin=2e-6,ymax=1,ytick={1e-5,1e-4,1e-3,1e-2,1e-1,1}},
+  tam/.style={xmin=0,xmax=3.15,xtick={0,1,2,3},xticklabels={1,{0,1},{0,01},{0,001}},ymin=2e-7,ymax=0.1,ytick={1e-6,1e-5,1e-4,1e-3,1e-2,1e-1}}}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=4 by 2,horizontal sep=4mm,vertical sep=13mm,yticklabels at=edge left},
+  width=0.288\linewidth,height=43mm,ymode=log]
+\nextgroupplot[bon,title={MinMax (P98,95)},ylabel={INT4: MSE$/\sigma^2$},
+  legend to name=chugiai,legend columns=4,legend style={draw=none,font=\small,/tikz/every even column/.append style={column sep=4mm}}]
+  \addlegendimage{clipc,line width=1.1pt}\addlegendentry{Clipping}
+  \addlegendimage{roundc,line width=1.1pt,dashed}\addlegendentry{Rounding}
+  \addlegendimage{ink,line width=1.4pt}\addlegendentry{Tổng}
+  \addlegendimage{muted,line width=0.9pt}\addlegendentry{Median $p^\ast$}
+  \baduong{4_minmax}
+\nextgroupplot[bon,title={Group128 (P99,45)}] \baduong{4_group128_quant}
+\nextgroupplot[bon,title={Group128Asym (P99,5)}] \baduong{4_group128_asym}
+\nextgroupplot[bon,title={SINQ128 (P99,5)}] \baduong{4_sinq128}
+\nextgroupplot[tam,title={MinMax (P99,998)},ylabel={INT8: MSE$/\sigma^2$}] \baduong{8_minmax}
+\nextgroupplot[tam,title={Group128 (P99,997)},xlabel={Phần trăm weight nằm ngoài threshold},xlabel style={xshift=19mm}] \baduong{8_group128_quant}
+\nextgroupplot[tam,title={Group128Asym (P99,998)}] \baduong{8_group128_asym}
+\nextgroupplot[tam,title={SINQ128 (P99,998)}] \baduong{8_sinq128}
+\end{groupplot}
+\node[anchor=south] at ([yshift=6mm]$(group c2r1.north)!0.5!(group c3r1.north)$) {\pgfplotslegendfromname{chugiai}};
+\end{tikzpicture}
