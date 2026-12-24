@@ -152,6 +152,13 @@ def save_table(path: str | Path, rows: Iterable[dict[str, Any]]) -> Path:
     return write_csv_rows(path, tuple(materialized[0]), materialized)
 
 
+def aligned(rows: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Give every row the union of all columns, blank where a row has no value, so ``save_table`` accepts them."""
+    rows = list(rows)
+    columns = dict.fromkeys(key for row in rows for key in row)
+    return [{key: row.get(key, "") for key in columns} for row in rows]
+
+
 def sha256_file(path: str | Path, chunk_bytes: int = 1_048_576) -> str:
     """Compute the SHA-256 digest of a file using streaming reads.
 

@@ -1,0 +1,4 @@
+predictor,variants,spearman
+weight_mse,17,-0.705882352941
+mean_output_error,17,-0.0122549019608
+last_layer_output_error,17,0.367647058824

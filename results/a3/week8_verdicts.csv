@@ -1,0 +1,8 @@
+prediction,owner,statement,measured,verdict,source
+λ-1,TV3,"Tăng λ: ngưỡng không giảm, MSE cắt không tăng","đúng ở 4/4 ca (gốc, ngoại lai × INT4, INT8)",Đúng,a3/week8_lambda.csv
+λ-2,TV3,INT4: λ = 5 giảm MSE cắt nhưng tăng MSE tổng so với λ = 1; ngoại lai ×10 làm bước ở λ = 5 tăng,"MSE cắt 1.51e-05 → 4.19e-06, tổng 3.83e-05 → 5.06e-05; bước 0.0236 → 0.1082",Đúng,a3/week8_lambda.csv
+λ-3,TV3,Mô hình INT4: NLL/token của λ = 5 thấp hơn λ = 1,"NLL5 − NLL1 = -1.1577 [-1.1906; -1.1274], PPL 273.4 → 85.9",Đúng,lambda_pair/tv3-20261206-160353
+TV1,TV1,"Laplace sạch, INT4: Group128 giảm MSE ≥ 50% so với MinMax (30 seed)",giảm 65.3%,Đúng,a3/outlier_reversal_summary.csv
+TV2,TV2,Ngoại lai 8σ: ACIQ vượt Group128 ở điểm đầu tiên có pG ≥ 1,"pG = 1: MSE ACIQ 0.1728, Group128 0.0720",Sai,a3/outlier_reversal_summary.csv
+TV3,TV3,Mọi điểm có độ lệch tâm dương đều ưu tiên Asym,Asym thấp hơn ở 9/9 điểm,Đúng,a3/midpoint_shift.csv
+TV4,TV4,"p = 1/32, 8σ: > 95% nhóm chứa ngoại lai và MSE Group128 trong 5% của MinMax","98.2% nhóm, chênh MSE 2.2%",Đúng,a3/outlier_reversal_summary.csv

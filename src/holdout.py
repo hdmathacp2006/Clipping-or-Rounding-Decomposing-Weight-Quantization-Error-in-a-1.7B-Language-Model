@@ -21,7 +21,7 @@ import numpy as np
 from src.block_studies import _sources_group, fit_off_centre_threshold, group_off_centre, posthoc_choice, table_choice
 from src.blocks import block_curves, block_traits, load_blocks
 from src.config import Config
-from src.io import read_json, sha256_file, verify_inventory
+from src.io import aligned, read_json, sha256_file, verify_inventory
 from src.quantize import quantize_groupwise_asym, quantize_groupwise_numpy, quantize_tensor
 from src.strategies import ThresholdRequest, build_all_strategies
 from src.uncertainty import interval
@@ -479,7 +479,8 @@ def run_holdout(config: Config) -> dict[str, list[dict]]:
     tables.update(detail)
     verdicts += gpu_verdicts or study.e5_e13_pending()
     order = ["E4", "E8", "E9", "E14", "E15", "E16", "E17", "E5", "E6", "E7", "E10", "E13"]
-    tables["holdout_verdicts"] = sorted(verdicts, key=lambda r: order.index(r["experiment"]))
+    # Only E4 has a two-part verdict and a frozen table; the other rows leave those columns blank.
+    tables["holdout_verdicts"] = aligned(sorted(verdicts, key=lambda r: order.index(r["experiment"])))
     tables["holdout_sweep"] = study.curves()
     return tables
 

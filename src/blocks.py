@@ -189,6 +189,8 @@ def run_blocks(config: Config) -> dict[str, list[dict]]:
               "identity_bound": list(studies.identity_bounds({"fixture": fixture_curves, "blocks": curves})),
               "fp32_dequant_bound": list(studies.fp32_dequant_bounds(config, blocks))}
     tables["blocks_fine_minima"], tables["blocks_fine_summary"] = fine_minima(config, blocks)
+    tables["switch_sweep"] = studies.switch_sweep(config, blocks)
+    tables["switch_summary"] = studies.switch_summary(config, tables["switch_sweep"])
     for name, rows in tables.items():
         save_table(folder / f"{name}.csv", rows)
     studies.plot_bands(folder / "blocks_threshold_curves.png", bands, minima)

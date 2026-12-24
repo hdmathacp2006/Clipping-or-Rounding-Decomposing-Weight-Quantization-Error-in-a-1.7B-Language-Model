@@ -6,7 +6,23 @@ decompose/krule-20261208/pilot/decompose.json,krule-20261208,true,NVIDIA A100-SX
 group_asym/gasym-20261206-160353/full-asym.json,gasym-20261206-160353,false,NVIDIA A100-SXM4-80GB,257.452622165
 holdout_gpu/holdout-20261214/full/holdout.json,holdout-20261214,false,NVIDIA A100-SXM4-80GB,1201.10884139
 holdout_gpu/holdout-20261214/pilot/holdout.json,holdout-20261214,true,NVIDIA A100-SXM4-80GB,23.275167872
+lambda_pair/tv3-20261206-160353/full-lambda1.json,tv3-20261206-160353,false,NVIDIA A100-SXM4-80GB,263.395063023
+lambda_pair/tv3-20261206-160353/full-lambda5.json,tv3-20261206-160353,false,NVIDIA A100-SXM4-80GB,257.242834076
 matrix/a3-final-20261206-232708/full/matrix.json,a3-final-20261206-232708,false,NVIDIA A100 80GB PCIe,1566.97804094
 matrix/a3-final-20261206-232708/pilot/matrix.json,a3-final-20261206-232708,true,NVIDIA A100-SXM4-80GB,73.914310498
 matrix/matrix-20261206-160353/full/matrix.json,matrix-20261206-160353,false,NVIDIA A100-SXM4-80GB,1295.11865749
 matrix/pilot-verify-20261206-185212/pilot/matrix.json,pilot-verify-20261206-185212,true,NVIDIA A100 80GB PCIe,59.788895671
+mechanism/p999-20261224/full/curve.json,p999-20261224,false,NVIDIA A100 80GB PCIe,1293.1334827
+mechanism/p999-20261224/full/layers.json,p999-20261224,false,NVIDIA A100-SXM4-80GB,257.06651074
+mechanism/p999-20261224/full/projection.json,p999-20261224,false,NVIDIA A100-SXM4-80GB,1087.58471636
+mechanism/p999-20261224/full/shuffle.json,p999-20261224,false,NVIDIA A100-SXM4-80GB,825.664806018
+mechanism/p999-20261224/full/step.json,p999-20261224,false,NVIDIA A100-SXM4-80GB,1059.37652777
+mechanism/p999-20261224/pilot/curve.json,p999-20261224,true,NVIDIA A100-SXM4-80GB,36.461867318
+mechanism/p999-20261224/pilot/layers.json,p999-20261224,true,NVIDIA A100-SXM4-80GB,67.435637654
+mechanism/p999-20261224/pilot/projection.json,p999-20261224,true,NVIDIA A100-SXM4-80GB,21.053672032
+mechanism/p999-20261224/pilot/shuffle.json,p999-20261224,true,NVIDIA A100 80GB PCIe,22.039941296
+mechanism/p999-20261224/pilot/step.json,p999-20261224,true,NVIDIA A100-SXM4-80GB,26.0427009
+mechanism/p999-local-20261224/full/local_0.json,p999-local-20261224,false,NVIDIA A100-SXM4-80GB,1209.77187677
+mechanism/p999-local-20261224/full/local_1.json,p999-local-20261224,false,NVIDIA A100-SXM4-80GB,1170.01465691
+mechanism/p999-local-20261224/full/local_2.json,p999-local-20261224,false,NVIDIA A100-SXM4-80GB,1089.60344602
+mechanism/p999-local-20261224/full/local_3.json,p999-local-20261224,false,NVIDIA A100-SXM4-80GB,1066.76467968

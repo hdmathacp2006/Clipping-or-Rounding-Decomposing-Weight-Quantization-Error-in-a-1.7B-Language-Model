@@ -12,8 +12,8 @@ from src.io import read_json, verify_inventory
 METHODS = ("minmax", "aciq_laplace", "group128_quant", "group128_asym")
 
 
-def load_snapshot(config: Config) -> dict[str, dict]:
-    folder = config.path("snapshots") / config["mechanism"]["snapshot"]
+def load_snapshot(config: Config, key: str = "snapshot") -> dict[str, dict]:
+    folder = config.path("snapshots") / config["mechanism"][key]
     files = read_json(folder / "manifest.json")["files"]
     verify_inventory(folder, files)
     return {name.removesuffix(".json"): read_json(folder / name) for name in files}
@@ -91,24 +91,15 @@ def real_input_k(runs: dict[str, dict]) -> list[dict]:
     return rows
 
 
-def predicted_asym_ratio(off_centre: float, bits: int) -> float:
-    """MSE_asym / MSE_sym of a group from its off-centre d, by step size alone.
-
-    The symmetric step is max|w| / Q with Q = 2^(b-1) - 1 and the asymmetric step (hi - lo) / (2^b - 1).
-    With d = |hi + lo| / (hi - lo), hi - lo = 2 max|w| / (1 + d), and MSE is proportional to step^2.
-    """
-    return (2 * ((1 << (bits - 1)) - 1) / ((1 << bits) - 1) / (1 + off_centre)) ** 2
-
-
 def decision_check(config: Config, runs: dict[str, dict]) -> tuple[list[dict], list[dict]]:
     """Regret of each selection rule on the 196 full tensors; layers that built any rule are reported apart."""
-    from src.block_studies import posthoc_choice, table_choice
+    from src.block_studies import bit_penalty, posthoc_choice, predicted_asym_ratio, table_choice
     from src.io import read_csv_rows
 
     rule = config["a3"]["decision_rule"]
     fitted = float(read_csv_rows(config.path("results") / "a3" / "posthoc_rule_summary.csv")[0]["threshold"])
     used = {layer for name in ("blocks", "blocks_holdout", "blocks_posthoc") for layer in config[name]["layers"]}
-    extra = 2 ** (-2 * 8 / config["quantization"]["group_size"])  # MSE factor worth 8/G bit at 6.02 dB per bit
+    extra = bit_penalty(config["quantization"]["group_size"])
     tolerance = float(config["holdout"]["tie_tolerance"])
     rows = []
     for t in runs["layers"]["result"]["traits"]:
@@ -156,6 +147,7 @@ def score_predictions(config: Config, variants: list[dict], layers: list[dict], 
     curve = {r["variant"]: r["dnll"] for r in variants if r["kind"] == "full"}
     lowest = min(curve, key=curve.get)
     common = [name for name in v if name in layer and v[name]["kind"] in ("full", "factor", "exact_top", "shuffled")]
+    # 17 variants of the main run; the local follow-up has no layer measurements
     harm = np.array([v[n]["dnll"] for n in common])
     rho_out = spearman(np.array([layer[n]["mean_output_error"] for n in common]), harm)
     rho_mse = spearman(np.array([layer[n]["mse"] for n in common]), harm)
@@ -175,11 +167,61 @@ def score_predictions(config: Config, variants: list[dict], layers: list[dict], 
     return [dict(prediction=c, statement=s, measured=m, verdict="Đúng" if ok else "Sai") for c, s, m, ok in rows]
 
 
+def local_layers(config: Config, runs: dict[str, dict], variants: list[dict]) -> list[dict]:
+    """Per layer of the followed projection: dNLL when only that layer uses P99.9, next to its output error."""
+    name = config["mechanism"]["local_projection"]
+    v = {r["variant"]: r for r in variants}
+    whole, gap = v[f"p99.9_only_{name}"]["gap_to_p100"], v["p99.9_full"]["gap_to_p100"]
+    error = {(r["variant"], r["tensor"]): r["out_rest"] / r["signal_rest"] for r in runs["layers"]["result"]["errors"]}
+    rows = []
+    for layer in range(int(config["model"]["layers"])):
+        r, tensor = v[f"p99.9_only_{name}_L{layer}"], f"model.layers.{layer}.mlp.{name}.weight"
+        before, after = error["p100_full", tensor], error["p99.9_full", tensor]
+        rows.append(dict(layer=layer, gap_to_p100=r["gap_to_p100"], gap_low=r["gap_low"], gap_high=r["gap_high"],
+                         share_of_projection=r["gap_to_p100"] / whole, share_of_gap=r["gap_to_p100"] / gap,
+                         output_error_p100=before, output_error_p999=after, output_error_ratio=after / before))
+    return rows
+
+
+def predictor_ranks(config: Config, runs: dict[str, dict], variants: list[dict], layers: list[dict]) -> list[dict]:
+    """Spearman of three cheap error measures with dNLL over the variants that have both."""
+    v = {r["variant"]: r["dnll"] for r in variants if r["kind"] in ("full", "factor", "exact_top", "shuffled")}
+    by_name = {r["variant"]: r for r in layers if r["variant"] in v}
+    last = f"model.layers.{int(config['model']['layers']) - 1}.mlp.{config['mechanism']['local_projection']}.weight"
+    final = {r["variant"]: r["out_rest"] / r["signal_rest"] for r in runs["layers"]["result"]["errors"] if r["tensor"] == last}
+    harm = np.array([v[n] for n in by_name])
+    measures = {"weight_mse": [r["mse"] for r in by_name.values()],
+                "mean_output_error": [r["mean_output_error"] for r in by_name.values()],
+                "last_layer_output_error": [final[n] for n in by_name]}
+    return [dict(predictor=k, variants=len(harm), spearman=spearman(np.array(x), harm)) for k, x in measures.items()]
+
+
+def score_local(config: Config, variants: list[dict]) -> list[dict]:
+    """Q1-Q4 of report/giao_thuc_P999.md, section "Lượt định vị"."""
+    m = config["mechanism"]
+    name, suspect = m["local_projection"], m["local_suspect"]
+    v = {r["variant"]: r["gap_to_p100"] for r in variants}
+    gap, whole = v["p99.9_full"], v[f"p99.9_only_{name}"]
+    alone = {r["variant"].rsplit("_L", 1)[1]: r["gap_to_p100"] for r in variants if r["kind"] == "layer"}
+    share, total = alone[str(suspect)] / whole, sum(alone.values()) / whole
+    without, recovered = v[f"p99.9_except_{name}"] / gap, 1 - v[f"p99.9_except_{name}_L{suspect}"] / gap
+    top = max(alone, key=alone.get)
+    rows = [
+        ("Q1", f"Riêng {name} lớp {suspect} gây ≥ 25% khoảng chênh của {name}",
+         f"{share:.1%} (lớn nhất: lớp {top}, {alone[top] / whole:.1%})", share >= 0.25),
+        ("Q2", f"Tổng 28 khoảng chênh một lớp nằm trong ±25% của {name}", f"{total:.2f} lần", abs(total - 1) <= 0.25),
+        ("Q3", f"P99,9 trừ {name} còn ≤ 0,45·G", f"{without:.2f}·G", without <= 0.45),
+        ("Q4", f"Bỏ {name} lớp {suspect} lấy lại ≤ 35% G", f"{recovered:.1%}", recovered <= 0.35)]
+    return [dict(prediction=c, statement=s, measured=t, verdict="Đúng" if ok else "Sai") for c, s, t, ok in rows]
+
+
 def mechanism_tables(config: Config) -> dict[str, list[dict]]:
     runs = load_snapshot(config)
-    variants, _ = variant_table(config, runs)
+    variants, _ = variant_table(config, {**runs, **load_snapshot(config, "local_snapshot")})
     layers = layer_table(runs)
     decision, summary = decision_check(config, runs)
-    return {"mechanism_variants": variants, "mechanism_layers": layers, "mechanism_k_output": real_input_k(runs),
+    return {"mechanism_local_layers": local_layers(config, runs, variants),
+            "mechanism_predictors": predictor_ranks(config, runs, variants, layers),
+            "mechanism_variants": variants, "mechanism_layers": layers, "mechanism_k_output": real_input_k(runs),
             "tensor_decision": decision, "tensor_decision_summary": summary,
-            "mechanism_verdicts": score_predictions(config, variants, layers, decision)}
+            "mechanism_verdicts": score_predictions(config, variants, layers, decision) + score_local(config, variants)}

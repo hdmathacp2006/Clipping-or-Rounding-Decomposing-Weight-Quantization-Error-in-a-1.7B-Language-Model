@@ -9,7 +9,9 @@
 
 Mỗi chủ phương án chạy, đo và đối chiếu kết quả của mình; cột `ghi_chu` của [ket_qua.csv](../results/ket_qua.csv) ghi khóa người phụ trách cho từng dòng. TV1 tích hợp kết quả chung, TV2 biên dịch báo cáo, TV3 kiểm chạy sạch.
 
-**Dự đoán E4–E17 trên tập khối giữ lại** ([du_doan.md](du_doan.md), mã [holdout.py](../src/holdout.py) và [gpu_holdout.py](../src/gpu_holdout.py), phán quyết ở [holdout_verdicts.csv](../results/a3/holdout/holdout_verdicts.csv)). Dự đoán có hai người ghi theo thứ tự trong tiêu đề của `du_doan.md`; cột `owner` của tệp phán quyết ghi cùng khóa.
+**Phần bổ sung ngày 24/12/2026** do công cụ AI (Claude) viết theo yêu cầu của nhóm, chưa có thành viên nhận phụ trách: lượt GPU về P99,9 ([threshold_mechanism.py](../src/threshold_mechanism.py), [mechanism_analysis.py](../src/mechanism_analysis.py)), điểm đổi theo độ lệch tâm (`switch_sweep` trong [block_studies.py](../src/block_studies.py)), quét lưới mịn (`fine_minima` trong [blocks.py](../src/blocks.py)), đối chứng chép bộ nhớ ([complexity.py](../src/complexity.py)), chấm dự đoán tuần 8 ([week8_predictions.py](../src/week8_predictions.py)), bảng nguồn số ([traceability.py](../src/traceability.py)).
+
+**Dự đoán E4–E17 trên tập khối giữ lại** ([du_doan_E4_E17.md](du_doan_E4_E17.md), mã [holdout.py](../src/holdout.py) và [gpu_holdout.py](../src/gpu_holdout.py), phán quyết ở [holdout_verdicts.csv](../results/a3/holdout/holdout_verdicts.csv)). Dự đoán có hai người ghi theo thứ tự trong tiêu đề của `du_doan_E4_E17.md`; cột `owner` của tệp phán quyết ghi cùng khóa.
 
 | Thành viên | Dự đoán phụ trách |
 |---|---|

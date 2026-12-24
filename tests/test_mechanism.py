@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from src.config import Config
-from src.io import save_table
+from src.io import aligned, read_csv_rows, save_table
 from src.threshold_mechanism import group_thresholds, job_groups, job_label, local_groups, restored_for
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -73,3 +73,23 @@ def test_gram_identity_used_for_the_real_input_error():
 def test_save_table_refuses_rows_with_other_columns(tmp_path):
     with pytest.raises(ValueError, match="differs in columns"):
         save_table(tmp_path / "t.csv", [{"a": 1}, {"a": 2, "b": 3}])
+
+
+def test_snapshot_reproduces_the_registered_verdicts():
+    from src.mechanism_analysis import load_snapshot, variant_table
+
+    config = Config.load(ROOT / "config.yaml")
+    rows = {r["variant"]: r for r in variant_table(config, load_snapshot(config))[0]}
+    gap = rows["p99.9_full"]
+    assert rows["p100_full"]["gap_to_p100"] == 0
+    assert 0 < gap["gap_low"] < gap["gap_to_p100"] < gap["gap_high"]
+    # The k-rule run of 8 December measured the same pair in another container.
+    old = next(r for r in read_csv_rows(ROOT / "results/a3/source_contrasts.csv")
+               if "99.9" in r["contrast"] or "p999" in r["contrast"])
+    assert np.isclose(gap["gap_to_p100"], float(old["point"]), atol=1e-4)
+
+
+def test_aligned_rows_keep_every_value(tmp_path):
+    rows = aligned([{"a": 1}, {"a": 2, "b": 3}])
+    save_table(tmp_path / "t.csv", rows)
+    assert read_csv_rows(tmp_path / "t.csv") == [{"a": "1", "b": ""}, {"a": "2", "b": "3"}]

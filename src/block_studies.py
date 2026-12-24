@@ -178,6 +178,63 @@ def fit_off_centre_threshold(rows: list[dict], rule: dict) -> float:
     return max(t for t in candidates if hits(t) == best)
 
 
+def predicted_asym_ratio(off_centre, bits: int):
+    """MSE_asym / MSE_sym of a group from its off-centre d, by step size alone.
+
+    The symmetric step is max|w| / Q with Q = 2^(b-1) - 1 and the asymmetric step (hi - lo) / (2^b - 1).
+    With d = |hi + lo| / (hi - lo), hi - lo = 2 max|w| / (1 + d), and MSE is proportional to step^2.
+    """
+    return (2 * ((1 << (bits - 1)) - 1) / ((1 << bits) - 1) / (1 + off_centre)) ** 2
+
+
+def bit_penalty(group: int) -> float:
+    """MSE factor bought by 8/G extra bits (the uint8 zero-point) at 6.02 dB per bit."""
+    return 2.0 ** (-2 * 8 / group)
+
+
+def switch_point(bits: int, group: int) -> float:
+    """Off-centre at which Asym repays its zero-point: predicted ratio = bit_penalty (0 if Asym always does)."""
+    return max(0.0, float(np.sqrt(predicted_asym_ratio(0.0, bits) / bit_penalty(group)) - 1))
+
+
+def switch_sweep(config: Config, blocks) -> list[dict]:
+    """Counter-experiment for the switching trait: real groups whose off-centre is set to d, everything else kept.
+
+    In each group the side holding the largest |w| is untouched and the other side is rescaled so that its
+    extreme is (1 - d) / (1 + d) of the peak. Asym should stop repaying its zero-point below ``switch_point``.
+    """
+    group, study = config["quantization"]["group_size"], config["a3"]["switch_sweep"]
+    rows = []
+    for d in study["off_centre"]:
+        for meta, values in blocks:
+            w = values[: study["groups"] * group].reshape(-1, group)
+            w = np.where((w.max(axis=1) >= -w.min(axis=1))[:, None], w, -w)  # largest |w| on the positive side
+            low = -w.min(axis=1, keepdims=True)
+            keep = low[:, 0] > 0
+            w, low = w[keep], low[keep]
+            target = w.max(axis=1, keepdims=True) * (1 - d) / (1 + d)
+            moved = np.where(w < 0, w * target / low, w).ravel()
+            for bits in config["quantization"]["bits"]:
+                sym = quantize_groupwise_numpy(moved, bits, group)[0].breakdown.mse_total
+                asym = quantize_groupwise_asym(moved, bits, group)[0].breakdown.mse_total
+                rows.append(dict(tensor=meta["tensor"], bits=bits, off_centre=d, groups=len(w), mse_sym=sym, mse_asym=asym,
+                                 asym_over_sym=asym / sym, predicted=predicted_asym_ratio(d, bits),
+                                 asym_pays_back=asym / sym < bit_penalty(group)))
+    return rows
+
+
+def switch_summary(config: Config, rows: list[dict]) -> list[dict]:
+    group = config["quantization"]["group_size"]
+    out = []
+    for bits, d in dict.fromkeys((r["bits"], r["off_centre"]) for r in rows):
+        ratio = np.array([r["asym_over_sym"] for r in rows if (r["bits"], r["off_centre"]) == (bits, d)])
+        out.append(dict(bits=bits, off_centre=d, blocks=ratio.size, median_ratio=float(np.median(ratio)),
+                        min_ratio=float(ratio.min()), max_ratio=float(ratio.max()), predicted=predicted_asym_ratio(d, bits),
+                        bit_penalty=bit_penalty(group), switch_point=switch_point(bits, group),
+                        blocks_paying_back=int((ratio < bit_penalty(group)).sum())))
+    return out
+
+
 def decision_on_blocks(config: Config, blocks, traits):
     """Apply the decision table to each real block and compare with the measured MSE winner (INT4)."""
     bits = config["a3"]["decision_bits"]

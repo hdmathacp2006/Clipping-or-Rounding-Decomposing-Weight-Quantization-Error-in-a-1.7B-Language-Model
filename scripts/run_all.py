@@ -18,7 +18,7 @@ from src.config import Config
 from src.decompose import analyze_sources
 from src.early_predictions import score_e1_e3
 from src.holdout import posthoc_rule, run_timing, write_holdout
-from src.io import save_table
+from src.io import aligned, save_table
 from src.mechanism_analysis import mechanism_tables
 from src.reporting import ResultReporter, method_label, result_row
 from src.report_tables import write_report_tables
@@ -120,7 +120,7 @@ def main() -> None:
     phase("post-hoc off-centre rule: fit on 42 blocks, test on unseen layers")
     complexity = ComplexityBenchmark(config).run()
     phase("complexity benchmark")
-    save_table(folder / "tv3" / "coverage.csv", coverage_rows(config))
+    save_table(folder / "tv3" / "coverage.csv", aligned(coverage_rows(config)))
     phase("CI coverage (Gaussian and plasmode)")
     dequant, _ = dequant_benchmark(config)
     matmul = matmul_benchmark(config)
@@ -193,7 +193,7 @@ def main() -> None:
     for name, rows in mechanism.items():
         save_table(folder / "a3" / f"{name}.csv", rows)
     main_rows.extend(
-        result_row(config, method_label("group128_quant_int4", r["variant"].replace(".", "").replace("*", "")),
+        result_row(config, method_label("group128_quant_int4", r["variant"].replace(".", "").replace("*", "").lower()),
                    "Qwen3-1.7B-Base/WikiText-2 GPU/P99.9 study", 298876, "delta_nll", r["dnll"],
                    note=f'weight MSE {r["mse"]:.4g}; gap to P100 {r["gap_to_p100"]:.4g} [{r["gap_low"]:.4g}, {r["gap_high"]:.4g}]')
         for r in mechanism["mechanism_variants"]

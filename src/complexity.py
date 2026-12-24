@@ -1,6 +1,7 @@
 """Runtime and memory scaling benchmarks with log-log slope fits."""
 from __future__ import annotations
 
+import re
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from time import perf_counter
@@ -36,6 +37,29 @@ def replay_timing(config: Config, results: Path) -> None:
                        read_csv_rows(large / "cache_levels.csv"), config["analysis"])
 
 
+def cache_steps(folder: Path) -> list[dict]:
+    """Median ns/weight with the working set beyond L3 over the median inside L2, per method and phase."""
+    cache = {(r["method"], r["phase"], r["level"]): float(r["crossing_n"]) for r in read_csv_rows(folder / "cache_levels.csv")
+             if r["crossing_n"]}
+    timing = read_csv_rows(folder / "complexity_summary.csv")
+    rows = []
+    for method, phase in dict.fromkeys((r["method"], r["phase"]) for r in timing):
+        ns = [(int(r["size"]), float(r["ns_per_element"])) for r in timing if (r["method"], r["phase"]) == (method, phase)]
+        inside = [v for n, v in ns if n < cache.get((method, phase, "L2"), 0)]
+        beyond = [v for n, v in ns if n > cache.get((method, phase, "L3"), float("inf"))]
+        if inside and beyond:
+            low, high = float(np.median(inside)), float(np.median(beyond))
+            rows.append(dict(method=method, phase=phase, ns_inside_l2=low, ns_beyond_l3=high, ratio=high / low))
+    return rows
+
+
+def _verdict_row(run: str, r: dict) -> dict:
+    """One E11/E12 verdict; ``lowest``/``highest`` are the round values quoted in the E11 text."""
+    rounds = [float(x) for x in re.findall(r"-?\d+\.\d+", r["measured"].split("(")[0])] if r["experiment"] == "E11" else []
+    return dict(run=run, experiment=r["experiment"], measured=r["measured"], verdict=r["verdict"],
+                lowest=min(rounds, default=""), highest=max(rounds, default=""))
+
+
 def replay_controls(config: Config, results: Path) -> list[dict]:
     """Replay the memory-copy control and decode cost, and list the E11/E12 verdict of every saved timing run."""
     target = results / TIMING_REPORT
@@ -51,10 +75,11 @@ def replay_controls(config: Config, results: Path) -> list[dict]:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes((folder / name).read_bytes())
             elif name.endswith("timing_verdicts.csv"):
-                verdicts += [dict(run=f"{folder.name}/{name.split('-')[0]}", experiment=r["experiment"],
-                                  measured=r["measured"], verdict=r["verdict"]) for r in read_csv_rows(folder / name)]
-    saved = [dict(run=config["analysis"]["timing_snapshot"].split("/")[-1], experiment=r["experiment"],
-                  measured=r["measured"], verdict=r["verdict"]) for r in read_csv_rows(target / "timing_verdicts.csv")]
+                verdicts += [_verdict_row(f"{folder.name}/{name.split('-')[0]}", r) for r in read_csv_rows(folder / name)]
+    saved = [_verdict_row(config["analysis"]["timing_snapshot"].split("/")[-1], r)
+             for r in read_csv_rows(target / "timing_verdicts.csv")]
+    large = results / "tv3" / "large"
+    save_table(large / "cache_steps.csv", cache_steps(large))
     save_table(target / "timing_verdicts_all_runs.csv", saved + verdicts)
     return saved + verdicts
 

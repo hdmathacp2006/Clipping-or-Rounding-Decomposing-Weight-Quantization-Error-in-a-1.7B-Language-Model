@@ -11,7 +11,7 @@ Giữ cố định checkpoint Qwen3-1.7B-Base và WikiText-2 raw test; biến đ
 1. *Cơ chế.* Bốn phương án chỉ khác biên c và bước s: MinMax không cắt, ACIQ cắt theo nghiệm Laplace, Group128 đặt bước riêng mỗi 128 trọng số, Asym thêm zero-point (§2.1).
 2. *Độ chính xác và nguồn sai số.* Phép tách đo đúng tới cận làm tròn float64 (phần dư ≤ 2,7·10⁻⁴ lần cận γ, §3.1). Tại cực tiểu INT4 trên 21 khối, làm tròn chiếm 89% MSE (Group128), nhưng mỗi đơn vị MSE cắt làm tăng NLL/token gấp 5,1 lần (Group128) đến 16,9 lần (ACIQ) một đơn vị MSE tròn (§3.4). Dù vậy, tổng tác hại vẫn do làm tròn: ở Group128 P99,75, chỉ cắt tăng NLL 0,026/token, chỉ làm tròn 0,256 (E5, §8.1).
 3. *Chi phí.* Mọi pha là O(N) thời gian và c·N byte bộ nhớ; c đếm từ mã khớp tracemalloc tới 0,01% (§4.1). Chỉ khớp các cỡ đã vượt L3, độ dốc thời gian là 1,004–1,116 (§4.1).
-4. *Mạnh, yếu.* Theo nhóm thắng khi ngoại lai ≥ 8σ, tức 91% tensor Qwen. ACIQ chỉ thắng Group128 đối xứng khi ngoại lai nhỏ (4σ) mà dày (pG ≥ 2); Asym vẫn có MSE thấp hơn cả hai. Asym thắng 21/21 khối thật ở mọi G và 21/21 khối giữ lại ở INT4 (§8.1), nhưng thua lưới đối xứng khi nhóm đã nằm đúng trên lưới đó (§6). [Bảng quyết định trên khối](../results/a3/blocks_decision.csv)
+4. *Mạnh, yếu.* Asym có MSE thấp nhất ở 196/196 tensor Qwen, cả INT4 và INT8. Nó chỉ mất lợi thế ở INT8 khi độ lệch tâm của nhóm dưới khoảng 0,04, điều dự báo được từ công thức bước và đo thấy khi ép nhóm thật về gần tâm (§6.1). ACIQ chỉ thắng Group128 đối xứng khi ngoại lai nhỏ (4σ) mà dày (pG ≥ 2), trường hợp không tensor Qwen nào gặp.
 
 ## 2. Các phương án số học được so sánh
 
@@ -49,7 +49,7 @@ Phiên bản GPU lấy từ [snapshot](../data/saved_runs/matrix/a3-final-202612
 
 <!-- table:blocks -->
 
-Ở INT4, ngưỡng tối ưu nằm trong P98,5–P99,95 tùy tensor; tại đó làm tròn chiếm 89% MSE ở Group128 và 54% ở per-tensor. Ở INT8, trung vị p* là P99,999 và chỉ 5–19% tensor có p* = P100. Biên độ max/σ của khối từ 6 (v_proj) đến 52 (27.k_proj) giải thích độ trải p*. Với lưới bất đối xứng, p giữ khoảng trung tâm từ phân vị (1−p)/2 đến (1+p)/2 trong từng nhóm. [Đường từng khối](../results/a3/blocks_sweep.csv) · [Hình phụ trên fixture](../results/a3/threshold_curves.png)
+Ở INT4, ngưỡng tối ưu nằm trong P98,5–P99,95 tùy tensor; tại đó làm tròn chiếm 89% MSE ở Group128 và 54% ở per-tensor. Ở INT8, trung vị p\* là P99,999 và chỉ 5–19% tensor có p\* = P100. Biên độ max/σ của khối từ 6 (v_proj) đến 52 (27.k_proj) giải thích độ trải p\*. Lưới 16 ngưỡng quá thưa để có CI, nên quét lại INT4 với bước 0,05 điểm phần trăm: trung vị p\* của Group128 là P99,55, CI 95% [P99,50; P99,65]; per-tensor P99,30 [P99,10; P99,45]; Asym P99,60 [P99,55; P99,65] ([lưới mịn](../results/a3/blocks_fine_summary.csv)). Với lưới bất đối xứng, p giữ khoảng trung tâm từ phân vị (1−p)/2 đến (1+p)/2 trong từng nhóm. [Đường từng khối](../results/a3/blocks_sweep.csv) · [Hình phụ trên fixture](../results/a3/threshold_curves.png)
 
 Phép đo được kiểm bằng cận làm tròn của chính nó. Phần dư của đồng nhất SSE trên 2.208 hàng quét nhỏ hơn cận γ_(n+10) (u = 2⁻⁵³) ít nhất 3.700 lần. Mô hình khôi phục ŵ ở FP32 còn MSE đo ở FP64; trên 21 khối, chênh lệch nằm trong cận (2u₃₂ + u₃₂²)·abs(ŵ) ở mọi phần tử và MSE chỉ đổi tối đa 2·10⁻⁷ tương đối. Vì vậy MSE đo ở FP64 chính là MSE mô hình thấy.
 
@@ -69,15 +69,27 @@ FP16 có u = 2⁻¹¹, epsilon 2⁻¹⁰, giá trị hữu hạn lớn nhất 65
 
 <!-- table:model -->
 
-Ma trận full chạy 11 cấu hình trên cùng A100 80GB PCIe, 62 tài liệu, 298.876 token, một đối chứng FP32 chung. Group128Asym có PPL thấp nhất ở INT4 (14,151) và INT8 (11,589). FP16 có logits L2 0,244 nhưng PPL không đổi. Lượt kiểm quy tắc k (§6.1) đo thêm sai số đầu ra trên 18.438 vị trí logit: Group128 INT4@P100 có L2 tương đối 0,146 và KL(FP32 ‖ lượng tử) 0,287 nat/vị trí. ΔNLL của nó (0,2247) khớp ma trận full trên một biến thể A100 khác. [Ma trận full](../results/matrix/a3-final-20261206-232708/full/format_comparison.csv)
+Ma trận full chạy 11 cấu hình trên cùng A100 80GB PCIe, 62 tài liệu, 298.876 token, một đối chứng FP32 chung. Group128Asym có PPL thấp nhất ở INT4 (14,151) và INT8 (11,589). FP16 có logits L2 0,244 nhưng PPL không đổi. Lượt kiểm quy tắc k (§3.5) đo thêm sai số đầu ra trên 18.438 vị trí logit: Group128 INT4@P100 có L2 tương đối 0,146 và KL(FP32 ‖ lượng tử) 0,287 nat/vị trí. ΔNLL của nó (0,2247) khớp ma trận full trên một biến thể A100 khác. [Ma trận full](../results/matrix/a3-final-20261206-232708/full/format_comparison.csv)
 
 **MSE trọng số không dự báo được PPL, vì mỗi đơn vị MSE cắt đắt hơn nhiều so với MSE tròn.** ACIQ INT8 có MSE thấp hơn MinMax INT8 khoảng 4 lần và chỉ cắt 0,0028% trọng số, nhưng NLL/token tăng 0,023 (CI 95% [0,018; 0,028]). Để đo từng nguồn, một lượt GPU riêng (cùng 62 tài liệu) dựng hai biến thể từ phép phân rã ở §2.1: chỉ cắt, ŵ = x, mang đúng e꜀; và chỉ làm tròn, ŵ = ŵ_đủ + e꜀, mang đúng eᵣ. Kiểm thử xác nhận SSE của hai biến thể bằng đúng SSE cắt và SSE tròn. Với k = ΔNLL/MSE, k_cắt/k_tròn là 16,9 [16,2; 17,6] ở ACIQ INT4, 11,1 [10,2; 12,1] ở ACIQ INT8, và 5,1 [4,7; 5,5] ở Group128 INT4. [Lượt GPU](../data/saved_runs/decompose/e2-20261207/full/decompose.json) · [Mã biến thể](../src/decompose.py)
 
 <!-- table:sources -->
 
-**Cơ chế, đo trên 21 khối.** Với đầu vào x ~ N(0, I), sai số đầu ra của lớp do cắt, E꜀·x, tương quan dương với tín hiệu W·x: trung vị +0,23 (ACIQ INT4, khoảng +0,08 đến +0,46) và +0,22 (Group128). Sai số do làm tròn không tương quan (trung vị trong ±0,012). Cắt luôn kéo trọng số lớn nhất về 0 nên co đầu ra theo đúng hướng tín hiệu; sai số tròn là nhiễu không dấu và triệt tiêu trong tích vô hướng. Đó là lý do k_cắt > k_tròn. Trong một lớp tuyến tính, hai nguồn cộng tính (tỉ số tương tác R = 0,999–1,001). Phần siêu cộng tính đo trên mô hình (ΔNLL đủ − tổng hai biến thể = +0,669 [0,648; 0,690] ở ACIQ INT4, chỉ +0,014 ở Group128 INT4) vì vậy sinh ra khi sai số lan qua nhiều lớp phi tuyến, không phải trong từng phép nhân ma trận. [Số đo](../results/a3/signal_correlation.csv)
+**Vì sao cắt đắt hơn.** Cắt luôn kéo trọng số lớn nhất về 0, nên sai số đầu ra E꜀·x cùng hướng với tín hiệu: với x ~ N(0, I) trên 21 khối, tương quan trung vị +0,23 (ACIQ INT4) và +0,22 (Group128), còn của sai số tròn nằm trong ±0,012 ([số đo](../results/a3/signal_correlation.csv)). Đầu vào thật nói thêm một điều: đo Σ‖E·x‖² bằng ma trận Gram của đầu vào từng lớp trên cả 196 tensor, mỗi đơn vị MSE cắt gây sai số đầu ra gấp 2,33 lần (ACIQ, trung vị) và 1,56 lần (Group128 P99,75) một đơn vị MSE tròn ([từng lớp](../results/a3/mechanism_k_output.csv)). Con số này nhỏ hơn hẳn 16,9 và 5,1 của cả mô hình, nên độ lớn sai số ở từng lớp chỉ giải thích một phần; phần còn lại chỉ hiện ra khi chạy cả mô hình. Tính cộng cũng vậy: trong một lớp hai nguồn cộng tính (R = 0,999–1,001), nhưng trên mô hình ACIQ INT4 siêu cộng tính +0,669 [0,648; 0,690].
 
-<!-- table:signal -->
+### 3.5 Cực tiểu MSE không phải cực tiểu của mô hình
+
+<!-- table:threshold_curve -->
+
+MSE trọng số giảm đều từ P100 xuống P99,5, còn ΔNLL thấp nhất ở P100 và tăng ở mọi ngưỡng thấp hơn. Ở P99, chỉ cắt đã tốn ΔNLL 1,972 trong tổng 2,336. Nhân trọng số cho MSE cắt cũng không cứu được luật: với k = 5,1 đo ở §3.4, cực tiểu k·MSE cắt + MSE tròn dời từ P99,5 lên P99,9, nhưng ΔNLL(P99,9) − ΔNLL(P100) = G = +0,0554 [0,0506; 0,0599]. Chỉ cắt ở P99,9 tốn 0,0038 (E5), nên G đến từ sai số tròn, dù MSE tròn ở P99,9 còn thấp hơn.
+
+**G nằm ở đâu.** Bật P99,9 ở từng phép chiếu một: riêng `down_proj` gây 63% của G, và bảy phép chiếu cộng lại được 95%. Bật ở từng lớp của `down_proj`: riêng lớp 27, lớp cuối, gây ΔNLL 0,025, tức 45% của G; 27 lớp còn lại cộng lại chỉ 0,008 ([từng lớp](../results/a3/mechanism_local_layers.csv)). Đầu ra của lớp 27 vào thẳng chuẩn hóa cuối và logits, không còn lớp nào phía sau.
+
+**Ba cách giải thích bị bác bỏ.** (1) *Nhiễu làm tròn ngẫu nhiên:* xáo chính các ngưỡng P99,9 giữa các nhóm của cùng tensor giữ nguyên phân phối bước mà chỉ còn 28% của G, với độ lệch chuẩn 0,008 giữa 4 lượt. Vậy điều quan trọng là *nhóm nào* nhận bước nhỏ hơn. (2) *Mất trọng số lớn nhất:* khôi phục đúng trọng số này trong mọi nhóm chỉ lấy lại 18%. (3) *Sai số đầu ra lớn hơn:* trung bình 196 lớp, sai số đầu ra ở P99,9 còn thấp hơn P100 (0,0134 so với 0,0138). Ở lớp 2, sai số đầu ra của `down_proj` tăng 9,3 lần nhưng lớp này chỉ gây 3,6% khoảng chênh của `down_proj`.
+
+**Còn chưa giải thích được:** vì sao lớp 27 nhạy như vậy. Ngay sai số đầu ra của chính lớp này cũng xếp hạng kém ΔNLL của 17 biến thể (Spearman 0,37; [so các thước đo](../results/a3/mechanism_predictors.csv)). Độ lớn sai số không đủ, hướng của sai số so với logits có thể mới là yếu tố quyết định; đồ án chưa đo điều đó.
+
+<!-- table:mechanism -->
 
 ## 4. Độ phức tạp và chi phí
 
@@ -87,7 +99,7 @@ MinMax đọc N phần tử; ACIQ đọc N rồi chia đôi K vòng, O(N + K); p
 
 <!-- table:complexity -->
 
-Benchmark đo trung vị 5 lần mỗi cỡ, trong tiến trình riêng, ở 9 cỡ từ 4.096 đến 4.194.304; dải lớn bắt đầu tại 262.144. CI độ dốc lấy lại các lần lặp của từng cỡ. Độ dốc đổi giữa các lần chạy vì máy bận, nên kết luận chỉ dựa trên lượt lớn đã lưu. Bộ làm việc của pha lượng tử (8 + c ≈ 58–65 byte/trọng số) vượt L2 (14 MiB) và L3 (18 MiB) ở N ≈ 224.000–330.000, ngay đầu dải lớn; pha chọn biên (16–24 byte/trọng số) chỉ vượt L3 ở N ≈ 0,8–1,2 triệu. Lượt lớn ([bench_large.py](../scripts/bench_large.py), 11 cỡ tới 16.777.216) cho thấy pha lượng tử chậm 1,39–1,96 lần ngoài L3, pha chọn biên không có bước tăng rõ (0,87–1,28 lần). Điểm đầu dải lớn (N = 262.144) còn nằm trong L3 với mọi phương án; khớp riêng các cỡ vượt hẳn L3 (4–6 điểm, R² 0,991–0,999) cho độ dốc 1,004–1,116, CI 95% chứa 1 ở 4/8 trường hợp. Ngoài bộ đệm độ dốc vẫn sát 1, nên bậc O(N) giữ nguyên; phần nhỉnh hơn 1 là chi phí đọc RAM, không phải do thuật toán. [Lượt lớn](../results/tv3/large/complexity_slopes.csv) · [Ngoài L3](../results/tv3/large/beyond_l3_slopes.csv) · [Mốc bộ đệm](../results/tv3/report_run/cache_levels.csv) · [Đồ thị](../results/tv3/ns_per_weight.png)
+Benchmark đo trung vị 5 lần mỗi cỡ, trong tiến trình riêng, ở 9 cỡ từ 4.096 đến 4.194.304; dải lớn bắt đầu tại 262.144. CI độ dốc lấy lại các lần lặp của từng cỡ. Độ dốc đổi giữa các lần chạy vì máy bận, nên kết luận chỉ dựa trên lượt lớn đã lưu. Bộ làm việc của pha lượng tử (8 + c ≈ 58–65 byte/trọng số) vượt L2 (14 MiB) và L3 (18 MiB) ở N ≈ 224.000–330.000, ngay đầu dải lớn; pha chọn biên (16–24 byte/trọng số) chỉ vượt L3 ở N ≈ 0,8–1,2 triệu. Lượt lớn ([bench_large.py](../scripts/bench_large.py), 11 cỡ tới 16.777.216) cho thấy pha lượng tử chậm 1,39–1,96 lần ngoài L3, pha chọn biên không có bước tăng rõ (0,87–1,28 lần). Điểm đầu dải lớn (N = 262.144) còn nằm trong L3 với mọi phương án; khớp riêng các cỡ vượt hẳn L3 (4–6 điểm, R² 0,991–0,999) cho độ dốc 1,004–1,116, CI 95% chứa 1 ở 4/8 trường hợp. Bậc O(N) vì vậy giữ nguyên. Phần nhỉnh hơn 1 có phải do RAM không? Đối chứng chỉ chép mảng, không tính gì, đo cùng phiên trên một máy khác (Core Ultra 7 155H), cho độ dốc 1,120 [1,077; 1,188] khi cấp phát mới và 1,068 [1,008; 1,181] khi dùng lại mảng; pha lượng tử của MinMax và ACIQ trong phiên đó là 1,107 và 1,123. Riêng bộ nhớ đã tạo được độ lệch cỡ này. Group128 trong cùng phiên lại cho 0,817, nên độ lệch cỡ ±0,2 quanh 1 phản ánh trạng thái máy, không phải thuật toán ([đối chứng](../results/tv3/report_run/copy_slopes.csv)). [Lượt lớn](../results/tv3/large/complexity_slopes.csv) · [Ngoài L3](../results/tv3/large/beyond_l3_slopes.csv) · [Mốc bộ đệm](../results/tv3/report_run/cache_levels.csv) · [Đồ thị](../results/tv3/ns_per_weight.png)
 
 ### 4.2 Giải lượng tử và nhân ma trận theo định dạng
 
@@ -99,7 +111,7 @@ Chi phí suy luận theo định dạng đo bằng một phép y = W·X cỡ pro
 
 ### 4.3 Byte lưu trữ và cỡ nhóm
 
-Với N chia hết cho G, mã b bit và một scale FP32 mỗi nhóm tốn b + 32/G bit/trọng số; Group128Asym thêm 8/G cho zero-point uint8. Trên nhóm liền kề thật, MSE của Asym bằng 0,67–0,72 lần lưới đối xứng (trung vị theo G), thấp hơn ở cả 21 khối với mọi G. G = 32 → 512 làm MSE INT4 tăng khoảng 2,5 lần trong khi chỉ bớt 0,94 bit/trọng số. Asym G = 256 (4,16 bit) có MSE thấp hơn đối xứng G = 128 (4,25 bit). [Đồ thị](../results/a3/blocks_group_size_tradeoff.png) · [Từng khối](../results/a3/blocks_group_grids.csv)
+Với N chia hết cho G, mã b bit và một scale FP32 mỗi nhóm tốn b + 32/G bit/trọng số; Group128Asym thêm 8/G cho zero-point uint8. Trên nhóm liền kề thật, MSE của Asym bằng 0,67–0,72 lần lưới đối xứng (trung vị theo G), thấp hơn ở cả 21 khối với mọi G. G = 32 → 512 làm MSE INT4 tăng khoảng 2,5 lần trong khi chỉ bớt 0,94 bit/trọng số. Zero-point còn làm giải lượng tử INT4 chậm 1,24 lần [1,12; 1,28] ([số đo](../results/tv3/report_run/decode_cost.csv)). Asym G = 256 (4,16 bit) có MSE thấp hơn đối xứng G = 128 (4,25 bit). [Đồ thị](../results/a3/blocks_group_size_tradeoff.png) · [Từng khối](../results/a3/blocks_group_grids.csv)
 
 <!-- table:group_grid -->
 
@@ -111,37 +123,34 @@ Với N chia hết cho G, mã b bit và một scale FP32 mỗi nhóm tốn b + 3
 | --- | --- | --- |
 | MinMax toàn tensor | MSE cắt = 0; INT8 cho PPL 12,35, tốt hơn ACIQ INT8 (12,64) dù MSE cao hơn khoảng 4 lần. | INT4: 45,6% trọng số fixture về mã 0, PPL 1,6·10⁷. Ngoại lai ×10 làm MSE fixture tăng 10,4 lần. |
 | ACIQ-Laplace | MSE fixture INT4 thấp hơn MinMax 3,3 lần; chọn biên O(N + K). | Cắt 0,0028% trọng số ở INT8 mà NLL/token tăng 0,023; mỗi đơn vị MSE cắt hại gấp 11–17 lần MSE tròn. |
-| Group128Asym | MSE INT4 thấp hơn Group128 25–37% (trung vị 30%) trên 21/21 khối; PPL thấp nhất ở INT4 và INT8. | Thêm 8/G bit/trọng số; trên nhóm đã khớp lưới đối xứng (dịch tâm 0) MSE 1,687e−3 so với gần 0. |
+| Group128Asym | MSE INT4 thấp hơn Group128 25–37% (trung vị 30%) trên 21/21 khối; PPL thấp nhất ở INT4 và INT8. | Thêm 0,0625 bit/trọng số, giải lượng tử INT4 chậm 1,24 lần; INT8 với nhóm cân tâm (d = 0): MSE cao hơn đối xứng 4,0%. |
 | Group128 đối xứng | Ngoại lai ×10 chỉ làm MSE fixture tăng 56%; MSE cắt = 0. | Với ngoại lai 4σ và pG = 2, MSE cao hơn ACIQ 6,64e−4 (CI > 0). |
 
 [Số đo fixture](../results/a3/method_comparison.csv) · [Ma trận full](../results/matrix/a3-final-20261206-232708/full/format_comparison.csv) · [Dịch tâm](../results/a3/midpoint_shift.csv) · [Theo mật độ](../results/a3/outlier_reversal_summary.csv)
 
 ### 5.2 Số mã và dịch tâm
 
-Thử hai lưới affine cùng hai đầu mút với 14 và 15 khoảng. Khi phần dư gần đều, MSE tròn tỉ lệ với s² nên dự báo tỉ lệ (14/15)². Trên mẫu 128 phần tử nằm đúng 15 mức đối xứng, lưới 14 khoảng có MSE 6,4e−33, còn lưới 15 khoảng có MSE 1,41e−3. Khi dịch tâm mẫu tới nửa khoảng, MSE của lưới đối xứng tăng từ gần 0 lên 9,57e−3, còn Group128Asym nằm trong 1,41e−3–1,69e−3. Lợi ích của mã thêm phụ thuộc vị trí trọng số so với lưới. Trên khối thật không nhóm nào nằm đúng lưới đối xứng, nên Asym luôn thắng (§4.3). [Đối chiếu lưới](../results/a3/midpoint_shift.csv)
+Thử hai lưới affine cùng hai đầu mút với 14 và 15 khoảng. Khi phần dư gần đều, MSE tròn tỉ lệ với s² nên dự báo tỉ lệ (14/15)². Trên mẫu 128 phần tử nằm đúng 15 mức đối xứng, lưới 14 khoảng có MSE 6,4e−33, còn lưới 15 khoảng có MSE 1,41e−3. Khi dịch tâm mẫu tới nửa khoảng, MSE của lưới đối xứng tăng từ gần 0 lên 9,57e−3, còn Group128Asym nằm trong 1,37e−3–1,69e−3. Lợi ích của mã thêm phụ thuộc vị trí trọng số so với lưới. Đây là ca dựng tay; §6.2 làm lại trên nhóm thật. [Đối chiếu lưới](../results/a3/midpoint_shift.csv)
 
 ## 6. Bảng quyết định và thí nghiệm nghịch
 
 ### 6.1 Bảng quyết định
 
+**Đặc tính quyết định.** Độ lệch tâm của nhóm là d = |max w + min w|/(max w − min w), lấy trung vị trên các nhóm của tensor. Bước đối xứng là max|w|/Q, bước bất đối xứng là (max w − min w)/(2^b − 1), và MSE tròn tỉ lệ với bình phương bước, nên MSE Asym/đối xứng ≈ (2Q/((2^b − 1)(1 + d)))². Zero-point tốn 8/G = 0,0625 bit, tương đương MSE nhân 0,917 (6,02 dB mỗi bit). Vì vậy Asym đáng dùng khi tỉ số dưới 0,917: ở INT8 là d > 0,040, ở INT4 là mọi d.
+
 <!-- table:decision -->
 
-Áp lên 21 khối thật (max/σ và pG đo trên chính khối): đúng ở 18/18 khối ≥ 8σ. Ba v_proj (6,1–7,3σ, pG ≤ 0,06) rơi vào hàng "4σ, pG ≤ 0,5" nên bảng chọn Group128, nhưng Asym thắng cả ba vì nhóm thật lệch tâm (hàng đó dựng trên Laplace quanh 0). Không khối thật nào có pG ≥ 1 (lớn nhất 0,77); hai hàng ACIQ chỉ có bằng chứng tổng hợp. [Đặc tính](../results/a3/qwen_tensor_traits.csv) · [Từng khối](../results/a3/blocks_decision.csv)
-
-**Luật hậu nghiệm (rút ra sau khi xem dữ liệu, sau E4).** Chọn Group128Asym nếu trung vị độ lệch tâm nhóm |max w + min w|/(max w − min w) ≥ 0,069, nếu không, dùng bảng. Ngưỡng là mức lớn nhất còn đúng 42/42 khối đã dùng (bảng: 23/42). Trên 21 khối lớp 7, 19, 26 trích sau đó: luật 21/21, bảng 7/21. Mọi khối mới lệch tâm 0,074–0,091, trên ngưỡng, nên nhánh bảng chưa được kiểm: thực chất luật là "luôn chọn Asym". [Luật](../results/a3/posthoc_rule_summary.csv) · [Từng khối](../results/a3/posthoc_rule.csv)
-
-**Từ phát hiện đến quy tắc.** Chọn p cực tiểu k·MSE cắt + MSE tròn + MSE chéo trên từng khối, với k đo trên đúng lưới đó. Group128 INT4 (k = 5,1; siêu cộng tính chỉ +0,014): quy tắc dời trung vị p* từ P99,5 lên P99,9. Cả 21/21 khối nằm trong [P99,9; P99,99], ở cả hai đầu CI của k. Group128 INT8: k = 1,34 nên quy tắc trùng cực tiểu MSE, P99,999. ACIQ INT4 bị loại vì phần siêu cộng tính +0,669 lớn hơn cả tác hại riêng của làm tròn.
-
-**Kiểm trên mô hình: quy tắc sai.** Lượt GPU riêng (62 tài liệu, FP32, P100 và P99,9 cùng lượt) cho ΔNLL(P99,9 − P100) = +0,0554 [0,0506; 0,0599]: PPL 15,32 so với 14,50, dù MSE trọng số thấp hơn. Với k = 5,1, quy tắc dự báo ngược lại. Đo tách E5 (§8.1): chỉ cắt ở P99,9 tốn ΔNLL 0,0038, chỉ làm tròn với bước của P99,9 tốn 0,270. Giả định lúc viết (k_tròn không đổi, nên k_cắt/k_tròn ≈ 81) là sai; tác hại trên mỗi đơn vị MSE tròn tăng khi bước nhỏ lại. Ở INT4, P100 vẫn là lựa chọn an toàn. [Lượt GPU](../data/saved_runs/decompose/krule-20261208/full/decompose.json) · [Tương phản](../results/a3/source_contrasts.csv) · [Quy tắc k](../results/a3/k_rule.csv)
+**Kiểm trên 196 tensor đầy đủ** (133 tensor thuộc 19 lớp chưa dùng để dựng luật nào): d trung vị nằm trong 0,075–0,101, công thức sai trung bình 4,3% ở INT4 và dự báo đúng bên thắng trong 392/392 trường hợp. Bảng cũ của nhóm, chỉ dựa trên max/σ và pG, chọn sai 13/196 tensor ở mỗi mức bit, có khi mất tới 39,6% MSE, vì nó dựng trên dữ liệu Laplace đối xứng quanh 0 và không đo d. Không tensor nào có pG ≥ 1 (lớn nhất 0,75), nên ba hàng cuối chỉ có bằng chứng tổng hợp. [Từng tensor](../results/a3/tensor_decision.csv) · [So các luật](../results/a3/tensor_decision_summary.csv)
 
 ### 6.2 Thí nghiệm nghịch
 
-<!-- table:density -->
+**Làm Asym thua.** Mọi tensor thật đều có d trên điểm đổi, nên phải ép: lấy 1.024 nhóm thật mỗi khối, giữ nguyên phía chứa trọng số lớn nhất, co phía kia để d nhận đúng giá trị định trước. Ở INT8, số khối mà Asym đáng thêm bit nhảy từ 1/21 lên 21/21 giữa d = 0,04 và 0,05, đúng chỗ công thức dự báo. Tại d = 0 đo được 1,040 thay vì 0,992 như công thức: làm tròn zero-point dịch lưới khỏi hai đầu mút, công thức bỏ qua việc này.
 
-1. Group128 thắng ở mọi mức ngoại lai 8σ nhưng thua ACIQ khi ngoại lai 4σ mà dày (pG ≥ 2; điểm đổi hạng giữa pG = 0,5 và 2, 30 seed ghép cặp). Khi gần như nhóm nào cũng có ngoại lai, cắt rẻ hơn giãn bước.
-2. Group128@P99,75 có MSE trọng số INT4 thấp hơn P100 7,2% nhưng PPL tệ hơn (15,66 so với 14,50): cực tiểu MSE không phải cực tiểu PPL.
+<!-- table:switch -->
 
-[Từng seed](../results/a3/outlier_reversal_runs.csv) · [Hình](../results/a3/outlier_reversal.png)
+**Làm Group128 thua ACIQ.** Trên dữ liệu tổng hợp INT4, Group128 thắng ở mọi mật độ ngoại lai 8σ nhưng thua khi ngoại lai 4σ mà dày (pG ≥ 2; 30 seed ghép cặp). Khi gần như nhóm nào cũng có ngoại lai, giãn bước cho mọi nhóm đắt hơn cắt. [Từng seed](../results/a3/outlier_reversal_runs.csv) · [Hình](../results/a3/outlier_reversal.png)
+
+**Làm luật cực tiểu MSE thua.** Luật chọn ngưỡng theo MSE, kể cả khi nhân trọng số k, đã thua trên mô hình ở P99,9 (§3.5).
 
 ## 7. Định lượng bất định
 
@@ -154,28 +163,38 @@ Thống kê: ΣΔLᵢ/Σnᵢ (ΔLᵢ: NLL B trừ A ở tài liệu i; nᵢ: s�
 | Giả định | Kiểm tra | Khi nào hỏng |
 | --- | --- | --- |
 | Tài liệu độc lập | Plasmode độc lập, 62 tài liệu: 93,4% | Tài liệu theo cụm: 81,6% (m = 2), 63,4% (m = 4) |
-| Đủ số tài liệu | Gauss: 86,4% ở 8 tài liệu, 95,2% ở 62 | Dưới 16 tài liệu: < 92% |
-| Lưới ngưỡng rời rạc | 16 ứng viên; CI per-tensor INT8 fixture [P99,975; P99,999] | p* giữa hai ứng viên: sai một bước lưới |
-| Dữ liệu tổng hợp Laplace | Bảng quyết định: 18/21 khối khớp | Khối < 8σ lệch tâm; khối giữ lại chỉ 5/20 (E4) |
-| Tác hại/MSE hằng theo ngưỡng | Lượt GPU P99,9 so với P100 | Hỏng: P99,9 thua (§8.1) |
+| Đủ số tài liệu | Gauss: 86,4% ở 8 tài liệu, 95,2% ở 62 | Từ 16 tài liệu trở xuống: cao nhất 91,4% |
+| Lưới ngưỡng đủ mịn | Lưới thô: CI p\* suy biến [P99,5; P99,5]; lưới mịn: [P99,50; P99,65] | Khi hơn nửa số khối cùng một p\*, CI bootstrap vô nghĩa |
+| Dữ liệu tổng hợp Laplace | Bảng cũ trên 196 tensor: sai 13 | Nhóm thật lệch tâm (§6.1) |
+| Tác hại/MSE hằng theo ngưỡng | 6 ngưỡng trên mô hình | Hỏng: ΔNLL tăng khi MSE giảm (§3.5) |
+| CI chỉ gồm sai số lấy mẫu tài liệu | Đổi bước ±2%: ΔNLL lệch 0,003–0,020 | Chênh dưới khoảng 0,02 có CI > 0 vẫn có thể chỉ do mẫu làm tròn |
 | Một checkpoint, một miền | Chỉ Qwen3-1.7B, WikiText-2 | Chưa kiểm ở mô hình, miền khác |
 
-CI p* Group128 INT4 suy biến về [P99,5; P99,5]: lưới rời rạc (kề P99,25, P99,75) và 57% khối có đúng p* này, nên mọi mẫu lấy lại cho cùng trung vị; CI bootstrap ở đây vô nghĩa. Bỏ từng lớp (7 khối): trung vị vẫn P99,5, phần tròn 88,5%–91,6%; per-tensor INT4 trong P99,25–P99,375, phần tròn 51,9%–57,8%. [Ngưỡng](../results/a3/threshold_uncertainty.csv) · [Theo seed](../results/a3/regime_runs.csv) · [Bỏ một lớp](../results/a3/blocks_leave_one_layer.csv)
+Hàng áp chót quan trọng nhất khi đọc các bảng trên: sáu lượt đổi bước không mang thông tin gì về phương án mà CI vẫn loại 0. Bootstrap tài liệu trả lời "tài liệu khác có cho cùng dấu không", không trả lời "lưới gần giống có cho cùng dấu không". Bỏ từng lớp (7 khối), trung vị p\* lưới thô của Group128 INT4 vẫn là P99,5. [Ngưỡng](../results/a3/threshold_uncertainty.csv) · [Theo seed](../results/a3/regime_runs.csv) · [Bỏ một lớp](../results/a3/blocks_leave_one_layer.csv)
 
 ## 8. Hạn chế, dự đoán sai và điều sẽ làm khác
 
 ### 8.1 Đối chiếu với tệp dự đoán
 
-[du_doan.md](du_doan.md) ghi 14 dự đoán E4–E17 kèm điều kiện bác bỏ trước khi đo các khối giữ lại, nhưng thời điểm ghi chưa được xác minh (không có commit trước lượt đo); kiểm trên 21 khối chưa dùng (32 hàng giữa tensor, lớp 3, 15, 24), manifest chốt trước khi đo ([khối](../data/blocks_holdout/README.md) · [mã](../src/holdout.py) · [E11–E12](../results/tv3/report_run/timing_verdicts.csv)). Đúng 7, sai 7. E11, E12 (bấm giờ, lượt đo đã lưu) lặp 3 vòng, chỉ kết luận khi mọi vòng đồng ý.
+**Bảy dự đoán tuần 8** ([du_doan.md](du_doan.md), không sửa từ 07/12) là nhóm dự đoán chính, có commit trước lượt đo. Đúng 6/7.
+
+<!-- table:week8 -->
+
+*Vì sao TV2 sai.* Dự đoán cho rằng ngoại lai 8σ có mặt ở nhiều nhóm sẽ làm bước Group128 giãn đến mức thua ACIQ. Tại pG = 1, 63,2% nhóm có ngoại lai, nhưng giãn bước tới 8σ/7 chỉ tốn khoảng (8/7)²/12 = 0,109σ² ở các nhóm đó. ACIQ thì cắt mọi trọng số 8σ xuống gần 4σ, mỗi lần mất hơn 16σ², chia cho 128 đã trên 0,125σ². MSE đo được là 0,072 so với 0,173. Chi phí cắt tăng theo bình phương phần vượt ngưỡng, nên điểm đổi chỉ có ở ngoại lai nhỏ (4σ, §6.2).
+
+**E4–E17** ([du_doan_E4_E17.md](du_doan_E4_E17.md)) viết sau tuần 8 và không có commit trước lượt đo, nên chỉ là đối chiếu phụ: đúng 7, sai 7 trên 21 khối chưa dùng (lớp 3, 15, 24; [manifest](../data/blocks_holdout/README.md) · [mã](../src/holdout.py)). Bảng ghi các dự đoán không đúng; đủ 14 dòng ở [phán quyết](../results/a3/holdout/holdout_verdicts.csv).
 
 <!-- table:predictions -->
 
-**Vì sao sai.** E4, E14, E15 cùng một gốc: chúng dựng trên khối giữ đuôi của §3.1, còn khối giữa tensor chỉ có max/σ 4,66–10,5. *E4:* 15 khối dưới 8σ có pG ≤ 0,5 nên bảng chọn Group128, nhưng Asym thấp nhất ở cả 21 khối vì nhóm thật lệch tâm (§6.1). *E14:* không khối nào có p* INT8 ở P100 (P99,99–P99,999), nên điểm mới sát P100 không dời cực tiểu. *E15:* ở INT8 ngưỡng ACIQ chạm max abs(w) ở 16/21 khối, ACIQ trùng MinMax. *E6:* e꜀ᵀu > 0 ở mọi hàng, nhưng uᵀeᵣ > 0 chỉ ở 295/672: sai số tròn đổi dấu gần như ngẫu nhiên. *E5:* k gần như không đổi (5,28 và 4,77); thứ đổi theo ngưỡng là tác hại của sai số tròn (§6.1). *E13:* R_8/R_all = 0,991, 8 vị trí cuối không lệch. *E11:* sai ở cả 3 vòng, hiệu lạnh/ấm −0,030 đến −0,113: ở N = 65.536 không thấy bước bộ đệm. *E12* đúng: phần giải lượng tử 0,957–0,974 ở T = 1, còn 0,607–0,633 ở T = 128.
+**Vì sao sai.** E4, E14, E15 cùng một gốc: chúng dựng trên khối giữ đuôi của §3.1, còn khối giữa tensor chỉ có max/σ 4,66–10,5. *E4:* 15 khối dưới 8σ có pG ≤ 0,5 nên bảng chọn Group128, nhưng Asym thấp nhất ở cả 21 khối vì nhóm thật lệch tâm (§6.1). *E14:* không khối nào có p\* INT8 ở P100 (P99,99–P99,999), nên điểm mới sát P100 không dời cực tiểu. *E15:* ở INT8 ngưỡng ACIQ chạm max abs(w) ở 16/21 khối, ACIQ trùng MinMax. *E6:* e꜀ᵀu > 0 ở mọi hàng, nhưng uᵀeᵣ > 0 chỉ ở 295/672: sai số tròn đổi dấu gần như ngẫu nhiên. *E5:* k gần như không đổi (5,28 và 4,77); thứ đổi theo ngưỡng là tác hại của sai số tròn (§3.5). *E13:* R_8/R_all = 0,991, 8 vị trí cuối không lệch. *E11* không kết luận được: lượt nộp cho hiệu lạnh/ấm −0,030 đến −0,113 (sai cả 3 vòng), nhưng ba lượt chạy lại cho 0,002 đến 0,244 và chỉ một lượt có phán quyết sai, hai lượt không ổn định ([mọi lượt](../results/tv3/report_run/timing_verdicts_all_runs.csv)). *E12* đúng ở cả 4 lượt: phần giải lượng tử 0,957–0,974 ở T = 1, còn 0,607–0,633 ở T = 128.
 
-**E1–E3** (viết 07/12, trước khi chạy; [chấm](../results/a3/e1_e3_verdicts.csv)): đúng 19/22. Sai: độ trải p* Group128 INT4 giữa các khối, và E3: P99,75 làm PPL tăng 8,0% ở INT4 (đoán giảm), 2,7% ở INT8 (đoán < 0,1%).
+**E1–E3** ([du_doan_bo_sung.md](du_doan_bo_sung.md), 07/12; bản gốc ghi rõ AI viết): đúng 19/22 ([chấm](../results/a3/e1_e3_verdicts.csv)). Sai: độ trải p\* Group128 INT4 giữa các khối, và E3: P99,75 làm PPL tăng 8,0% ở INT4 (đoán giảm), 2,7% ở INT8 (đoán gần như không đổi).
+
+**P1–P7 và Q1–Q4** ([giao_thuc_P999.md](giao_thuc_P999.md), AI viết, commit trước lượt đo): đúng 7/11 ([chấm](../results/a3/mechanism_verdicts.csv)). Bốn dự đoán sai (P1, P2, P4, Q1) chính là các cách giải thích bị bác bỏ ở §3.5. P6 chỉ đúng về hình thức: sai số đầu ra xếp hạng ΔNLL "tốt hơn" MSE, nhưng Spearman là −0,01 so với −0,71, cả hai đều không dùng để chọn ngưỡng được.
 
 ### 8.2 Hạn chế và điều sẽ làm khác
 
-- **Tác hại/MSE tròn không cố định** (§6.1, E5): phải đo ΔNLL tách cắt/tròn ở nhiều ngưỡng.
-- **pG của 196 tensor chưa đo**; khối giữa (§8.1) khác khối §3.1.
-- **Ngân sách 1/10** (156,7 s GPU): giữ FP32 và cùng tập con; 8 tài liệu chỉ phủ 86,4%. [Thời gian GPU](../results/gpu_runs.csv)
+- **Một checkpoint, một miền văn bản.** Điểm đổi d ≈ 0,04 suy từ công thức bước nên có thể dùng cho mô hình khác, nhưng kết luận "P100 tốt nhất" thì chưa.
+- **Một lưới lượng tử là một mẫu làm tròn.** Lần sau: mỗi phương án chạy vài lưới dịch nhẹ và báo cáo độ lệch chuẩn giữa các lưới cạnh CI tài liệu.
+- **Chọn ngưỡng bằng MSE là sai mục tiêu.** Lần sau: đo ΔNLL ở vài ngưỡng trước khi quét MSE, và thử giữ riêng `down_proj` lớp cuối ở INT8.
+- **Ngân sách 1/10** (156,7 s GPU): giữ FP32 và cùng tập con tài liệu, bỏ các cấu hình INT8; 8 tài liệu chỉ phủ 86,4%. [Thời gian GPU](../results/gpu_runs.csv)

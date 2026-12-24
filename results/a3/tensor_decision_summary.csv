@@ -1,0 +1,13 @@
+bits,scope,rule,tensors,decided,correct,mean_regret,max_regret
+4,unseen,table,133,133,123,0.0287533449927,0.396407927765
+4,unseen,posthoc,133,133,133,0,0
+4,unseen,always_asym,133,133,133,0,0
+4,all,table,196,196,183,0.0253289851816,0.396407927765
+4,all,posthoc,196,196,196,0,0
+4,all,always_asym,196,196,196,0,0
+8,unseen,table,133,133,123,0.016228247193,0.228565900935
+8,unseen,posthoc,133,133,133,0,0
+8,unseen,always_asym,133,133,133,0,0
+8,all,table,196,196,183,0.0142605082709,0.228565900935
+8,all,posthoc,196,196,196,0,0
+8,all,always_asym,196,196,196,0,0

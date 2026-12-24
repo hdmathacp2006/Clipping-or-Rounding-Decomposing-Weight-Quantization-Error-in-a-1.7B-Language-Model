@@ -28,7 +28,7 @@ EXCLUDED_FILES = {"danh_gia_do_an.md", "danh_gia_lai_do_an.md", "BAN_GIAO_PHIEN.
 # held-out predictions E4-E17: refuse to ship an archive that lost any of them
 REQUIRED = ("data/blocks_holdout/blocks_bf16.npy", "data/blocks_holdout/parent.json", "data/blocks_holdout/LICENSE",
             "src/holdout.py", "src/gpu_holdout.py", "tests/test_holdout.py", "tests/test_injected_errors.py",
-            "report/du_doan.md", "report/du_doan_bo_sung.md", "report/du_doan_E4_E17.md", "report/phan_cong.md", "scripts/run_all.py", "config.yaml", "results/ket_qua.csv")
+            "report/du_doan.md", "report/du_doan_bo_sung.md", "report/du_doan_E4_E17.md", "report/giao_thuc_P999.md", "report/nguon_so.csv", "report/phan_cong.md", "scripts/run_all.py", "config.yaml", "results/ket_qua.csv")
 
 
 def verify_snapshots(root: Path) -> int:

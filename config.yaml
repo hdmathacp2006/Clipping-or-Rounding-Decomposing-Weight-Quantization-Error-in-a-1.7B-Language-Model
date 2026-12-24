@@ -184,6 +184,8 @@ a3:
     sources: {group128_p9975: group, aciq_laplace: tensor}
   # dense threshold grid per bit width [low, high, step] for the CI of the median optimum
   fine_grid: {4: [0.98, 1.0, 0.0005], 8: [0.9995, 1.0, 0.00002]}
+  # real groups forced to a given off-centre d: where does the zero-point of Group128Asym stop paying back?
+  switch_sweep: {off_centre: [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.1, 0.15, 0.2], groups: 1024}
   # week-8 predictions (report/du_doan.md): lambda grid of the protocol and its saved GPU pair
   week8: {lambdas: [0.5, 1, 2, 5, 10], bins: 128, outlier_multiplier: 10, lambda_snapshot: lambda_pair/tv3-20261206-160353}
   # probe inputs x ~ N(0, I) for the signal-correlation study of each error source
@@ -194,6 +196,7 @@ blocks:
 # Why P99.9 hurts more than P100 (src/threshold_mechanism.py); protocol and predictions in report/giao_thuc_P999.md
 mechanism:
   snapshot: mechanism/p999-20261224/full
+  local_snapshot: mechanism/p999-local-20261224/full  # one down_proj layer at a time
   bits: 4
   percentile: 0.999
   step_factors: [0.98, 0.99, 0.995, 1.005, 1.01, 1.02]

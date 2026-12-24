@@ -1,103 +1,69 @@
-"""Every non-integer number in the report prose must trace to a value in results/**/*.csv.
+"""Every decimal number and whole percentage typed in the report must follow from the cells named in report/nguon_so.csv.
 
-Tables in report/bao_cao_full.md are generated from the CSVs, so only prose lines are scanned. A number
-written with d decimals matches a CSV value v (or 100·v for percentages) when rounding v to d decimals
-gives it. Numbers computed from several CSV values are listed in DERIVED with their formula.
+Most tables in report/bao_cao_full.md are generated from the CSVs; numbers in the prose and in the tables of
+sections 5.1 and 7 are typed by hand, so each one names its file, column, row filter and formula. See src/traceability.py for the format.
 """
-from __future__ import annotations
-
 import csv
 import re
 from pathlib import Path
 
-import numpy as np
 import pytest
+import yaml
+
+from src.io import read_csv_rows
+from src.traceability import problems, prose_numbers
 
 ROOT = Path(__file__).resolve().parents[1]
-SUPERSCRIPT = str.maketrans("⁻⁰¹²³⁴⁵⁶⁷⁸⁹", "-0123456789")
-NUMBER = re.compile(r"(?<![\w.,/])(−?\d+(?:\.\d{3})*,\d+)(?:\s*·\s*10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)|e([−-]\d+))?(%?)")
-
-# Numbers built from more than one CSV cell (ratios, differences, ranges of ratios): text -> formula.
-DERIVED = {
-    "156,7": "one tenth of gpu_function_seconds of matrix/a3-final-20261206-232708/full (gpu_runs.csv)",
-}
-
-
-def _csv_values() -> np.ndarray:
-    """Values of every CSV except the timings re-measured by each run: the report must quote the saved run."""
-    values = []
-    remeasured = {p.name for p in (ROOT / "results/tv3/report_run").glob("*.csv")}
-    for path in (ROOT / "results").rglob("*.csv"):
-        if path.parent == ROOT / "results/tv3" and path.name in remeasured:
-            continue
-        with path.open(encoding="utf-8", newline="") as handle:
-            for row in csv.reader(handle):
-                for cell in row:
-                    try:
-                        values.append(float(cell))
-                    except ValueError:
-                        pass
-    finite = np.abs(np.asarray(values, dtype=float))
-    return np.unique(finite[np.isfinite(finite)])
-
-
-def _prose_numbers(text: str):
-    for line in text.splitlines():
-        if line.lstrip().startswith(("|", "#", "[Nguồn")):
-            continue
-        for match in NUMBER.finditer(line):
-            mantissa, power, exponent, percent = match.groups()
-            digits = mantissa.replace("−", "").replace(".", "")
-            decimals = len(digits.split(",")[1])
-            value = float(digits.replace(",", "."))
-            scale = int((power or "").translate(SUPERSCRIPT) or (exponent or "0").replace("−", "-"))
-            yield match.group(0), value, decimals, scale, bool(percent)
-
-
-def _traced(values: np.ndarray, value: float, decimals: int, scale: int, percent: bool) -> bool:
-    """A percentage may be stored as a fraction (v) or already in percent (100·v)."""
-    for factor in (0.01, 1.0) if percent else (1.0,):
-        half = 0.5 * 10.0 ** (scale - decimals) * factor * (1 + 1e-9)
-        target = value * 10.0**scale * factor
-        lo, hi = np.searchsorted(values, [target - half, target + half])
-        if hi > lo:
-            return True
-    return False
+REPORT = (ROOT / "report/bao_cao.md").read_text(encoding="utf-8")
 
 
 @pytest.fixture(scope="module")
-def report() -> str:
-    path = ROOT / "report/bao_cao_full.md"
-    if not path.exists():
-        pytest.skip("run scripts/render_report.py to write bao_cao_full.md")
-    return path.read_text(encoding="utf-8")
-
-
-def test_full_report_has_no_unfilled_table(report):
-    assert "<!-- table:" not in report
-
-
-def test_every_prose_number_traces_to_results(report):
-    import yaml
+def registry() -> list[dict]:
     config = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))
     if config["seed"] != config["report_seed"]:
         pytest.skip("report prose quotes the submitted seed; other seeds change seed-dependent numbers")
-    values = _csv_values()
-    numbers = list(_prose_numbers(report))
-    assert len(numbers) > 50  # the scanner still sees the prose
-    untraced = sorted({text for text, *rest in numbers if text not in DERIVED and not _traced(values, *rest)})
-    assert untraced == []
+    with (ROOT / "report/nguon_so.csv").open(encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
 
 
-def test_derived_numbers_are_still_used(report):
-    assert [key for key in DERIVED if key not in report] == []
+def test_full_report_has_no_unfilled_table():
+    path = ROOT / "report/bao_cao_full.md"
+    if not path.exists():
+        pytest.skip("run scripts/render_report.py to write bao_cao_full.md")
+    assert "<!-- table:" not in path.read_text(encoding="utf-8")
 
 
-def test_scanner_rejects_a_made_up_number():
-    """Negative control: a fabricated precise number is caught (low-precision numbers can match by chance)."""
-    values = _csv_values()
-    [(text, *rest)] = list(_prose_numbers("MSE giảm 37,4182% và đạt 4,4441·10⁻⁵."))[:1]
-    assert text == "37,4182%" and not _traced(values, *rest)
-    hand = list(_prose_numbers("PPL 14,151 và CI [0,018; 0,028]"))
-    assert [h[0] for h in hand] == ["14,151", "0,018", "0,028"]
-    assert all(_traced(values, *h[1:]) for h in hand)
+def test_every_prose_number_follows_from_its_named_source(registry):
+    assert len(list(prose_numbers(REPORT))) > 100  # the scanner still sees the prose
+    assert problems(ROOT, REPORT, registry) == []
+
+
+def test_changing_any_single_prose_number_is_caught(registry):
+    """Injected error: add 3 to the last digit of each number in turn; every one of them must be reported."""
+    lines = REPORT.splitlines()
+    section, missed, tried = "0", [], 0
+    for line in lines:
+        heading = re.match(r"#{2,3} (\d+(?:\.\d+)?)", line)
+        section = heading.group(1) if heading else section
+        for _, text, *_ in prose_numbers(line):
+            digit = re.search(r"(,\d*)(\d)", text) or re.search(r"()(\d)%", text)
+            changed = text[: digit.start(2)] + str((int(digit.group(2)) + 3) % 10) + text[digit.end(2):]
+            fake = f"## {section}\n{changed}"
+            rows = [dict(r, so=changed) for r in registry if (r["muc"], r["so"]) == (section, text)]
+            tried += 1
+            if not any("gives" in p for p in problems(ROOT, fake, rows)):
+                missed.append((section, text))
+    assert tried > 100 and missed == []
+
+
+def test_number_without_a_registered_source_is_caught(registry):
+    extra = REPORT.replace("## 4. ", "PPL là 4,2424, tăng 42%.\n\n## 4. ", 1)
+    assert problems(ROOT, extra, registry) == ["§3.5 4,2424: no source", "§3.5 42%: no source"]
+
+
+def test_fine_grid_optima_in_section_3_match_the_table():
+    """Percentiles such as P99,55 are names elsewhere, so the scanner skips them; these three are results."""
+    rows = {r["granularity"]: r for r in read_csv_rows(ROOT / "results/a3/blocks_fine_summary.csv") if r["bits"] == "4"}
+    for name in ("group", "tensor", "group_asym"):
+        median, low, high = (f'P{100 * float(rows[name][k]):.2f}'.replace(".", ",") for k in ("median_p", "ci_low", "ci_high"))
+        assert re.search(rf"{median}(, CI 95%)? \[{low}; {high}\]", REPORT), name

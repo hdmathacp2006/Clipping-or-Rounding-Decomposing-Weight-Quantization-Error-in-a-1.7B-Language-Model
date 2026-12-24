@@ -39,7 +39,7 @@ python scripts/run_all.py --config config.yaml
 pytest -q
 ```
 
-Lệnh thứ nhất sinh lại toàn bộ `results/` từ đầu: quét ngưỡng trên fixture, thí nghiệm nghịch, các dự đoán E4–E17 trên tập khối giữ lại (mục 6.1), benchmark độ phức tạp và giải lượng tử, phát lại các snapshot GPU đã kiểm SHA-256, [bảng bảy cột](results/ket_qua.csv) và [bảng số cho báo cáo](results/bang_bao_cao.md). Không truy cập mạng; mọi đường dẫn tính từ thư mục gốc. Mọi tham số và hạt giống nằm trong [config.yaml](config.yaml).
+Lệnh thứ nhất sinh lại toàn bộ `results/` từ đầu: quét ngưỡng trên fixture, thí nghiệm nghịch, chấm các tệp dự đoán (mục 6.1), benchmark độ phức tạp và giải lượng tử, phát lại các snapshot GPU đã kiểm SHA-256, [bảng bảy cột](results/ket_qua.csv) và [bảng số cho báo cáo](results/bang_bao_cao.md). Không truy cập mạng; mọi đường dẫn tính từ thư mục gốc. Mọi tham số và hạt giống nằm trong [config.yaml](config.yaml).
 
 Sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy cùng quy trình rồi trình bày kết quả; hàm tính toán vẫn nằm trong `src/`. Cài `pip install -r requirements-notebook.txt`, rồi mở bằng `jupyter lab` và chọn *Run All*, hoặc chạy `python -m nbconvert --to notebook --execute Nhom01_DoAn.ipynb`. Đã đo trên môi trường cài sạch (Python 3.12.10): 3,5 phút. Bản báo cáo nộp: [report/Nhom01_BaoCao.pdf](report/Nhom01_BaoCao.pdf).
 
@@ -51,7 +51,8 @@ Sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy cùng quy trình rồi tr
 
 | Lệnh | Thời gian | Máy |
 | --- | --- | --- |
-| `run_all.py` (bản nộp, có E4–E17 và phát lại GPU E5/E13) | 382 s (khoảng 6,4 phút), gồm E11/E12 lặp 3 vòng | Windows 11, Intel Core Ultra 5 125H, 16 GB, Python 3.12.10, trong khi các phiên khác cùng chạy trên máy |
+| `run_all.py` (bản nộp, 24/12/2026) | 216 s (khoảng 3,6 phút) | Windows 11, Intel Core Ultra 7 155H, còn khoảng 2,9 GB RAM trống, Python 3.12 |
+| `run_all.py` (có E4–E17 và phát lại GPU E5/E13) | 382 s (khoảng 6,4 phút), gồm E11/E12 lặp 3 vòng | Windows 11, Intel Core Ultra 5 125H, 16 GB, Python 3.12.10, trong khi các phiên khác cùng chạy trên máy |
 | `run_all.py` (trước khi thêm E4–E17) | khoảng 3 phút (182 s) | Windows 11, Intel Core Ultra 5 125H, 16 GB, còn ≥ 3 GB RAM trống, Python 3.12.10 |
 | `run_all.py` | 491 s (khoảng 8 phút), benchmark độ phức tạp 367 s | cùng máy, còn 2,5 GB RAM trống |
 | `run_all.py` | 1.284 s (khoảng 21 phút) | cùng máy khi chỉ còn khoảng 0,7 GB RAM trống (bị swap) |
@@ -94,15 +95,22 @@ Phiên bản GPU được ghi trong snapshot và ghim trong [requirements-gpu.tx
 [results/a3/blocks_threshold_curves.png](results/a3/blocks_threshold_curves.png): trung vị và dải P10–P90 của MSE cắt, MSE tròn và MSE tổng theo ngưỡng trên 21 khối liền kề lấy từ checkpoint, cho ba lưới ở INT4 và INT8.
 - **Ngưỡng tối ưu:** trung vị INT4 là P99,25 (per-tensor) và P99,5 (theo nhóm); tại đó làm tròn chiếm 89% MSE theo nhóm. Ở INT8 trung vị là P99,999.
 - **Cắt hại hơn làm tròn:** mỗi đơn vị MSE cắt làm tăng NLL/token gấp 5,1 lần (Group128 INT4) đến 16,9 lần (ACIQ INT4) một đơn vị MSE tròn. Cơ chế: sai số cắt tương quan +0,22 với đầu ra của lớp, sai số tròn ≈ 0.
-- **Quy tắc k bị bác bỏ trên mô hình:** dùng k đo được để chọn ngưỡng thì Group128 INT4 dời từ P99,5 lên P99,9. Lượt GPU `krule-20261208` cho P99,9 tệ hơn P100: ΔNLL +0,0554 [0,0506; 0,0599], PPL 15,32 so với 14,50. Đo tách trực tiếp (E5, [e5_e13_gpu.csv](results/a3/holdout/e5_e13_gpu.csv)) cho thấy P99,9 thua vì sai số tròn, không phải vì cắt: chỉ cắt cho ΔNLL 0,0038, chỉ làm tròn với bước của P99,9 cho 0,270; k gần như không đổi (5,28 ở P99,75, 4,77 ở P99,9). Quy tắc k hỏng vì giả định tác hại của sai số tròn cố định theo ngưỡng.
-- **Bảng quyết định trên khối thật:** chọn đúng phương án có MSE thấp nhất ở 18/21 khối.
+- **MSE trọng số chọn sai ngưỡng:** từ P100 xuống P99,5, MSE giảm nhưng ΔNLL tăng; P100 tốt nhất trong 6 ngưỡng đo trên mô hình ([mechanism_variants.csv](results/a3/mechanism_variants.csv)). Quy tắc k (chọn P99,9) vì vậy sai: ΔNLL +0,0554 [0,0506; 0,0599], PPL 15,32 so với 14,50.
+- **Bảng quyết định có điểm đổi đo được:** ở INT8, zero-point của Asym đáng thêm bit khi độ lệch tâm của nhóm d ≥ 0,04. Công thức bước dự báo 0,040; ép d trên nhóm thật thì lựa chọn đổi giữa 0,04 và 0,05 ([switch_summary.csv](results/a3/switch_summary.csv)). Trên 196 tensor đầy đủ Asym có MSE thấp nhất ở mọi tensor ([tensor_decision.csv](results/a3/tensor_decision.csv)); bảng cũ dựa trên max/σ và pG sai ở 13 tensor.
 - **Cấp mô hình:** Group128Asym cho PPL thấp nhất (14,15 ở INT4, 11,59 ở INT8).
 
 Chi tiết trong [báo cáo](report/bao_cao.md).
 
-### 6.1 Dự đoán ghi trước trên tập khối giữ lại (E4–E17)
+### 6.1 Các tệp dự đoán
 
-[report/du_doan.md](report/du_doan.md) ghi 14 dự đoán, mỗi mục có tiêu chí "coi là sai khi", trước khi đo trên một tập khối mới: [data/blocks_holdout/](data/blocks_holdout/README.md), 21 khối từ lớp 3, 15, 24, lấy 32 hàng giữa tensor (không chọn quanh trọng số lớn nhất như `data/blocks/`). `parent.json` của tập này được chốt lúc trích, trước mọi phép đo. Mã: [src/holdout.py](src/holdout.py) (CPU, `run_all.py` gọi) và [src/gpu_holdout.py](src/gpu_holdout.py) (E5, E13 trên GPU). Kiểm thử: [tests/test_holdout.py](tests/test_holdout.py).
+| Tệp | Nội dung | Có commit trước lượt đo? | Chấm ở |
+| --- | --- | --- | --- |
+| [du_doan.md](report/du_doan.md) | 7 dự đoán nộp tuần 8, không sửa từ 07/12/2026 | Có | [week8_verdicts.csv](results/a3/week8_verdicts.csv): đúng 6/7 |
+| [du_doan_bo_sung.md](report/du_doan_bo_sung.md) | E1–E3, AI viết | Có | [e1_e3_verdicts.csv](results/a3/e1_e3_verdicts.csv): đúng 19/22 |
+| [du_doan_E4_E17.md](report/du_doan_E4_E17.md) | E4–E17 trên khối giữ lại | Không | [holdout_verdicts.csv](results/a3/holdout/holdout_verdicts.csv), [timing_verdicts.csv](results/tv3/report_run/timing_verdicts.csv): đúng 7/14 |
+| [giao_thuc_P999.md](report/giao_thuc_P999.md) | P1–P7 và Q1–Q4 về P99,9, AI viết | Có | [mechanism_verdicts.csv](results/a3/mechanism_verdicts.csv): đúng 7/11 |
+
+E4–E17 đo trên [data/blocks_holdout/](data/blocks_holdout/README.md): 21 khối từ lớp 3, 15, 24, lấy 32 hàng giữa tensor. Mã: [src/holdout.py](src/holdout.py) (CPU) và [src/gpu_holdout.py](src/gpu_holdout.py) (GPU).
 
 | Dự đoán | Nội dung | Phụ trách | Chạy ở đâu | Kết quả |
 | --- | --- | --- | --- | --- |
@@ -120,19 +128,18 @@ Chi tiết trong [báo cáo](report/bao_cao.md).
 | E5 | k theo ngưỡng, Group128 INT4 | TV4 | GPU (Modal) | snapshot `data/saved_runs/holdout_gpu/holdout-20261214/full/` |
 | E13 | L2 logits trên 8 vị trí cuối so với mọi vị trí | TV1, TV3 | GPU (Modal) | snapshot `data/saved_runs/holdout_gpu/holdout-20261214/full/` |
 
-Phán quyết đúng/sai của E4–E10, E13–E17 (kèm số đo và tiêu chí) nằm ở [holdout_verdicts.csv](results/a3/holdout/holdout_verdicts.csv); của E11, E12 ở [timing_verdicts.csv](results/tv3/report_run/timing_verdicts.csv) (lượt đo đã lưu). Theo hai tệp này, 7/14 dự đoán đúng (E7, E8, E9, E10, E12, E16, E17) và 7/14 sai (E4, E5, E6, E11, E13, E14, E15); ở E4, vế Asym thắng nhánh `max|w|/σ ≥ 8` đúng nhưng vế tỷ lệ chọn đúng của bảng sai. E5 và E13 lấy từ lượt GPU `holdout-20261214` (stage `full`, NVIDIA A100-SXM4-80GB, 1.201 s GPU theo [gpu_runs.csv](results/gpu_runs.csv)); `run_all.py` chỉ kiểm SHA-256 và phát lại snapshot này, không tự chạy GPU. E11, E12 là phép bấm giờ: hai lần chạy `run_all.py` cho phán quyết ngược nhau, nên nhóm thêm luật chạy 3 vòng độc lập (`holdout.timing_rounds` trong `config.yaml`) và chỉ nhận đúng/sai khi cả 3 vòng cùng kết luận; nếu không, phán quyết là `unstable` (báo cáo ghi "Không ổn định"). Ở lần chạy nộp, hiệu lạnh/ấm của E11 theo vòng là 0,164; 0,142; 0,065, và phần giải lượng tử của E12 ở T = 128 là 0,762; 0,598; 0,544. Luật này được thêm sau khi thấy hai lần chạy bất đồng, không ghi trong `du_doan.md`. Đối chiếu dự đoán với kết quả ở mục 8 của [báo cáo](report/bao_cao.md).
-
-Dự đoán E1–E3 (cùng tệp, viết ngày 07/12/2026 trước khi chạy) được chấm bằng `src/early_predictions.py`, kết quả ở [e1_e3_verdicts.csv](results/a3/e1_e3_verdicts.csv): đúng 19/22.
+E11 và E12 là phép bấm giờ, lặp 3 vòng và chỉ nhận đúng/sai khi cả 3 vòng cùng kết luận. Luật này được thêm sau khi thấy hai lần chạy bất đồng, không ghi trong tệp dự đoán. E11 đổi phán quyết giữa các lần chạy nên coi là không kết luận được; E12 đúng ở mọi lần ([timing_verdicts_all_runs.csv](results/tv3/report_run/timing_verdicts_all_runs.csv)).
 
 ## 7. Hạn chế đã biết
 
-- k_cắt/k_tròn mới đo ở hai ngưỡng (P99,75 và P99,9) và chỉ cho Group128 INT4; vì sao tác hại của sai số tròn tăng khi bước nhỏ lại ở P99,9 chưa được kiểm. KL và L2 tương đối trên logit mới có cho Group128 INT4.
+- Mỗi cấu hình chỉ đo trên một lưới. Đổi bước ±2% đã làm ΔNLL lệch 0,003–0,020, CI bootstrap tài liệu không gồm phần dao động này.
+- Một checkpoint, một miền văn bản.
 - Mỗi khối giữ hàng chứa max của tensor nên hơi thiên về đuôi.
 - Forward chạy FP32 sau khi khôi phục nên không đo tốc độ kernel INT4; chi phí suy luận theo định dạng đo bằng phép nhân ma trận trên CPU.
 
 ## 8. Báo cáo, dữ liệu và nộp bài
 
-- [Báo cáo PDF](report/Nhom01_BaoCao.pdf), [bản nguồn](report/bao_cao.md), [bản đã điền bảng](report/bao_cao_full.md), [dự đoán](report/du_doan.md), [phân công](report/phan_cong.md).
+- [Báo cáo PDF](report/Nhom01_BaoCao.pdf), [bản nguồn](report/bao_cao.md), [bản đã điền bảng](report/bao_cao_full.md), [dự đoán tuần 8](report/du_doan.md), [nguồn từng số trong báo cáo](report/nguon_so.csv), [phân công](report/phan_cong.md).
 - Tệp trong `data/saved_runs/` giữ nguyên byte để kiểm SHA-256 (`.gitattributes` tắt chuyển dòng). [Nguồn và giấy phép dữ liệu](data/SOURCE_AND_LICENSE.md).
 - Đóng gói: `python scripts/package_submission.py` kiểm lại mọi manifest SHA-256, chạy `pytest -q`, rồi tạo `01_A3.zip` cạnh thư mục repo với gốc `doan-A3-01/`. Tệp nén bỏ `.venv/`, `__pycache__/`, `.pytest_cache/`, `data/assets/`, `data/runs/`, mọi `*.log` và tệp nháp ở gốc; nếu thiếu tệp của E4–E17 (`data/blocks_holdout/`, `src/holdout.py`, `src/gpu_holdout.py`, kiểm thử) hoặc vượt 100 MB thì dừng.
 - Render lại báo cáo (tách khỏi phần tái lập CPU): `pip install Markdown`, rồi `python scripts/render_report.py` ghi `report/bao_cao_full.md`; thêm `--browser <đường dẫn Chrome>` để in PDF (ghi `report/Nhom01_BaoCao.pdf`).
@@ -153,6 +160,9 @@ $RunId = 'a3-final-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
 # E5 và E13 trên tập khối giữ lại; snapshot ghi vào data/saved_runs/holdout_gpu/<run-id>/<stage>/; thêm --fetch để chỉ tải lại lượt đã xong
 .\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::holdout' --run-id holdout-20261214 --stage pilot
 .\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::holdout' --run-id holdout-20261214 --stage full
+# Vì sao P99,9 tệ hơn P100: lượt chính (5 máy, khoảng 21 phút) và lượt từng lớp down_proj (4 máy)
+.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::mechanism' --run-id p999-20261224 --stage full
+.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::mechanism' --run-id p999-local-20261224 --stage full --study local
 .\.venv\Scripts\python.exe scripts/run_all.py --config config.yaml
 ```
 

@@ -1,4 +1,4 @@
-"""Trace every decimal number in the report prose to named cells of ``results/``.
+"""Trace every decimal number and whole percentage in the report prose to named cells of ``results/``.
 
 ``report/nguon_so.csv`` has one row per number and section: ``muc`` (heading number), ``so`` (the text as
 printed), ``nguon`` (cells ``file | column | condition``, several joined by `` ;; `` and called a, b, c, ...)
@@ -17,22 +17,28 @@ from pathlib import Path
 import numpy as np
 
 SUPERSCRIPT = str.maketrans("⁻⁰¹²³⁴⁵⁶⁷⁸⁹", "-0123456789")
-NUMBER = re.compile(r"(?<![\w.,/])(−?\d+(?:\.\d{3})*,\d+)(?:\s*·\s*10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)|e([−-]\d+))?(%?)")
-FUNCTIONS = {name: getattr(np, name) for name in ("min", "max", "median", "mean", "sum", "abs", "exp", "sqrt", "std")}
+NUMBER = re.compile(r"(?<![\w.,/])(−?\d+(?:\.\d{3})*,\d+)(?:\s*·\s*10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)|e([−-]\d+))?(%?)"
+                    r"|(?<![\w.,/])(−?\d+%)")
+FUNCTIONS = {name: getattr(np, name) for name in ("min", "max", "median", "mean", "sum", "abs", "exp", "sqrt", "std", "log10")}
 
 
 def prose_numbers(markdown: str):
-    """Yield ``(section, text, value, half_unit)`` for every decimal number outside tables, headings and sources."""
+    """Yield ``(section, text, value, half_unit)`` for every decimal number and whole percentage of report/bao_cao.md,
+    hand-typed tables included (generated tables are placeholders there). "95%" naming a confidence level is skipped."""
     section = "0"
     for line in markdown.splitlines():
         heading = re.match(r"#{2,3} (\d+(?:\.\d+)?)", line)
         if heading:
             section = heading.group(1)
-        if line.lstrip().startswith(("|", "#", "[Nguồn")):
+        if line.startswith("#"):
             continue
-        # link targets and file names are not measurements
-        for match in NUMBER.finditer(re.sub(r"\]\([^)]*\)", "]", line)):
-            mantissa, power, exponent, percent = match.groups()
+        clean = re.sub(r"\]\([^)]*\)", "]", line)  # link targets and file names are not measurements
+        for match in NUMBER.finditer(clean):
+            mantissa, power, exponent, percent, whole = match.groups()
+            if whole:
+                if not (whole == "95%" and clean[: match.start()].endswith(("CI ", "percentile "))):
+                    yield section, whole, float(whole[:-1].replace("−", "-")), 0.5
+                continue
             digits = mantissa.replace("−", "-").replace(".", "")
             scale = int((power or "").translate(SUPERSCRIPT) or (exponent or "0").replace("−", "-"))
             decimals = len(digits.split(",")[1])
@@ -71,7 +77,7 @@ def cells(root: Path, source: str) -> np.ndarray:
 
         value = yaml.safe_load((root / path).read_text(encoding="utf-8"))
         for key in column.split("."):
-            value = value[int(key)] if isinstance(value, list) else value[key]
+            value = value[int(key)] if isinstance(value, list) or key not in value else value[key]
         return np.atleast_1d(np.asarray(value, dtype=float))
     found = [row[column] for row in _table(str(root / "results" / path)) if _matches(row, condition)]
     if not found:

@@ -1,0 +1,12 @@
+prediction,statement,measured,verdict
+P1,"Độ lệch chuẩn ΔNLL của 4 lượt xáo ≥ 0,02",0.0076,Sai
+P2,"Giữ đỉnh lấy lại ≥ 50% G; xáo tệ hơn P100 ≥ 0,5·G",giữ đỉnh lấy lại 18%; xáo trung bình 0.28·G,Sai
+P3,Một phép chiếu chiếm ≥ 50% G,lớn nhất: down_proj 63%,Đúng
+P4,"Sai số đầu ra trung bình 196 lớp ở P99,9 cao hơn P100",0.01342 so với 0.01377,Sai
+P5,ΔNLL thấp nhất ở P100 trong 6 ngưỡng,thấp nhất ở P100,Đúng
+P6,"Spearman(sai số đầu ra, ΔNLL) > Spearman(MSE, ΔNLL)",-0.012 so với -0.706 trên 17 biến thể,Đúng
+P7,Asym có MSE INT4 thấp nhất ở ≥ 190/196 tensor,196/196,Đúng
+Q1,Riêng down_proj lớp 2 gây ≥ 25% khoảng chênh của down_proj,"3.6% (lớn nhất: lớp 27, 72.1%)",Sai
+Q2,Tổng 28 khoảng chênh một lớp nằm trong ±25% của down_proj,0.95 lần,Đúng
+Q3,"P99,9 trừ down_proj còn ≤ 0,45·G",0.29·G,Đúng
+Q4,Bỏ down_proj lớp 2 lấy lại ≤ 35% G,4.9%,Đúng
