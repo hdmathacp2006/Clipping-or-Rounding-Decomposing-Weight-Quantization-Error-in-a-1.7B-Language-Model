@@ -39,6 +39,7 @@ def output_summary(rows: list[dict]) -> list[dict]:
         median = lambda key: float(np.median([r[key] for r in part]))
         out.append(dict(bits=bits, projection=projection, tensors=len(part),
                         output_lower=sum(r["output_ratio"] < 1 for r in part), mse_lower=sum(r["mse_ratio"] < 1 for r in part),
+                        output_lower_while_mse_higher=sum(r["output_ratio"] < 1 < r["mse_ratio"] for r in part),
                         median_output_ratio=median("output_ratio"), median_mse_ratio=median("mse_ratio"),
                         median_column_input_r2=median("column_input_r2"),
                         median_column_input_spearman=median("column_input_spearman")))

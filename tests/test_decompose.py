@@ -29,3 +29,19 @@ def test_numpy_and_torch_give_the_same_variants(method):
     actual, _ = source_variants(torch.from_numpy(values), 4, method, percentile, group_size=32)
     for kind, restored in expected.items():
         np.testing.assert_allclose(actual[kind].numpy(), restored, rtol=1e-10, atol=1e-13)
+
+
+def test_every_configured_variant_has_a_label_with_an_owner():
+    from pathlib import Path
+
+    from src.config import Config
+    from src.decompose import run_specs
+    from src.result_rows import source_label
+
+    config = Config.load(Path(__file__).parents[1] / "config.yaml")
+    labels = [source_label(s["label"], b, k) for s in run_specs(config) for b in s["bits"] for k in s["kinds"]]
+    assert len(set(labels)) == len(labels) == 18
+    assert all(config.owner_for(label) for label in labels)
+    assert source_label("sinq128_p9975", 4, "clip_only") == "sinq128/INT4/p9975_clip_only"
+    assert source_label("group128_p100", 8, "full") == "group128_quant/INT8/p100_full"
+    assert source_label("minmax", 4, "full") == "minmax/INT4/full"

@@ -113,13 +113,13 @@ analysis:
   coverage_cluster_sizes: [2, 4]
   coverage_bootstrap_samples: 1000
   # real per-document NLL differences used by the plasmode coverage check
-  coverage_snapshot: matrix/a3-final-20261206-232708/full
+  coverage_snapshot: matrix/a3-sinq-20261224/full
   coverage_pair: [fp32_reference, group128_quant_int4]
   coverage_delta_nll: 0.1
   coverage_paired_halfwidth: 0.2
   # CPU timing run quoted by the report; run_all.py replays it into results/tv3/report_run and results/tv3/large
-  timing_snapshot: timing/timing-20261221-141737
-  controls_snapshot: timing/controls-20261224  # memory-copy control and INT4 decode cost
+  timing_snapshot: timing/timing-20261224-sinq
+  controls_snapshot: timing/controls-20261224-sinq  # memory-copy control and INT4 decode cost
   timing_reruns: timing/reruns-20261224  # E11/E12 of three later run_all.py runs
   l3_fallback_bytes: 33554432  # E11 cache flush size when the OS reports no L3 (32 MiB)
   token_block_size: 32
@@ -216,6 +216,7 @@ tiles_holdout:
 mechanism:
   snapshot: mechanism/p999-20261224/full
   local_snapshot: mechanism/p999-local-20261224/full  # one down_proj layer at a time
+  layer_snapshot: mechanism/layers-sinq/full  # output error of every matrix, SINQ128 included (S2)
   bits: 4
   percentile: 0.999
   step_factors: [0.98, 0.99, 0.995, 1.005, 1.01, 1.02]

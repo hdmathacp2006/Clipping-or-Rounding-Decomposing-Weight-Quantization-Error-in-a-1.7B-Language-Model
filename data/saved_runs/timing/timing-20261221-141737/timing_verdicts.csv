@@ -1,3 +1,0 @@
-experiment,owner,prediction,measured,verdict
-E11,"ThanhVien3, ThanhVien1",Tỉ số lạnh/ấm ở N = 65536 lớn hơn ở N = 2097152 ít nhất 0.1,"hiệu lạnh/ấm theo vòng: -0.030, -0.085, -0.113 (3 vòng, mỗi vòng trung vị 3 tiến trình)",wrong
-E12,"ThanhVien4, ThanhVien3","Phần giải lượng tử ≥ 0.8 ở T = 1, giảm ≥ 0.3 ở T = 128","phần giải lượng tử theo vòng: T = 1: 0.974, 0.957, 0.962; T = 128: 0.633, 0.617, 0.607; 1 luồng BLAS",correct

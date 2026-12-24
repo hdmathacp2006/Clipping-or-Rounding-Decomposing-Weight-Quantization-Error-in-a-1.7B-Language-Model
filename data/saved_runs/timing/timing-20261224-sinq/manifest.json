@@ -1,0 +1,23 @@
+{
+  "files": {
+    "beyond_l3_slopes.csv": "652ad4e9151988c7facb36bfcba1bdede48477a4841ca14a2b6f8c20883d5cf6",
+    "cache_levels.csv": "e01e8bccc1fca59f0293056ff3057d2b3b8d2746c9330217e03ed128758e48a6",
+    "complexity_loglog.csv": "2894dd38adfddd4f7600046a66238d00da44adc9691cd5ae350e6814db0e7a6b",
+    "complexity_slopes.csv": "fcea33b45f0bbd7b12f1a0e53c02cf06a2cd12f955b9b527713367f8794a3736",
+    "complexity_summary.csv": "b71d86ae762b73b255764046e9c83c3ca330761e769db7d185f287564dd990d0",
+    "dequant_cost.csv": "e7b6908539399af3fe847814a7bc031cf89b7bd2088fa640b95179f910a4bf6a",
+    "dequant_slopes.csv": "c73183f6e552a8696c928ce233572dbd9c9026db9462c31667a351b015704f4b",
+    "e11_cache.csv": "d64f3bec29412a9af6fb532b0711d27fb83fb73314206891fd429e900f6cc1c2",
+    "e11_cache_raw.csv": "527c8f72eb759982afc7b73827ed73f651c169e359670f0275ca2f0d9930fc2c",
+    "e12_decode_share.csv": "b21f1650f9342b08b01e8cea0f0bca7583bb24bf3db0f9930c8bf45dfada29e3",
+    "large/beyond_l3_slopes.csv": "5bc50d0f2e0ed46d6f15ac40bc8b0af629b8af7db402f84acf296d2b416d680e",
+    "large/cache_levels.csv": "e01e8bccc1fca59f0293056ff3057d2b3b8d2746c9330217e03ed128758e48a6",
+    "large/complexity_loglog.csv": "b3aad5c6be88d93dd7b8b34aa809b55f0553bd7d87cfbce7aa6ff78edfcb7431",
+    "large/complexity_slopes.csv": "0d0942f534ef0081bb637566fe3cc222b1078c09f2551fea5d79f7eefbfc471b",
+    "large/complexity_summary.csv": "ebf7fb2c398c32a83cd4c39a23b6a622d35d9dfc412a13760dc1d306b783c7ab",
+    "large/memory_constant.csv": "1327f85ba0c7ba4e9986eea70045d056e3e99ea8d43ff67f6bbf434aac5b1cd7",
+    "matmul_cost.csv": "0ef42d7ecd8fb33cf6845e9974a40d47a5e758565a4ec1cd66fda086588d6197",
+    "memory_constant.csv": "1327f85ba0c7ba4e9986eea70045d056e3e99ea8d43ff67f6bbf434aac5b1cd7",
+    "timing_verdicts.csv": "08ad527423d9a1934a54f992c57d9162969c5285bc90062e53e453562b39a31c"
+  }
+}

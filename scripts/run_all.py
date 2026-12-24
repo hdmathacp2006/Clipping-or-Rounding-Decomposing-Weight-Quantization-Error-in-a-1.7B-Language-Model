@@ -68,7 +68,7 @@ def saved_gpu_studies(config: Config, reporter: ResultReporter, curves: list[dic
     """Tables of the verified GPU snapshots, and the verdicts of the predictions that need them."""
     results = config.path("results")
     folder = results / "a3"
-    snapshots = [*reporter.collect_archived(), *reporter.collect_matrix(), *reporter.collect_group_asym()]
+    snapshots = [*reporter.collect_archived(), *reporter.collect_matrix()]
     harm, contrasts = analyze_sources(config)
     save_table(folder / "source_harm.csv", harm)
     save_table(folder / "source_contrasts.csv", contrasts)

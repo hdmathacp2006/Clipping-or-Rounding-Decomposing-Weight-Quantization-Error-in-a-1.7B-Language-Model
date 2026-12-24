@@ -7,9 +7,9 @@ from typing import Any, Iterator
 import numpy as np
 
 from src.config import Config
-from src.history import RETIRED, without_retired
+from src.history import without_retired
 from src.io import read_csv_rows, read_json, save_table, verify_inventory
-from src.model_comparisons import matrix_intervals, paired_row, reference_matches
+from src.model_comparisons import matrix_intervals
 from src.strategies import STRATEGY_NAMES
 from src.uncertainty import coverage, plasmode_coverage
 
@@ -109,11 +109,7 @@ class ResultReporter:
             sweep = run["sweep"]
             methods = {entry["method"] for entry in sweep.values()}
             declared = run.get("strategy_names")
-            # The roster changed twice; runs saved before each change stay valid.
-            canonical = set(STRATEGY_NAMES)
-            second = (canonical - {"sinq128"}) | {RETIRED}
-            first = (second - {"group128_asym"}) | {"clip_weighted_hist"}
-            if methods not in (canonical, second, first):
+            if methods != set(STRATEGY_NAMES):
                 raise ValueError(f"Unexpected matrix strategy roster: {sorted(methods)}")
             if declared is not None and (set(declared) != methods or len(declared) != len(methods)):
                 raise ValueError(f"Declared matrix strategies differ from sweep: {declared}")
@@ -137,36 +133,13 @@ class ResultReporter:
             for name, evaluation in evaluations.items():
                 if [(d["doc_index"], d["tokens"]) for d in evaluation["doc_stats"]] != doc_tokens:
                     raise ValueError(f"Unmatched document tokens for {name}")
-            yield {**run, "evaluation": without_retired(evaluations), "sweep": without_retired(sweep)}, stage
+            yield run, stage
 
     def collect_matrix(self) -> Iterator[dict[str, Any]]:
         for run, stage in self.matrix_runs():
             yield from self._emit_eval_table(run, stage, "matrix")
             output = self.config.path("results") / "matrix" / run["run_id"] / stage
             save_table(output / "paired_ci.csv", matrix_intervals(run, self.config["analysis"]))
-
-    def collect_group_asym(self) -> Iterator[dict[str, Any]]:
-        """Validate GPU Group128Asym snapshots and emit ``ket_qua.csv`` & per-run CSV rows."""
-        matrix_runs = list(self.matrix_runs())
-        for manifest_path in sorted(self.config.path("snapshots").glob("group_asym/*/*-manifest.json")):
-            folder = manifest_path.parent
-            files = read_json(manifest_path)["files"]
-            verify_inventory(folder, files)
-            for filename in sorted(files):
-                run = read_json(folder / filename)
-                run["evaluation"] = without_retired(run["evaluation"])
-                stage = "pilot" if run["pilot"] else "full"
-                yield from self._emit_eval_table(run, stage, "group_asym")
-                rows = matrix_intervals(run, self.config["analysis"])
-                for matrix, matrix_stage in matrix_runs:
-                    if stage != matrix_stage or not reference_matches(matrix, run):
-                        continue
-                    for name in ("group128_asym_int4", "group128_asym_int8"):
-                        comparator = name.replace("asym", "quant")
-                        if name in run["evaluation"] and comparator in matrix["evaluation"]:
-                            rows.append(paired_row((matrix, comparator), (run, name), self.config["analysis"]))
-                output = self.config.path("results") / "group_asym" / run["run_id"] / stage
-                save_table(output / "paired_ci.csv", rows)
 
     @staticmethod
     def write_figures(folder: Path) -> None:

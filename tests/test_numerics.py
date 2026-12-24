@@ -111,13 +111,12 @@ def test_group128_asym_integer_zp_preserves_zero_and_beats_fixture_mse() -> None
     assert ga.breakdown.mse_total < 0.70 * gm.breakdown.mse_total
 
 
-def test_modal_group_asym_entrypoint_available() -> None:
-    """Verify scripts.run_modal exposes group_asym and strategy_gpu."""
+def test_modal_entry_points_are_available() -> None:
+    """README commands name these local entry points of scripts/run_modal.py."""
     pytest.importorskip("modal")
     from scripts import run_modal
 
-    assert callable(run_modal.group_asym)
-    assert hasattr(run_modal.strategy_gpu, "remote")
+    assert all(callable(getattr(run_modal, name)) for name in ("matrix", "decompose", "mechanism", "holdout", "tiles"))
 
 
 def test_groupwise_edge_cases_and_synthetic_generator() -> None:

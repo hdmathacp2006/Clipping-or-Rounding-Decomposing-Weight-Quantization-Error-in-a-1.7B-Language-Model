@@ -16,9 +16,14 @@ MATMUL_LABELS = {"float32": ("fp32_reference",), "float16_native": ("float16", "
 
 
 def source_label(method: str, bits: int, kind: str) -> str:
-    """``group128_p9975`` -> ``group128_quant/INT4/p9975_<kind>``; other decompose labels keep their method."""
-    if method.startswith("group128_p"):
-        return method_label(f"group128_quant_int{bits}", f'{method.removeprefix("group128_")}_{kind}')
+    """``group128_p9975`` -> ``group128_quant/INT4/p9975_<kind>``, ``sinq64`` -> ``sinq128/INT4/g64_<kind>``: the
+    method keeps its registered name (hence its owner), the threshold or the group size goes into the variant."""
+    size_64 = {"group64_asym": "group128_asym", "sinq64": "sinq128"}
+    if method in size_64:
+        return method_label(f"{size_64[method]}_int{bits}", f"g64_{kind}")
+    base, _, percentile = method.partition("_p")
+    if percentile:
+        return method_label(f'{ {"group128": "group128_quant"}.get(base, base)}_int{bits}', f"p{percentile}_{kind}")
     return method_label(f"{method}_int{bits}", kind)
 
 

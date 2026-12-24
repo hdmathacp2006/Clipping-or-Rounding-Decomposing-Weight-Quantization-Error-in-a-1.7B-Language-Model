@@ -54,6 +54,14 @@ def decision_table(results: Path) -> str:
     reversal = {(r["axis"], float(r["column_ratio"]), float(r["amplitude"])): r for r in read_csv_rows(a3 / "sinq_reversal.csv")}
     tiles = [r for r in read_csv_rows(a3 / "tiles_methods.csv") if r["bits"] == "4"]
     summary = {(r["bits"], r["granularity"]): r for r in read_csv_rows(a3 / "tiles_summary.csv")}
+    output = next(r for r in read_csv_rows(a3 / "sinq_output_summary.csv") if (r["bits"], r["projection"]) == ("4", "all"))
+    model = _model_folder(results)
+    ppl = {r["method"]: float(r["ppl"]) for r in read_csv_rows(model / "format_comparison.csv")}
+    pair = next(r for r in read_csv_rows(model / "paired_ci.csv") if (r["first"], r["second"]) == ("group128_asym_int4", "sinq128_int4"))
+    clipped = next(r for r in read_csv_rows(a3 / "source_harm.csv") if r["variant"] == "sinq128_p9975_int4_full")
+    if min((n for n in ppl if n.endswith("_int4")), key=ppl.get) != "sinq128_int4" or float(clipped["ppl"]) <= ppl["sinq128_int4"]:
+        raise ValueError("The model-level evidence behind the decision table changed; revise its rows")
+    mse_higher = int(output["tensors"]) - int(output["mse_lower"])
     if min(curve, key=lambda k: float(curve[k]["dnll"])) != "p100_full":
         raise ValueError("The evidence behind the decision table changed; revise its rows")
     point = float(switch[("8", 0.0)]["switch_point"])
@@ -82,13 +90,18 @@ def decision_table(results: Path) -> str:
         (f"INT8, d < {vn(point, '.2f')}", "Group128",
          f'Khối thật ép d = 0: Asym/đối xứng {vn(switch[("8", 0.0)]["median_ratio"], ".2f")}, đáng thêm bit ở '
          f'{switch[("8", 0.0)]["blocks_paying_back"]}/21 khối', "Mất phần lợi của Asym nếu đo sai d"),
-        ("Cột có σ lớn cũng giữ cực trị của hàng: ρ < 1", "SINQ128",
-         f'σ cột chênh 10 lần: MSE so với Asym {change(("column_ratio", 10.0, 0.0))}; dấu của ρ − 1 đúng ở {agree}/{len(tiles)} mảnh thật',
+        ("INT4, mục tiêu là chất lượng mô hình, có dữ liệu chạy thử để đo sai số đầu ra", "SINQ128",
+         f'PPL {vn(ppl["sinq128_int4"], ".2f")} so với {vn(ppl["group128_asym_int4"], ".2f")} của Asym, ΔNLL {vn(pair["delta_nll_per_token"], "+.3f")} '
+         f'[{vn(pair["ci_low"], ".3f")}; {vn(pair["ci_high"], ".3f")}]; sai số đầu ra thấp hơn ở {output["output_lower"]}/{output["tensors"]} ma trận',
          f'Thêm một scale mỗi cột; {slower("sinq128")}'),
-        ("Cực trị của hàng nằm ngoài các cột có σ lớn: ρ > 1", "Group128Asym",
-         f'Đỉnh 8σ ở cột σ nhỏ: MSE SINQ128 so với Asym {change(("spike", 4.0, 8.0))}', "Như hàng Asym"),
+        ("Chỉ có trọng số; cột σ lớn cũng giữ cực trị của hàng: ρ < 1", "SINQ128",
+         f'σ cột chênh 10 lần: MSE so với Asym {change(("column_ratio", 10.0, 0.0))}; dấu của ρ − 1 đúng ở {agree}/{len(tiles)} mảnh thật',
+         "Như hàng trên"),
+        ("Chỉ có trọng số; cực trị của hàng nằm ngoài các cột σ lớn: ρ > 1", "Group128Asym",
+         f'Đỉnh 8σ ở cột σ nhỏ: MSE SINQ128 so với Asym {change(("spike", 4.0, 8.0))}',
+         f'Có thể chọn sai: {output["output_lower_while_mse_higher"]}/{mse_higher} ma trận Qwen có MSE của SINQ128 cao hơn vẫn có sai số đầu ra thấp hơn'),
         ("INT4 theo nhóm, chọn ngưỡng cho mô hình", "P100 (không cắt)",
-         f'ΔNLL thấp nhất trong 6 ngưỡng; ngưỡng gần nhất, {nearest["variant"].removesuffix("_full").upper().replace(".", ",")}, thêm '
+         f'SINQ128: PPL {vn(clipped["ppl"], ".2f")} ở P99,75 so với {vn(ppl["sinq128_int4"], ".2f")} ở P100. Group128: ΔNLL thấp nhất trong 6 ngưỡng; ngưỡng gần nhất, {nearest["variant"].removesuffix("_full").upper().replace(".", ",")}, thêm '
          f'{vn(nearest["gap_to_p100"], "+.3f")} [{vn(nearest["gap_low"], ".3f")}; {vn(nearest["gap_high"], ".3f")}]', "MSE trọng số cao hơn"),
         ("INT8 theo nhóm", "P100 (không cắt)",
          f'Ngưỡng tốt nhất chỉ giảm {vn(100 * max(float(summary[("8", g)]["median_gain_over_p100"]) for g in ("group", "group_asym", "sinq")), ".2f")}% '
@@ -99,8 +112,24 @@ def decision_table(results: Path) -> str:
         " · [switch_summary.csv](../results/a3/switch_summary.csv) · [sinq_reversal.csv](../results/a3/sinq_reversal.csv)"
         " · [tiles_methods.csv](../results/a3/tiles_methods.csv) · [mechanism_variants.csv](../results/a3/mechanism_variants.csv)"
         " · [outlier_reversal_summary.csv](../results/a3/outlier_reversal_summary.csv)\n\n"
-        "ρ = mean(r²)·mean(t²)/mean(s²): bình phương bước của SINQ128 chia cho của Group128Asym; r, t là scale hàng và cột, s là "
+        "ρ chỉ dự báo MSE trọng số, không dự báo sai số đầu ra. ρ = mean(r²)·mean(t²)/mean(s²): bình phương bước của SINQ128 chia cho của Group128Asym; r, t là scale hàng và cột, s là "
         "scale của Asym. Tính ρ chỉ cần chạy bước cân bằng, không cần lượng tử.")
+
+
+def sinq_output_table(results: Path) -> str:
+    """Output error of SINQ128 against Group128Asym on the real inputs of every matrix, INT4 and INT8."""
+    rows = [(f'{"Mọi phép chiếu" if r["projection"] == "all" else r["projection"]} INT{r["bits"]}', f'{r["output_lower"]}/{r["tensors"]}',
+             vn(r["median_output_ratio"], ".3f"), f'{r["mse_lower"]}/{r["tensors"]}', vn(r["median_mse_ratio"], ".3f"),
+             vn(r["median_column_input_r2"], ".3f")) for r in read_csv_rows(results / "a3/sinq_output_summary.csv")
+            if r["bits"] == "4" or r["projection"] == "all"]
+    size = next(r for r in read_csv_rows(results / "a3/source_contrasts.csv") if "SINQ64" in r["contrast"])
+    harm = {r["variant"]: r for r in read_csv_rows(results / "a3/source_harm.csv")}
+    return table("SINQ128 so với Group128Asym trên 196 ma trận, đầu vào thật của mô hình", "a3/sinq_output_summary.csv",
+                 ("Phép chiếu", "Sai số đầu ra thấp hơn", "Tỉ số đầu ra (trung vị)", "MSE trọng số thấp hơn", "Tỉ số MSE (trung vị)",
+                  "R² giữa 1/σ cột và độ lớn đầu vào"), rows) + (
+        f'\n\nNhóm 64 trọng số, INT4 (cỡ nhóm của paper): PPL SINQ {vn(harm["sinq64_int4_full"]["ppl"], ".2f")}, Asym '
+        f'{vn(harm["group64_asym_int4_full"]["ppl"], ".2f")}; ΔNLL/token {vn(size["point"], "+.4f")} [{vn(size["low"], "+.4f")}; '
+        f'{vn(size["high"], "+.4f")}] ([source_contrasts.csv](../results/a3/source_contrasts.csv)).')
 
 
 def tiles_table(results: Path) -> str:
@@ -309,26 +338,17 @@ def complexity_table(results: Path) -> str:
         " · [complexity_summary.csv](../results/tv3/report_run/complexity_summary.csv)")
 
 
+def _model_folder(results: Path) -> Path:
+    """Result folder of the latest full matrix run."""
+    return sorted(results.glob("matrix/*/full/format_comparison.csv"))[-1].parent
+
+
 def gpu_tables(results: Path) -> dict[str, str]:
     folders = sorted(results.glob("matrix/*/full/format_comparison.csv"))
     if not folders:
         return {}
-    candidates = [(path, read_csv_rows(path)) for path in folders]
-    path, rows = max(candidates, key=lambda item: (any(r["method"] == "group128_asym_int8" for r in item[1]), item[0]))
-    integer_and_float = [r for r in rows if not r["method"].startswith("clip_weighted_hist")]
+    path = folders[-1]
     ci_path = path.with_name("paired_ci.csv")
-    intervals = read_csv_rows(ci_path)
-    supplemental = None
-    asym_name = "group128_asym_int4"
-    if not any(row["method"] == asym_name for row in integer_and_float):
-        for asym_path in sorted(results.glob("group_asym/*/full/format_comparison.csv")):
-            cross = read_csv_rows(asym_path.with_name("paired_ci.csv"))
-            qualified = [r for r in cross if r["first_run"] == path.parent.parent.name and r["second"] == asym_name]
-            if qualified:
-                supplemental = asym_path
-                integer_and_float.extend(r for r in read_csv_rows(asym_path) if r["method"] == asym_name)
-                intervals.extend(qualified)
-                break
     model = table("Chất lượng và chi phí lưu trữ cấp mô hình", path.relative_to(results).as_posix(),
                   ("Cấu hình", "PPL", "MSE cắt", "MSE tròn", "Phần cắt / MSE", "Trọng số bị cắt",
                    "Byte trọng số", "Forward (s)"),
@@ -336,7 +356,7 @@ def gpu_tables(results: Path) -> dict[str, str]:
                     f'{float(r["mse_clip"]) / float(r["mse_total"]):.1%}' if r["mse_total"] else "—",
                     f'{float(r["clip_fraction"]):.4%}' if r.get("clip_fraction") else "—",
                     r["model_weight_bytes"], f'{float(r["inference_seconds"]):.4f}')
-                   for r in integer_and_float))
+                   for r in read_csv_rows(path)))
     selected_pairs = {
         frozenset(pair) for pair in (
             ("fp32_reference", "group128_quant_int4"), ("fp32_reference", "group128_quant_int8"),
@@ -350,12 +370,7 @@ def gpu_tables(results: Path) -> dict[str, str]:
                      ("A", "B", "Số tài liệu", "Δ NLL/token (B − A)", "CI 95%"),
                      ((r["first"], r["second"], r["documents"], f'{float(r["delta_nll_per_token"]):+.5f}',
                        f'[{float(r["ci_low"]):+.5f}; {float(r["ci_high"]):+.5f}]')
-                      for r in intervals if frozenset((r["first"], r["second"])) in selected_pairs))
-    if supplemental:
-        src = supplemental.relative_to(results).as_posix()
-        model += f" · [Lượt riêng Group128Asym](../results/{src})"
-        src = supplemental.with_name("paired_ci.csv").relative_to(results).as_posix()
-        model_ci += f" · [CI ghép giữa hai lượt đã kiểm điều kiện](../results/{src})"
+                      for r in read_csv_rows(ci_path) if frozenset((r["first"], r["second"])) in selected_pairs))
     return {"model": model, "model_ci": model_ci}
 
 
@@ -518,6 +533,7 @@ def write_report_tables(results: Path) -> None:
         "sinq_verdicts": sinq_verdicts_table(results),
         "complexity": complexity_table(results),
         "decision": decision_table(results),
+        "sinq_output": sinq_output_table(results),
         "traits": traits_table(results),
         "dequant": dequant_table(results),
         "k_rule": k_rule_table(results),

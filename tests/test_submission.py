@@ -78,10 +78,10 @@ def test_packaging_rejects_crlf_converted_snapshot(tmp_path):
     from package_submission import verify_snapshots
 
     assert verify_snapshots(ROOT) > 0
-    source = ROOT / "data/saved_runs/group_asym"
-    target = tmp_path / "data/saved_runs/group_asym"
+    source = ROOT / "data/saved_runs/matrix"
+    target = tmp_path / "data/saved_runs/matrix"
     shutil.copytree(source, target)
-    snapshot = next(target.rglob("full-asym.json"))
+    snapshot = next(target.rglob("matrix.json"))
     snapshot.write_bytes(snapshot.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
     with pytest.raises(ValueError):
         verify_snapshots(tmp_path)
@@ -167,13 +167,13 @@ def test_snapshot_strategy_roster_comes_from_measured_sweep(tmp_path, declared_m
 
     original = Config.load(ROOT / "config.yaml")
     config = Config(tmp_path, original.data, original.fingerprint)
-    source = original.path("snapshots") / "matrix/pilot-verify-20261206-185212/pilot/matrix.json"
+    source = original.path("snapshots") / original["analysis"]["coverage_snapshot"] / "matrix.json"
     run = read_json(source)
     run["config"]["owners"] = config["owners"]
     methods = sorted({entry["method"] for entry in run["sweep"].values()})
     if declared_matches is not None:
         run["strategy_names"] = methods if declared_matches else methods[:-1]
-    folder = config.path("snapshots") / "matrix" / run["run_id"] / "pilot"
+    folder = config.path("snapshots") / "matrix" / run["run_id"] / "full"
     snapshot = write_json(folder / "matrix.json", run)
     write_json(folder / "manifest.json", {"files": {"matrix.json": sha256_file(snapshot)}})
     reporter = ResultReporter(config)
@@ -181,7 +181,4 @@ def test_snapshot_strategy_roster_comes_from_measured_sweep(tmp_path, declared_m
         with pytest.raises(ValueError, match="Declared matrix strategies differ"):
             list(reporter.matrix_runs())
     else:
-        # a run saved before the change of method stays valid; only the retired method is left out
-        kept = {key: {k: v for k, v in run[key].items() if not k.startswith("aciq")} for key in ("evaluation", "sweep")}
-        assert len(kept["sweep"]) == len(run["sweep"]) - 2
-        assert list(reporter.matrix_runs()) == [({**run, **kept}, "pilot")]
+        assert list(reporter.matrix_runs()) == [(run, "full")]
