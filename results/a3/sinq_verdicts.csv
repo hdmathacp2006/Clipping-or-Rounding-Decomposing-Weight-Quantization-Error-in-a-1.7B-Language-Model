@@ -1,0 +1,7 @@
+experiment,owner,prediction,measured,verdict
+S1,ThanhVien3,"INT4, tập giữ lại: SINQ128 không luôn giảm MSE trọng số so với Group128Asym",SINQ128 thấp hơn ở 15/21 mảnh,correct
+S2,ThanhVien3,INT4: sai số đầu ra của SINQ128 thấp hơn ở ≥ 118/196 ma trận,chưa có lượt GPU trong data/saved_runs,untested
+S3,ThanhVien3,"INT4: PPL của SINQ128 thấp hơn Group128Asym, CI ghép cặp dưới 0",chưa có lượt GPU trong data/saved_runs,untested
+S4,ThanhVien3,"INT8: chênh NLL/token trong ±0,005",chưa có lượt GPU trong data/saved_runs,untested
+S5,ThanhVien3,"INT4: trung vị phân vị tối ưu của SINQ128 trong [P99; P99,9], làm tròn trên 50 % MSE","trung vị P99.50, làm tròn 93.7 %",correct
+S6,ThanhVien3,κ = 1: SINQ128 không thấp hơn; κ = 100: thấp hơn,κ = 1: Δ MSE -1.92e-05 [-2.52e-05; -1.27e-05]; κ = 100: Δ MSE -0.00116 [-0.00117; -0.00115],wrong

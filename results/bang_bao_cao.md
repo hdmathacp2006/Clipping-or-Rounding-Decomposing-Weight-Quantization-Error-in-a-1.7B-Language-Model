@@ -15,30 +15,35 @@
 [Nguồn · a3/threshold_minima.csv](../results/a3/threshold_minima.csv)
 
 <!-- methods -->
-### Bốn cấu hình INT4 trên fixture
+### Ba phương án không cần cả cột, INT4 trên fixture
 
 | Phương án | Mẫu | MSE cắt | MSE tròn | MSE tổng | Tỉ lệ về mã 0 |
 | --- | --- | --- | --- | --- | --- |
 | minmax | original | 0 | 0.000137 | 0.000137 | 45.6% |
-| aciq_laplace | original | 8.57e-06 | 3.25e-05 | 4.11e-05 | 23.9% |
-| group128_asym | original | 1.94e-07 | 2.06e-05 | 2.08e-05 | 18.2% |
 | group128_quant | original | 0 | 3.27e-05 | 3.27e-05 | 22.2% |
+| group128_asym | original | 1.94e-07 | 2.06e-05 | 2.08e-05 | 18.2% |
 
 [Nguồn · a3/method_comparison.csv](../results/a3/method_comparison.csv)
 
 <!-- density -->
-### Đổi hạng tại G = 128, INT4
+### Mật độ ngoại lai và lợi thế theo nhóm (G = 128, INT4, tổng hợp)
 
-| Biên độ/σ | pG | Nhóm có ngoại lai | Δ MSE¹ | CI 95% | Ưu tiên |
+| Biên độ/σ | pG | Nhóm có ngoại lai | MSE Group128/MinMax | MSE Asym/MinMax | Δ MSE Group128 − MinMax, CI 95% |
 | --- | --- | --- | --- | --- | --- |
-| 4 | 0.5 | 39.01% | -0.0007178 | [-0.001108; -0.000308] | group128_quant |
-| 4 | 1 | 63.23% | -0.0001391 | [-0.0004595; 0.0001863] | uncertain |
-| 4 | 2 | 87.08% | 0.0006644 | [0.0003934; 0.0009474] | aciq_laplace |
-| 4 | 4 | 98.23% | 0.001531 | [0.001305; 0.00175] | aciq_laplace |
-| 8 | 0.5 | 39.01% | -0.05021 | [-0.05152; -0.04894] | group128_quant |
-| 8 | 1 | 63.23% | -0.1008 | [-0.1023; -0.0992] | group128_quant |
-| 8 | 2 | 87.08% | -0.1947 | [-0.197; -0.1925] | group128_quant |
-| 8 | 4 | 98.23% | -0.3188 | [-0.3219; -0.3158] | group128_quant |
+| 4 | 0 | 0.0% | 0.347 | 0.229 | -0.048 [-0.0536; -0.043] |
+| 4 | 0.125 | 12.1% | 0.357 | 0.236 | -0.0471 [-0.0527; -0.042] |
+| 4 | 0.25 | 22.0% | 0.364 | 0.242 | -0.0466 [-0.0522; -0.0415] |
+| 4 | 0.5 | 39.0% | 0.376 | 0.254 | -0.0457 [-0.0514; -0.0405] |
+| 4 | 1 | 63.2% | 0.393 | 0.275 | -0.0445 [-0.0501; -0.0394] |
+| 4 | 2 | 87.1% | 0.408 | 0.305 | -0.0433 [-0.049; -0.0381] |
+| 4 | 4 | 98.2% | 0.418 | 0.344 | -0.0418 [-0.0473; -0.0368] |
+| 8 | 0 | 0.0% | 0.347 | 0.229 | -0.048 [-0.0536; -0.043] |
+| 8 | 0.125 | 12.1% | 0.342 | 0.202 | -0.0664 [-0.0681; -0.0652] |
+| 8 | 0.25 | 22.0% | 0.414 | 0.238 | -0.059 [-0.0607; -0.0578] |
+| 8 | 0.5 | 39.0% | 0.540 | 0.304 | -0.0463 [-0.048; -0.0449] |
+| 8 | 1 | 63.2% | 0.718 | 0.428 | -0.0283 [-0.0303; -0.0267] |
+| 8 | 2 | 87.1% | 0.895 | 0.616 | -0.0104 [-0.0122; -0.00908] |
+| 8 | 4 | 98.2% | 0.978 | 0.841 | -0.00218 [-0.00409; -0.00107] |
 
 [Nguồn · a3/outlier_reversal_summary.csv](../results/a3/outlier_reversal_summary.csv)
 
@@ -69,26 +74,88 @@
 
 | Phương án | MSE chỉ cắt | ΔNLL/token chỉ cắt | MSE chỉ tròn | ΔNLL/token chỉ tròn | k_cắt / k_tròn |
 | --- | --- | --- | --- | --- | --- |
-| ACIQ INT4 | 2.9e-06 | +0.8328 [+0.8111; +0.8541] | 2.94e-05 | +0.4998 [+0.4807; +0.5186] | 16.9 [16.2; 17.6] |
-| ACIQ INT8 | 2.18e-07 | +0.0703 [+0.0671; +0.0734] | 3.77e-07 | +0.0109 [+0.0101; +0.0118] | 11.1 [10.2; 12.1] |
 | Group128@P99,75 INT4 | 3.39e-07 | +0.0261 [+0.0240; +0.0281] | 1.74e-05 | +0.2616 [+0.2535; +0.2700] | 5.12 [4.7; 5.55] |
 | Group128@P99,75 INT8 | 3.39e-07 | +0.0261 [+0.0240; +0.0281] | 5.3e-08 | +0.0030 [+0.0026; +0.0035] | 1.34 [1.13; 1.6] |
 
 [Nguồn · a3/source_harm.csv](../results/a3/source_harm.csv)
 
-<!-- blocks -->
-### Ngưỡng tối ưu p* trên 21 khối liền kề giữ đuôi (3 lớp × 7 phép chiếu)
+<!-- tiles -->
+### Ngưỡng tối ưu p* trên 21 mảnh đủ hàng (3 lớp × 7 phép chiếu)
 
-| Lưới | Trung vị p* | CI 95% trung vị (bootstrap tensor) | Khoảng p* | Phần tròn tại p* | Tensor có p* = P100 |
+| Phương án | Trung vị p* | CI 95% (lấy lại mảnh) | CI 95% (lấy lại lớp) | Khoảng p* | Phần tròn tại p* | MSE giảm so với P100 |
+| --- | --- | --- | --- | --- | --- | --- |
+| MinMax (per-tensor) INT4 | P98,95 | [P98,85; P99,15] | [P98,95; P99,05] | P98,75 – P99,55 | 65,4% | 95,76% |
+| Group128 INT4 | P99,45 | [P99,4; P99,45] | [P99,4; P99,45] | P98,95 – P99,95 | 90,1% | 10,38% |
+| Group128Asym INT4 | P99,5 | [P99,5; P99,55] | [P99,5; P99,55] | P99,4 – P99,9 | 93,6% | 4,84% |
+| SINQ128 INT4 | P99,5 | [P99,45; P99,55] | [P99,5; P99,55] | P99,4 – P99,9 | 93,7% | 5,03% |
+| MinMax (per-tensor) INT8 | P99,998 | [P99,998; P99,999] | [P99,998; P99,998] | P99,995 – P99,999 | 60,8% | 49,61% |
+| Group128 INT8 | P99,997 | [P99,996; P99,998] | [P99,997; P99,997] | P99,995 – P99,999 | 99,9% | 0,08% |
+| Group128Asym INT8 | P99,998 | [P99,998; P99,998] | [P99,998; P99,998] | P99,996 – P99,999 | 99,1% | 0,03% |
+| SINQ128 INT8 | P99,998 | [P99,998; P99,999] | [P99,998; P99,999] | P99,997 – P100 | 99,1% | 0,02% |
+
+[Nguồn · a3/tiles_summary.csv](../results/a3/tiles_summary.csv)
+
+<!-- tile_methods -->
+### MSE trọng số của SINQ128 so với Group128Asym (P100)
+
+| Tập | Bit | Mảnh SINQ128 thấp hơn | Tỉ số trung vị | Khoảng tỉ số | Sai số lớn nhất của công thức ρ |
 | --- | --- | --- | --- | --- | --- |
-| Group128 INT4 | P99,5 | [P99,5; P99,5] | P99 – P99,95 | 89% | 0% |
-| Group128Asym INT4 | P99,5 | [P99,5; P99,75] | P99,5 – P99,95 | 94% | 0% |
-| Per-tensor INT4 | P99,25 | [P99; P99,5] | P98,5 – P99,5 | 54% | 0% |
-| Group128 INT8 | P99,999 | [P99,999; P99,999] | P99,995 – P100 | 100% | 19% |
-| Group128Asym INT8 | P99,999 | [P99,999; P99,999] | P99,995 – P100 | 99% | 10% |
-| Per-tensor INT8 | P99,999 | [P99,995; P99,999] | P99,995 – P100 | 83% | 5% |
+| Lớp 0, 13, 27 | INT4 | 13/21 | 0,997 | 0,937 – 1,024 | 1,8% |
+| Lớp 0, 13, 27 | INT8 | 13/21 | 0,997 | 0,947 – 1,031 | 0,5% |
+| Lớp 3, 15, 24 (giữ lại) | INT4 | 15/21 | 0,989 | 0,922 – 1,015 | 0,6% |
+| Lớp 3, 15, 24 (giữ lại) | INT8 | 15/21 | 0,989 | 0,926 – 1,016 | 0,8% |
 
-[Nguồn · a3/blocks_summary.csv](../results/a3/blocks_summary.csv)
+[Nguồn · a3/tiles_methods.csv](../results/a3/tiles_methods.csv)
+
+<!-- sinq_reversal -->
+### Thí nghiệm nghịch của SINQ128: MSE so với Group128Asym (INT4, 30 seed ghép cặp)
+
+| Đặc tính bị đổi | MSE thay đổi | Công thức ρ dự báo | CI 95% của Δ MSE | MSE thấp hơn |
+| --- | --- | --- | --- | --- |
+| σ cột chênh κ = 1 lần | −0,2% | −0,2% | [−2,5e−05; −1,3e−05] | SINQ128 |
+| σ cột chênh κ = 2 lần | −14,2% | −14,3% | [−0,00092; −0,00089] | SINQ128 |
+| σ cột chênh κ = 5 lần | −37,9% | −37,9% | [−0,0018; −0,0018] | SINQ128 |
+| σ cột chênh κ = 10 lần | −49,3% | −49,5% | [−0,0021; −0,0021] | SINQ128 |
+| σ cột chênh κ = 30 lần | −54,9% | −59,9% | [−0,0018; −0,0018] | SINQ128 |
+| σ cột chênh κ = 100 lần | −52,0% | −66,5% | [−0,0012; −0,0012] | SINQ128 |
+| κ = 1, 8 ngoại lai 8σ | −0,3% | −0,3% | [−3,4e−05; −2e−05] | SINQ128 |
+| κ = 1, 8 ngoại lai 16σ | −0,6% | −0,7% | [−8,1e−05; −6,1e−05] | SINQ128 |
+| κ = 1, 8 ngoại lai 32σ | −2,2% | −2,5% | [−0,00031; −0,00028] | SINQ128 |
+| κ = 1, 8 ngoại lai 64σ | −1,5% | −6,2% | [−0,00029; −0,00024] | SINQ128 |
+| κ = 1, 8 ngoại lai 128σ | +0,3% | −9,6% | [5e−05; 6,8e−05] | Group128Asym |
+| 64 cột σ lớn, đỉnh 0σ ở cột khác | −19,3% | −18,0% | [−0,013; −0,013] | SINQ128 |
+| 64 cột σ lớn, đỉnh 4σ ở cột khác | +38,3% | +41,2% | [0,026; 0,026] | Group128Asym |
+| 64 cột σ lớn, đỉnh 8σ ở cột khác | +130,8% | +129,7% | [0,1; 0,1] | Group128Asym |
+| 64 cột σ lớn, đỉnh 16σ ở cột khác | +34,6% | +34,8% | [0,059; 0,076] | Group128Asym |
+| 64 cột σ lớn, đỉnh 32σ ở cột khác | −7,2% | −0,4% | [−0,041; −0,039] | SINQ128 |
+
+[Nguồn · a3/sinq_reversal.csv](../results/a3/sinq_reversal.csv)
+
+<!-- sinq_traits -->
+### Tương quan Spearman với MSE SINQ128/Asym, INT4 (khảo sát, chọn đặc tính sau khi thấy số)
+
+| Đặc tính của mảnh | 21 mảnh lớp 0, 13, 27 | 21 mảnh giữ lại | Cả 42, CI 95% |
+| --- | --- | --- | --- |
+| Phần cực trị hàng nằm ở 8 cột σ lớn nhất | −0,55 | −0,65 | −0,64 [−0,80; −0,41] |
+| σ cột lớn nhất / nhỏ nhất | −0,27 | −0,54 | −0,33 [−0,58; 0,02] |
+| Mất cân bằng I trước khi chạy | −0,18 | −0,18 | −0,05 [−0,33; 0,23] |
+| Công thức ρ | 0,99 | 0,99 | 0,99 [0,97; 1,00] |
+
+[Nguồn · a3/sinq_traits.csv](../results/a3/sinq_traits.csv)
+
+<!-- sinq_verdicts -->
+### Dự đoán S1–S6 (du_doan_sinq.md, AI viết)
+
+| Mã | Dự đoán | Đo được | Kết quả |
+| --- | --- | --- | --- |
+| S1 | INT4, tập giữ lại: SINQ128 không luôn giảm MSE trọng số so với Group128Asym | SINQ128 thấp hơn ở 15/21 mảnh | Đúng |
+| S2 | INT4: sai số đầu ra của SINQ128 thấp hơn ở ≥ 118/196 ma trận | chưa có lượt GPU trong data/saved_runs | Chưa kiểm được |
+| S3 | INT4: PPL của SINQ128 thấp hơn Group128Asym, CI ghép cặp dưới 0 | chưa có lượt GPU trong data/saved_runs | Chưa kiểm được |
+| S4 | INT8: chênh NLL/token trong ±0,005 | chưa có lượt GPU trong data/saved_runs | Chưa kiểm được |
+| S5 | INT4: trung vị phân vị tối ưu của SINQ128 trong [P99; P99,9], làm tròn trên 50 % MSE | trung vị P99.50, làm tròn 93.7 % | Đúng |
+| S6 | κ = 1: SINQ128 không thấp hơn; κ = 100: thấp hơn | κ = 1: Δ MSE -1.92e-05 [-2.52e-05; -1.27e-05]; κ = 100: Δ MSE -0.00116 [-0.00117; -0.00115] | **Sai** |
+
+[Nguồn · a3/sinq_verdicts.csv](../results/a3/sinq_verdicts.csv)
 
 <!-- complexity -->
 ### Thời gian, bộ nhớ và bộ đệm theo N (độ dốc toàn dải / dải lớn, CI 95% bootstrap lần lặp)
@@ -97,7 +164,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | minmax | select | O(N) | 1.15 / 0.99 [0.97; 1.03] | 1.000 | 8.00 / 8.00 | 1,179,648 | 3.53 / 3.87 |
 | minmax | quantize | O(N) | 1.24 / 0.97 [0.90; 1.02] | 1.000 | 50.00 / 50.00 | 325,420 | 42 / 65 |
-| aciq_laplace | select | O(N + K) | 0.93 / 1.02 [0.94; 1.13] | 1.000 | 8.00 / 8.00 | 1,179,648 | 3.92 / 4.19 |
+| aciq_laplace | select | O(N) | 0.93 / 1.02 [0.94; 1.13] | 1.000 | 8.00 / 8.00 | 1,179,648 | 3.92 / 4.19 |
 | aciq_laplace | quantize | O(N) | 1.15 / 0.93 [0.88; 1.03] | 1.000 | 50.00 / 50.00 | 325,420 | 39.8 / 53.8 |
 | group128_asym | select | O(N) | 0.86 / 1.03 [0.99; 1.13] | 1.000 | 8.31 / 8.31 | 1,157,049 | 6.04 / 5.97 |
 | group128_asym | quantize | O(N) | 1.00 / 1.03 [0.97; 1.10] | 1.000 | 57.44 / 57.45 | 288,434 | 75.7 / 66.6 |
@@ -107,31 +174,33 @@
 [Nguồn · tv3/report_run/complexity_slopes.csv](../results/tv3/report_run/complexity_slopes.csv) · [memory_constant.csv](../results/tv3/report_run/memory_constant.csv) · [cache_levels.csv](../results/tv3/report_run/cache_levels.csv) · [complexity_summary.csv](../results/tv3/report_run/complexity_summary.csv)
 
 <!-- decision -->
-### Bảng quyết định: đo d và pG trên trọng số, rồi chọn
+### Bảng quyết định: đo đặc tính của trọng số, rồi chọn
 
 | Đặc tính đo được | Chọn | Bằng chứng | Giá phải trả |
 | --- | --- | --- | --- |
-| INT8, d ≥ 0,04 | Group128Asym | 196/196 tensor Qwen: MSE Asym/đối xứng 0,76–0,84; điểm đổi đo được: 1/21 khối ở d = 0,04, 21/21 ở d = 0,05 | +0,0625 bit/trọng số; giải lượng tử INT4 chậm 1,24 lần [1,12; 1,28] |
-| INT8, d < 0,04 | Group128 đối xứng | Khối thật ép d = 0: Asym/đối xứng 1,04, Asym đáng thêm bit ở 0/21 khối | Mất phần lợi của Asym nếu đo sai d |
-| INT4, d ≥ 0,01 | Group128Asym | 196/196 tensor: MSE Asym/đối xứng 0,67–0,73; ép d = 0,01: 21/21 khối, d = 0: 13/21 | Như hàng đầu |
+| INT4, tối đa 39% nhóm có trọng số 8σ | Group128 | MSE giảm 46% so với MinMax, cao hơn mức hòa vốn 29% (tổng hợp); 196/196 tensor Qwen: MinMax/Group128 ≥ 3,9 lần | +0,25 bit/trọng số |
+| INT4, từ 63% nhóm có trọng số 8σ | MinMax | Group128 chỉ còn giảm 28% MSE, không bù được 0,25 bit (tổng hợp) | Mất phần lợi nếu ngoại lai thưa đi |
+| INT8, độ lệch tâm d ≥ 0,04 | Group128Asym | 196/196 tensor: MSE Asym/đối xứng 0,76–0,84; điểm đổi đo được: 1/21 khối ở d = 0,04, 21/21 ở d = 0,05 | +0,0625 bit/trọng số; giải lượng tử INT4 chậm 1,24 lần Group128 [1,12; 1,28] |
+| INT8, d < 0,04 | Group128 | Khối thật ép d = 0: Asym/đối xứng 1,04, đáng thêm bit ở 0/21 khối | Mất phần lợi của Asym nếu đo sai d |
+| Cột có σ lớn cũng giữ cực trị của hàng: ρ < 1 | SINQ128 | σ cột chênh 10 lần: MSE so với Asym −49% (Δ MSE [−0,0021; −0,0021]); dấu của ρ − 1 đúng ở 41/42 mảnh thật | Thêm một scale mỗi cột; chi phí giải lượng tử chưa đo |
+| Cực trị của hàng nằm ngoài các cột có σ lớn: ρ > 1 | Group128Asym | Đỉnh 8σ ở cột σ nhỏ: MSE SINQ128 so với Asym +131% (Δ MSE [0,1; 0,1]) | Như hàng Asym |
 | INT4 theo nhóm, chọn ngưỡng cho mô hình | P100 (không cắt) | ΔNLL thấp nhất trong 6 ngưỡng; ngưỡng gần nhất, P99,95, thêm +0,029 [0,026; 0,031] | MSE trọng số cao hơn |
-| INT8, chỉ được một scale mỗi tensor | MinMax | ΔNLL ACIQ − MinMax +0,023 [0,018; 0,028] | MSE cao hơn khoảng 4 lần |
-| Cấm zero-point, ngoại lai 4σ, pG ≤ 0,5 (tổng hợp) | Group128 | Δ MSE Group − ACIQ −0,00072 [−0,0011; −0,00031] | +0,25 bit/trọng số so với ACIQ |
-| Cấm zero-point, ngoại lai 4σ, pG = 1 (tổng hợp) | Chưa phân biệt | Δ MSE Group − ACIQ −0,00014 [−0,00046; 0,00019] | — |
-| Cấm zero-point, ngoại lai 4σ, pG ≥ 2 (tổng hợp) | ACIQ | Δ MSE Group − ACIQ 0,00066 [0,00039; 0,00095] | Có MSE cắt |
+| INT8 theo nhóm | P100 (không cắt) | Ngưỡng tốt nhất chỉ giảm 0,08% MSE (trung vị 21 mảnh) | — |
 
-[Nguồn · a3/tensor_decision.csv](../results/a3/tensor_decision.csv) · [switch_summary.csv](../results/a3/switch_summary.csv) · [mechanism_variants.csv](../results/a3/mechanism_variants.csv) · [outlier_reversal_summary.csv](../results/a3/outlier_reversal_summary.csv)
+[Nguồn · a3/tensor_decision_summary.csv](../results/a3/tensor_decision_summary.csv) · [switch_summary.csv](../results/a3/switch_summary.csv) · [sinq_reversal.csv](../results/a3/sinq_reversal.csv) · [tiles_methods.csv](../results/a3/tiles_methods.csv) · [mechanism_variants.csv](../results/a3/mechanism_variants.csv) · [outlier_reversal_summary.csv](../results/a3/outlier_reversal_summary.csv)
+
+ρ = mean(r²)·mean(t²)/mean(s²): bình phương bước của SINQ128 chia cho của Group128Asym; r, t là scale hàng và cột, s là scale của Asym. Tính ρ chỉ cần chạy bước cân bằng, không cần lượng tử.
 
 <!-- traits -->
 ### Đặc tính đo được của tensor thật
 
-| Tensor | max abs(w)/σ | Kurtosis | pG (abs(w) ≥ 4σ) | pG (abs(w) ≥ 8σ) |
-| --- | --- | --- | --- | --- |
-| fixture original | 7.52 (ước √2·β: 6.99) | 4.95 | 0.281 | 0 |
-| fixture outlier | 57.9 (ước √2·β: 69.1) | 1.38e+03 | 0.0781 | 0.0156 |
-| Qwen, 196/196 tensor (σ = √2·β ước từ ACIQ) | P10/P50/P90 = 8.33/14.7/21.7; ≥ 8σ: 91%; ≥ 32σ: 1% | — | — | — |
+| Tensor | max abs(w)/σ | pG (abs(w) ≥ 4σ) | Độ lệch tâm d |
+| --- | --- | --- | --- |
+| fixture original | 7.52 | 0.281 | — |
+| fixture outlier | 57.9 | 0.0781 | — |
+| Qwen, 196 tensor đầy đủ (P10/P50/P90) | 9.18/15.9/24.1 | 0.0377/0.0964/0.35 | 0.0778/0.0821/0.0877 |
 
-[Nguồn · a3/fixture_traits.csv](../results/a3/fixture_traits.csv) · [qwen_tensor_traits.csv](../results/a3/qwen_tensor_traits.csv)
+[Nguồn · a3/tensor_decision.csv](../results/a3/tensor_decision.csv) · [fixture_traits.csv](../results/a3/fixture_traits.csv)
 
 <!-- dequant -->
 ### Giải lượng tử về FP32 (độ dốc toàn dải / dải lớn; N = 4,194,304)
@@ -145,17 +214,6 @@
 
 [Nguồn · tv3/report_run/dequant_cost.csv](../results/tv3/report_run/dequant_cost.csv) · [dequant_slopes.csv](../results/tv3/report_run/dequant_slopes.csv)
 
-<!-- block_decision -->
-### Bảng quyết định áp lên 21 khối thật (INT4, MSE tổng)
-
-| Bảng chọn | Số khối | Khớp cực tiểu đo | Phương án thắng đo được |
-| --- | --- | --- | --- |
-| group128_asym | 18 | 18/18 | group128_asym ×18 |
-| group128_quant | 3 | 0/3 | group128_asym ×3 |
-| Tổng | 21 | 18/21 | — |
-
-[Nguồn · a3/blocks_decision.csv](../results/a3/blocks_decision.csv)
-
 <!-- k_rule -->
 ### Quy tắc k: cực tiểu k·MSE cắt + MSE tròn + MSE chéo trên 21 khối (hai đầu CI của k: xem CSV)
 
@@ -165,8 +223,6 @@
 | group128_p9975 INT4 | k điểm | 5.12 | P99,9 | P99,9 – P99,99 | 0% | +0.014 |
 | group128_p9975 INT8 | k = 1 (cực tiểu MSE) | 1 | P99,999 | P99,995 – P100 | 19% | +0.001 |
 | group128_p9975 INT8 | k điểm | 1.34 | P99,999 | P99,995 – P100 | 19% | +0.001 |
-| aciq_laplace INT4 | k = 1 (cực tiểu MSE) | 1 | P99,25 | P98,5 – P99,5 | 0% | +0.669 |
-| aciq_laplace INT4 | k điểm | 16.9 | P99,975 | P99,9 – P99,995 | 0% | +0.669 |
 
 [Nguồn · a3/k_rule.csv](../results/a3/k_rule.csv)
 
@@ -175,8 +231,6 @@
 
 | Phương án | Tỉ lệ bị cắt | corr(y_cắt, Wx) trung vị [min; max] | corr(y_tròn, Wx) trung vị [min; max] | R tương tác |
 | --- | --- | --- | --- | --- |
-| aciq_laplace INT4 | 0.23% | +0.229 [+0.08; +0.46] | +0.001 [-0.04; +0.05] | 0.9990 |
-| aciq_laplace INT8 | 0.01% | +0.106 [+0.00; +0.29] | +0.012 [-0.15; +0.05] | 1.0000 |
 | group128_p9975 INT4 | 0.77% | +0.219 [+0.15; +0.30] | -0.001 [-0.05; +0.09] | 1.0006 |
 | group128_p9975 INT8 | 0.77% | +0.219 [+0.15; +0.30] | +0.008 [-0.05; +0.06] | 1.0012 |
 
@@ -352,8 +406,6 @@
 
 | Cấu hình | PPL | MSE cắt | MSE tròn | Phần cắt / MSE | Trọng số bị cắt | Byte trọng số | Forward (s) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| aciq_laplace_int4 | 85.689 | 2.9e-06 | 2.94e-05 | 9.0% | 0.1525% | 1949885435 | 0.5245 |
-| aciq_laplace_int8 | 12.639 | 2.18e-07 | 3.77e-07 | 36.7% | 0.0028% | 2654529099 | 0.5246 |
 | bfloat16_storage | 11.579 | — | — | — | — | 4063581558 | 0.5207 |
 | float16_storage | 11.579 | — | — | — | — | 4063581241 | 0.5209 |
 | fp32_reference | 11.579 | — | — | — | — | 6882415323 | 0.5213 |
@@ -374,18 +426,8 @@
 | fp32_reference | group128_asym_int4 | 62 | +0.20057 | [+0.19326; +0.20765] |
 | fp32_reference | group128_quant_int4 | 62 | +0.22473 | [+0.21605; +0.23339] |
 | fp32_reference | group128_quant_int8 | 62 | +0.00426 | [+0.00386; +0.00473] |
-| aciq_laplace_int4 | group128_quant_int4 | 62 | -1.77677 | [-1.81276; -1.73947] |
 | group128_asym_int4 | group128_quant_int4 | 62 | +0.02416 | [+0.01752; +0.03040] |
-| aciq_laplace_int8 | minmax_int8 | 62 | -0.02302 | [-0.02789; -0.01822] |
+| group128_quant_int4 | minmax_int4 | 62 | +13.92970 | [+13.84075; +14.01313] |
 | float16_storage | bfloat16_storage | 62 | -0.00000 | [-0.00000; +0.00000] |
-
-[Nguồn · matrix/a3-final-20261206-232708/full/paired_ci.csv](../results/matrix/a3-final-20261206-232708/full/paired_ci.csv)
-
-<!-- harm -->
-### Chặn dưới tác hại của MSE cắt so với MSE tròn (INT8, cùng 62 tài liệu)
-
-| Đổi phương án | Δ MSE cắt | Δ MSE tròn | Δ NLL/token, CI 95% | k_cắt / k_tròn | k_cắt (nat/token trên 1 MSE) |
-| --- | --- | --- | --- | --- | --- |
-| MinMax INT8 → ACIQ INT8 | +2.18e-07 | -1.98e-06 | +0.0230 [+0.0182; +0.0279] | > 9.08 | > 8.34e+04 |
 
 [Nguồn · matrix/a3-final-20261206-232708/full/paired_ci.csv](../results/matrix/a3-final-20261206-232708/full/paired_ci.csv)
