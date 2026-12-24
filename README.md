@@ -39,7 +39,7 @@ python scripts/run_all.py --config config.yaml
 pytest -q
 ```
 
-Lệnh thứ nhất sinh lại toàn bộ `results/` từ đầu: quét ngưỡng trên fixture, thí nghiệm nghịch, chấm các tệp dự đoán (mục 6.1), benchmark độ phức tạp và giải lượng tử, phát lại các snapshot GPU đã kiểm SHA-256, [bảng bảy cột](results/ket_qua.csv) và [bảng số cho báo cáo](results/bang_bao_cao.md). Không truy cập mạng; mọi đường dẫn tính từ thư mục gốc. Mọi tham số và hạt giống nằm trong [config.yaml](config.yaml).
+Lệnh thứ nhất sinh lại toàn bộ `results/` từ đầu: quét ngưỡng trên fixture, thí nghiệm nghịch, chấm các tệp dự đoán (mục 6.1), benchmark độ phức tạp và giải lượng tử, phát lại các snapshot GPU đã kiểm SHA-256, [bảng bảy cột](results/ket_qua.csv) và [bảng số cho báo cáo](results/bang_bao_cao.md). Không truy cập mạng; mọi đường dẫn tính từ thư mục gốc. Mọi tham số và hạt giống nằm trong [config.yaml](config.yaml). Đổi một dòng `seed` ở đầu tệp là đổi mọi nguồn ngẫu nhiên của phần CPU (các khóa `*_seed` khác được dời theo khi nạp, xem `apply_master_seed` trong [src/config.py](src/config.py)); chỉ bốn hoán vị `shuffle_seeds` cố định vì thuộc về lượt GPU đã lưu. Đã chạy thử với `seed` 20261224 và 7: mọi phán quyết trên các tệp dự đoán (trừ hai phép bấm giờ E11, E12) và mọi bên thắng trong bảng quyết định giữ nguyên. Ba kiểm thử đối chiếu số trong báo cáo tự bỏ qua khi `seed` khác `report_seed`, vì báo cáo ghi số của bản nộp.
 
 Sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy cùng quy trình rồi trình bày kết quả; hàm tính toán vẫn nằm trong `src/`. Cài `pip install -r requirements-notebook.txt`, rồi mở bằng `jupyter lab` và chọn *Run All*, hoặc chạy `python -m nbconvert --to notebook --execute Nhom01_DoAn.ipynb`. Đã đo trên môi trường cài sạch (Python 3.12): 3,3 phút. Bản báo cáo nộp: [report/Nhom01_BaoCao.pdf](report/Nhom01_BaoCao.pdf).
 
@@ -107,7 +107,7 @@ Chi tiết trong [báo cáo](report/bao_cao.md).
 | --- | --- | --- | --- |
 | [du_doan.md](report/du_doan.md) | 7 dự đoán nộp tuần 8. Nội dung trùng bản commit `e2e68de` (07/12/2026); ngày 21/12 phần E1–E3 từng được nối vào tệp này, ngày 24/12 đã tách ra tệp dưới | Có | [week8_verdicts.csv](results/a3/week8_verdicts.csv): đúng 6/7 |
 | [du_doan_bo_sung.md](report/du_doan_bo_sung.md) | E1–E3, AI viết | Có | [e1_e3_verdicts.csv](results/a3/e1_e3_verdicts.csv): đúng 19/22 |
-| [du_doan_E4_E17.md](report/du_doan_E4_E17.md) | E4–E17 trên khối giữ lại | Không | [holdout_verdicts.csv](results/a3/holdout/holdout_verdicts.csv), [timing_verdicts.csv](results/tv3/report_run/timing_verdicts.csv): đúng 7, sai 6, E11 không kết luận |
+| [du_doan_E4_E17.md](report/du_doan_E4_E17.md) | E4–E17 trên khối giữ lại | Không | [holdout_verdicts.csv](results/a3/holdout/holdout_verdicts.csv), [timing_verdicts.csv](results/tv3/report_run/timing_verdicts.csv): đúng 6, sai 6, E11 và E12 không kết luận |
 | [giao_thuc_P999.md](report/giao_thuc_P999.md) | P1–P7 và Q1–Q4 về P99,9, AI viết | Có | [mechanism_verdicts.csv](results/a3/mechanism_verdicts.csv): đúng 7/11 |
 
 E4–E17 đo trên [data/blocks_holdout/](data/blocks_holdout/README.md): 21 khối từ lớp 3, 15, 24, lấy 32 hàng giữa tensor. Mã: [src/holdout.py](src/holdout.py) (CPU) và [src/gpu_holdout.py](src/gpu_holdout.py) (GPU).
@@ -128,7 +128,7 @@ E4–E17 đo trên [data/blocks_holdout/](data/blocks_holdout/README.md): 21 kh�
 | E5 | k theo ngưỡng, Group128 INT4 | TV4 | GPU (Modal) | snapshot `data/saved_runs/holdout_gpu/holdout-20261214/full/` |
 | E13 | L2 logits trên 8 vị trí cuối so với mọi vị trí | TV1, TV3 | GPU (Modal) | snapshot `data/saved_runs/holdout_gpu/holdout-20261214/full/` |
 
-E11 và E12 là phép bấm giờ, lặp 3 vòng và chỉ nhận đúng/sai khi cả 3 vòng cùng kết luận. Luật này được thêm sau khi thấy hai lần chạy bất đồng, không ghi trong tệp dự đoán. E11 đổi phán quyết giữa các lần chạy nên coi là không kết luận được; E12 đúng ở mọi lần ([timing_verdicts_all_runs.csv](results/tv3/report_run/timing_verdicts_all_runs.csv)).
+E11 và E12 là phép bấm giờ, lặp 3 vòng và chỉ nhận đúng/sai khi cả 3 vòng cùng kết luận. Luật này được thêm sau khi thấy hai lần chạy bất đồng, không ghi trong tệp dự đoán. Cả hai đổi phán quyết giữa bảy lượt đã lưu nên coi là không kết luận được ([timing_verdicts_all_runs.csv](results/tv3/report_run/timing_verdicts_all_runs.csv)).
 
 ## 7. Hạn chế đã biết
 

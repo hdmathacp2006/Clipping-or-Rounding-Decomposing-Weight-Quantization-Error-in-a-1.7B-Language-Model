@@ -1,3 +1,5 @@
+# The one seed of the CPU pipeline. Every other *seed key below names a separate random stream and is shifted by
+# seed - report_seed when this file is loaded (src/config.py), so changing this line redraws all of them.
 seed: 24110053
 # Seed of the submitted results; the report's prose numbers are checked against results/ only for this seed.
 report_seed: 24110053
@@ -168,6 +170,7 @@ a3:
   reversal_fractions: [0, 0.0009765625, 0.001953125, 0.00390625, 0.0078125, 0.015625, 0.03125]
   reversal_severities: [4, 8]
   reversal_group_sizes: [32, 64, 128]
+  seed_check_repeats: 10  # repeat the outlier study on disjoint seed ranges and count how often each winner holds
   center_shifts: [0, 0.0625, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1]
   regime_size: 8192
   decision_bits: 4

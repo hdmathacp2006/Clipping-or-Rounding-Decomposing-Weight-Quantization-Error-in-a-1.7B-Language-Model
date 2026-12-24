@@ -1,6 +1,7 @@
 """Controlled A3 experiments for outlier density, zero-point offset and float storage."""
 from __future__ import annotations
 
+import copy
 import math
 
 import numpy as np
@@ -64,6 +65,30 @@ def outlier_density(config: Config) -> tuple[list[dict], list[dict]]:
                                   delta_vs_aciq=point, ci_low=low, ci_high=high,
                                   winner=method if high < 0 else "aciq_laplace" if low > 0 else "uncertain"))
     return samples, summaries
+
+
+def seed_check(config: Config, summaries: list[dict]) -> list[dict]:
+    """Repeat the G = 128 outlier study on fresh, disjoint seed ranges; count how often the submitted winner returns."""
+    group, repeats = config["quantization"]["group_size"], config["a3"]["seed_check_repeats"]
+    drawn: dict[tuple, list[dict]] = {}
+    for repeat in range(1, repeats + 1):
+        data = copy.deepcopy(config.data)
+        data["a3"].update(regime_seed=data["a3"]["regime_seed"] + repeat * data["a3"]["regime_repeats"],
+                          reversal_group_sizes=[group])
+        data["analysis"]["bootstrap_seed"] += repeat
+        for row in outlier_density(Config(config.root, data, config.fingerprint))[1]:
+            drawn.setdefault((row["severity"], row["p"], row["method"]), []).append(row)
+    rows = []
+    for row in summaries:
+        if row["group_size"] != group:
+            continue
+        again = drawn[row["severity"], row["p"], row["method"]]
+        winners, deltas = [r["winner"] for r in again], [r["delta_vs_aciq"] for r in again]
+        rows.append(dict(severity=row["severity"], p_times_group=row["p_times_group"], method=row["method"],
+                         submitted_winner=row["winner"], repeats=repeats, same=winners.count(row["winner"]),
+                         uncertain=winners.count("uncertain"), method_wins=winners.count(row["method"]),
+                         aciq_wins=winners.count("aciq_laplace"), delta_min=min(deltas), delta_max=max(deltas)))
+    return rows
 
 
 def midpoint_study(config: Config) -> list[dict]:
@@ -162,6 +187,7 @@ def write_controlled_studies(config: Config, values: np.ndarray, group_rows: lis
     samples, summaries = outlier_density(config)
     save_table(folder / "outlier_reversal_runs.csv", samples)
     save_table(folder / "outlier_reversal_summary.csv", summaries)
+    save_table(folder / "seed_check.csv", seed_check(config, summaries))
     save_table(folder / "midpoint_shift.csv", midpoint_study(config))
     save_table(folder / "float_storage.csv", format_study(values))
     plot_reversal(folder, summaries)

@@ -54,8 +54,13 @@ def cache_steps(folder: Path) -> list[dict]:
 
 
 def _verdict_row(run: str, r: dict) -> dict:
-    """One E11/E12 verdict; ``lowest``/``highest`` are the round values quoted in the E11 text."""
-    rounds = [float(x) for x in re.findall(r"-?\d+\.\d+", r["measured"].split("(")[0])] if r["experiment"] == "E11" else []
+    """One E11/E12 verdict; ``lowest``/``highest`` over its rounds: cold/warm difference (E11), fall of the decode
+    share from T = 1 to T = 128 (E12)."""
+    if r["experiment"] == "E11":
+        rounds = [float(x) for x in re.findall(r"-?\d+\.\d+", r["measured"].split("(")[0])]
+    else:
+        few, many = (re.findall(r"\d+\.\d+", part) for part in r["measured"].split("T = 128:"))
+        rounds = [round(float(a) - float(b), 3) for a, b in zip(few, many, strict=True)]
     return dict(run=run, experiment=r["experiment"], measured=r["measured"], verdict=r["verdict"],
                 lowest=min(rounds, default=""), highest=max(rounds, default=""))
 

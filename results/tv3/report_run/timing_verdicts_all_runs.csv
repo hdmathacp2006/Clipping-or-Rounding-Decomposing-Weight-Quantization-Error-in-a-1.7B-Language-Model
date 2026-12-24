@@ -1,9 +1,15 @@
 run,experiment,measured,verdict,lowest,highest
 timing-20261221-141737,E11,"hiệu lạnh/ấm theo vòng: -0.030, -0.085, -0.113 (3 vòng, mỗi vòng trung vị 3 tiến trình)",wrong,-0.113,-0.03
-timing-20261221-141737,E12,"phần giải lượng tử theo vòng: T = 1: 0.974, 0.957, 0.962; T = 128: 0.633, 0.617, 0.607; 1 luồng BLAS",correct,,
+timing-20261221-141737,E12,"phần giải lượng tử theo vòng: T = 1: 0.974, 0.957, 0.962; T = 128: 0.633, 0.617, 0.607; 1 luồng BLAS",correct,0.34,0.355
 reruns-20261224/runA,E11,"hiệu lạnh/ấm theo vòng: 0.227, 0.218, 0.039 (3 vòng, mỗi vòng trung vị 3 tiến trình)",unstable,0.039,0.227
-reruns-20261224/runA,E12,"phần giải lượng tử theo vòng: T = 1: 0.972, 0.974, 0.966; T = 128: 0.613, 0.602, 0.480; 1 luồng BLAS",correct,,
+reruns-20261224/runA,E12,"phần giải lượng tử theo vòng: T = 1: 0.972, 0.974, 0.966; T = 128: 0.613, 0.602, 0.480; 1 luồng BLAS",correct,0.359,0.486
 reruns-20261224/runB,E11,"hiệu lạnh/ấm theo vòng: 0.123, 0.072, 0.244 (3 vòng, mỗi vòng trung vị 3 tiến trình)",unstable,0.072,0.244
-reruns-20261224/runB,E12,"phần giải lượng tử theo vòng: T = 1: 0.977, 0.972, 0.975; T = 128: 0.634, 0.626, 0.609; 1 luồng BLAS",correct,,
+reruns-20261224/runB,E12,"phần giải lượng tử theo vòng: T = 1: 0.977, 0.972, 0.975; T = 128: 0.634, 0.626, 0.609; 1 luồng BLAS",correct,0.343,0.366
 reruns-20261224/runC,E11,"hiệu lạnh/ấm theo vòng: 0.044, 0.069, 0.002 (3 vòng, mỗi vòng trung vị 3 tiến trình)",wrong,0.002,0.069
-reruns-20261224/runC,E12,"phần giải lượng tử theo vòng: T = 1: 0.974, 0.972, 0.972; T = 128: 0.639, 0.622, 0.623; 1 luồng BLAS",correct,,
+reruns-20261224/runC,E12,"phần giải lượng tử theo vòng: T = 1: 0.974, 0.972, 0.972; T = 128: 0.639, 0.622, 0.623; 1 luồng BLAS",correct,0.335,0.35
+reruns-20261224/runD,E11,"hiệu lạnh/ấm theo vòng: -0.011, 0.039, 0.160 (3 vòng, mỗi vòng trung vị 3 tiến trình)",unstable,-0.011,0.16
+reruns-20261224/runD,E12,"phần giải lượng tử theo vòng: T = 1: 0.971, 0.974, 0.971; T = 128: 0.671, 0.690, 0.684; 1 luồng BLAS",unstable,0.284,0.3
+reruns-20261224/runE,E11,"hiệu lạnh/ấm theo vòng: 0.070, 0.281, 0.109 (3 vòng, mỗi vòng trung vị 3 tiến trình)",unstable,0.07,0.281
+reruns-20261224/runE,E12,"phần giải lượng tử theo vòng: T = 1: 0.968, 0.986, 0.971; T = 128: 0.627, 0.638, 0.630; 1 luồng BLAS",correct,0.341,0.348
+reruns-20261224/runF,E11,"hiệu lạnh/ấm theo vòng: 0.189, -0.009, 0.095 (3 vòng, mỗi vòng trung vị 3 tiến trình)",unstable,-0.009,0.189
+reruns-20261224/runF,E12,"phần giải lượng tử theo vòng: T = 1: 0.977, 0.974, 0.977; T = 128: 0.693, 0.679, 0.709; 1 luồng BLAS",wrong,0.268,0.295

@@ -47,6 +47,28 @@ def validate_schema(raw: dict[str, Any]) -> None:
         raise ValueError("Config 'owners' must map each method name to an owner.")
 
 
+def apply_master_seed(raw: dict[str, Any]) -> None:
+    """Shift every stream seed of the configuration by ``seed - report_seed``, in place.
+
+    The keys ``seed``, ``first_seed`` and ``*_seed`` inside the sections name separate random streams (bootstrap,
+    synthetic outliers, probes, ...). Their written values belong to the submitted ``report_seed``; changing the one
+    top-level ``seed`` moves all of them, so a rerun with another seed redraws everything random. ``shuffle_seeds``
+    stays: those permutations were drawn on the GPU and are part of a saved run.
+    """
+    offset = raw["seed"] - raw.get("report_seed", raw["seed"])
+
+    def visit(node: Any) -> None:
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if str(key) == "seed" or str(key).endswith("_seed"):
+                    node[key] = (value + offset) % 2**32
+                else:
+                    visit(value)
+
+    for section in raw.values():
+        visit(section)
+
+
 def compute_fingerprint(raw: dict[str, Any]) -> str:
     """Compute a deterministic SHA-256 hex digest of a configuration mapping.
 
@@ -89,6 +111,7 @@ class Config:
         if not isinstance(raw, dict):
             raise ValueError(f"Config file {resolved} must contain a YAML mapping.")
         validate_schema(raw)
+        apply_master_seed(raw)
         return cls(root=resolved.parent, data=raw, fingerprint=compute_fingerprint(raw))
 
     def __getitem__(self, key: str) -> Any:

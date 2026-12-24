@@ -119,20 +119,12 @@ muc,so,nguon,cong_thuc
 8.1,"0,5",config.yaml | a3.decision_rule.group_pg_max | ,a
 8.1,"5,28",a3/holdout/e5_error_sources.csv | k | percentile=0.9975,a
 8.1,"4,77",a3/holdout/e5_error_sources.csv | k | percentile=0.999,a
-8.1,"0,957",tv3/report_run/e12_decode_share.csv | decode_share | tokens=1,min(a)
-8.1,"0,974",tv3/report_run/e12_decode_share.csv | decode_share | tokens=1,max(a)
-8.1,"0,607",tv3/report_run/e12_decode_share.csv | decode_share | tokens=128,min(a)
-8.1,"0,633",tv3/report_run/e12_decode_share.csv | decode_share | tokens=128,max(a)
 8.2,"156,7",gpu_runs.csv | gpu_function_seconds | snapshot~a3-final-20261206-232708/full,a/10
 8.2,"86,4%",tv3/coverage.csv | coverage | scenario=gaussian&documents=8,100*a
 4.1,"1,39",tv3/large/cache_steps.csv | ratio | phase=quantize,min(a)
 4.1,"1,96",tv3/large/cache_steps.csv | ratio | phase=quantize,max(a)
 4.1,"0,87",tv3/large/cache_steps.csv | ratio | phase=select,min(a)
 4.1,"1,28",tv3/large/cache_steps.csv | ratio | phase=select,max(a)
-8.1,"−0,030",tv3/report_run/timing_verdicts_all_runs.csv | highest | experiment=E11&run~timing-,a
-8.1,"−0,113",tv3/report_run/timing_verdicts_all_runs.csv | lowest | experiment=E11&run~timing-,a
-8.1,"0,002",tv3/report_run/timing_verdicts_all_runs.csv | lowest | experiment=E11&run~reruns,min(a)
-8.1,"0,244",tv3/report_run/timing_verdicts_all_runs.csv | highest | experiment=E11&run~reruns,max(a)
 8.1,"8,0%",a3/source_harm.csv | ppl | variant=group128_p9975_int4_full ;; a3/source_harm.csv | ppl | variant=group128_p100_int4_full&run_id=e2-20261207,100*(a/b-1)
 8.1,"2,7%",a3/source_harm.csv | ppl | variant=group128_p9975_int8_full ;; a3/source_harm.csv | ppl | variant=group128_p100_int8_full&run_id=e2-20261207,100*(a/b-1)
 8.1,"0,991",a3/holdout/e13_logit_positions.csv | r_last_over_r_all | percentile=0.999,a
@@ -187,3 +179,8 @@ muc,so,nguon,cong_thuc
 7,"3,6",matrix/a3-final-20261206-232708/full/paired_ci.csv | delta_nll_per_token | first=group128_asym_int4&second=group128_quant_int4 ;; matrix/a3-final-20261206-232708/full/paired_ci.csv | ci_low | first=group128_asym_int4&second=group128_quant_int4,a/(a-b)
 7,"0,0008",matrix/a3-final-20261206-232708/full/paired_ci.csv | delta_nll_per_token | first=fp32_reference&second=group128_asym_int8,a
 7,"1,96",matrix/a3-final-20261206-232708/full/paired_ci.csv | delta_nll_per_token | first=fp32_reference&second=group128_asym_int8 ;; matrix/a3-final-20261206-232708/full/paired_ci.csv | ci_low | first=fp32_reference&second=group128_asym_int8,a/(a-b)
+8.1,"−0,113",tv3/report_run/timing_verdicts_all_runs.csv | lowest | experiment=E11,min(a)
+8.1,"0,281",tv3/report_run/timing_verdicts_all_runs.csv | highest | experiment=E11,max(a)
+8.1,"0,268",tv3/report_run/timing_verdicts_all_runs.csv | lowest | experiment=E12,min(a)
+8.1,"0,486",tv3/report_run/timing_verdicts_all_runs.csv | highest | experiment=E12,max(a)
+6.2,"0,5",a3/seed_check.csv | p_times_group | severity=4&p_times_group=0.5&method=group128_quant,a

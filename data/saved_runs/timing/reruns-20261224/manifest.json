@@ -5,6 +5,12 @@
     "runB-e11_cache.csv": "7335f913d643e3b2700781ced8d44659119b16569f54205b17d17b12cd60b0fe",
     "runB-timing_verdicts.csv": "0aeb2f579563d639efffddae38fca4953c40243b17f22a3d4a5cfeaac679fab4",
     "runC-e11_cache.csv": "18e761ce2972eab8811ec9a57ff69d710ded9b5ae6bb936b0ddbde10a96a2044",
-    "runC-timing_verdicts.csv": "31489eb066762505e32f1b3d526e6300a8e65be0d37b534ea3dfd4cb991eaf03"
+    "runC-timing_verdicts.csv": "31489eb066762505e32f1b3d526e6300a8e65be0d37b534ea3dfd4cb991eaf03",
+    "runD-e11_cache.csv": "5d2fd19a87cb1d7ced56cb00eb9d7cc1de7b0f7eeb4c465302aa04ca1480e260",
+    "runD-timing_verdicts.csv": "241dc9ea5885b25bd12fdcb125c9508c1c8513af4d3d52a7a7a27d8e07f35fcc",
+    "runE-e11_cache.csv": "ec1ec9c2b5058d5ad448b2c1f5da6ddd0102840b9aa6f2b7d54962925ed66a29",
+    "runE-timing_verdicts.csv": "8dde2675d04d161b598a5502113e8da68a31ba2c15c64325f651c42f01f03ed5",
+    "runF-e11_cache.csv": "5394c3d29de52a7313063bdf408a11a24b580482ed201be0ebe1c4a9bab7a356",
+    "runF-timing_verdicts.csv": "daa2e74ac21f06658da814c3b457b2ec915c519236f30c2bc278032e90a48549"
   }
 }

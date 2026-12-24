@@ -1,5 +1,8 @@
+from pathlib import Path
+
 import numpy as np
 import pytest
+import yaml
 
 from src.quantize import quantize_groupwise_numpy
 from src.strategies import AciqLaplace, ThresholdRequest, build_all_strategies
@@ -54,3 +57,28 @@ def test_end_to_end_small_config(tmp_path):
     first = result.read_bytes()
     run_a3(config)
     assert result.read_bytes() == first and first.count(b"\n") == 17
+
+
+def test_one_seed_moves_every_random_stream(tmp_path):
+    """Section 5.4 of the assignment: all randomness follows the single top-level seed of config.yaml."""
+    from src.config import Config
+
+    text = (Path(__file__).resolve().parents[1] / "config.yaml").read_text(encoding="utf-8")
+    written = yaml.safe_load(text)
+
+    def streams(node, path=()):
+        for key, value in node.items() if isinstance(node, dict) else ():
+            if str(key) == "seed" or str(key).endswith("_seed"):
+                yield (*path, key), value
+            yield from streams(value, (*path, key))
+
+    def loaded(seed):
+        path = tmp_path / f"{seed}.yaml"
+        path.write_text(yaml.safe_dump({**written, "seed": seed}), encoding="utf-8")
+        return {k: v for k, v in streams(Config.load(path).data) if len(k) > 1}
+
+    original = {k: v for k, v in streams(written) if len(k) > 1}
+    assert len(original) > 5
+    assert loaded(written["report_seed"]) == original  # the submitted results keep their streams
+    moved = loaded(7)
+    assert all(moved[k] != original[k] and moved[k] >= 0 for k in original)

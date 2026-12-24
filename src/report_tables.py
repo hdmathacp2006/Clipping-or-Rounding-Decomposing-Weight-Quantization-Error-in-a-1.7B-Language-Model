@@ -493,7 +493,7 @@ def predictions_table(results: Path) -> str:
     body = [(f'{r["experiment"]} ({", ".join(OWNER.get(o.strip(), o.strip()) for o in r["owner"].split(","))})',
              r["prediction"], r["measured"].replace("|", "/"),
              "Không kết luận" if len(seen.get(r["experiment"], ())) > 1 else VERDICT[r["verdict"]])
-            for r in rows if r["verdict"] != "correct"]
+            for r in rows if r["verdict"] != "correct" or len(seen.get(r["experiment"], ())) > 1]
     return table("Các dự đoán E4–E17 không đúng (du_doan_E4_E17.md)", "a3/holdout/holdout_verdicts.csv",
                  ("Mã (người dự đoán)", "Dự đoán", "Đo được", "Kết quả"), body)
 
