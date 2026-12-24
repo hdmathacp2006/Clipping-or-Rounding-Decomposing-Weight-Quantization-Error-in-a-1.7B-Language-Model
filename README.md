@@ -105,10 +105,10 @@ Chi tiết trong [báo cáo](report/bao_cao.md).
 
 | Tệp | Nội dung | Có commit trước lượt đo? | Chấm ở |
 | --- | --- | --- | --- |
-| [du_doan.md](report/du_doan.md) | 7 dự đoán nộp tuần 8. Nội dung trùng bản commit `e2e68de` (07/12/2026); ngày 21/12 phần E1–E3 từng được nối vào tệp này, ngày 24/12 đã tách ra tệp dưới | Có | [week8_verdicts.csv](results/a3/week8_verdicts.csv): đúng 6/7 |
+| [du_doan.md](report/du_doan.md) | 7 dự đoán nộp tuần 8. Nội dung trùng bản commit `e2e68de` (07/12/2026); ngày 21/12 phần E1–E3 từng được nối vào tệp này, ngày 24/12 đã tách ra tệp dưới | Ba dự đoán λ: có, trước số liệu 1.7B (05/12), khi đã biết kết quả trên fixture cũ. Bốn dự đoán TV1–TV4: không chứng thực được, commit cùng đợt với kết quả (07/12, 00:55) | [week8_verdicts.csv](results/a3/week8_verdicts.csv): đúng 6/7 |
 | [du_doan_bo_sung.md](report/du_doan_bo_sung.md) | E1–E3, AI viết | Có | [e1_e3_verdicts.csv](results/a3/e1_e3_verdicts.csv): đúng 19/22 |
 | [du_doan_E4_E17.md](report/du_doan_E4_E17.md) | E4–E17 trên khối giữ lại | Không | [holdout_verdicts.csv](results/a3/holdout/holdout_verdicts.csv), [timing_verdicts.csv](results/tv3/report_run/timing_verdicts.csv): đúng 6, sai 6, E11 và E12 không kết luận |
-| [giao_thuc_P999.md](report/giao_thuc_P999.md) | P1–P7 và Q1–Q4 về P99,9, AI viết | Có | [mechanism_verdicts.csv](results/a3/mechanism_verdicts.csv): đúng 7/11 |
+| [giao_thuc_P999.md](report/giao_thuc_P999.md) | P1–P7 và Q1–Q4 về P99,9, AI viết | Có, trước lượt đầy đủ; lượt chạy thử chạy trước commit vài phút (ghi trong tệp) | [mechanism_verdicts.csv](results/a3/mechanism_verdicts.csv): đúng 7/11 |
 
 E4–E17 đo trên [data/blocks_holdout/](data/blocks_holdout/README.md): 21 khối từ lớp 3, 15, 24, lấy 32 hàng giữa tensor. Mã: [src/holdout.py](src/holdout.py) (CPU) và [src/gpu_holdout.py](src/gpu_holdout.py) (GPU).
 

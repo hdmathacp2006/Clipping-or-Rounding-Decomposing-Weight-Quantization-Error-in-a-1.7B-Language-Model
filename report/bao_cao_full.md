@@ -337,7 +337,7 @@ Hàng áp chót quan trọng nhất khi đọc các bảng trên: sáu lượt �
 
 ### 8.1 Đối chiếu với tệp dự đoán
 
-**Bảy dự đoán tuần 8** ([du_doan.md](du_doan.md)) là nhóm dự đoán chính, có commit trước lượt đo; nội dung trùng bản 07/12. Phần E1–E3 từng được nối vào tệp này ngày 21/12, nay tách ra tệp riêng. Đúng 6/7.
+**Bảy dự đoán tuần 8** ([du_doan.md](du_doan.md)) là nhóm dự đoán chính, nội dung trùng bản 07/12: đúng 6/7. Ba dự đoán λ có commit trước số liệu của mô hình 1.7B (05/12), khi đã biết kết quả trên fixture cũ. Bốn dự đoán TV1–TV4 đề ngày 06/12 và ghi là viết trước khi đo, nhưng commit cùng đợt với kết quả (07/12), nên git không chứng thực được thứ tự; chúng do người tích hợp đề xuất sau khi đã xem fixture và ma trận cũ. Phần E1–E3 từng được nối vào tệp này ngày 21/12, nay tách riêng.
 
 ### Đối chiếu 7 dự đoán tuần 8 (du_doan.md)
 
@@ -376,7 +376,7 @@ Hàng áp chót quan trọng nhất khi đọc các bảng trên: sáu lượt �
 
 **E1–E3** ([du_doan_bo_sung.md](du_doan_bo_sung.md), 07/12; bản gốc ghi rõ AI viết): đúng 19/22 ([chấm](../results/a3/e1_e3_verdicts.csv)). Sai: độ trải p\* Group128 INT4 giữa các khối, và E3: P99,75 làm PPL tăng 8,0% ở INT4 (đoán giảm), 2,7% ở INT8 (đoán gần như không đổi).
 
-**P1–P7 và Q1–Q4** ([giao_thuc_P999.md](giao_thuc_P999.md), AI viết, commit trước lượt đo): đúng 7/11 ([chấm](../results/a3/mechanism_verdicts.csv)). Bốn dự đoán sai (P1, P2, P4, Q1) chính là các cách giải thích bị bác bỏ ở §3.5; riêng P1 chỉ sai theo giá trị đo, còn CI của độ lệch chuẩn vẫn chứa ngưỡng đã ghi. P6 chỉ đúng về hình thức: sai số đầu ra xếp hạng ΔNLL "tốt hơn" MSE, nhưng Spearman là −0,01 so với −0,71, cả hai đều không dùng để chọn ngưỡng được.
+**P1–P7 và Q1–Q4** ([giao_thuc_P999.md](giao_thuc_P999.md), AI viết, commit trước lượt đo đầy đủ): đúng 7/11 ([chấm](../results/a3/mechanism_verdicts.csv)). Bốn dự đoán sai (P1, P2, P4, Q1) chính là các cách giải thích bị bác bỏ ở §3.5; riêng P1 chỉ sai theo giá trị đo, còn CI của độ lệch chuẩn vẫn chứa ngưỡng đã ghi. P6 chỉ đúng về hình thức: sai số đầu ra xếp hạng ΔNLL "tốt hơn" MSE, nhưng Spearman là −0,01 so với −0,71, cả hai đều không dùng để chọn ngưỡng được.
 
 ### 8.2 Hạn chế và điều sẽ làm khác
 
