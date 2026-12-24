@@ -1,4 +1,6 @@
-# A3 · Cắt biên hay làm tròn: nguồn sai số nào lớn hơn
+# A3 · Clipping or Rounding? Decomposing Weight Quantization Error in a 1.7B Language Model
+
+**Tên tiếng Việt:** Cắt biên hay làm tròn: nguồn sai số nào lớn hơn
 
 **Mã đề tài:** A3 (⋆⋆⋆) · **Nhóm:** 01 · Phương pháp số cho Khoa học Dữ liệu
 

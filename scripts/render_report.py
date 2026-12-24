@@ -11,7 +11,7 @@ from urllib.parse import urljoin
 
 ROOT = Path(__file__).resolve().parents[1]
 # PDF links must open on any machine, so relative targets point at the public repository.
-REPO_URL = "https://github.com/hdmathacp2006/hdmathacp2006-Clipping-vs.-Rounding-Error-Decomposition-and-Threshold-Strategies-in-LLM-Quantization/blob/main/"
+REPO_URL = "https://github.com/hdmathacp2006/Clipping-or-Rounding-Decomposing-Weight-Quantization-Error-in-a-1.7B-Language-Model/blob/main/"
 SUBMISSION_PDF = "report/Nhom01_BaoCao.pdf"
 STYLE = """
 @page { size: A4; margin: 15mm 16mm; @bottom-center { content: counter(page); font: 9pt "Segoe UI"; } }
