@@ -93,3 +93,17 @@ def test_aligned_rows_keep_every_value(tmp_path):
     rows = aligned([{"a": 1}, {"a": 2, "b": 3}])
     save_table(tmp_path / "t.csv", rows)
     assert read_csv_rows(tmp_path / "t.csv") == [{"a": "1", "b": ""}, {"a": "2", "b": "3"}]
+
+
+def test_shuffle_check_reproduces_the_small_sample_tables():
+    """Runs 0, 0, 2, 2: mean 1, SD 2/sqrt(3). Table values at 3 df: chi2 0.2158 and 9.3484; t(0.95) = 2.3534."""
+    from src.mechanism_analysis import shuffle_check
+
+    sd = 2 / np.sqrt(3)
+    runs = [dict(kind="shuffled", variant=f"s{i}", gap_to_p100=v) for i, v in enumerate((0.0, 0.0, 2.0, 2.0))]
+    gap = 1 + 2.3534 * sd * np.sqrt(1.25)
+    row = shuffle_check(runs + [dict(kind="full", variant="p99.9_full", gap_to_p100=gap)])[0]
+    assert row["sd"] == pytest.approx(sd)
+    assert row["sd_low"] == pytest.approx(sd * np.sqrt(3 / 9.3484), rel=1e-4)
+    assert row["sd_high"] == pytest.approx(sd * np.sqrt(3 / 0.2158), rel=1e-3)
+    assert row["p_one_sided"] == pytest.approx(0.05, abs=1e-4)

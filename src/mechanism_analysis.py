@@ -1,6 +1,7 @@
 """Replay the P99.9 study (src/threshold_mechanism.py): tables, verdicts P1-P7 and the 196-tensor decision check."""
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 import numpy as np
@@ -135,6 +136,33 @@ def decision_check(config: Config, runs: dict[str, dict]) -> tuple[list[dict], l
     return rows, summary
 
 
+def shuffle_check(variants: list[dict]) -> list[dict]:
+    """How far G lies outside the shuffled runs, given how few there are (normal model, n = 4, so 3 degrees of freedom).
+
+    ``sd_low``/``sd_high``: 95% chi-square interval of the SD. ``t``/``p_one_sided``: G against the prediction of one
+    more shuffled run. Both distribution functions have closed forms at 3 degrees of freedom.
+    """
+    runs = np.array([r["gap_to_p100"] for r in variants if r["kind"] == "shuffled"])
+    if len(runs) != 4:
+        raise ValueError("The closed forms below hold for four shuffled runs")
+    gap = next(r["gap_to_p100"] for r in variants if r["variant"] == "p99.9_full")
+    mean, sd = float(runs.mean()), float(runs.std(ddof=1))
+
+    def chi2_quantile(probability: float) -> float:
+        low, high = 0.0, 50.0
+        for _ in range(100):
+            x = (low + high) / 2
+            below = math.erf(math.sqrt(x / 2)) - math.sqrt(2 * x / math.pi) * math.exp(-x / 2) < probability
+            low, high = (x, high) if below else (low, x)
+        return low
+
+    t = (gap - mean) / (sd * math.sqrt(1 + 1 / 4))
+    u = t / math.sqrt(3)
+    return [dict(runs=4, mean=mean, sd=sd, sd_low=sd * math.sqrt(3 / chi2_quantile(0.975)),
+                 sd_high=sd * math.sqrt(3 / chi2_quantile(0.025)), gap=gap, t=t,
+                 p_one_sided=0.5 - (u / (1 + u * u) + math.atan(u)) / math.pi)]
+
+
 def score_predictions(config: Config, variants: list[dict], layers: list[dict], decision: list[dict]) -> list[dict]:
     """P1-P7 of report/giao_thuc_P999.md."""
     v = {r["variant"]: r for r in variants}
@@ -222,6 +250,6 @@ def mechanism_tables(config: Config) -> dict[str, list[dict]]:
     decision, summary = decision_check(config, runs)
     return {"mechanism_local_layers": local_layers(config, runs, variants),
             "mechanism_predictors": predictor_ranks(config, runs, variants, layers),
-            "mechanism_variants": variants, "mechanism_layers": layers, "mechanism_k_output": real_input_k(runs),
+            "mechanism_variants": variants, "mechanism_shuffle": shuffle_check(variants), "mechanism_layers": layers, "mechanism_k_output": real_input_k(runs),
             "tensor_decision": decision, "tensor_decision_summary": summary,
             "mechanism_verdicts": score_predictions(config, variants, layers, decision) + score_local(config, variants)}

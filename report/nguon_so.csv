@@ -7,8 +7,8 @@ muc,so,nguon,cong_thuc
 3.4,"16,9",a3/source_contrasts.csv | point | contrast=aciq_laplace INT4: k_clip/k_round,a
 1,"0,026",a3/holdout/e5_error_sources.csv | dnll_clip | percentile=0.9975,a
 1,"0,256",a3/holdout/e5_error_sources.csv | dnll_round | percentile=0.9975,a
-1,"0,01%",tv3/report_run/memory_constant.csv | relative_gap | ,100*max(abs(a))
-4.1,"0,01%",tv3/report_run/memory_constant.csv | relative_gap | ,100*max(abs(a))
+1,"0,014%",tv3/report_run/memory_constant.csv | relative_gap | ,100*max(abs(a))
+4.1,"0,014%",tv3/report_run/memory_constant.csv | relative_gap | ,100*max(abs(a))
 1,"1,004",tv3/large/beyond_l3_slopes.csv | slope | ,min(a)
 1,"1,116",tv3/large/beyond_l3_slopes.csv | slope | ,max(a)
 4.1,"1,004",tv3/large/beyond_l3_slopes.csv | slope | ,min(a)
@@ -180,3 +180,10 @@ muc,so,nguon,cong_thuc
 7,"0,003",a3/mechanism_variants.csv | gap_to_p100 | kind=factor,min(a)
 7,"0,020",a3/mechanism_variants.csv | gap_to_p100 | kind=factor,max(a)
 7,"0,02",a3/mechanism_variants.csv | gap_to_p100 | kind=factor,max(a)
+3.5,"0,004",a3/mechanism_shuffle.csv | sd_low | ,a
+3.5,"0,028",a3/mechanism_shuffle.csv | sd_high | ,a
+3.5,"4,7",a3/mechanism_shuffle.csv | t | ,a
+3.5,"0,009",a3/mechanism_shuffle.csv | p_one_sided | ,a
+7,"3,6",matrix/a3-final-20261206-232708/full/paired_ci.csv | delta_nll_per_token | first=group128_asym_int4&second=group128_quant_int4 ;; matrix/a3-final-20261206-232708/full/paired_ci.csv | ci_low | first=group128_asym_int4&second=group128_quant_int4,a/(a-b)
+7,"0,0008",matrix/a3-final-20261206-232708/full/paired_ci.csv | delta_nll_per_token | first=fp32_reference&second=group128_asym_int8,a
+7,"1,96",matrix/a3-final-20261206-232708/full/paired_ci.csv | delta_nll_per_token | first=fp32_reference&second=group128_asym_int8 ;; matrix/a3-final-20261206-232708/full/paired_ci.csv | ci_low | first=fp32_reference&second=group128_asym_int8,a/(a-b)
