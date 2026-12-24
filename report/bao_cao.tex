@@ -105,7 +105,7 @@ Hạng chéo bằng 0 vì $c_{\min}$ và $c_{\max}$ là hai mức của lưới:
 
 \subsection{SINQ128 (Phước Hùng, TV3)}\label{sec:sinq}
 
-SINQ128 dựa trên SINQ của Müller và cộng sự \cite{sinq}. Nhóm viết lại từ bài báo; những giá trị bài không in ra (số vòng, các giới hạn, luật dừng) lấy từ mã công khai của tác giả. Bản của nhóm khác bản gốc ba chỗ: group 128 thay cho 64, scale lưu bằng FP32, và có thêm phép quét threshold. Phép quét threshold là thí nghiệm của nhóm, không thuộc SINQ.
+SINQ128 dựa trên SINQ của Müller và cộng sự \cite{sinq}. Nhóm viết lại từ bài báo; những giá trị bài không in ra (số vòng, các giới hạn, luật dừng) lấy từ mã công khai của tác giả. Bản của nhóm khác bài báo ba chỗ: group 128 thay cho 64, scale lưu bằng FP32, và có thêm phép quét threshold. Phép quét threshold là thí nghiệm của nhóm, không thuộc SINQ. Mã công khai còn một bước không có trong bài báo, được tác giả thêm ngày 19/02/2026: ma trận có kurtosis lớn hơn 5 thì bỏ cân bằng và quantize như thường (\emph{kurtosis gate}). Nhóm theo thuật toán của bài báo nên không dùng bước này, và chưa đo ảnh hưởng của nó.
 
 \y{Ý tưởng.} Chia $W$ thành các \term{tile} gồm mọi hàng ($n$ hàng) của 128 cột liền nhau. Trong mỗi tile, viết $W=\operatorname{diag}(r)\,\widetilde W\,\operatorname{diag}(t)$ sao cho mọi hàng và mọi cột của $\widetilde W$ có độ lệch chuẩn gần bằng nhau. Sau đó quantize $\widetilde W$ thay cho $W$. Mức mất cân bằng của một tile là
 \begin{equation}\label{eq:imbalance}

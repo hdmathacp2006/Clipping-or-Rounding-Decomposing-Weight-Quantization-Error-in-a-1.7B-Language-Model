@@ -5,6 +5,9 @@ print (rounds, clamps, log-scale limits, stopping rule) are those of the authors
 ``config.yaml`` under ``quantization.sinq``. Differences from the paper's default: groups of 128 instead of 64, FP32
 scales, and the inner quantizer is this project's ``quantize_groupwise_asym``, so SINQ128 differs from Group128Asym
 by the balancing step alone. Clipping percentiles below 1 are this project's experiment, not part of SINQ.
+
+Not implemented: since 2026-02-19 the authors' code (``kurtosis_threshold`` in ``sinq/optimize.py``, absent from the
+paper) skips the balancing of a whole matrix whose kurtosis exceeds 5. Every matrix is balanced here.
 """
 from __future__ import annotations
 
