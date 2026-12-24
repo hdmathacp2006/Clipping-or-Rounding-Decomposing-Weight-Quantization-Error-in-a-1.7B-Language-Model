@@ -1,0 +1,9 @@
+experiment,owner,prediction,measured,verdict,source,commit
+E4,"ThanhVien4, ThanhVien2",Bảng chọn đúng ≥ 2/3 khối có phương án; nhánh ≥ 8σ: Asym thấp nhất ở > 1/2 khối,bảng đúng 5/20 (1 khối ngoài miền); ≥ 8σ: Asym thấp nhất 5/5; Asym trên biên Pareto 21/21,wrong,a3/holdout/holdout_verdicts.csv,2e5ea0a
+E15,ThanhVien1,Per-tensor INT8: MinMax thấp hơn ACIQ ở ≥ 11/21 khối; INT4: ACIQ thấp hơn ở ≥ 19/21,INT8: MinMax thấp hơn ở 1/21; INT4: ACIQ thấp hơn ở 21/21,wrong,a3/holdout/holdout_verdicts.csv,2e5ea0a
+E16,ThanhVien2,"Spearman(max/σ, MSE_MinMax/MSE_ACIQ) ≥ 0.5, cận dưới CI > 0","rho 0.921, CI 95% [0.694; 1.000]",correct,a3/holdout/holdout_verdicts.csv,2e5ea0a
+E17,"ThanhVien2, ThanhVien1",Ngoại lai 32σ: f = 1/1024 ACIQ thắng ≥ 16/21 khối; f = 1/256 MinMax thắng ≥ 16/21,f = 1/1024: ACIQ thắng 17/21; f = 1/256: MinMax thắng 21/21,correct,a3/holdout/holdout_verdicts.csv,2e5ea0a
+TV2,ThanhVien2,Ngoại lai 8σ: ACIQ vượt Group128 ở điểm đầu tiên có pG ≥ 1,"pG = 1: MSE ACIQ 0.1728, Group128 0.0720",wrong,a3/week8_verdicts.csv,2e5ea0a
+D-E2-INT4,,k_clip/k_round của ACIQ trên mô hình > 1,k_clip/k_round = 16.86,correct,a3/e1_e3_verdicts.csv,2e5ea0a
+D-E2-INT8,,k_clip/k_round của ACIQ trên mô hình > 1 và ≥ 1/3 giá trị INT4,k_clip/k_round = 11.09,correct,a3/e1_e3_verdicts.csv,2e5ea0a
+luat-hau-nghiem,,"Không phải dự đoán: luật chọn theo độ lệch tâm, khớp sau khi thấy E4","đúng 42/42 khối khớp, 21/21 khối mới; bảng cũ đúng 23/42 và 7/21",,a3/posthoc_rule_summary.csv,2e5ea0a
