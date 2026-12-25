@@ -259,6 +259,34 @@ thresholds:
 generalize:
   bits: 4
   percentiles: [0.995, 0.999, 0.9995]  # Group128 only
+# Real packed INT4 on the GPU: torch._weight_int4pack_mm, against the same model in BF16.
+int4_kernel:
+  inner_k_tiles: 8  # packing layout of the CUDA kernel
+  windows: 8
+  decode_tokens: 64
+  warmup: 1
+  rounds: 5  # the models take turns inside every round
+  bench_tensor: model.layers.0.mlp.up_proj  # 6144 x 2048
+  bench_tokens: [1, 256]
+  bench_calls: 200
+  seed: 811
+# Error along the directions the NLL is sensitive to: <grad, delta> and 1/2 <delta, F delta>
+sensitivity:
+  bits: 4
+  batch_size: 8
+  label_seed: 821  # labels drawn from the model, on the GPU only: part of the saved run
+  variants:
+    - {label: group128_p100, method: group, percentile: 1.0}
+    - {label: group128_p99.9, method: group, percentile: 0.999}
+    - {label: group128_p99.75, method: group, percentile: 0.9975}
+    - {label: asym128_p100, method: group_asym, percentile: 1.0}
+    - {label: sinq128_p100, method: sinq, percentile: 1.0}
+    - {label: sinq128_p99.75, method: sinq, percentile: 0.9975}
+# Saved runs of the two studies above, and the refutation bounds written in report/du_doan_kernel_do_nhay.md before them
+deployment:
+  int4_kernel: int4_kernel/nop-20261225/full
+  sensitivity: sensitivity/nop-20261225/full
+deployment_criteria: {k1_gap: 0.01, k2_overhead: 0.05, k3_gap: 0.02, k4_gain: 0.10, r3_ratio: 2.0, r4_layer: 27, r6_range: [0.5, 2.0]}
 # How many documents does it take to pick the clipping threshold? (replay of the saved Group128 INT4 curve)
 threshold_choice: {seed: 23, draws: 4000, documents: [1, 2, 4, 8, 16]}
 # With a tenth of the GPU budget: what is lost by scoring fewer documents?

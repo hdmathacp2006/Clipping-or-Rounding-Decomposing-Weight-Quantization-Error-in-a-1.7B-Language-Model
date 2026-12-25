@@ -12,7 +12,7 @@ from time import perf_counter
 from typing import Any, Callable
 
 from src.core.config import Config
-from src.gpu import decompose, generalize, gpu_holdout, grids, output_split, threshold_mechanism, thresholds
+from src.gpu import decompose, generalize, gpu_holdout, grids, int4_kernel, output_split, sensitivity, threshold_mechanism, thresholds
 from src.gpu.matrix import ExperimentRunner
 from src.quant.strategies import STRATEGY_NAMES
 
@@ -68,4 +68,6 @@ STUDIES: dict[str, Study] = {
     "grids": Study("grids", grids.parts, grids.run_part),
     "thresholds": Study("thresholds", thresholds.parts, thresholds.run_part, extra_assets=True),
     "generalize": Study("generalize", generalize.parts, generalize.run_part, extra_assets=True),
+    "int4_kernel": Study("int4_kernel", int4_kernel.parts, int4_kernel.run_part),
+    "sensitivity": Study("sensitivity", sensitivity.parts, sensitivity.run_part),
 }
