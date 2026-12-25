@@ -599,7 +599,7 @@ K2: scale cột tốn không quá 5\% $\to$ \emph{7,4\% khi sinh token}. K3: b�
 
 \textbf{S6 sai vì} khi mọi cột cùng $\sigma$, cột có độ lệch chuẩn \emph{của mẫu} nhỉnh hơn thường là cột đang giữ một weight rất lớn, nên chia cho $t_j$ vẫn hạ được step size một chút; công thức~\eqref{eq:rho} báo trước đúng mức 0,2\% này. Hai dự đoán đúng quan trọng nhất, SINQ128 có sai số đầu ra và PPL thấp hơn Asym, lặp lại kết quả đã công bố, không phải phát hiện mới.
 
-\textbf{Bài học chung.} Phần lớn dự đoán sai là do suy ra hành vi của mô hình từ một đại lượng của weight. Đo thẳng $\Delta$NLL trên vài tài liệu rẻ hơn và đúng hơn.
+\textbf{Bài học chung.} Phần lớn dự đoán sai là do suy ra hành vi của mô hình từ một đại lượng của weight.
 
 \subsection{Hạn chế và điều sẽ làm khác}
 
@@ -607,7 +607,7 @@ K2: scale cột tốn không quá 5\% $\to$ \emph{7,4\% khi sinh token}. K3: b�
   \item \textbf{Hai mô hình, đều cỡ 1.7B và chưa qua fine-tune; văn bản chỉ tiếng Anh.} Thứ hạng đã giữ được, nhưng mức lợi của SINQ128 đổi từ 37\% đến 59\%. Lần sau sẽ thử một mô hình lớn hơn và văn bản tiếng Việt.
   \item \textbf{Tốc độ INT4 mới đo với một phép nhân, trên một loại GPU, batch 1.} Kết luận về bộ nhớ chuyển sang GPU khác được, kết luận về tốc độ thì chưa. Lần sau sẽ gộp phép nhân $t\odot x$ vào phép nhân chính và đo thêm batch lớn.
   \item \textbf{Công thức~\eqref{eq:fisher} xếp hạng đúng nhưng chưa đoán đúng con số.} INT4 tạo sai số quá lớn cho một khai triển bậc hai. Lần sau sẽ dùng nó để chọn ma trận cần nhiều bit hơn, bắt đầu từ \code{down\_proj} của layer 27, rồi kiểm lại trên mô hình.
-  \item \textbf{Thứ tự làm việc sai: quét MSE trước, đo mô hình sau.} Quy trình đúng, rút ra từ Mục~\ref{sec:threshold}: (1) lấy 2 tài liệu bất kỳ; (2) chấm $\Delta$NLL ở sáu threshold từ P99 đến P100 rồi chọn mức thấp nhất; (3) chỉ dùng MSE để giải thích vì sao. Với Group128, bước (2) chọn đúng P100 ở cả 4.000 lần thử.
+  \item \textbf{Nếu làm lại: đo mô hình trước, quét MSE sau.} Nhóm quét MSE trước, và mức MSE thấp nhất của Group128 (P99,5) lại làm mô hình tệ hơn P100 (Mục~\ref{sec:threshold}). Lần sau sẽ chọn threshold bằng $\Delta$NLL trên vài tài liệu ngoài tập test, rồi mới dùng MSE để giải thích. Với Group128, 2 tài liệu đã đủ: cả 4.000 lần thử đều chọn P100. SINQ128 chưa thử, có thể cần nhiều hơn vì các mức sát P100 gần bằng nhau.
   \item \textbf{Nếu chỉ có một phần mười ngân sách GPU} (khoảng 43 phút trên tổng 429 phút): giữ FP32 và bốn cấu hình INT4 trên đủ 62 tài liệu, hết khoảng 10 phút. Phần còn lại dùng để lặp SINQ128 và Group128Asym trên vài lưới, vì đó là nguồn dao động mà CI theo tài liệu không thấy. Bỏ INT8 và phép quét từng layer. Không giảm số tài liệu: 16 tài liệu vẫn xếp đúng thứ hạng, nhưng coverage của CI chỉ còn 88,5\% (\kq{a3/budget.csv}).
 \end{itemize}
 
