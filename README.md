@@ -10,7 +10,7 @@
 
 *Hai nguồn sai số trên lưới INT4.*
 
-**Xem nhanh:** [Báo cáo PDF](report/Nhom01_BaoCao.pdf) · [Kết quả chính](#6-kết-quả-chính) · [Bảng `ket_qua.csv`](results/ket_qua.csv) · [Sổ tay chạy lại](Nhom01_DoAn.ipynb) · [Phân công](report/phan_cong.md) · [Phần do AI viết](report/su_dung_ai.md)
+**Xem nhanh:** [Báo cáo PDF](report/Nhom01_BaoCao.pdf) · [Kết quả chính](#6-kết-quả-chính) · [Bảng `ket_qua.csv`](results/ket_qua.csv) · [Sổ tay chạy lại](Nhom01_DoAn.ipynb) · [Phân công](report/phan_cong.md)
 
 **Chạy lại trong khoảng 3–7 phút, không cần GPU, không cần mạng:**
 
@@ -30,7 +30,7 @@ python scripts/run_all.py --config config.yaml
 | `ThanhVien3` | Phước Hùng | SINQ128 (cân bằng hàng và cột rồi lượng tử như Asym) | [src/quant/tv3_sinq.py](src/quant/tv3_sinq.py) |
 | `ThanhVien4` | Phúc Tài | Group128 đối xứng; codec INT4/INT8 | [src/quant/tv4_group128.py](src/quant/tv4_group128.py) |
 
-Chi tiết phân công và mục báo cáo: [report/phan_cong.md](report/phan_cong.md). Khai báo dùng công cụ AI: [report/su_dung_ai.md](report/su_dung_ai.md).
+Chi tiết phân công, mục báo cáo và phần do công cụ AI viết: [report/phan_cong.md](report/phan_cong.md).
 
 ![Bốn ma trận: MinMax dùng một step size cho cả ma trận, Group128 một step size cho mỗi đoạn 128 weight trên hàng, Group128Asym thêm zero-point, SINQ128 thêm scale cho cột](report/latex/hinh/bon_phuong_an.png)
 
@@ -413,7 +413,7 @@ E11 và E12 là phép bấm giờ mất khoảng 2 phút, nên nằm trong `scri
 
 ## 8. Báo cáo, dữ liệu và nộp bài
 
-- [Báo cáo PDF](report/Nhom01_BaoCao.pdf), [nguồn LaTeX](report/bao_cao.tex), [dự đoán tuần 8](report/du_doan.md), [nguồn từng số trong báo cáo](report/nguon_so.csv), [phân công](report/phan_cong.md), [phần do công cụ AI viết](report/su_dung_ai.md).
+- [Báo cáo PDF](report/Nhom01_BaoCao.pdf), [nguồn LaTeX](report/bao_cao.tex), [dự đoán tuần 8](report/du_doan.md), [nguồn từng số trong báo cáo](report/nguon_so.csv), [phân công](report/phan_cong.md).
 - Tệp trong `data/saved_runs/` giữ nguyên byte để kiểm SHA-256 (`.gitattributes` tắt chuyển dòng). [Nguồn và giấy phép dữ liệu](data/SOURCE_AND_LICENSE.md).
 - Đóng gói: `python scripts/package_submission.py` kiểm lại mọi manifest SHA-256, chạy `pytest -q`, rồi tạo `01_A3.zip` cạnh thư mục repo với gốc `doan-A3-01/`. Tệp nén bỏ `.venv/`, `__pycache__/`, `.pytest_cache/`, `data/assets/`, `data/runs/`, mọi `*.log` và tệp nháp ở gốc; nếu thiếu tệp của E4–E17 (`data/blocks_holdout/`, `src/experiments/holdout.py`, `src/gpu/gpu_holdout.py`, kiểm thử) hoặc vượt 100 MB thì dừng.
 - Render lại báo cáo (tách khỏi phần tái lập CPU, cần XeLaTeX của TeX Live hoặc MiKTeX): `python scripts/render_report.py` sinh thân bảng và dữ liệu hình từ `results/` vào [report/latex/](report/latex/dinh_dang.tex), vẽ chín hình (PDF cho báo cáo, PNG cho README này nếu máy có `pdftocairo`), rồi biên dịch `report/Nhom01_BaoCao.pdf`. Thêm `--data-only` để chỉ sinh bảng và dữ liệu, `--keep-figures` để dùng lại hình cũ.

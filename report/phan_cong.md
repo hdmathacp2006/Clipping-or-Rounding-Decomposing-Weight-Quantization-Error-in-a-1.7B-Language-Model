@@ -7,7 +7,7 @@
 | Phước Hùng (TV3) | **SINQ128** ([mã](../src/quant/tv3_sinq.py)) | Thí nghiệm nghịch theo cột, CI và độ phủ, đo bộ nhớ, kiểm chạy từ bản sạch | §2.6–2.8, §3.4, §3.8, §4.1–4.2, §5.4, §7, Phụ lục B |
 | Phúc Tài (TV4) | **Group128** ([mã](../src/quant/tv4_group128.py)) | Mật độ ngoại lai, codec INT4/INT8, chi phí giải lượng tử, cỡ nhóm, bảng quyết định, đóng gói | §2.4, §3.6, §4.3–4.5, §5.2, §6 |
 
-**Phần nhận bàn giao.** Mã và dự đoán dưới đây do công cụ AI viết ([su_dung_ai.md](su_dung_ai.md)), nhóm giao lại cho từng người đọc, chạy lại, sửa nếu cần và giải thích khi bảo vệ.
+**Phần nhận bàn giao.** Mã và dự đoán dưới đây do công cụ AI (Claude) viết, lời văn báo cáo cũng do AI soạn; nhóm giao lại cho từng người đọc, chạy lại, sửa nếu cần và giải thích khi bảo vệ.
 
 | Người nhận | Mã | Dự đoán |
 |---|---|---|
