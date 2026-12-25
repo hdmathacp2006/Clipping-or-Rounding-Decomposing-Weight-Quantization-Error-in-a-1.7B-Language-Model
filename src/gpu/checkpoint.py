@@ -222,10 +222,13 @@ class VariantCodec:
         device: str = "cpu",
     ) -> dict[str, Any]:
         """Đọc tệp đã lưu và trả ``{tên: trọng số FP32}``."""
+        return dict(self.iter_variant(variant_path, device))
+
+    def iter_variant(self, variant_path: str | Path, device: str = "cpu") -> Iterator[tuple[str, Any]]:
+        """Như ``restore_variant`` nhưng trả từng ma trận một, để không giữ hai bản mô hình trong bộ nhớ GPU."""
         import torch
         from safetensors import safe_open
 
-        restored: dict[str, Any] = {}
         with safe_open(str(variant_path), framework="pt", device=device) as handle:
             meta = json.loads(handle.metadata()["a3_meta"])
             bits = int(meta["bits"])
@@ -244,7 +247,7 @@ class VariantCodec:
                     codes = raw.reshape(shape)
                 if group_size is not None:
                     zps = handle.get_tensor(f"{name}__zps") if asymmetric else None
-                    restored[name] = dequantize_group_tensor(
+                    value = dequantize_group_tensor(
                         codes,
                         handle.get_tensor(f"{name}__scales"),
                         shape,
@@ -252,7 +255,7 @@ class VariantCodec:
                         zero_points=zps,
                     )
                     if meta.get("column_scales"):
-                        restored[name] *= handle.get_tensor(f"{name}__cols")
+                        value *= handle.get_tensor(f"{name}__cols")
                 else:
-                    restored[name] = codes.to(dtype=torch.float32) * float(info["scale"])
-        return restored
+                    value = codes.to(dtype=torch.float32) * float(info["scale"])
+                yield name, value
