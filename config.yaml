@@ -3,6 +3,10 @@
 seed: 24110053
 # Seed of the submitted results; the report's prose numbers are checked against results/ only for this seed.
 report_seed: 24110053
+# SHA-256 of the weight sets quoted by the report; with other data the report tests skip themselves
+report_data:
+  blocks: 5916cd01cda82c3d414e791aa6ba93ff14455e57c2812f77f41a1cef578c5db8
+  tiles: 0082f89fdbe6de2b5779dbaebf8b75f955e69c20da415e0ace0a13d9f9b01076
 owners:
   minmax: ThanhVien1
   group128_asym: ThanhVien2
@@ -123,6 +127,8 @@ analysis:
   timing_snapshot: timing/timing-20261224-sinq
   controls_snapshot: timing/controls-20261224-sinq  # memory-copy control and INT4 decode cost
   server_snapshot: timing/may-chu-20261225  # the same --controls measurement on a cloud server, plus time against the SINQ rounds K
+  repeat_snapshot: timing/lap-20261225  # three more passes of the quantization phase beyond L3, same laptop as timing_snapshot
+  repeat_minimum: 524288  # smallest N of those passes
   timing_reruns: timing/reruns-20261224  # E11/E12 of three later run_all.py runs
   l3_fallback_bytes: 33554432  # E11 cache flush size when the OS reports no L3 (32 MiB)
   token_block_size: 32

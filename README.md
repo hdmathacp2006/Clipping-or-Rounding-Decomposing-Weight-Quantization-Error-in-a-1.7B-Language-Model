@@ -12,7 +12,7 @@
 
 **Xem nhanh:** [Báo cáo PDF](report/Nhom01_BaoCao.pdf) · [Kết quả chính](#6-kết-quả-chính) · [Bảng `ket_qua.csv`](results/ket_qua.csv) · [Sổ tay chạy lại](Nhom01_DoAn.ipynb) · [Phân công](report/phan_cong.md) · [Phần do AI viết](report/su_dung_ai.md)
 
-**Chạy lại trong khoảng 5–7 phút, không cần GPU, không cần mạng:**
+**Chạy lại trong khoảng 3–7 phút, không cần GPU, không cần mạng:**
 
 ```
 pip install -r requirements.txt
@@ -212,6 +212,28 @@ Lệnh thứ nhất sinh lại toàn bộ `results/` từ đầu: quét ngưỡn
 
 Sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy cùng quy trình rồi trình bày kết quả; hàm tính toán vẫn nằm trong `src/`. Cài `pip install -r requirements-notebook.txt`, rồi mở bằng `jupyter lab` và chọn *Run All*, hoặc chạy `python -m nbconvert --to notebook --execute Nhom01_DoAn.ipynb`. Đã đo trên môi trường cài sạch (Python 3.12): 3,3 phút ngày 24/12/2026; 5,3–9,4 phút ngày 25/12/2026, tùy RAM còn trống. Bản báo cáo nộp: [report/Nhom01_BaoCao.pdf](report/Nhom01_BaoCao.pdf).
 
+### Chạy với seed hoặc dữ liệu khác
+
+Chỉ sửa `config.yaml`, không sửa mã và không chép đè tệp dữ liệu. Ví dụ dưới đây đổi seed và thay cả 21 mảnh lẫn 21 khối weight (layer 0, 13, 27) bằng bộ giữ lại có sẵn trong kho (layer 3, 15, 24):
+
+```yaml
+seed: 7
+paths:
+  blocks: data/blocks_holdout
+  tiles: data/tiles_holdout
+blocks:
+  layers: [3, 15, 24]
+tiles:
+  layers: [3, 15, 24]
+```
+
+Đây là các dòng cần sửa tại chỗ; những khóa khác trong cùng mục giữ nguyên. Sau đó chạy `run_all.py` và `pytest -q` như trên. Đã thử đúng cách này với dữ liệu mới: 27/27 thí nghiệm xong trong 193 s, `pytest` 279 qua, 37 bỏ qua. Kết luận chính không đổi: ở INT4, làm tròn chiếm 68% MSE của MinMax và 89–94% của ba phương án chia nhóm.
+
+- **Layer bất kỳ:** tải checkpoint bằng `python scripts/download_assets.py`, đổi `blocks.layers` và `tiles.layers`, rồi chạy `python scripts/extract_blocks.py --set blocks` và `--set tiles`. Hai lệnh sau ghi lại `data/blocks`, `data/tiles` cùng mã SHA-256 mới.
+- **Sửa thẳng tệp `.npy`** mà không trích lại thì chương trình dừng với lỗi `Block fixture provenance mismatch`: đó là phép kiểm toàn vẹn, không phải lỗi chạy.
+- **Phần không đổi theo:** các lượt GPU (perplexity, NLL) là kết quả đã lưu trên toàn mô hình, nên `run_all.py` chỉ phát lại.
+- **Báo cáo PDF** ứng với cấu hình gốc. Các kiểm thử so báo cáo với `results/` tự bỏ qua khi cấu hình khác.
+
 ### Chạy trên Kaggle
 
 [Nhom01_DoAn_Kaggle.ipynb](Nhom01_DoAn_Kaggle.ipynb) chạy từ đầu đến cuối trên Kaggle: tự tải mã từ nhánh `main` của kho này, tải checkpoint và WikiText-2, đo ma trận perplexity trên hai GPU T4 ([scripts/run_multi_gpu.py](scripts/run_multi_gpu.py)), chạy đủ 27 thí nghiệm CPU và trình bày kết quả. Hai GPU chia nhau cửa sổ văn bản, vẫn chấm đủ 62 tài liệu ở FP32; trên một mô hình nhỏ, NLL mỗi token khớp cách chạy một GPU tới 10⁻⁷. Đây là bản đo lại trên GPU nên lâu hơn 15 phút; sổ tay nộp, chạy trong 15 phút, là `Nhom01_DoAn.ipynb`. Tải tệp lên bằng *Create → Notebook → File → Import Notebook*, chọn *Accelerator: GPU T4 x2* và *Internet: On*, rồi *Save & Run All*. Biến `GPU_STAGE` ở ô đầu chọn `full`, `pilot` (thử nhanh) hoặc `off` (chỉ phát lại lượt đã lưu). Các lượt GPU phụ (E2, quy tắc k, E5, E13) vẫn được phát lại từ `data/saved_runs/`.
@@ -220,9 +242,9 @@ Sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy cùng quy trình rồi tr
 
 | Lệnh | Thời gian | Máy |
 | --- | --- | --- |
-| `run_all.py` (27 thí nghiệm, bản nộp, 25/12/2026) | 276–401 s qua ba lượt, tùy máy bận hay rảnh | Windows 11, Intel Core Ultra 7 155H, Python 3.12 |
+| `run_all.py` (27 thí nghiệm, bản nộp, 25/12/2026) | 177–401 s qua bốn lượt, tùy máy bận hay rảnh | Windows 11, Intel Core Ultra 7 155H, Python 3.12 |
 | `Nhom01_DoAn.ipynb`, gồm cả một lượt `run_all.py` | 431 s | cùng máy |
-| `pytest -q` | 17–48 s; 282 kiểm thử qua, 33 bỏ qua vì cần PyTorch | cùng máy |
+| `pytest -q` | 17–48 s; 283 kiểm thử qua, 33 bỏ qua vì cần PyTorch | cùng máy |
 
 Máy còn dưới 1 GB RAM trống thì chậm hơn nhiều: lượt chậm nhất từng gặp là 1.284 s.
 
@@ -239,7 +261,7 @@ Vì vậy mọi số bấm giờ trong báo cáo lấy từ một lượt đo c�
 | Tập lệnh | Làm gì | Kết quả đã lưu, nộp kèm | Thời gian |
 | --- | --- | --- | --- |
 | `python scripts/bench_large.py --config config.yaml` | Benchmark độ phức tạp như trong `run_all.py`, thêm hai cỡ 8.388.608 và 16.777.216 trọng số (`analysis.complexity_sizes_large`) | [results/tv3/large/](results/tv3/large/complexity_slopes.csv): `complexity_loglog.csv`, `complexity_slopes.csv`, `complexity_summary.csv`, `cache_levels.csv`, `memory_constant.csv` | Lượt đã lưu không ghi thời gian tổng. 440 lần đo trong `complexity_loglog.csv` (4 phương án × 2 pha × 11 cỡ × 5 lần) cộng lại 89,8 s; thời gian thực dài hơn vì còn khởi động tiến trình cho mỗi cỡ, sinh dữ liệu, lượt làm nóng và bootstrap độ dốc |
-| `python scripts/save_timing_run.py --config config.yaml` | E11, E12 và mọi số thời gian mà báo cáo trích; `--controls` đo đối chứng chép bộ nhớ, số vòng K của SINQ128 và chi phí khôi phục INT4 | `data/saved_runs/timing/`, phát lại vào [results/tv3/report_run/](results/tv3/report_run/matmul_cost.csv) và [results/tv3/server/](results/tv3/server/doubling.csv) | E11, E12 khoảng 2 phút; `--controls` khoảng 2 phút trên máy chủ |
+| `python scripts/save_timing_run.py --config config.yaml` | E11, E12 và mọi số thời gian mà báo cáo trích; `--controls` đo đối chứng chép bộ nhớ, số vòng K của SINQ128 và chi phí khôi phục INT4; `--repeats 3` đo lại phase quantization ở N lớn | `data/saved_runs/timing/`, phát lại vào [results/tv3/report_run/](results/tv3/report_run/matmul_cost.csv) [results/tv3/server/](results/tv3/server/doubling.csv) và [results/tv3/repeats/](results/tv3/repeats/repeat_summary.csv) | E11, E12 khoảng 2 phút; `--controls` khoảng 2 phút trên máy chủ; `--repeats 3` 413 s |
 | `modal run scripts/run_modal.py::...` (mục 8) | Ma trận perplexity và các lượt E2, quy tắc k, E5/E13 trên GPU | `data/saved_runs/` (kiểm SHA-256, `run_all.py` phát lại) | Giây GPU của từng snapshot: [results/gpu_runs.csv](results/gpu_runs.csv) |
 
 `run_all.py` không gọi `bench_large.py` để giữ dưới 15 phút, chỉ phát lại lượt đã lưu vào `results/tv3/large/` (ghi đè lượt đo mới nếu có); ở cỡ 8M và 16M, RSS đỉnh mỗi tiến trình lên tới 1,06 GiB (`peak_rss_bytes` trong `complexity_summary.csv`). Đo thời gian khi chạy lại (PowerShell, ghi đè `results/tv3/large/`):
@@ -325,7 +347,7 @@ Thời gian suy luận bằng nhau vì weight đã được khôi phục về FP
 
 ![Ba đồ thị: SINQ128 thắng khi độ lệch chuẩn các cột chênh nhau, thua khi đỉnh nằm ở cột có σ nhỏ; zero-point hết đáng dùng khi độ lệch tâm d nhỏ hơn khoảng 0,04](report/latex/hinh/nghich.png)
 
-**Chi phí.** SINQ128 quantize chậm hơn Group128Asym 4–10 lần; cả bốn phương án có thời gian tăng gần tuyến tính theo số trọng số ([complexity_summary.csv](results/tv3/large/complexity_summary.csv)).
+**Chi phí.** SINQ128 quantize chậm hơn Group128Asym 4–10 lần, ba lượt đo lại cho 5,3–6,4 lần ([repeat_summary.csv](results/tv3/repeats/repeat_summary.csv)); cả bốn phương án có thời gian tăng gần tuyến tính theo số trọng số ([complexity_summary.csv](results/tv3/large/complexity_summary.csv)).
 
 ![Hai đồ thị log–log theo số trọng số N: tổng thời gian và thời gian mỗi trọng số của bốn phương án](report/latex/hinh/thoi_gian.png)
 

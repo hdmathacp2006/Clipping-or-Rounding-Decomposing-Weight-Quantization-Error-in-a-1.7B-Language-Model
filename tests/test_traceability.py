@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from src.core.io import read_json
 from src.reporting.latex import generated_files
 from src.reporting.traceability import HEADING, problems, prose_numbers, report_text
 
@@ -22,6 +23,8 @@ def registry() -> list[dict]:
     config = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))
     if config["seed"] != config["report_seed"]:
         pytest.skip("the report quotes the submitted seed; other seeds change seed-dependent numbers")
+    if any(read_json(ROOT / config["paths"][name] / "parent.json")["blocks_npy_sha256"] != sha for name, sha in config["report_data"].items()):
+        pytest.skip("the report quotes the submitted weight sets; other data change its numbers")
     with (ROOT / "report/nguon_so.csv").open(encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))
 

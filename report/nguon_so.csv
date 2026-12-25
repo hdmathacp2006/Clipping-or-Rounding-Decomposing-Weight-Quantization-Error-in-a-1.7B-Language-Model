@@ -124,18 +124,32 @@ muc,so,nguon,cong_thuc
 3.8,"0,0002",a3/four_grid_noise.csv | mean | method=sinq128 & bits=8,a
 3.8,"0,0004",a3/four_grid_noise.csv | mean | method=group128_asym & bits=8,a
 3.8,"0,0007",a3/four_grid_noise.csv | sd | method=sinq128 & bits=8,a
+3.8,"0,2247",a3/four_grid_noise.csv | base | method=group128_quant & bits=4,a
+3.8,"0,0043",a3/four_grid_noise.csv | base | method=group128_quant & bits=8,a
+3.8,"0,98",config.yaml | mechanism.step_factors |,min(a)
+3.8,"0,0025",a3/mechanism_variants.csv | gap_to_p100 | part=step & kind=factor,min(a)
+3.8,"0,0201",a3/mechanism_variants.csv | gap_to_p100 | part=step & kind=factor,max(a)
+3.8,"0,02",a3/mechanism_verdicts.csv | statement$2 | prediction=P1,a
+3.8,"0,0554",a3/mechanism_variants.csv | gap_to_p100 | variant=p99.9_full,a
 4.2,"16,8",tv3/large/complexity_summary.csv | size | ,max(a)/1e6
 4.2,"0,93",tv3/large/beyond_l3_slopes.csv | slope | ,min(a)
 4.2,"1,27",tv3/large/beyond_l3_slopes.csv | slope | ,max(a)
 4.2,"1,29",tv3/report_run/copy_slopes.csv | slope | kind=fresh,a
 4.2,"1,24",tv3/report_run/copy_slopes.csv | ci_low | kind=fresh,a
 4.2,"1,42",tv3/report_run/copy_slopes.csv | ci_high | kind=fresh,a
+4.2,"39,6",tv3/repeats/repeat_summary.csv | ns_at_1m | method=group128_asym,min(a)
+4.2,"52,6",tv3/repeats/repeat_summary.csv | ns_at_1m | method=group128_asym,max(a)
+4.2,"207,5",tv3/large/complexity_summary.csv | ns_per_element | method=group128_asym & phase=quantize & size=1048576,a
+4.2,"1,11",tv3/repeats/repeat_summary.csv | slope | method=group128_asym,min(a)
+4.2,"1,15",tv3/repeats/repeat_summary.csv | slope | method=group128_asym,max(a)
 4.2,"1,67",tv3/server/doubling.csv | growth | ,min(a)
 4.2,"2,24",tv3/server/doubling.csv | growth | ,max(a)
 4.2,"3,8",tv3/server/balance_slope.csv | ns_per_weight_fixed | ,a
 4.2,"4,2",tv3/server/balance_slope.csv | ns_per_weight_per_round | ,a
 4.2,"77,5",tv3/large/cache_steps.csv | ns_beyond_l3 | method=group128_asym & phase=quantize,a
 4.2,"9,7",tv3/large/cache_steps.csv | ns_beyond_l3 | method=sinq128 & phase=quantize ;; tv3/large/cache_steps.csv | ns_beyond_l3 | method=group128_asym & phase=quantize,a/b
+4.2,"5,3",tv3/repeats/repeat_summary.csv | time_over_asym | method=sinq128,min(a)
+4.2,"6,4",tv3/repeats/repeat_summary.csv | time_over_asym | method=sinq128,max(a)
 4.2,"4,4",tv3/server/complexity_summary.csv | ns_per_element | method=sinq128 & phase=quantize & size>400000 ;; tv3/server/complexity_summary.csv | ns_per_element | method=group128_asym & phase=quantize & size>400000,median(a/b)
 4.2,"6,3",tv3/report_run/complexity_summary.csv | ns_per_element | method=sinq128 & phase=quantize & size>400000 ;; tv3/report_run/complexity_summary.csv | ns_per_element | method=group128_asym & phase=quantize & size>400000,median(a)/median(b)
 4.2,"1,41",a3/source_harm.csv | n | run_id=e2-sinq & variant=group128_p100_int4_full,a/1e9

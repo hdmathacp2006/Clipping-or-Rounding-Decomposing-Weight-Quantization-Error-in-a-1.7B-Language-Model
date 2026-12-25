@@ -3,7 +3,7 @@
 Hai phép đo mất khoảng 2 phút và E11 đổi kết luận giữa các lượt, nên chúng nằm trong ``scripts/save_timing_run.py``. ``run_all.py`` chỉ
 phát lại các lượt đã lưu (có SHA-256), như mục 5.2 của đề cho phép.
 Đầu vào: ``data/saved_runs/timing``.
-Đầu ra: ``results/tv3/report_run/``, ``results/tv3/large/``, ``results/tv3/server/``.
+Đầu ra: ``results/tv3/report_run/``, ``results/tv3/large/``, ``results/tv3/server/``, ``results/tv3/repeats/``.
 Phụ trách: TV3.
 Chạy riêng: ``python scripts/run_all.py --config config.yaml --only timing``
 """
@@ -19,7 +19,7 @@ import numpy as np
 from src.core.config import Config
 from src.core.io import read_csv_rows
 from src.core.scoring import verdict
-from src.experiments.timing_replay import TIMING_REPORT, replay_controls, replay_server, replay_timing
+from src.experiments.timing_replay import TIMING_REPORT, replay_controls, replay_repeats, replay_server, replay_timing
 from src.quant.quantize import quantize_groupwise_numpy
 
 
@@ -153,5 +153,6 @@ def run(config: Config) -> dict[str, list[dict]]:
     replay_timing(config, results)
     replay_controls(config, results)
     replay_server(config, results)
+    replay_repeats(config, results)
     return {"decode_share": [{k: float(v) if k not in ("round", "tokens") else int(v) for k, v in r.items()}
                              for r in read_csv_rows(results / TIMING_REPORT / "e12_decode_share.csv")]}

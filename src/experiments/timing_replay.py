@@ -8,7 +8,7 @@ import numpy as np
 
 from src.core.config import Config
 from src.core.io import read_csv_rows, read_json, save_table, verify_inventory
-from src.experiments.complexity import save_beyond_l3
+from src.experiments.complexity import log_log_slope, save_beyond_l3
 
 
 # Các CSV thời gian mà báo cáo trích, phát lại từ lượt đã lưu; results/tv3/*.csv là số đo mới nhất.
@@ -67,6 +67,33 @@ def replay_server(config: Config, results: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes((folder / name).read_bytes())
     save_table(target / "doubling.csv", doubling(read_csv_rows(target / "complexity_summary.csv")))
+
+
+def replay_repeats(config: Config, results: Path) -> None:
+    """Chép các lượt đo lặp vào ``tv3/repeats``; tính độ dốc của từng lượt và thời gian so với Group128Asym cùng lượt."""
+    folder, target = config.path("snapshots") / config["analysis"]["repeat_snapshot"], results / "tv3/repeats"
+    files = read_json(folder / "manifest.json")["files"]
+    verify_inventory(folder, files)
+    target.mkdir(parents=True, exist_ok=True)
+    for name in files:
+        (target / name).write_bytes((folder / name).read_bytes())
+    save_table(target / "repeat_summary.csv", repeat_summary(read_csv_rows(target / "repeat_runs.csv")))
+
+
+def repeat_summary(rows: list[dict]) -> list[dict]:
+    """Mỗi (lượt, phương án): độ dốc log–log của trung vị, ns/weight ở điểm N = 2^20, và tỉ số thời gian so với Group128Asym."""
+    times: dict[tuple, list[float]] = {}
+    for r in rows:
+        times.setdefault((int(r["run"]), r["method"], int(r["size"])), []).append(float(r["seconds"]))
+    ns = {key: 1e9 * float(np.median(v)) / key[2] for key, v in times.items()}
+    out = []
+    for run, method in dict.fromkeys((k[0], k[1]) for k in ns):
+        sizes = sorted(k[2] for k in ns if k[:2] == (run, method))
+        slope, r2 = log_log_slope(sizes, [ns[run, method, n] * n for n in sizes])
+        ratio = float(np.median([ns[run, method, n] / ns[run, "group128_asym", n] for n in sizes]))
+        out.append(dict(run=run, method=method, points=len(sizes), slope=slope, r2=r2, ns_at_1m=ns.get((run, method, 2 ** 20), ""),
+                        ns_median=float(np.median([ns[run, method, n] for n in sizes])), time_over_asym=ratio))
+    return out
 
 
 def _verdict_row(run: str, r: dict) -> dict:

@@ -652,6 +652,8 @@ Mô hình và văn bản vẫn giữ nguyên; thứ duy nhất đổi là lướ
 \textbf{Ở INT4, thứ hạng của cả bốn phương án đứng vững.} SINQ128 thấp hơn Group128Asym ở cả 8 lần so cùng seed, Group128Asym thấp hơn Group128 cũng vậy, và cả ba đều thấp hơn MinMax. Ghép chéo mọi lưới vẫn được 64/64 cặp, nhưng các cặp này dùng chung 8 lưới mỗi bên nên không phải 64 lần thử độc lập.
 
 \textbf{Ở INT8, SINQ128 không còn hơn Group128Asym.} Cả ba phương án theo group vẫn thấp hơn MinMax ở 64/64 cặp. Group128Asym cũng thấp hơn Group128: hiệu là −0,0023 [−0,0033; −0,0012]. Nhưng hiệu SINQ128 − Group128Asym chỉ là −0,0002 [−0,0011; 0,0006], CI chứa 0. Nguyên nhân là độ lớn của sai số: ở 8 bit, hai phương án này làm NLL tăng trung bình 0,0002 và 0,0004 mỗi token, nhỏ hơn dao động khi đổi lưới (SD 0,0007 và 0,0006). SINQ128 vẫn đặt sai số vào chỗ mô hình ít nhạy hơn (mục~\ref{sec:out}), chỉ là không còn đủ sai số để việc đó tạo ra khác biệt.
+
+\textbf{Lưới gốc của Group128 không phải một lưới điển hình.} Ở INT4, $\Delta$NLL gốc (0,2247) thấp hơn cả 8 lưới lặp; ở INT8 (0,0043) lại cao hơn cả 8. Lý do không phải là phép lặp chỉ nới step size. Khi nhân mọi step size INT4 với một hệ số chung từ 0,98 đến 1,02, cả 6 hệ số đều cho $\Delta$NLL cao hơn lưới gốc, từ 0,0025 đến 0,0201, kể cả 3 hệ số nhỏ hơn 1 có MSE thấp hơn (\kq{a3/mechanism_variants.csv}). Lưới gốc khác các lưới kia ở một điểm: weight lớn nhất của mỗi group nằm đúng trên một mức nên được khôi phục không sai số. Nhóm chưa kiểm được đó có phải nguyên nhân không, và nó không giải thích chiều ngược lại ở INT8. Vì vậy, với Group128 INT4, một chênh lệch dưới khoảng 0,02 đo trên một lưới là chưa chắc. Thứ hạng ở trên không bị ảnh hưởng vì đã so bằng 8 lưới; khoảng chênh 0,0554 giữa P99,9 và P100 cũng lớn hơn mức này.
 %======================================================================
 \section{Độ phức tạp và chi phí}\label{sec:cost}
 
@@ -706,9 +708,9 @@ Phase & Phương án & Lý thuyết & Slope đo được & Lý thuyết & Đo & 
 
 \textbf{Slope đo được sát 1 nhưng không bằng 1.} Theo~\eqref{eq:loglog}, slope lý thuyết là 1. Slope đo được nằm từ 0,93 đến 1,27. Phần lệch đến từ bộ nhớ chứ không từ số phép tính: lý thuyết đếm phép tính, còn máy phải chờ dữ liệu từ RAM khi mảng vượt cache. Để kiểm, nhóm đo riêng việc copy một mảng, không tính gì: slope đã là 1,29 [1,24; 1,42] trên cùng dải kích thước (\kq{tv3/report_run/copy_slopes.csv}). Không phương án nào vượt mức đó.
 
-Slope 0,93 của Group128Asym không có nghĩa là nó nhanh hơn $O(N)$: nó chịu ảnh hưởng của một điểm đo chậm bất thường ở $N\approx10^6$ (Hình~\ref{fig:time}). Đo lại trên một máy chủ Linux, khi $N$ tăng gấp đôi lên $2^{24}$, tám số đo tăng 1,67–2,24 lần, quanh mức 2 của lý thuyết (\kq{tv3/server/doubling.csv}). Riêng bước cân bằng của SINQ128, giữ $N$ và cho $K$ chạy từ 1 đến 16, tốn $3,8+4,2K$ ns/weight, đúng dạng $O(KN)$ (\kq{tv3/server/balance_slope.csv}).
+Slope 0,93 của Group128Asym không có nghĩa là nó nhanh hơn $O(N)$: nó chịu ảnh hưởng của một điểm đo chậm bất thường ở $N\approx10^6$ (Hình~\ref{fig:time}). Đo lại 3 lượt trên cùng máy, điểm đó không lặp lại: 39,6–52,6 thay vì 207,5 ns/weight, và slope của Group128Asym là 1,11–1,15 (\kq{tv3/repeats/repeat_summary.csv}). Bảng~\ref{tab:complexity} vẫn giữ lượt đầu, vì chọn lại lượt đẹp hơn sau khi thấy kết quả là thiên lệch. Trên một máy chủ Linux, khi $N$ tăng gấp đôi lên $2^{24}$, tám số đo tăng 1,67–2,24 lần, quanh mức 2 của lý thuyết (\kq{tv3/server/doubling.csv}). Riêng bước cân bằng của SINQ128, giữ $N$ và cho $K$ chạy từ 1 đến 16, tốn $3,8+4,2K$ ns/weight, đúng dạng $O(KN)$ (\kq{tv3/server/balance_slope.csv}).
 
-\textbf{Giá của SINQ128.} Ngoài L3, quantize một weight tốn 753 ns, so với 77,5 ns của Group128Asym: chậm hơn 9,7 lần. Tỉ số này phụ thuộc máy và $N$, các lượt đo khác cho 4,4–6,3 lần. Với 1,41 tỉ weight, đó là khoảng 18 phút trên một luồng CPU, chỉ phải trả một lần trước khi phát hành mô hình.
+\textbf{Giá của SINQ128.} Ngoài L3, quantize một weight tốn 753 ns, so với 77,5 ns của Group128Asym: chậm hơn 9,7 lần. Tỉ số này là mức cao nhất từng đo: 3 lượt lặp nói trên cho 5,3–6,4 lần, hai lượt khác cho 4,4 và 6,3 lần. Với 1,41 tỉ weight, đó là khoảng 7–18 phút trên một luồng CPU, chỉ phải trả một lần trước khi phát hành mô hình.
 
 \subsection{Bộ nhớ, số bit và group size}\label{sec:group}
 
@@ -789,7 +791,9 @@ Từ MinMax lên Group128, thêm 0,25 bit/weight cứu được mô hình khỏi
 
 \subsection{Bảng đối chiếu}
 
-\begin{table}[H]
+Bảng~\ref{tab:proscons} gom ưu và nhược điểm của bốn phương án, mỗi ô kèm số đo. Ba mục tiếp theo giải thích mỗi bước nâng cấp có lợi khi nào.
+
+\begin{table}[t]
 \caption{Ưu và nhược điểm, mỗi ô kèm số đo.}\label{tab:proscons}
 \begin{tabularx}{\linewidth}{@{}l X X@{}}
 \toprule
@@ -1037,7 +1041,7 @@ Nhiều lưới & Step size của mỗi group nhân hệ số ngẫu nhiên phâ
 \addlinespace
 Bootstrap; coverage & 2.000 lượt, seed 23; coverage mô phỏng 1.000 lần, mỗi lần 1.000 lượt \\
 Tile tổng hợp & 30 seed, báo trung bình; seed chung của mọi thí nghiệm CPU là 24110053 \\
-Đo thời gian & CPU: một lượt làm nóng, lặp 5 lần, lấy median, mỗi kích thước một tiến trình. GPU: các mô hình chạy xen kẽ trong 5 vòng \\
+Đo thời gian & CPU: một lượt làm nóng, lặp 5 lần, lấy median, mỗi kích thước một tiến trình; phase quantization ở $N$ lớn đo lại 3 lượt. GPU: các mô hình chạy xen kẽ trong 5 vòng \\
 \bottomrule
 \end{tabularx}
 \end{table}

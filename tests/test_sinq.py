@@ -144,7 +144,7 @@ def test_rowwise_registry_leaves_out_the_method_that_needs_whole_columns():
 def test_tiles_are_the_columns_named_before_the_measurement(name):
     config = Config.load(ROOT / "config.yaml")
     tiles = load_blocks(config, name)
-    assert len(tiles) == 21 and {m["layer"] for m, _ in tiles} == set(config[name]["layers"])
+    assert len(tiles) == 7 * len(config[name]["layers"]) and {m["layer"] for m, _ in tiles} == set(config[name]["layers"])
     assert all(m["rows"] == m["shape"][0] and values.size == 128 * m["rows"] for m, values in tiles)
 
 

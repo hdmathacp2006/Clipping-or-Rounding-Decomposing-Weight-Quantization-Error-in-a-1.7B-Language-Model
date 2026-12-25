@@ -40,7 +40,8 @@ def test_real_blocks_switch_between_the_neighbours_of_the_predicted_point():
     int8 = {float(r["off_centre"]): int(r["blocks_paying_back"]) for r in read_csv_rows(path) if r["bits"] == "8"}
     point = switch_point(8, 128)
     assert all(n <= 1 for d, n in int8.items() if d < point)
-    assert all(n == 21 for d, n in int8.items() if d > point)
+    blocks = 7 * len(CONFIG["blocks"]["layers"])  # one block per projection of each layer
+    assert all(n == blocks for d, n in int8.items() if d > point)
 
 
 def test_every_saved_timing_run_reports_its_verdict():

@@ -3,7 +3,7 @@ import csv
 from pathlib import Path
 
 from src.experiments.complexity import cache_crossings
-from src.experiments.timing_replay import TIMING_REPORT, replay_timing
+from src.experiments.timing_replay import TIMING_REPORT, repeat_summary, replay_timing
 from src.core.config import Config
 from src.core.io import read_csv_rows, read_json, save_table
 
@@ -34,3 +34,12 @@ def test_timing_replay_rebuilds_results_from_the_saved_run(tmp_path):
     for name in files:
         target = tmp_path / "tv3" / name if name.startswith("large/") else tmp_path / TIMING_REPORT / name
         assert target.read_bytes() == (folder / name).read_bytes()
+
+
+def test_repeat_summary_recovers_a_known_slope_and_ratio():
+    """Hand-made times: Group128Asym takes 1e-9 N^1.1 s, SINQ128 five times that; one slow repeat must not move the median."""
+    rows = [dict(run=1, method=m, phase="quantize", size=n, repeat=k, seconds=factor * 1e-9 * n ** 1.1 * (9 if k == 0 else 1))
+            for m, factor in (("group128_asym", 1), ("sinq128", 5)) for n in (2 ** 19, 2 ** 20, 2 ** 21) for k in range(3)]
+    asym, sinq = repeat_summary(rows)
+    assert abs(asym["slope"] - 1.1) < 1e-9 and abs(sinq["time_over_asym"] - 5) < 1e-9
+    assert abs(asym["ns_at_1m"] - (2 ** 20) ** 0.1) < 1e-9

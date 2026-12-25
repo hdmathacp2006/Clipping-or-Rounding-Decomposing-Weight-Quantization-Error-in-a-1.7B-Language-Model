@@ -228,6 +228,19 @@ class ComplexityBenchmark:
         return f"ComplexityBenchmark(seed={self.config['seed']})"
 
 
+def repeat_quantize(config: Config, passes: int) -> list[dict[str, Any]]:
+    """Đo lại phase quantization ở mọi N từ ``repeat_minimum``, ``passes`` lượt.
+
+    Mỗi lượt đi hết bốn phương án rồi mới sang lượt sau, nên một lúc máy bận không rơi vào cùng một điểm ở mọi lượt.
+    """
+    analysis = dict(config["analysis"])
+    analysis["complexity_sizes"] = [n for n in analysis["complexity_sizes"] + analysis["complexity_sizes_large"] if n >= analysis["repeat_minimum"]]
+    bench = ComplexityBenchmark(config)
+    return [dict(run=k, method=r["method"], phase=r["phase"], size=r["size"], repeat=r["repeat"], seconds=r["seconds"])
+            for k in range(1, passes + 1) for method in build_all_strategies(config["quantization"])
+            for r in bench.measure(method, "quantize", analysis)]
+
+
 def memory_constants(summaries: list[dict]):
     """Số byte mỗi trọng số đo bằng độ dốc giữa hai N lớn nhất, đặt cạnh giá trị lý thuyết."""
     for method, phase in dict.fromkeys((r["method"], r["phase"]) for r in summaries):
