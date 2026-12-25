@@ -19,7 +19,7 @@
 | `ThanhVien3` | Phước Hùng | SINQ128 (cân bằng hàng và cột rồi lượng tử như Asym) | [src/quant/tv3_sinq.py](src/quant/tv3_sinq.py) |
 | `ThanhVien4` | Phúc Tài | Group128 đối xứng; codec INT4/INT8 | [src/quant/tv4_group128.py](src/quant/tv4_group128.py) |
 
-Chi tiết phân công và mục báo cáo: [report/phan_cong.md](report/phan_cong.md). Phần do công cụ AI viết và người phụ trách từng phần: [report/su_dung_ai.md](report/su_dung_ai.md).
+Chi tiết phân công và mục báo cáo: [report/phan_cong.md](report/phan_cong.md). Khai báo dùng công cụ AI: [report/su_dung_ai.md](report/su_dung_ai.md).
 
 ### Sơ đồ mã trong `src/`
 
