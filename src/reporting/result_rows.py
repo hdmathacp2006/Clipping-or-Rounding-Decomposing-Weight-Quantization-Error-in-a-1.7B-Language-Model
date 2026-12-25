@@ -113,7 +113,7 @@ def threshold_rows(config: Config, variants: list[dict], tokens: int) -> list[di
 
 
 def limits_rows(config: Config, scores: list[dict], grids: list[dict]) -> list[dict]:
-    """Bốn thí nghiệm GPU về hạn chế: ΔNLL so với FP32 trong cùng bối cảnh, INT4.
+    """Ba thí nghiệm GPU về hạn chế: ΔNLL so với FP32 trên cùng văn bản, INT4.
 
     Biến thể ``sinq128@99.95`` thuộc phương án ``sinq128``; các đối chứng không mang tên phương án đều sửa từ SINQ128.
     """
@@ -127,6 +127,24 @@ def limits_rows(config: Config, scores: list[dict], grids: list[dict]) -> list[d
                        note=f'weight MSE {r["mse"]:.4g}; [{r["dnll_low"]:.4g}, {r["dnll_high"]:.4g}]') for r in scores]
     return rows + [result_row(config, method_label(f'{r["method"]}_int4', r["grid"]), "Qwen3-1.7B-Base/WikiText-2 GPU/grids", r["tokens"],
                               "delta_nll", r["dnll"], note=f'weight MSE {r["mse"]:.4g}') for r in grids]
+
+
+def four_method_rows(config: Config, tables: dict[str, list[dict]]) -> list[dict]:
+    """Ngưỡng, nguồn sai số và tám lưới của cả bốn phương án, rồi các định dạng chạy thật; ΔNLL so với FP32."""
+    place, tokens = "Qwen3-1.7B-Base/WikiText-2 GPU/four_methods", tables["format_quality"][0]["tokens"]
+    label = lambda r, suffix: method_label(f'{r["method"]}_int{r["bits"]}', suffix)
+    interval = lambda r, name: f'[{r[f"{name}_low"]:.4g}, {r[f"{name}_high"]:.4g}]'
+    rows = [result_row(config, label(r, percentile_tag(r["percentile"])), f"{place}/threshold", tokens, "delta_nll", r["dnll"],
+                       note=f'weight MSE {r["mse"]:.4g}; {interval(r, "dnll")}') for r in tables["four_thresholds"]]
+    rows += [result_row(config, label(r, f"{percentile_tag(r['percentile'])}_{kind}_only"), f"{place}/source", tokens, "delta_nll", r[f"dnll_{kind}"],
+                        note=f'weight MSE {r[f"mse_{kind}"]:.4g}; {interval(r, kind)}') for r in tables["four_sources"] for kind in ("clip", "round")]
+    rows += [result_row(config, label(r, r["grid"]), f"{place}/grids", tokens, "delta_nll", r["dnll"], note=f'weight MSE {r["mse"]:.4g}')
+             for r in tables["four_grids"] if r["bits"] == 8 or r["method"] == "minmax"]
+    seconds = {r["model"]: r["median_seconds"] for r in tables["format_repeats"] if r["task"] == "prefill"}
+    return rows + [result_row(config, method_label(f'group128_quant_{r["model"]}', "real"), "Qwen3-1.7B-Base/WikiText-2 GPU/formats",
+                              r["tokens"], "delta_nll", r["dnll"], seconds[f'{r["model"]}_group128_quant'], r["held_bytes"],
+                              f'codes kept on the GPU; {interval(r, "dnll")}; seconds per {config["evaluation"]["context"]}-token window')
+                   for r in tables["format_quality"] if r["model"] in ("int8", "int4")]
 
 
 def kernel_rows(config: Config, quality: list[dict], speed: list[dict]) -> list[dict]:

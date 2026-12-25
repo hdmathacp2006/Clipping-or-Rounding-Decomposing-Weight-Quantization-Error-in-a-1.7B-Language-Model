@@ -1,6 +1,6 @@
-"""Những hạn chế của kết quả chính nặng đến đâu? Phát lại bốn thí nghiệm GPU và chấm H1–H12.
+"""Những hạn chế của kết quả chính nặng đến đâu? Phát lại ba thí nghiệm GPU và chấm H1–H9.
 
-Đầu vào: ``data/saved_runs/{output_split,grids,thresholds,generalize}`` (mã GPU ở ``src/gpu``), ``report/du_doan_han_che.md``.
+Đầu vào: ``data/saved_runs/{output_split,grids,thresholds}`` (mã GPU ở ``src/gpu``), ``report/du_doan_han_che.md``.
 Đầu ra: ``results/a3/limits_*.csv``.
 Phụ trách: TV3.
 Chạy riêng: ``python scripts/run_all.py --config config.yaml --only gpu_limits``
@@ -74,24 +74,14 @@ def score_rows(study: str, where: str, results: dict[str, dict], analysis: dict,
     return rows
 
 
-def pair_rows(where: str, results: dict[str, dict], analysis: dict) -> list[dict]:
-    """Hiệu ΔNLL giữa từng cặp phương án ở P100 trong một bối cảnh, CI ghép cặp theo tài liệu."""
-    paired, rows = PairedDocuments(results, analysis), []
-    for a, b in PAIRS:
-        point, boot = paired.gap(f"{a}@100", f"{b}@100")
-        low, high = paired.ci(boot)
-        rows.append(dict(where=where, first=a, second=b, gap=float(point), gap_low=low, gap_high=high))
-    return rows
-
-
-def grid_tables(parts: dict[str, dict], analysis: dict) -> tuple[list[dict], list[dict], list[dict]]:
-    """Từng lưới; độ lệch chuẩn giữa các lưới của mỗi phương án; và hiệu giữa hai phương án ghép cặp theo lưới.
+def grid_tables(parts: dict[str, dict], analysis: dict, pairs: tuple = PAIRS) -> tuple[list[dict], list[dict], list[dict]]:
+    """Từng lưới; độ lệch chuẩn giữa các lưới của mỗi phương án; và hiệu giữa hai phương án trong ``pairs``, ghép cặp theo lưới.
 
     Khoảng ``t`` chỉ gồm dao động giữa các lưới; khoảng ``both`` bốc lại cả lưới lẫn tài liệu.
     """
     reference = {m: [d["nll"] for d in p["evaluation"]["fp32_reference"]["doc_stats"]] for m, p in parts.items()}
     if not all(np.allclose(v, next(iter(reference.values())), rtol=1e-6) for v in reference.values()):
-        raise ValueError("The three containers disagree on the FP32 reference")
+        raise ValueError("The containers disagree on the FP32 reference")
     rows, nll, tokens = [], {}, None
     for method, part in parts.items():
         paired = PairedDocuments(part["evaluation"], analysis)
@@ -106,7 +96,7 @@ def grid_tables(parts: dict[str, dict], analysis: dict) -> tuple[list[dict], lis
         noise.append(dict(method=method, grids=len(values), mean=float(values.mean()), sd=float(values.std(ddof=1)),
                           lowest=float(values.min()), highest=float(values.max()),
                           base=next(r["dnll"] for r in rows if (r["method"], r["grid"]) == (method, "base"))))
-    return rows, noise, [_grid_pair(a, b, nll, tokens, rows, analysis) for a, b in PAIRS]
+    return rows, noise, [_grid_pair(a, b, nll, tokens, rows, analysis) for a, b in pairs]
 
 
 def _grid_pair(a: str, b: str, nll: dict[str, np.ndarray], tokens: np.ndarray, rows: list[dict], analysis: dict) -> dict[str, Any]:
@@ -129,22 +119,18 @@ def _grid_pair(a: str, b: str, nll: dict[str, np.ndarray], tokens: np.ndarray, r
 
 
 def run(config: Config) -> dict[str, list[dict]]:
-    """Ghi mọi bảng ``limits_*.csv`` và phán quyết H1–H12; trả các biến thể đã chấm cho ``ket_qua.csv``."""
+    """Ghi mọi bảng ``limits_*.csv`` và phán quyết H1–H9; trả các biến thể đã chấm cho ``ket_qua.csv``."""
     analysis = config["analysis"]
     split = load_study(config, "output_split")["output_split"]
     split_table, split_summary = split_rows(split["split"])
     grids, noise, grid_pairs = grid_tables(load_study(config, "grids"), analysis)
-    thresholds, contexts = load_study(config, "thresholds"), load_study(config, "generalize")
+    thresholds = load_study(config, "thresholds")
     scores = score_rows("output_split", "Qwen3-1.7B-Base/WikiText-2", split["evaluation"], analysis, "sinq128")
     for part, where in (("choose", "Qwen3-1.7B-Base/WikiText-2 validation"), ("confirm", "Qwen3-1.7B-Base/WikiText-2")):
         scores += score_rows(f"thresholds_{part}", where, thresholds[part]["evaluation"], analysis)
-    pairs = []
-    for part, where in (("model", "SmolLM2-1.7B/WikiText-2"), ("text", "Qwen3-1.7B-Base/C4")):
-        scores += score_rows("generalize", where, contexts[part]["evaluation"], analysis)
-        pairs += pair_rows(where, contexts[part]["evaluation"], analysis)
     gate = float(config["output_split"]["kurtosis_threshold"])
     tables = dict(limits_split=split_table, limits_split_summary=split_summary, limits_scores=aligned(scores), limits_grids=grids,
-                  limits_grid_noise=noise, limits_grid_pairs=grid_pairs, limits_context_pairs=pairs)
+                  limits_grid_noise=noise, limits_grid_pairs=grid_pairs)
     tables["limits_verdicts"] = score_limits(config["limits_criteria"], tables, gate)
     save_tables(config.path("results") / "a3", tables)
     return {"scores": scores, "grids": [dict(r, tokens=scores[0]["tokens"]) for r in grids]}

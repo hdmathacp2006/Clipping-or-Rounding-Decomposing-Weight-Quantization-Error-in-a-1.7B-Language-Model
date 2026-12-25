@@ -1,6 +1,7 @@
 % Phông, lề, bảng và các lệnh riêng của báo cáo.
-\usepackage[a4paper,margin=17mm,top=14mm,bottom=16mm,footskip=8mm]{geometry}
+\usepackage[a4paper,margin=25mm,top=22mm,bottom=24mm,footskip=10mm]{geometry}
 \usepackage{amsmath}
+\usepackage{amsthm}
 \usepackage{fontspec}
 \usepackage{unicode-math}
 \setmainfont{LibertinusSerif}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
@@ -29,7 +30,7 @@
 \renewcommand{\arraystretch}{1.06}
 \AtBeginEnvironment{table}{\small}
 \setlength{\intextsep}{6pt plus 2pt minus 2pt}
-\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}\setlength{\floatsep}{7pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{13pt plus 2pt minus 2pt}\setlength{\floatsep}{7pt plus 2pt minus 2pt}
 \renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.85}
 
 \usepackage[font=small,labelfont=bf,skip=4pt,justification=raggedright,singlelinecheck=false]{caption}
@@ -40,15 +41,16 @@
 
 \RedeclareSectionCommand[beforeskip=10pt plus 2pt,afterskip=4pt]{section}
 \RedeclareSectionCommand[beforeskip=7pt plus 2pt,afterskip=2pt]{subsection}
+\DeclareTOCStyleEntry[beforeskip=1.5pt plus 1pt]{tocline}{section}
 \setkomafont{section}{\rmfamily\bfseries\Large}
 \setkomafont{subsection}{\rmfamily\bfseries\large}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{3pt plus 1pt}
+\setlength{\parskip}{4pt plus 1pt}
 
 \usepackage[most]{tcolorbox}
-\newtcolorbox{ketquachinh}{enhanced,colback=white,colframe=linkc,boxrule=0.7pt,arc=1mm,
+\newtcolorbox{ketquachinh}[1][]{enhanced,colback=white,colframe=linkc,boxrule=0.7pt,arc=1mm,
   title={KẾT QUẢ CHÍNH CỦA ĐỒ ÁN},fonttitle=\bfseries\small,coltitle=white,
-  left=2.5mm,right=2.5mm,top=1.5mm,bottom=1mm,middle=1.5mm,segmentation hidden,before skip=5pt,after skip=7pt}
+  left=2.5mm,right=2.5mm,top=1.5mm,bottom=1mm,middle=1.5mm,segmentation hidden,before skip=5pt,after skip=7pt,#1}
 
 \usepackage{pgfplots}
 \usepgfplotslibrary{groupplots}
@@ -72,7 +74,27 @@
 \newcommand{\hinh}[1]{\includegraphics{latex/hinh/#1.pdf}}
 % Phần mô tả một phương án: \y{Ý tưởng}
 \newcommand{\y}[1]{\textbf{#1}\enspace}
+% Định nghĩa, mệnh đề, chứng minh
+\newtheoremstyle{doan}{5pt plus 1pt}{5pt plus 1pt}{}{}{\bfseries}{.}{.5em}{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+\theoremstyle{doan}\newtheorem{dinhnghia}{Định nghĩa}\newtheorem{menhde}{Mệnh đề}
+\renewcommand{\proofname}{Chứng minh}
+% Phụ lục: \phuluc{A}{Tên} mở phụ lục mới, \phulucmuc{Tên} là mục A.1, A.2. Bảng, hình, công thức, mệnh đề đánh số lại trong từng
+% phụ lục (Bảng A.1, công thức (A.1)) theo ISO/IEC Directives, Part 2, mục 20.4. Hộp thuật toán: \begin{thuattoan}{nhãn}{tên}{đầu vào}{đầu ra}
+\newcounter{phuluc}\renewcommand{\thephuluc}{\Alph{phuluc}}
+\newcounter{phulucmuc}[phuluc]\renewcommand{\thephulucmuc}{\thephuluc.\arabic{phulucmuc}}
+\newcommand{\danhsophuluc}[1]{\setcounter{#1}{0}%
+  \expandafter\def\csname the#1\endcsname{\thephuluc.\arabic{#1}}\expandafter\def\csname theH#1\endcsname{\thephuluc.\arabic{#1}}}
+\newcommand{\phuluc}[2]{\par\refstepcounter{phuluc}\addcontentsline{toc}{section}{Phụ lục #1.\enspace #2}%
+  \danhsophuluc{table}\danhsophuluc{figure}\danhsophuluc{equation}\danhsophuluc{menhde}%
+  \vspace{10pt plus 2pt}{\Large\bfseries Phụ lục #1.\enspace #2\par}\nopagebreak\vspace{3pt}}
+\newcommand{\phulucmuc}[1]{\par\refstepcounter{phulucmuc}\vspace{7pt plus 2pt}{\large\bfseries\thephulucmuc\hspace{0.7em}#1\par}\nopagebreak\vspace{2pt}}
+\newcounter{thuattoan}
+\newenvironment{thuattoan}[4]{\refstepcounter{thuattoan}\label{#1}%
+  \begin{tcolorbox}[enhanced,colback=black!2,colframe=ink,boxrule=0.5pt,arc=0.6mm,left=2.5mm,right=2.5mm,top=1mm,bottom=1mm,
+    title={Thuật toán \thethuattoan. #2},fonttitle=\bfseries\small,coltitle=white,before skip=6pt,after skip=7pt]\small
+  \textbf{Đầu vào:} #3\par\textbf{Đầu ra:} #4\par\vspace{1pt}\begin{enumerate}[label=\arabic*:,leftmargin=1.9em,itemsep=0.5pt,topsep=1pt]}%
+  {\end{enumerate}\end{tcolorbox}}
 \newlist{buoc}{enumerate}{1}
 \setlist[buoc]{label=\textit{Bước \arabic*.},leftmargin=*,itemsep=1pt,topsep=1pt,parsep=0pt}
 \newlist{mota}{description}{1}
-\setlist[mota]{labelwidth=19mm,labelsep=1mm,leftmargin=20mm,font=\rmfamily\bfseries,itemsep=0pt,topsep=1pt,parsep=0pt}
+\setlist[mota]{labelwidth=22mm,labelsep=1mm,leftmargin=23mm,font=\rmfamily\bfseries,itemsep=0pt,topsep=1pt,parsep=0pt}

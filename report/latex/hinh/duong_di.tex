@@ -1,0 +1,10 @@
+\begin{tikzpicture}[font=\small,o/.style={draw=ink,line width=0.7pt,rounded corners=1mm,align=center,minimum height=13mm,text width=41mm},
+  m/.style={align=center,text width=45mm,anchor=north},>={Stealth[length=2.4mm]}]
+  \node[o,fill=clipc!10] (a) at (0,0) {\textbf{Weight}\\$W\to\widehat W$};
+  \node[o,fill=aquac!10] (b) at (5.5,0) {\textbf{Đầu ra một ma trận}\\$W\mathbf x\to\widehat W\mathbf x$};
+  \node[o,fill=roundc!12] (c) at (11,0) {\textbf{Cả mô hình}\\xác suất của token đúng};
+  \draw[->,line width=1pt] (a) -- (b); \draw[->,line width=1pt] (b) -- (c);
+  \node[m] at (0,-0.85) {\textbf{MSE}\\chỉ cần weight, tách được hai nguồn};
+  \node[m] at (5.5,-0.85) {\textbf{Sai số đầu ra}\\cần input thật; thấy được sai số rơi vào cột nào};
+  \node[m] at (11,-0.85) {\textbf{$\Delta$NLL, PPL}\\cần chạy cả mô hình; là điều người dùng quan tâm};
+\end{tikzpicture}

@@ -1,0 +1,12 @@
+{
+  "files": {
+    "asym_int4.json": "32dcbd17b1a1861858bedf8b6abfcddb36c02188bbd384672a6882c5fd494656",
+    "grids_asym_int8.json": "c9ebfbd6591a09ab1554534e10371203bc4e47f0d36bfc752c478c2800947d97",
+    "grids_group128_int8.json": "5de05ab43fe5f4222da0dd9110a8ea324279c55225d1c77c60c82517d48a587a",
+    "grids_minmax_int4.json": "d9fbc8a0d920ad29e2058c337945697c1001b3bcd9b05f3a59f22198cddf7d74",
+    "grids_minmax_int8.json": "7369ec6c4d6d178cd56451206ad984cb6a343621bb1664e9b6e5237ab0b0b124",
+    "grids_sinq_int8.json": "9f81610f5bdd14c19718df98e4fcdde89a2a1d74b01dd2d1c084d5c61f26519c",
+    "int8.json": "653281f8dede07fa6b1f0e992973a5a2a6c9ed3582a1516d923c122d859bf0e5",
+    "minmax_int4.json": "34bca736d9a6ecb10629be780ea1a46815bd53826bed768c4b65f6d94ff869c9"
+  }
+}

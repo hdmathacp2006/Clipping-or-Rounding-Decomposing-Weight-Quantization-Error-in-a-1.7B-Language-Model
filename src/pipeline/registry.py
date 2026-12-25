@@ -50,6 +50,7 @@ EXPERIMENTS: tuple[Experiment, ...] = (
                to_rows=lambda c, o: rows.block_rows(c, "21 tiles", o["curves"], o["minima"])),
     Experiment("sinq_balance", "Cân bằng hàng và cột làm MSE giảm ở mảnh nào?", "src.experiments.sinq_balance", "TV3", 20,
                to_rows=lambda c, o: rows.tile_rows(c, o["trace"])),
+    Experiment("worked_example", "Cùng một ma trận 4×4, bốn phương án cho ra số nào?", "src.experiments.worked_example", "TV3", 1),
     Experiment("sinq_reversal", "Khi nào SINQ128 thua Group128Asym?", "src.experiments.sinq_reversal", "TV3", 25,
                to_rows=lambda c, o: rows.balance_rows(c, o["summary"])),
     Experiment("holdout", "Dự đoán E4–E14 trên khối giữ lại đúng hay sai?", "src.experiments.holdout", "TV1", 11),
@@ -67,11 +68,13 @@ EXPERIMENTS: tuple[Experiment, ...] = (
     Experiment("gpu_mechanism", "Vì sao P99,9 hại hơn P100 dù MSE thấp hơn? (phát lại)", "src.predictions.mechanism", "TV4", 1,
                to_rows=lambda c, o: rows.threshold_rows(c, o["variants"], o["tokens"])),
     Experiment("threshold_choice", "Cần bao nhiêu tài liệu để chọn đúng ngưỡng cho mô hình?", "src.experiments.threshold_choice", "TV4", 1),
-    Experiment("gpu_limits", "Lưới khác, ngưỡng chọn trên văn bản khác, mô hình khác: kết luận còn đúng không? (phát lại)",
+    Experiment("gpu_limits", "Tám lưới khác, ngưỡng chọn ngoài tập test, chấm dự đoán H1–H9 (phát lại)",
                "src.predictions.limits", "TV3", 5, to_rows=lambda c, o: rows.limits_rows(c, o["scores"], o["grids"])),
     Experiment("gpu_deployment", "INT4 chạy thật có giữ PPL, có nhanh hơn không; NLL nhạy với sai số nào? (phát lại)",
                "src.predictions.deployment", "TV4", 1, ("gpu_matrix", "gpu_sources", "gpu_mechanism"),
                lambda c, o: rows.kernel_rows(c, o["quality"], o["speed"])),
+    Experiment("gpu_four_methods", "Bốn phương án ở cùng ngưỡng, cùng phép tách nguồn, cùng tám lưới; định dạng nào chạy nhanh? (phát lại)",
+               "src.predictions.four_methods", "TV1", 4, to_rows=rows.four_method_rows),
     Experiment("budget", "Còn một phần mười ngân sách GPU thì bỏ gì?", "src.experiments.budget", "TV1", 1, ("gpu_matrix",)),
     Experiment("k_rule", "Chọn ngưỡng theo k đo trên mô hình thì được ngưỡng nào?", "src.experiments.k_rule", "TV2", 1,
                ("blocks", "gpu_sources")),
@@ -79,12 +82,12 @@ EXPERIMENTS: tuple[Experiment, ...] = (
                ("fixture", "outliers", "blocks", "tiles", "sinq_balance", "sinq_reversal", "gpu_matrix", "gpu_sources")),
     Experiment("report_tables", "Dựng bang_bao_cao.md từ mọi CSV", "src.reporting.report_tables", "TV1", 1,
                ("fixture", "outliers", "rounding_bounds", "group_size", "signal", "switch_point", "tiles", "sinq_balance",
-                "sinq_reversal", "holdout", "coverage", "timing", "gpu_mechanism", "gpu_limits", "gpu_deployment", "threshold_choice", "budget", "k_rule",
+                "sinq_reversal", "holdout", "coverage", "timing", "gpu_mechanism", "gpu_limits", "gpu_deployment", "gpu_four_methods", "threshold_choice", "budget", "k_rule",
                 "predictions")),
 )
 
 ROW_ORDER = ("fixture", "complexity", "decode", "sinq_balance", "sinq_reversal", "timing", "tiles", "blocks", "gpu_matrix",
-             "gpu_mechanism", "gpu_sources", "gpu_limits", "gpu_deployment")
+             "gpu_mechanism", "gpu_sources", "gpu_limits", "gpu_deployment", "gpu_four_methods")
 
 
 def by_name() -> dict[str, Experiment]:

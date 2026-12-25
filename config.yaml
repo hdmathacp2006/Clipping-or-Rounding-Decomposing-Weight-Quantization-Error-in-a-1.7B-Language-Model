@@ -237,13 +237,8 @@ mechanism:
 # Four GPU studies on the limits of the first results; predictions in report/du_doan_han_che.md, written before the runs.
 # Extra assets are downloaded once by `modal run scripts/run_modal.py::prepare`.
 extra_assets:
-  models:
-    smollm2: {repo: HuggingFaceTB/SmolLM2-1.7B, revision: effd688a12921b4cc83e3312b6feb579f70f9c71, layers: 24}
-  texts:
-    wikitext_validation: {repo: Salesforce/wikitext, revision: b08601e04326c79dfdd32d625aee71d232d685c3,
-                          file: wikitext-2-raw-v1/validation-00000-of-00001.parquet}
-    c4: {repo: allenai/c4, revision: 1588ec454efa1a09f29cd18ddd04fe05fc8653a2, file: en/c4-validation.00000-of-00008.json.gz,
-         tokens: 300000}  # whole web pages from the start of the file until 300,000 tokens
+  wikitext_validation: {repo: Salesforce/wikitext, revision: b08601e04326c79dfdd32d625aee71d232d685c3,
+                        file: wikitext-2-raw-v1/validation-00000-of-00001.parquet}
 # Why SINQ128 has a lower output error: size, place and correlation of the weight error, then two controls on the model.
 output_split:
   bits: 4
@@ -260,13 +255,11 @@ thresholds:
   documents: 8
   percentiles: [0.995, 0.999, 0.9995, 0.9999, 1.0]
   confirm: {group128_quant: [0.9999, 1.0], group128_asym: [0.9995, 0.9999, 1.0], sinq128: [0.9995, 0.9999, 1.0]}
-# The same ranking on another model and on another kind of text.
-generalize:
-  bits: 4
-  percentiles: [0.995, 0.999, 0.9995]  # Group128 only
 # All four methods at the same thresholds, with the same source split and the same eight grids (report/du_doan_bon_phuong_an.md).
 # Only the cells that no earlier run has; 0.9895 and 0.9999x are the weight-MSE optima of results/a3/tiles_summary.csv.
 four_methods:
+  batch_size: 256  # used for the three grouped INT8 grid parts; the other five used 64 (each snapshot keeps its own config)
+  fp32_reference: data/saved_runs/four_methods/bu-20261225/full/grids_minmax_int8.json  # a new part stops unless its FP32 matches this
   parts:
     minmax_int4: [{method: minmax, bits: 4, percentiles: [0.98, 0.9895, 0.99, 0.995, 0.9975, 0.999, 0.9995, 0.9999]},
                   {method: minmax, bits: 4, percentiles: [0.9975], kinds: [clip_only, round_only]}]
@@ -284,6 +277,18 @@ four_methods:
     grids_group128_int8: [{method: group128_quant, bits: 8, percentiles: [1.0], grids: true}]
     grids_asym_int8: [{method: group128_asym, bits: 8, percentiles: [1.0], grids: true}]
     grids_sinq_int8: [{method: sinq128, bits: 8, percentiles: [1.0], grids: true}]
+# Runs replayed by gpu_four_methods; the earlier ones already hold some of its cells
+four_methods_runs:
+  four_methods: four_methods/bu-20261225/full
+  formats: formats/bu-20261225/full
+  grids_int4: grids/han-che-20261225/full
+  timing: [formats/bu-20261225/full, formats/bu-20261225/pilot, int4_kernel/nop-20261225/full, int4_kernel/nop-20261225/pilot]
+  earlier:
+    matrix: matrix/a3-sinq-20261224/full/matrix
+    decompose: decompose/e2-sinq/full/decompose
+    curve: mechanism/p999-20261224/full/curve
+    shuffle: mechanism/p999-20261224/full/shuffle
+    confirm: thresholds/han-che-20261225/full/confirm
 # Refutation bounds of M1-M12, written in report/du_doan_bon_phuong_an.md before the runs
 four_methods_criteria: {m1_dnll: 3.0, m3_lowest: 0.99, m6_ratio: [3, 20], m7_gap: 0.002, m8_gain: 0.20, m11_ppl: 0.02, m11_dnll: 0.01}
 # Real packed INT4 on the GPU: torch._weight_int4pack_mm, against the same model in BF16.
@@ -318,13 +323,12 @@ deployment_criteria: {k1_gap: 0.01, k2_overhead: 0.05, k3_gap: 0.02, k4_gain: 0.
 threshold_choice: {seed: 23, draws: 4000, documents: [1, 2, 4, 8, 16]}
 # With a tenth of the GPU budget: what is lost by scoring fewer documents?
 budget: {seed: 29, draws: 4000, documents: [4, 8, 16, 32]}
-# Saved runs of the four studies
+# Saved runs of the three studies above
 limits:
   output_split: output_split/han-che-20261225/full
   grids: grids/han-che-20261225/full
   thresholds: thresholds/han-che-20261225/full
-  generalize: generalize/han-che-20261225/full
-# Refutation bounds of H1-H12, written in report/du_doan_han_che.md before the runs
+# Refutation bounds of H1-H9, written in report/du_doan_han_che.md before the runs
 limits_criteria: {h2_lost_share: 0.5, h5_mean: [-0.13, -0.07], h6_grids: 7, h7_sd: [0.003, 0.015], h8_lowest: 0.9999, h9_gap: 0.02}
 # Held-out set for the E4-E17 predictions (report/du_doan_E4_E17.md): 32 rows from floor((H - 32) / 2)
 blocks_holdout:

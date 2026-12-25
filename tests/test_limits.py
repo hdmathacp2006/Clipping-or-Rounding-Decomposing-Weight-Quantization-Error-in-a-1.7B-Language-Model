@@ -1,4 +1,4 @@
-"""Kiểm phần phân tích bốn thí nghiệm về hạn chế (H1–H12), nghiên cứu chọn ngưỡng và ngân sách."""
+"""Kiểm phần phân tích ba thí nghiệm về hạn chế (H1–H9), nghiên cứu chọn ngưỡng và ngân sách."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -87,7 +87,7 @@ def test_moving_the_error_keeps_the_weight_mse():
 
 
 def test_every_limit_prediction_has_a_verdict_and_the_bounds_are_the_published_ones():
-    assert [r["experiment"] for r in _rows("limits_verdicts.csv")] == [f"H{i}" for i in range(1, 13)]
+    assert [r["experiment"] for r in _rows("limits_verdicts.csv")] == [f"H{i}" for i in range(1, 10)]
     text = (ROOT / "report/du_doan_han_che.md").read_text(encoding="utf-8")
     criteria = Config.load(ROOT / "config.yaml")["limits_criteria"]
     printed = [*criteria["h5_mean"], *criteria["h7_sd"], criteria["h2_lost_share"], criteria["h9_gap"]]

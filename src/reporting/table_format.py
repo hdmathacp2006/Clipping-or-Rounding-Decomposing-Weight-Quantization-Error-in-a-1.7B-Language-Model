@@ -41,5 +41,5 @@ def model_folder(results: Path) -> Path:
     return sorted(results.glob("matrix/*/full/format_comparison.csv"))[-1].parent
 
 
-VERDICT = {"correct": "Đúng", "wrong": "**Sai**", "untested": "Chưa kiểm được", "insufficient": "Chưa đủ mẫu", "unstable": "Không ổn định"}
+VERDICT = {"correct": "Đúng", "wrong": "**Sai**", "untested": "Chưa kiểm được", "insufficient": "Chưa đủ mẫu", "unstable": "Không ổn định", "not_measured": "Chưa đo"}
 OWNER = {f"ThanhVien{i}": f"TV{i}" for i in range(1, 5)}

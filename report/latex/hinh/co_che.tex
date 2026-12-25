@@ -1,15 +1,25 @@
-\begin{tikzpicture}[x=9.6mm,y=1cm,font=\small]
-  \draw[ink] (-7.4,0) -- (9.6,0);
-  \foreach \i in {-7,...,7} \draw[ink] (\i,-0.09) -- (\i,0.09);
-  \foreach \i/\t in {-7/{$-c$},0/{$0$},7/{$c$ (threshold)}} \node[below=2pt] at (\i,-0.05) {\t};
+% Cùng một group, hai threshold. #1: bước theo đơn vị trục, #2: threshold
+\newcommand{\lamtron}[3][]{\draw[roundc,line width=1.7pt] (#2,0.2) -- (#3,0.2);\fill[ink] (#2,0) circle (1.7pt);}
+\begin{tikzpicture}[x=9.2mm,y=1cm,font=\small]
+\begin{scope}
+  \node[anchor=west] at (-7.4,1.05) {\textbf{(a) Threshold ở weight lớn nhất:} lưới thưa, không weight nào bị clip};
+  \draw[ink] (-7.4,0) -- (7.6,0);
+  \foreach \i in {-7,...,7} \draw[ink] (\i,-0.1) -- (\i,0.1);
+  \foreach \a/\b in {-3.3/-3,-2.4/-2,-1.35/-1,-0.4/0,0.6/1,1.7/2,2.65/3} {\lamtron{\a}{\b}}
+  \fill[ink] (7,0) circle (1.7pt) node[above=3pt] {$w_2$};
+  \node[below=3pt] at (7,-0.05) {$c$}; \node[below=3pt] at (-7,-0.05) {$-c$}; \node[below=3pt] at (0,-0.05) {$0$};
   \draw[<->,muted] (-5,-0.28) -- (-4,-0.28) node[midway,below=0pt] {step size $s$};
-  % rounding
-  \fill[ink] (2.38,0) circle (1.7pt) node[below=2pt,anchor=north west] {$w_1$};
-  \draw[roundc,line width=1.6pt,-{Stealth[length=2mm]}] (2.42,0.25) -- (1.94,0.25);
-  \node[roundc!80!black,anchor=south] at (2.18,0.32) {rounding error $e_r$};
-  \node[anchor=north east] at (2.12,-0.05) {$\hat w_1$};
-  % clipping
-  \fill[ink] (9,0) circle (1.7pt) node[below=2pt] {$w_2$};
-  \draw[clipc,line width=1.6pt,-{Stealth[length=2mm]}] (9,0.25) -- (7,0.25);
-  \node[clipc!85!black] at (8,0.55) {clipping error $e_c$};
+  \node[above=5pt] at (0.6,0.13) {$w_1$};
+\end{scope}
+\begin{scope}[yshift=-24mm]
+  \node[anchor=west] at (-7.4,1.05) {\textbf{(b) Threshold thấp đi một nửa:} lưới dày gấp đôi, nhưng $w_2$ bị clip};
+  \draw[ink] (-7.4,0) -- (7.6,0);
+  \foreach \i in {-7,...,7} \draw[ink] (\i/2,-0.1) -- (\i/2,0.1);
+  \foreach \a/\b in {-3.3/-3.5,-2.4/-2.5,-1.35/-1.5,-0.4/-0.5,0.6/0.5,1.7/1.5,2.65/2.5} {\lamtron{\a}{\b}}
+  \fill[ink] (7,0) circle (1.7pt) node[above=3pt] {$w_2$};
+  \draw[clipc,line width=1.7pt,-{Stealth[length=2.2mm]}] (6.85,0.2) -- (3.5,0.2) node[midway,above=1pt,clipc!85!black] {clipping error $e_c$};
+  \node[below=3pt] at (3.5,-0.05) {$c$}; \node[below=3pt] at (-3.5,-0.05) {$-c$}; \node[below=3pt] at (0,-0.05) {$0$};
+  \node[above=5pt] at (0.6,0.13) {$w_1$};
+  \node[roundc!80!black,anchor=east] at (-3.9,0.32) {vạch cam: rounding error $e_r$};
+\end{scope}
 \end{tikzpicture}

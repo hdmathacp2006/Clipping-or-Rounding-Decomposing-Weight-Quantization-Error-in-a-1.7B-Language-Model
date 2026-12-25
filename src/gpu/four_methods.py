@@ -75,4 +75,7 @@ def run_part(config: Config, assets_root: Path, part: str, pilot: bool) -> dict[
     from src.gpu.scorer import Scorer
 
     jobs = {name: weight_job(config, **job) for name, job in jobs_of(config)[part].items()}
-    return dict(evaluation=Scorer(config, assets_root, pilot).measure(jobs))
+    settings = config["four_methods"]
+    scorer = Scorer(config, assets_root, pilot, batch_size=int(settings["batch_size"]),
+                    expected=None if pilot else config.root / settings["fp32_reference"])
+    return dict(evaluation=scorer.measure(jobs))

@@ -11,7 +11,7 @@ import pytest
 import yaml
 
 from src.reporting.latex import generated_files
-from src.reporting.traceability import problems, prose_numbers, report_text
+from src.reporting.traceability import HEADING, problems, prose_numbers, report_text
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = report_text((ROOT / "report/bao_cao.tex").read_text(encoding="utf-8"))
@@ -33,6 +33,12 @@ def test_latex_is_read_as_numbered_sections_and_plain_numbers():
     assert found == [("1.1", "5,5%"), ("1.1", "−2,7·10⁻⁴"), ("1.1", "3/21")]
 
 
+def test_appendices_are_lettered_and_their_parts_numbered_afresh():
+    tex = (r"\begin{document}\section{X}" "\n" r"\phuluc{A}{Một}\label{a}" "\n" r"\phulucmuc{Hai}" "\n" "tăng 5,5" "\n"
+           r"\phuluc{B}{Ba}" "\n" "giảm 6,5" "\n" r"\phulucmuc{Bốn}\label{b}" "\n" "còn 7,5")
+    assert [(section, text) for section, text, *_ in prose_numbers(report_text(tex))] == [("A.1", "5,5"), ("B", "6,5"), ("B.1", "7,5")]
+
+
 def test_every_prose_number_follows_from_its_named_source(registry):
     assert len(list(prose_numbers(REPORT))) > 200  # the scanner still sees the prose
     assert problems(ROOT, REPORT, registry) == []
@@ -42,12 +48,12 @@ def test_changing_any_single_prose_number_is_caught(registry):
     """Injected error: add 3 to the last digit of each number in turn; every one of them must be reported."""
     section, missed, tried = "0", [], 0
     for line in REPORT.splitlines():
-        heading = re.match(r"#{2,3} (\d+(?:\.\d+)?)", line)
+        heading = HEADING.match(line)
         section = heading.group(1) if heading else section
         for _, text, *_ in prose_numbers(line):
             digit = re.search(r"(,\d*)(\d)", text) or re.search(r"()(\d)(?:%|/|$)", text)
             changed = text[: digit.start(2)] + str((int(digit.group(2)) + 3) % 10) + text[digit.end(2):]
-            fake = f"## {section}\n{changed}" + ("–99%" if changed.isdigit() else "")
+            fake = f"## {section} \n{changed}" + ("–99%" if changed.isdigit() else "")
             rows = [dict(r, so=changed) for r in registry if (r["muc"], r["so"]) == (section, text)]
             tried += 1
             if not any(f"{changed}: " in p and "gives" in p for p in problems(ROOT, fake, rows)):
@@ -57,7 +63,7 @@ def test_changing_any_single_prose_number_is_caught(registry):
 
 def test_number_without_a_registered_source_is_caught(registry):
     extra = REPORT.replace("## 4. ", "PPL là 4,2424, tăng 42% ở 17/21 tile.\n\n## 4. ", 1)
-    assert problems(ROOT, extra, registry) == [f"§3.7 {number}: no source" for number in ("17/21", "4,2424", "42%")]
+    assert problems(ROOT, extra, registry) == [f"§3.8 {number}: no source" for number in ("17/21", "4,2424", "42%")]
 
 
 def test_generated_tables_and_figure_data_match_results(registry):

@@ -1,4 +1,4 @@
-"""Các bảng của bốn thí nghiệm về hạn chế (H1–H12), nghiên cứu chọn ngưỡng và ngân sách."""
+"""Các bảng của ba thí nghiệm về hạn chế (H1–H9), nghiên cứu chọn ngưỡng và ngân sách."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -26,13 +26,13 @@ def limits_tables(results: Path) -> dict[str, str]:
     documents = [(r["documents"], f'{r["first"]} − {r["second"]}', f'{100 * r["right_sign"]:.1f}%', f'{r["sd"]:.4f}')
                  for r in read_numbers(a3 / "budget_documents.csv")]
     return {
-        "limits_verdicts": table("Dự đoán H1–H12 (du_doan_han_che.md, AI viết)", "a3/limits_verdicts.csv", ("Mã", "Đo được", "Kết quả"), verdicts),
+        "limits_verdicts": table("Dự đoán H1–H9 (du_doan_han_che.md, AI viết)", "a3/limits_verdicts.csv", ("Mã", "Đo được", "Kết quả"), verdicts),
         "limits_split": table("Ba phần của sai số đầu ra, hiệu so với Group128Asym", "a3/limits_split_summary.csv",
                               ("Phương án", "Projection", "Tỉ số sai số đầu ra", "Độ lớn", "Chỗ đặt", "Tương quan", "Chỗ đặt thấp hơn"), split),
         "limits_noise": table("ΔNLL trên tám lưới", "a3/limits_grid_noise.csv", ("Phương án", "Số lưới", "Trung bình", "SD", "Khoảng"), noise),
         "limits_pairs": table("Hiệu ΔNLL trung bình trên tám lưới", "a3/limits_grid_pairs.csv",
                               ("So sánh", "Trung bình", "Khoảng t giữa các lưới", "CI lưới và tài liệu", "Cặp lưới thấp hơn"), pairs),
-        "limits_scores": table("Mọi biến thể của bốn thí nghiệm, INT4", "a3/limits_scores.csv", ("Thí nghiệm", "Bối cảnh", "Biến thể", "ΔNLL", "MSE"), scores),
+        "limits_scores": table("Mọi biến thể của ba thí nghiệm, INT4", "a3/limits_scores.csv", ("Thí nghiệm", "Bối cảnh", "Biến thể", "ΔNLL", "MSE"), scores),
         "threshold_choice": table("Chọn ngưỡng bằng n tài liệu, Group128 INT4", "a3/threshold_choice.csv",
                                   ("Số tài liệu", "Ngưỡng", "Tỉ lệ được chọn", "NLL mất thêm trung bình"), choice),
         "budget": table("Ngân sách GPU", "a3/budget.csv", ("Phương án", "Phút GPU", "So với 1/10 ngân sách"), budget),

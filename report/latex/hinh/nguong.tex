@@ -9,7 +9,7 @@
   tam/.style={xmin=0,xmax=3.15,xtick={0,1,2,3},xticklabels={1,{0,1},{0,01},{0,001}},ymin=2e-7,ymax=0.1,ytick={1e-6,1e-5,1e-4,1e-3,1e-2,1e-1}}}
 \begin{tikzpicture}
 \begin{groupplot}[group style={group size=4 by 2,horizontal sep=4mm,vertical sep=13mm,yticklabels at=edge left},
-  width=0.288\linewidth,height=43mm,ymode=log]
+  width=0.288\linewidth,height=50mm,ymode=log]
 \nextgroupplot[bon,title={MinMax (P98,95)},ylabel={INT4: MSE$/\sigma^2$},
   legend to name=chugiai,legend columns=4,legend style={draw=none,font=\small,/tikz/every even column/.append style={column sep=4mm}}]
   \addlegendimage{clipc,line width=1.1pt}\addlegendentry{Clipping}

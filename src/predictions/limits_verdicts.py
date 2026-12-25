@@ -1,9 +1,7 @@
-"""Phán quyết H1–H12 theo đúng các ngưỡng bác bỏ ghi trong ``report/du_doan_han_che.md`` trước khi chạy."""
+"""Phán quyết H1–H9 theo đúng các ngưỡng bác bỏ ghi trong ``report/du_doan_han_che.md`` trước khi chạy."""
 from __future__ import annotations
 
 from src.core.scoring import verdict
-
-ORDER = ("sinq128", "group128_asym", "group128_quant", "minmax")
 
 
 def vi(value: float, digits: int = 3) -> str:
@@ -72,20 +70,6 @@ def score_thresholds(criteria: dict, tables: dict) -> list[dict]:
              all(abs(v) < criteria["h9_gap"] for v in near.values()) and all(v > 0 for v in far.values()), "limits_scores")]
 
 
-def score_contexts(tables: dict) -> list[dict]:
-    """H10–H12: mô hình khác và văn bản khác."""
-    rows, clipped, holds = [], [], True
-    for code, where in (("H10", "SmolLM2-1.7B/WikiText-2"), ("H11", "Qwen3-1.7B-Base/C4")):
-        here = {r["variant"]: r for r in tables["limits_scores"] if r["where"] == where}
-        dnll = {m: here[f"{m}@100"]["dnll"] for m in ORDER}
-        rows.append(row(code, "; ".join(f"{m} {vi(v, 4)}" for m, v in dnll.items()), sorted(dnll, key=dnll.get) == list(ORDER), "limits_scores"))
-        for percentile in ("99.5", "99.9"):
-            r = here[f"group128_quant@{percentile}"]
-            clipped.append(f"{where.split('/')[0 if code == 'H10' else 1]} P{percentile.replace('.', ',')} {vi(r['gap'], 4)} [{vi(r['gap_low'], 4)}; {vi(r['gap_high'], 4)}]")
-            holds &= r["gap_low"] > 0
-    return [*rows, row("H12", "; ".join(clipped), holds, "limits_scores")]
-
-
 def score_limits(criteria: dict, tables: dict, gate: float) -> list[dict]:
-    """Mười hai phán quyết, theo thứ tự."""
-    return [*score_split(criteria, tables, gate), *score_grids(criteria, tables), *score_thresholds(criteria, tables), *score_contexts(tables)]
+    """Chín phán quyết, theo thứ tự."""
+    return [*score_split(criteria, tables, gate), *score_grids(criteria, tables), *score_thresholds(criteria, tables)]

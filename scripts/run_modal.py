@@ -32,6 +32,7 @@ from src.gpu.studies import STUDIES  # noqa: E402
 
 CONFIG = Config.load(ROOT / "config.yaml")
 SETTINGS = CONFIG["modal"]
+REFERENCE = CONFIG["four_methods"]["fp32_reference"]
 ASSETS, RUNS = Path("/assets"), Path("/runs")
 
 app = modal.App("numerical-methods-a3-qwen1p7b")
@@ -44,6 +45,7 @@ image = (
     .env({"PYTHONPATH": REMOTE_ROOT.as_posix()})
     .add_local_dir(str(ROOT / "src"), (REMOTE_ROOT / "src").as_posix(), ignore=["**/__pycache__/**"])
     .add_local_file(str(ROOT / "config.yaml"), (REMOTE_ROOT / "config.yaml").as_posix())
+    .add_local_file(str(ROOT / REFERENCE), (REMOTE_ROOT / REFERENCE).as_posix())
 )
 resources = {"image": image, "timeout": SETTINGS["timeout_s"], "volumes": {"/assets": assets, "/runs": runs}}
 
@@ -128,6 +130,8 @@ def provenance(config: Config, manifest: dict) -> dict:
 @app.function(**resources, gpu=SETTINGS["gpu"], cpu=SETTINGS["cpu"], memory=SETTINGS["memory_mib"], max_containers=5)
 def study_gpu(name: str, run_id: str, part: str, pilot: bool) -> dict:
     """Chạy một phần của thí nghiệm ``name`` và lưu kết quả lên ổ ``runs`` trước khi trả về."""
+    import torch
+
     from src.gpu.texts import check_assets
 
     start = time.perf_counter()
@@ -136,7 +140,7 @@ def study_gpu(name: str, run_id: str, part: str, pilot: bool) -> dict:
     payload = dict(run_id=run_id, study=name, part=part, pilot=pilot,
                    **provenance(CONFIG, check_assets(CONFIG, ASSETS, chosen.extra_assets)))
     payload.update(chosen.run(CONFIG, ASSETS, part, pilot))
-    payload["gpu_function_seconds"] = time.perf_counter() - start
+    payload.update(gpu_function_seconds=time.perf_counter() - start, peak_vram_bytes=torch.cuda.max_memory_allocated())
     # Lưu trên ổ trước: máy cục bộ mất mạng thì vẫn lấy lại được bằng --fetch.
     write_json(RUNS / chosen.folder / run_id / ("pilot" if pilot else "full") / f"{part}.json", payload)
     runs.commit()
@@ -144,19 +148,28 @@ def study_gpu(name: str, run_id: str, part: str, pilot: bool) -> dict:
 
 
 @app.local_entrypoint()
-def study(name: str, run_id: str, stage: str = "pilot", fetch: bool = False) -> None:
+def study(name: str, run_id: str, stage: str = "pilot", fetch: bool = False, only: str = "") -> None:
     """Chạy mọi phần của một thí nghiệm song song rồi ghi bản lưu và bản kê SHA-256.
 
-    ``--fetch`` không dùng GPU, chỉ tải một lượt đã xong.
+    ``--fetch`` không dùng GPU, chỉ tải một lượt đã xong. Lượt bị ngắt giữa chừng thì tải các phần đã lưu, và ghi phần thiếu vào
+    khóa ``missing`` của bản kê. ``--only phan1,phan2`` chạy nốt các phần thiếu đó và giữ nguyên các phần đã lưu.
     """
     if name not in STUDIES or stage not in ("pilot", "full"):
         raise ValueError(f"name must be one of {sorted(STUDIES)} and stage pilot or full")
     chosen = STUDIES[name]
     folder = run_directory(CONFIG.path("snapshots") / chosen.folder, run_id) / stage
-    if folder.exists():
+    planned = parts = chosen.parts(CONFIG)
+    done: dict[str, str] = {}
+    if only:
+        parts, saved = only.split(","), json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+        done = saved["files"]
+        if not set(parts) <= set(saved.get("missing", [])):
+            raise ValueError(f"--only takes parts listed as missing: {saved.get('missing', [])}")
+    elif folder.exists():
         raise FileExistsError(f"{folder} already exists")
-    parts = chosen.parts(CONFIG)
     if fetch:
+        stored = {Path(entry.path).stem for entry in runs.listdir(f"{chosen.folder}/{run_id}/{stage}")}
+        parts = [part for part in parts if part in stored]
         payloads = [json.loads(b"".join(runs.read_file(f"{chosen.folder}/{run_id}/{stage}/{part}.json"))) for part in parts]
     else:
         payloads = list(study_gpu.starmap([(name, run_id, part, stage == "pilot") for part in parts]))
@@ -164,5 +177,8 @@ def study(name: str, run_id: str, stage: str = "pilot", fetch: bool = False) -> 
     for part, payload in zip(parts, payloads, strict=True):
         payload.update(launcher_sha256=sha256_file(Path(__file__)), checkout_commit=commit or None)
         write_json(folder / f"{part}.json", payload)
-    write_json(folder / "manifest.json", {"files": {f"{p}.json": sha256_file(folder / f"{p}.json") for p in parts}})
+    files = {**done, **{f"{p}.json": sha256_file(folder / f"{p}.json") for p in parts}}
+    missing = [part for part in planned if f"{part}.json" not in files]
+    write_json(folder / "manifest.json", {"files": files,
+                                          **({"missing": missing} if missing else {})})
     print(folder, f"{sum(p['gpu_function_seconds'] for p in payloads):.0f} GPU seconds")

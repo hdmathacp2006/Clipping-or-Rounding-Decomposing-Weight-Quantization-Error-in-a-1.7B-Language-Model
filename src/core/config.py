@@ -107,9 +107,9 @@ class Config:
         base = method_name.split("@", 1)[0].split("/", 1)[0].removesuffix("_int4").removesuffix("_int8")
         return str(self.data["owners"][base])
 
-    def target_tensor_names(self, layers: int | None = None) -> tuple[str, ...]:
-        """Tên các ma trận được lượng tử, xếp theo tầng rồi theo phép chiếu: 196 với Qwen3-1.7B; ``layers`` dùng cho mô hình khác."""
-        layers = layers or int(self.data["model"]["layers"])
+    def target_tensor_names(self) -> tuple[str, ...]:
+        """Tên 196 ma trận được lượng tử, xếp theo tầng rồi theo phép chiếu."""
+        layers = int(self.data["model"]["layers"])
         projections = self.data["model"]["projections"]
         names: list[str] = []
         for idx in range(layers):

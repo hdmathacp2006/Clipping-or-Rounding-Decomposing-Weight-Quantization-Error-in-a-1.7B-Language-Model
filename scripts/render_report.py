@@ -17,7 +17,7 @@ from src.reporting.latex import generated_files  # noqa: E402
 
 REPORT = ROOT / "report"
 SUBMISSION_PDF = REPORT / "Nhom01_BaoCao.pdf"
-FIGURES = ("co_che", "nguong", "dau_ra", "mo_hinh_theo_nguong", "thoi_gian", "nghich")
+FIGURES = ("co_che", "bon_phuong_an", "vi_du_sinq", "duong_di", "nguong", "dau_ra", "mo_hinh_theo_nguong", "thoi_gian", "nghich")
 
 
 def compile_tex(engine: str, job: str, source: str, build: Path, timeout: int = 280) -> Path:

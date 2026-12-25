@@ -4,7 +4,7 @@
   \addplot[aquac,line width=1.1pt,mark=triangle*,mark size=1.8pt] table[x=n,y=#1] {latex/data/thoi_gian_group128_asym.dat};
   \addplot[roundc,line width=1.1pt,mark=square*,mark size=1.3pt] table[x=n,y=#1] {latex/data/thoi_gian_sinq128.dat};}
 \begin{tikzpicture}
-\begin{groupplot}[group style={group size=2 by 1,horizontal sep=16mm},width=0.49\linewidth,height=47mm,xmode=log,
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=16mm},width=0.49\linewidth,height=56mm,xmode=log,
   xmin=3000,xmax=2.4e7,xlabel={Số weight $N$}]
 \nextgroupplot[ymode=log,title={Thời gian (ms)},ymin=0.03,ymax=40000,ytick={0.1,1,10,100,1000,10000},
   legend to name=chugiaitg,legend columns=5,legend style={draw=none,font=\small,/tikz/every even column/.append style={column sep=3mm}}]

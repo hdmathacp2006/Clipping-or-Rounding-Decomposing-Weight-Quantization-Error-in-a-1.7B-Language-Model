@@ -12,14 +12,14 @@ from time import perf_counter
 from typing import Any, Callable
 
 from src.core.config import Config
-from src.gpu import decompose, formats, four_methods, generalize, gpu_holdout, grids, int4_kernel, output_split, sensitivity, threshold_mechanism, thresholds
+from src.gpu import decompose, formats, four_methods, gpu_holdout, grids, int4_kernel, output_split, sensitivity, threshold_mechanism, thresholds
 from src.gpu.matrix import ExperimentRunner
 from src.quant.strategies import STRATEGY_NAMES
 
 
 @dataclass(frozen=True, slots=True)
 class Study:
-    """Một thí nghiệm GPU; ``extra_assets`` cho biết nó có cần mô hình hay văn bản tải thêm không."""
+    """Một thí nghiệm GPU; ``extra_assets`` cho biết nó có cần văn bản tải thêm không."""
 
     folder: str
     parts: Callable[[Config], list[str]]
@@ -67,7 +67,6 @@ STUDIES: dict[str, Study] = {
     "output_split": Study("output_split", output_split.parts, output_split.run_part),
     "grids": Study("grids", grids.parts, grids.run_part),
     "thresholds": Study("thresholds", thresholds.parts, thresholds.run_part, extra_assets=True),
-    "generalize": Study("generalize", generalize.parts, generalize.run_part, extra_assets=True),
     "int4_kernel": Study("int4_kernel", int4_kernel.parts, int4_kernel.run_part),
     "four_methods": Study("four_methods", four_methods.parts, four_methods.run_part),
     "formats": Study("formats", formats.parts, formats.run_part),

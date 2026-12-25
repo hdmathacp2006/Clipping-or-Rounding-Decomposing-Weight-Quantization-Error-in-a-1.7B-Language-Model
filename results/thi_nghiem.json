@@ -1,5 +1,5 @@
 {
-  "config_sha256": "c9200ef96ede3c8fbc1959601b68b3ef24d2cd1e39fae381c30d60968fe5b82e",
+  "config_sha256": "f4681daaa2314960c0b93d5173e4ebaadf38ae47a76e68badebd6621ec5301eb",
   "da_xong": [
     "fixture",
     "outliers",
@@ -10,6 +10,7 @@
     "switch_point",
     "tiles",
     "sinq_balance",
+    "worked_example",
     "sinq_reversal",
     "holdout",
     "complexity",
@@ -22,6 +23,7 @@
     "threshold_choice",
     "gpu_limits",
     "gpu_deployment",
+    "gpu_four_methods",
     "budget",
     "k_rule",
     "predictions",

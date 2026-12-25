@@ -1,0 +1,34 @@
+\newcommand{\luoi}{\foreach \i in {1,...,7} \draw[black!25,line width=0.3pt] (\i,0) -- (\i,4); \foreach \i in {1,2,3} \draw[black!25,line width=0.3pt] (0,\i) -- (8,\i);}
+\newcommand{\vung}[5]{\draw[ink,line width=1pt,fill=#5] (#1,#2) rectangle (#3,#4);}
+\begin{tikzpicture}[x=4.15mm,y=6mm,font=\footnotesize]
+\begin{scope}
+  \node[font=\small\bfseries,anchor=base] at (4,4.95) {MinMax};
+  \vung{0}{0}{8}{4}{clipc!14} \luoi
+  \node[fill=clipc!14,inner sep=1pt] at (4,2) {$s$};
+  \node[anchor=north,align=center] at (4,-0.1) {một step size\\cho cả ma trận};
+\end{scope}
+\begin{scope}[xshift=40.5mm]
+  \node[font=\small\bfseries,anchor=base] at (4,4.95) {Group128};
+  \foreach \r in {0,...,3} { \vung{0}{\r}{4}{\r+1}{yellowc!22} \vung{4}{\r}{8}{\r+1}{yellowc!9} }
+  \foreach \r/\a/\b in {3/1/2,2/3/4,1/5/6,0/7/8} { \node at (2,\r+0.5) {$s_{\a}$}; \node at (6,\r+0.5) {$s_{\b}$}; }
+  \node[anchor=north,align=center] at (4,-0.1) {mỗi group một\\step size riêng};
+\end{scope}
+\begin{scope}[xshift=81mm]
+  \node[font=\small\bfseries,anchor=base] at (4,4.95) {Group128Asym};
+  \foreach \r in {0,...,3} { \vung{0}{\r}{4}{\r+1}{aquac!22} \vung{4}{\r}{8}{\r+1}{aquac!9} }
+  \foreach \r/\a/\b in {3/1/2,2/3/4,1/5/6,0/7/8} { \node at (2,\r+0.5) {$s_{\a},\,z_{\a}$}; \node at (6,\r+0.5) {$s_{\b},\,z_{\b}$}; }
+  \node[anchor=north,align=center] at (4,-0.1) {thêm một zero-point\\cho mỗi group};
+\end{scope}
+\begin{scope}[xshift=121.5mm]
+  \node[font=\small\bfseries,anchor=base] at (4,4.95) {SINQ128};
+  \foreach \r in {0,...,3} { \vung{0}{\r}{4}{\r+1}{white} \vung{4}{\r}{8}{\r+1}{white} }
+  \foreach \c/\d in {0/42,1/12,2/26,3/8,4/18,5/36,6/8,7/24} {
+    \fill[roundc!\d] (\c+0.04,4.1) rectangle (\c+0.96,4.6);
+    \fill[roundc!\d,fill opacity=0.75] (\c,0) rectangle (\c+1,4); }
+  \foreach \r in {0,...,4} \draw[ink,line width=1pt] (0,\r) -- (8,\r);
+  \foreach \c in {0,4,8} \draw[ink,line width=1pt] (\c,0) -- (\c,4);
+  \foreach \r/\a/\b in {3/1/2,2/3/4,1/5/6,0/7/8} { \node at (2,\r+0.5) {$s_{\a},\,z_{\a}$}; \node at (6,\r+0.5) {$s_{\b},\,z_{\b}$}; }
+  \node[anchor=west] at (8.05,4.35) {$t_j$};
+  \node[anchor=north,align=center] at (4,-0.1) {thêm một scale $t_j$\\cho mỗi cột};
+\end{scope}
+\end{tikzpicture}

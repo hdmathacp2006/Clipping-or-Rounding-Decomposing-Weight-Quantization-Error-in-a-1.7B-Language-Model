@@ -66,7 +66,7 @@ def test_kurtosis_is_not_the_excess_one():
 
 def test_registry_and_jobs():
     """Mỗi thí nghiệm có ít nhất một phần; các biến thể của output_split có đủ đối chứng."""
-    assert {"output_split", "grids", "thresholds", "generalize"} <= set(STUDIES)
+    assert {"output_split", "grids", "thresholds", "four_methods", "formats"} <= set(STUDIES)
     assert all(study.parts(CONFIG) for study in STUDIES.values())
     assert len(model_jobs(CONFIG)) == 3 + 2 * len(CONFIG["output_split"]["permutation_seeds"])
 

@@ -9,41 +9,12 @@ from pathlib import Path
 
 from src.core.io import read_csv_rows
 from src.experiments.timing_replay import TIMING_REPORT
+from src.reporting import latex_four_methods
+from src.reporting.latex_format import METHODS, SPACE, interval, lines, number, percentile, power
 from src.reporting.table_format import model_folder
 
 
-METHODS = {"minmax": "MinMax", "group128_quant": "Group128", "group128_asym": "Group128Asym", "sinq128": "SINQ128"}
 GRIDS = {"tensor": "minmax", "group": "group128_quant", "group_asym": "group128_asym", "sinq": "sinq128"}
-SPACE = r"\addlinespace"
-
-
-def number(value, spec: str) -> str:
-    """Số có dấu phẩy thập phân và dấu trừ đúng kiểu; số làm tròn về 0 thì không mang dấu trừ."""
-    text = format(float(value), spec)
-    return (text if float(text) else text.lstrip("-")).replace(".", ",").replace("-", "−")
-
-
-def power(value, digits: int = 2) -> str:
-    """``1,35·10⁻⁵`` ở chế độ toán; số 0 giữ nguyên là 0."""
-    if float(value) == 0:
-        return "0"
-    mantissa, exponent = f"{float(value):.{digits}e}".split("e")
-    return rf"${mantissa.replace('.', ',')}\cdot10^{{{int(exponent)}}}$"
-
-
-def interval(row: dict, keys: tuple[str, str], spec: str) -> str:
-    """Khoảng ``[thấp; cao]`` từ hai cột ``keys`` của ``row``."""
-    return f"[{number(row[keys[0]], spec)}; {number(row[keys[1]], spec)}]"
-
-
-def percentile(value) -> str:
-    """``0.9975`` → ``P99,75``."""
-    return f"P{100 * float(value):g}".replace(".", ",")
-
-
-def lines(rows: list) -> str:
-    """Ghép các dòng ô (hoặc lệnh giãn dòng) thành thân của ``tabular``."""
-    return "\n".join(row if isinstance(row, str) else " & ".join(row) + r" \\" for row in rows) + "\n"
 
 
 def optimum(results: Path) -> list:
@@ -66,9 +37,10 @@ def model(results: Path) -> list:
     pairs = {r["second"]: r for r in read_csv_rows(folder / "paired_ci.csv") if r["first"] == "fp32_reference"}
     size = lambda r: number(float(r["model_weight_bytes"]) / 1e9, ".2f")
     logits = lambda r: number(r["logits_relative_l2"], ".4f" if float(r["logits_relative_l2"]) < 1 else ".2f")
-    rows: list = [("FP32 (đối chứng)", number(runs["fp32_reference"]["ppl"], ".3f"), "0", "0", "—", "—", "—", size(runs["fp32_reference"]))]
+    seconds = lambda r: number(r["inference_seconds"], ".3f")
+    rows: list = [("FP32 (đối chứng)", number(runs["fp32_reference"]["ppl"], ".3f"), "0", "0", "—", "—", seconds(runs["fp32_reference"]), size(runs["fp32_reference"]))]
     for name, label in (("float16_storage", "FP16"), ("bfloat16_storage", "BF16")):
-        rows.append((label, number(runs[name]["ppl"], ".3f"), "0", power(runs[name]["logits_relative_l2"], 1), "—", "—", "—", size(runs[name])))
+        rows.append((label, number(runs[name]["ppl"], ".3f"), "0", power(runs[name]["logits_relative_l2"], 1), "—", "—", seconds(runs[name]), size(runs[name])))
     for bits in ("8", "4"):
         rows.append(SPACE)
         for method in reversed(METHODS):
@@ -78,53 +50,19 @@ def model(results: Path) -> list:
             rows.append((f"INT{bits} {METHODS[method]}", ppl,
                          number(pair["delta_nll_per_token"], digits) + " " + interval(pair, ("ci_low", "ci_high"), digits), logits(r),
                          power(r["mse_clip"]), power(r["mse_round"]),
-                         number(100 * float(r["clip_fraction"]), ".2f") + r"\%" if float(r["clip_fraction"]) else "0", size(r)))
-    return rows
-
-
-def harm(results: Path) -> list:
-    """Bảng tác hại của riêng cắt và riêng làm tròn."""
-    runs = {r["variant"]: r for r in read_csv_rows(results / "a3/source_harm.csv")}
-    ratio = {r["contrast"]: r for r in read_csv_rows(results / "a3/source_contrasts.csv")}
-    rows = []
-    for method, name in (("group128", "Group128"), ("sinq128", "SINQ128")):
-        for bits in ("4", "8"):
-            clip, rounding = (runs[f"{method}_p9975_int{bits}_{kind}_only"] for kind in ("clip", "round"))
-            k = ratio[f"{method}_p9975 INT{bits}: k_clip/k_round"]
-            cell = lambda r: f'{number(r["dnll"], ".4f")} {interval(r, ("dnll_low", "dnll_high"), ".4f")}'
-            rows.append((f"{name} INT{bits}", cell(clip), cell(rounding), power(float(clip["dnll"]) / float(clip["mse_clip"]), 1),
-                         power(float(rounding["dnll"]) / float(rounding["mse_round"]), 1),
-                         rf'\textbf{{{number(k["point"], ".1f")}}} {interval(k, ("low", "high"), ".1f")}'))
+                         seconds(r), size(r)))
     return rows
 
 
 def projections(results: Path) -> list:
     """Bảng ba phần của mức đổi sai số đầu ra, theo từng phép chiếu."""
     rows: list = []
-    fit = {r["projection"]: r["median_column_input_r2"] for r in read_csv_rows(results / "a3/sinq_output_summary.csv") if r["bits"] == "4"}
     data = [r for r in read_csv_rows(results / "a3/limits_split_summary.csv") if r["method"] == "sinq128"]
     for r in sorted(data, key=lambda r: (r["projection"] != "all", float(r["median_output_ratio"]))):
         name = "Cả 196 ma trận" if r["projection"] == "all" else rf'\code{{{r["projection"].replace("_", chr(92) + "_")}}}'
         rows.append((name, number(r["median_output_ratio"], ".3f"), f'{r["output_lower"]}/{r["tensors"]}',
-                     *(number(r[f"median_d_{part}"], ".3f") for part in ("size", "place", "correlation")), number(fit[r["projection"]], ".3f")))
+                     *(number(r[f"median_d_{part}"], ".3f") for part in ("size", "place", "correlation"))))
         rows += [SPACE] * (r["projection"] == "all")
-    return rows
-
-
-def conditions(results: Path) -> list:
-    """Bảng ΔNLL INT4 của bốn phương án khi đổi lưới, đổi mô hình hoặc đổi văn bản."""
-    a3, methods = results / "a3", ("sinq128", "group128_asym", "group128_quant", "minmax")
-    harm = {r["second"]: r for r in read_csv_rows(model_folder(results) / "paired_ci.csv") if r["first"] == "fp32_reference"}
-    noise = {r["method"]: r for r in read_csv_rows(a3 / "limits_grid_noise.csv")}
-    scores = {(r["where"], r["variant"]): r for r in read_csv_rows(a3 / "limits_scores.csv") if r["study"] == "generalize"}
-    ppl = lambda where: number(math.exp(math.log(float(scores[where, "sinq128@100"]["ppl"])) - float(scores[where, "sinq128@100"]["dnll"])), ".2f")
-    cell = lambda r: number(r["dnll"], ".4f" if float(r["dnll"]) < 1 else ".2f")
-    base = read_csv_rows(model_folder(results) / "format_comparison.csv")
-    fp32 = next(number(r["ppl"], ".2f") for r in base if r["method"] == "fp32_reference")
-    rows = [("Qwen3-1.7B, WikiText-2", fp32, *(number(harm[f"{m}_int4"]["delta_nll_per_token"], ".4f" if m != "minmax" else ".2f") for m in methods)),
-            ("— trung bình 8 lưới (SD)", fp32, *(f'{number(noise[m]["mean"], ".4f")} ({number(noise[m]["sd"], ".4f")})' if m in noise else "—" for m in methods))]
-    for where, name in (("SmolLM2-1.7B/WikiText-2", "SmolLM2-1.7B, WikiText-2"), ("Qwen3-1.7B-Base/C4", "Qwen3-1.7B, C4 (trang web)")):
-        rows.append((name, ppl(where), *(cell(scores[where, f"{m}@100"]) for m in methods)))
     return rows
 
 
@@ -141,20 +79,6 @@ def complexity(results: Path) -> list:
             rows.append((name if method == "minmax" else "", METHODS[method], orders.get((phase, method), "$O(N)$"),
                          f'{number(s["slope"], ".2f")} {interval(s, ("ci_low", "ci_high"), ".2f")}', number(m["theory_bytes_per_weight"], ".2f"),
                          number(m["measured_bytes_per_weight"], ".2f"), number(step["ns_inside_l2"], ".3g"), number(step["ns_beyond_l3"], ".3g")))
-    return rows
-
-
-def kernel(results: Path) -> list:
-    """Bảng INT4 chạy thật trên GPU: bộ nhớ, chất lượng, thời gian cả mô hình và thời gian một phép nhân."""
-    quality = {r["model"]: r for r in read_csv_rows(results / "a3/kernel_quality.csv")}
-    speed = {(r["task"], r["model"]): float(r["median_seconds"]) for r in read_csv_rows(results / "a3/kernel_speed.csv")}
-    rows = []
-    for name, label in (("bf16", "BF16"), *((m, f"INT4 {METHODS[m]}") for m in ("group128_quant", "group128_asym", "sinq128"))):
-        r = quality[name]
-        rows.append((label, number(float(r["held_bytes"]) / 1e9, ".2f"), number(r["ppl"], ".3f"),
-                     f'{number(r["dnll"], ".4f")} {interval(r, ("dnll_low", "dnll_high"), ".4f")}',
-                     number(1e3 * speed["prefill", name], ".1f"), number(1e3 * speed["decode", name], ".1f"),
-                     number(1e6 * speed["matmul_1", name], ".1f"), number(1e6 * speed["matmul_256", name], ".0f")))
     return rows
 
 
@@ -212,8 +136,60 @@ def coverage(results: Path) -> list:
     return rows
 
 
-TABLES = {"nguong": optimum, "mo_hinh": model, "tach_nguon": harm, "phep_chieu": projections, "dieu_kien": conditions, "do_phuc_tap": complexity,
-          "kernel": kernel, "do_nhay": sensitivity, "tong_hop": tradeoff, "so_theo_cap": comparisons, "coverage": coverage}
+def example(results: Path) -> list:
+    """Bảng tóm tắt ví dụ 4×4: bước của từng hàng và sai số của bốn phương án."""
+    rows = read_csv_rows(results / "a3/worked_example_rows.csv")
+    found = []
+    for r in read_csv_rows(results / "a3/worked_example_summary.csv"):
+        steps = [number(s["step"], ".2f") for s in rows if s["method"] == r["method"]]
+        found.append((METHODS[r["method"]], *steps, number(r["mse"], ".3f"), number(r["error_first_column"], ".2f"), number(r["error_other_columns"], ".2f")))
+    return found
+
+
+def example_cells(results: Path) -> list:
+    """Lệnh vẽ từng ô sai số bình phương cho hình ``vi_du_sinq``: khung, hàng, cột, chữ, độ đậm (0–100)."""
+    return [rf'\oloi{{{int(r["method"] == "sinq128")}}}{{{r["row"]}}}{{{r["column"]}}}{{{number(r["squared_error"], ".2f")}}}'
+            rf'{{{min(100, round(100 * math.sqrt(float(r["squared_error"]) / 2.1)))}}}'
+            for r in read_csv_rows(results / "a3/worked_example.csv") if r["method"] in ("group128_asym", "sinq128")]
+
+
+# Phụ lục: bộ dự đoán -> (các tệp phán quyết, thời điểm commit so với lượt đo; bằng chứng ở README mục 6.1)
+PREDICTION_SETS = {
+    "Tuần 8": (("a3/week8_verdicts",), "3 trước, 4 không chứng minh được"),
+    "E1–E3": (("a3/e1_e3_verdicts",), "Trước"),
+    "E4–E17": (("a3/holdout/holdout_verdicts", "tv3/report_run/timing_verdicts"), "Sau lượt đo"),
+    "P1–P7, Q1–Q4": (("a3/mechanism_verdicts",), "Trước lượt đầy đủ, sau lượt thử"),
+    "S1–S6": (("a3/sinq_verdicts",), "Trước"),
+    "H1–H9": (("a3/limits_verdicts",), "Trước"),
+    "K1–K4, R1–R6": (("a3/deployment_verdicts",), "Trước"),
+    "M1–M12": (("a3/four_methods_verdicts",), "Trước")}
+STORAGE = {"float32": "FP32", "float16": "FP16", "bfloat16": "BF16", "int8_group": "INT8, Group128", "int4_group": "INT4, Group128"}
+
+
+def cpu_matmul(results: Path) -> list:
+    """Bảng thời gian một phép nhân trên CPU, gồm cả khôi phục weight về FP32."""
+    rows = [r for r in read_csv_rows(results / "tv3/report_run/matmul_cost.csv") if r["out_features"] == "6144" and r["format"] in STORAGE]
+    return [(STORAGE[r["format"]], number(float(r["stored_bytes"]) / 1e6, ".1f"), f'{1e3 * float(r["median_seconds"]):,.1f}'.translate(str.maketrans(",.", ".,")),
+             number(r["time_over_float32"], ".1f"), power(r["relative_output_error"], 1)) for r in rows]
+
+
+def predictions(results: Path) -> list:
+    """Phụ lục: số dự đoán đúng, sai, không kết luận được của từng bộ."""
+    rows, total = [], [0, 0, 0]
+    for name, (files, written) in PREDICTION_SETS.items():
+        verdicts = [r["verdict"].lower() for f in files for r in read_csv_rows(results / f"{f}.csv")]
+        count = [sum(v in names for v in verdicts) for names in (("đúng", "correct"), ("sai", "wrong"), ("unstable", "not_measured"))]
+        if sum(count) != len(verdicts):
+            raise ValueError(f"Unknown verdict in {files}")
+        total = [a + b for a, b in zip(total, count)]
+        rows.append((name, written, str(len(verdicts)), *map(str, count)))
+    return [*rows, r"\midrule", (r"\textbf{Tổng}", "", str(sum(total)), *map(str, total))]
+
+
+TABLES = {"nhan_cpu": cpu_matmul, "du_doan": predictions, "vi_du": example, "vi_du_o": example_cells,
+          "nguong": optimum, "mo_hinh": model, "phep_chieu": projections, "do_phuc_tap": complexity,
+          "do_nhay": sensitivity, "tong_hop": tradeoff, "so_theo_cap": comparisons, "coverage": coverage,
+          **latex_four_methods.TABLES}
 
 
 def _data(header: tuple[str, ...], rows) -> str:
@@ -242,10 +218,11 @@ def figure_data(results: Path) -> dict[str, str]:
         x = _position(best[bits, grid]["median_p"])
         found[f"{name}_pstar"] = _data(("x", "y"), [(x, 1e-7), (x, 1)])
     found["dau_ra"] = _data(("mse", "out"), [(r["mse_ratio"], r["output_ratio"]) for r in read_csv_rows(a3 / "sinq_output.csv") if r["bits"] == "4"])
-    curve = {r["variant"]: r for r in read_csv_rows(a3 / "mechanism_variants.csv") if r["kind"] == "full"}
-    found["mo_hinh_theo_nguong"] = _data(("x", "mse", "dnll", "minus", "plus"), [
-        (i, 1e5 * float(r["mse"]), r["dnll"], float(r["dnll"]) - float(r["dnll_low"]), float(r["dnll_high"]) - float(r["dnll"]))
-        for i, r in enumerate(curve[f"{n}_full"] for n in ("p99", "p99.5", "p99.75", "p99.9", "p99.95", "p100"))])
+    for method, rows in latex_four_methods.curves(results).items():
+        header = ("x", "mse", "dnll", "minus", "plus")
+        found[f"mo_hinh_{method}"] = _data(header, [r[:5] for r in rows])
+        found[f"mo_hinh_{method}_mse"] = _data(header, [r[:5] for r in rows if r[5] == "1"])
+        found[f"mo_hinh_{method}_dnll"] = _data(header, [r[:5] for r in rows if r[6] == "1"])
     timing = [r for r in read_csv_rows(results / "tv3/large/complexity_summary.csv") if r["phase"] == "quantize"]
     for method in METHODS:
         chosen = sorted((r for r in timing if r["method"] == method), key=lambda r: int(r["size"]))

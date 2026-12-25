@@ -424,7 +424,7 @@ Nhóm 64 trọng số, INT4 (cỡ nhóm của paper): PPL SINQ 12,51, Asym 14,09
 [Nguồn · a3/mechanism_verdicts.csv](../results/a3/mechanism_verdicts.csv)
 
 <!-- limits_verdicts -->
-### Dự đoán H1–H12 (du_doan_han_che.md, AI viết)
+### Dự đoán H1–H9 (du_doan_han_che.md, AI viết)
 
 | Mã | Đo được | Kết quả |
 | --- | --- | --- |
@@ -437,9 +437,6 @@ Nhóm 64 trọng số, INT4 (cỡ nhóm của paper): PPL SINQ 12,51, Asym 14,09
 | H7 | độ lệch chuẩn 0,0088; 0,0040; 0,0043 | Đúng |
 | H8 | group128_asym P100; group128_quant P99,99; sinq128 P99,9 | **Sai** |
 | H9 | P99,99 − P100: group128_asym 0,0000; group128_quant −0,0020; sinq128 0,0004; P99,95 − P100: group128_asym 0,0086; sinq128 −0,0008 | **Sai** |
-| H10 | sinq128 0,1014; group128_asym 0,1599; group128_quant 0,2205; minmax 14,4312 | Đúng |
-| H11 | sinq128 0,0837; group128_asym 0,2047; group128_quant 0,2371; minmax 13,9393 | Đúng |
-| H12 | SmolLM2-1.7B P99,5 2,2756 [2,2178; 2,3417]; SmolLM2-1.7B P99,9 0,0460 [0,0429; 0,0493]; C4 P99,5 0,1726 [0,1664; 0,1788]; C4 P99,9 0,0444 [0,0420; 0,0468] | Đúng |
 
 [Nguồn · a3/limits_verdicts.csv](../results/a3/limits_verdicts.csv)
 
@@ -490,7 +487,7 @@ Nhóm 64 trọng số, INT4 (cỡ nhóm của paper): PPL SINQ 12,51, Asym 14,09
 [Nguồn · a3/limits_grid_pairs.csv](../results/a3/limits_grid_pairs.csv)
 
 <!-- limits_scores -->
-### Mọi biến thể của bốn thí nghiệm, INT4
+### Mọi biến thể của ba thí nghiệm, INT4
 
 | Thí nghiệm | Bối cảnh | Biến thể | ΔNLL | MSE |
 | --- | --- | --- | --- | --- |
@@ -526,20 +523,6 @@ Nhóm 64 trọng số, INT4 (cỡ nhóm của paper): PPL SINQ 12,51, Asym 14,09
 | thresholds_confirm | Qwen3-1.7B-Base/WikiText-2 | sinq128@100 | 0.1015 [0.0973, 0.1057] | 1.353e-05 |
 | thresholds_confirm | Qwen3-1.7B-Base/WikiText-2 | sinq128@99.95 | 0.1007 [0.0963, 0.1054] | 1.339e-05 |
 | thresholds_confirm | Qwen3-1.7B-Base/WikiText-2 | sinq128@99.99 | 0.1019 [0.0974, 0.1063] | 1.35e-05 |
-| generalize | SmolLM2-1.7B/WikiText-2 | group128_asym@100 | 0.1599 [0.1548, 0.1663] | 0.0001345 |
-| generalize | SmolLM2-1.7B/WikiText-2 | group128_quant@100 | 0.2205 [0.2120, 0.2295] | 0.0001869 |
-| generalize | SmolLM2-1.7B/WikiText-2 | group128_quant@99.5 | 2.4961 [2.4328, 2.5684] | 0.0001684 |
-| generalize | SmolLM2-1.7B/WikiText-2 | group128_quant@99.9 | 0.2665 [0.2568, 0.2767] | 0.0001808 |
-| generalize | SmolLM2-1.7B/WikiText-2 | group128_quant@99.95 | 0.2343 [0.2259, 0.2429] | 0.0001837 |
-| generalize | SmolLM2-1.7B/WikiText-2 | minmax@100 | 14.4312 [14.0777, 14.7892] | 0.008701 |
-| generalize | SmolLM2-1.7B/WikiText-2 | sinq128@100 | 0.1014 [0.0971, 0.1062] | 0.0001334 |
-| generalize | Qwen3-1.7B-Base/C4 | group128_asym@100 | 0.2047 [0.1985, 0.2113] | 1.366e-05 |
-| generalize | Qwen3-1.7B-Base/C4 | group128_quant@100 | 0.2371 [0.2284, 0.2460] | 1.915e-05 |
-| generalize | Qwen3-1.7B-Base/C4 | group128_quant@99.5 | 0.4098 [0.3975, 0.4228] | 1.721e-05 |
-| generalize | Qwen3-1.7B-Base/C4 | group128_quant@99.9 | 0.2816 [0.2717, 0.2909] | 1.85e-05 |
-| generalize | Qwen3-1.7B-Base/C4 | group128_quant@99.95 | 0.2600 [0.2509, 0.2688] | 1.881e-05 |
-| generalize | Qwen3-1.7B-Base/C4 | minmax@100 | 13.9393 [13.8380, 14.0473] | 0.0006049 |
-| generalize | Qwen3-1.7B-Base/C4 | sinq128@100 | 0.0837 [0.0792, 0.0893] | 1.353e-05 |
 
 [Nguồn · a3/limits_scores.csv](../results/a3/limits_scores.csv)
 
@@ -562,11 +545,11 @@ Nhóm 64 trọng số, INT4 (cỡ nhóm của paper): PPL SINQ 12,51, Asym 14,09
 
 | Phương án | Phút GPU | So với 1/10 ngân sách |
 | --- | --- | --- |
-| every GPU run of the project | 429.4 | 1000% |
-| one tenth of it | 42.9 | 100% |
-| 11 configurations, 62 documents | 22.5 | 52% |
-| FP32 and four INT4, 62 documents | 10.2 | 24% |
-| one more threshold, 62 documents | 2.0 | 5% |
+| every GPU run of the project | 560.6 | 1000% |
+| one tenth of it | 56.1 | 100% |
+| 11 configurations, 62 documents | 22.5 | 40% |
+| FP32 and four INT4, 62 documents | 10.2 | 18% |
+| one more threshold, 62 documents | 2.0 | 4% |
 
 [Nguồn · a3/budget.csv](../results/a3/budget.csv)
 
@@ -712,6 +695,177 @@ Nhóm 64 trọng số, INT4 (cỡ nhóm của paper): PPL SINQ 12,51, Asym 14,09
 | 5 | 4.21 | 3.80 | 0.80 [0.7520, 0.8381] |
 
 [Nguồn · tv3/server/balance_slope.csv](../results/tv3/server/balance_slope.csv)
+
+<!-- four_verdicts -->
+### Dự đoán M1–M12 (du_doan_bon_phuong_an.md, AI viết)
+
+| Mã | Đo được | Kết quả |
+| --- | --- | --- |
+| M1 | tốt nhất ở P99,9: ΔNLL 1,8869 | Đúng |
+| M2 | MinMax P99,9 1,8869; Group128 P100 0,2247 | Đúng |
+| M3 | ngưỡng tốt nhất cho mô hình là P99,9 | Đúng |
+| M4 | trừ P100: group128_asym P99 0,3064; group128_asym P99,5 0,0554; group128_asym P99,9 0,0078; sinq128 P99 0,5746; sinq128 P99,5 0,1416; sinq128 P99,9 −0,0032 | **Sai** |
+| M5 | k_clip/k_round 22,79 [21,94; 23,70] | Đúng |
+| M6 | k_clip/k_round 2,58 [2,36; 2,79] | **Sai** |
+| M7 | group128_quant P99,997 0,0006; group128_asym P99,998 −0,0005; sinq128 P99,998 0,0000 | Đúng |
+| M8 | ΔNLL giảm −7,0% | **Sai** |
+| M9 | sinq128 − group128_asym −0,0002 [−0,0011; 0,0006]; group128_asym − group128_quant −0,0023 [−0,0033; −0,0012] | **Sai** |
+| M10 | group128_quant thấp hơn ở 64/64 cặp; group128_asym thấp hơn ở 64/64 cặp; sinq128 thấp hơn ở 64/64 cặp | Đúng |
+| M11 | FP16 lệch PPL 0,0008; INT8 lệch ΔNLL 0,0010 | Đúng |
+| M12 | INT8 sinh token mất 1,19–1,25 lần thời gian của BF16 qua 2 lượt | Đúng |
+
+[Nguồn · a3/four_methods_verdicts.csv](../results/a3/four_methods_verdicts.csv)
+
+<!-- four_thresholds -->
+### ΔNLL theo ngưỡng cắt, bốn phương án
+
+| Phương án | Bit | Ngưỡng | MSE | PPL | ΔNLL so với FP32 | Hiệu so với P100 | Cực tiểu |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| MinMax (per-tensor) | INT4 | P98 | 2.618e-05 | 705,2336 | 4,1093 [4,0379; 4,1828] | −10,0451 [−10,1310; −9,9464] |  |
+| MinMax (per-tensor) | INT4 | P98,95 | 2.393e-05 | 304,1730 | 3,2684 [3,2016; 3,3347] | −10,8861 [−10,9719; −10,7781] |  |
+| MinMax (per-tensor) | INT4 | P99 | 2.390e-05 | 327,4160 | 3,3420 [3,2756; 3,4063] | −10,8124 [−10,9008; −10,7055] | MSE thấp nhất |
+| MinMax (per-tensor) | INT4 | P99,5 | 2.491e-05 | 193,1545 | 2,8143 [2,7613; 2,8650] | −11,3402 [−11,4210; −11,2394] |  |
+| MinMax (per-tensor) | INT4 | P99,75 | 2.788e-05 | 108,0947 | 2,2338 [2,1781; 2,2888] | −11,9206 [−12,0167; −11,8029] |  |
+| MinMax (per-tensor) | INT4 | P99,9 | 3.398e-05 | 76,4079 | 1,8869 [1,8425; 1,9301] | −12,2676 [−12,3655; −12,1576] | ΔNLL thấp nhất |
+| MinMax (per-tensor) | INT4 | P99,95 | 4.027e-05 | 78,8390 | 1,9182 [1,8716; 1,9633] | −12,2362 [−12,3253; −12,1405] |  |
+| MinMax (per-tensor) | INT4 | P99,99 | 6.353e-05 | 120,2756 | 2,3406 [2,2817; 2,3937] | −11,8139 [−11,9213; −11,6982] |  |
+| MinMax (per-tensor) | INT4 | P100 | 6.049e-04 | 16250839,0000 | 14,1544 [14,0708; 14,2337] | 0,0000 [0,0000; 0,0000] |  |
+| Group128 | INT4 | P99 | 1.742e-05 | 119,7869 | 2,3365 [2,2375; 2,4389] | 2,1118 [2,0179; 2,2093] |  |
+| Group128 | INT4 | P99,5 | 1.721e-05 | 18,5929 | 0,4736 [0,4627; 0,4840] | 0,2488 [0,2416; 0,2561] | MSE thấp nhất |
+| Group128 | INT4 | P99,75 | 1.777e-05 | 15,6622 | 0,3020 [0,2936; 0,3104] | 0,0773 [0,0723; 0,0822] |  |
+| Group128 | INT4 | P99,9 | 1.850e-05 | 15,3234 | 0,2802 [0,2706; 0,2902] | 0,0554 [0,0506; 0,0599] |  |
+| Group128 | INT4 | P99,95 | 1.881e-05 | 14,9178 | 0,2533 [0,2444; 0,2623] | 0,0286 [0,0261; 0,0308] |  |
+| Group128 | INT4 | P99,99 | 1.908e-05 | 14,4684 | 0,2227 [0,2140; 0,2316] | −0,0020 [−0,0031; −0,0009] | ΔNLL thấp nhất |
+| Group128 | INT4 | P100 | 1.915e-05 | 14,4972 | 0,2247 [0,2160; 0,2334] | 0,0000 [0,0000; 0,0000] |  |
+| Group128Asym | INT4 | P99 | 1.385e-05 | 19,2257 | 0,5070 [0,4942; 0,5191] | 0,3064 [0,2953; 0,3168] |  |
+| Group128Asym | INT4 | P99,5 | 1.301e-05 | 14,9574 | 0,2560 [0,2475; 0,2638] | 0,0554 [0,0504; 0,0606] | MSE thấp nhất |
+| Group128Asym | INT4 | P99,75 | 1.315e-05 | 14,5136 | 0,2259 [0,2184; 0,2328] | 0,0253 [0,0217; 0,0283] |  |
+| Group128Asym | INT4 | P99,9 | 1.341e-05 | 14,2620 | 0,2084 [0,2014; 0,2150] | 0,0078 [0,0054; 0,0099] |  |
+| Group128Asym | INT4 | P99,95 | 1.353e-05 | 14,2728 | 0,2091 [0,2017; 0,2161] | 0,0086 [0,0069; 0,0100] |  |
+| Group128Asym | INT4 | P99,99 | 1.363e-05 | 14,1515 | 0,2006 [0,1934; 0,2075] | 0,0000 [−0,0008; 0,0008] |  |
+| Group128Asym | INT4 | P100 | 1.366e-05 | 14,1512 | 0,2006 [0,1933; 0,2076] | 0,0000 [0,0000; 0,0000] | ΔNLL thấp nhất |
+| SINQ128 | INT4 | P99 | 1.360e-05 | 22,7674 | 0,6761 [0,6624; 0,6900] | 0,5746 [0,5631; 0,5863] |  |
+| SINQ128 | INT4 | P99,5 | 1.285e-05 | 14,7662 | 0,2431 [0,2357; 0,2508] | 0,1416 [0,1353; 0,1478] | MSE thấp nhất |
+| SINQ128 | INT4 | P99,75 | 1.301e-05 | 13,4367 | 0,1488 [0,1421; 0,1555] | 0,0472 [0,0425; 0,0515] |  |
+| SINQ128 | INT4 | P99,9 | 1.328e-05 | 12,7757 | 0,0983 [0,0936; 0,1035] | −0,0032 [−0,0054; −0,0009] | ΔNLL thấp nhất |
+| SINQ128 | INT4 | P99,95 | 1.339e-05 | 12,8063 | 0,1007 [0,0963; 0,1054] | −0,0008 [−0,0025; 0,0011] |  |
+| SINQ128 | INT4 | P99,99 | 1.350e-05 | 12,8218 | 0,1019 [0,0974; 0,1063] | 0,0004 [−0,0003; 0,0010] |  |
+| SINQ128 | INT4 | P100 | 1.353e-05 | 12,8170 | 0,1015 [0,0973; 0,1057] | 0,0000 [0,0000; 0,0000] |  |
+| MinMax (per-tensor) | INT8 | P99,75 | 2.997e-06 | 36,6088 | 1,1511 [1,1233; 1,1792] | 1,0865 [1,0598; 1,1144] |  |
+| MinMax (per-tensor) | INT8 | P99,998 | 5.129e-07 | 12,4077 | 0,0691 [0,0664; 0,0717] | 0,0045 [0,0000; 0,0088] | MSE thấp nhất |
+| MinMax (per-tensor) | INT8 | P100 | 2.360e-06 | 12,3516 | 0,0646 [0,0616; 0,0678] | 0,0000 [0,0000; 0,0000] | ΔNLL thấp nhất |
+| Group128 | INT8 | P99,75 | 3.922e-07 | 11,9393 | 0,0306 [0,0285; 0,0327] | 0,0263 [0,0242; 0,0284] |  |
+| Group128 | INT8 | P99,997 | 5.828e-08 | 11,6360 | 0,0049 [0,0045; 0,0054] | 0,0006 [0,0005; 0,0007] | MSE thấp nhất |
+| Group128 | INT8 | P100 | 5.833e-08 | 11,6288 | 0,0043 [0,0039; 0,0047] | 0,0000 [0,0000; 0,0000] | ΔNLL thấp nhất |
+| Group128Asym | INT8 | P99,75 | 2.175e-07 | 11,7776 | 0,0170 [0,0157; 0,0182] | 0,0161 [0,0150; 0,0172] |  |
+| Group128Asym | INT8 | P99,998 | 4.729e-08 | 11,5835 | 0,0004 [−0,0001; 0,0008] | −0,0005 [−0,0005; −0,0004] | ΔNLL thấp nhất, MSE thấp nhất |
+| Group128Asym | INT8 | P100 | 4.731e-08 | 11,5892 | 0,0008 [0,0004; 0,0013] | 0,0000 [0,0000; 0,0000] |  |
+| SINQ128 | INT8 | P99,75 | 2.099e-07 | 12,1131 | 0,0451 [0,0433; 0,0469] | 0,0450 [0,0433; 0,0468] |  |
+| SINQ128 | INT8 | P99,998 | 4.682e-08 | 11,5800 | 0,0001 [−0,0002; 0,0003] | 0,0000 [−0,0000; 0,0001] | MSE thấp nhất |
+| SINQ128 | INT8 | P100 | 4.683e-08 | 11,5798 | 0,0000 [−0,0002; 0,0002] | 0,0000 [0,0000; 0,0000] | ΔNLL thấp nhất |
+
+[Nguồn · a3/four_thresholds.csv](../results/a3/four_thresholds.csv)
+
+<!-- four_sources -->
+### Tách riêng cắt và làm tròn ở P99,75, bốn phương án
+
+| Phương án | Bit | MSE cắt | MSE làm tròn | ΔNLL cắt | ΔNLL làm tròn | k_clip/k_round |
+| --- | --- | --- | --- | --- | --- | --- |
+| MinMax (per-tensor) | INT4 | 2.921e-06 | 2.496e-05 | 1,1230 [1,0963; 1,1514] | 0,4211 [0,4080; 0,4336] | 22,79 [21,94; 23,70] |
+| Group128 | INT4 | 3.392e-07 | 1.744e-05 | 0,0261 [0,0240; 0,0281] | 0,2616 [0,2535; 0,2700] | 5,12 [4,70; 5,55] |
+| Group128Asym | INT4 | 3.464e-07 | 1.281e-05 | 0,0148 [0,0136; 0,0159] | 0,2121 [0,2049; 0,2192] | 2,58 [2,36; 2,79] |
+| SINQ128 | INT4 | 3.350e-07 | 1.268e-05 | 0,0440 [0,0422; 0,0457] | 0,0865 [0,0817; 0,0913] | 19,26 [18,33; 20,33] |
+| MinMax (per-tensor) | INT8 | 2.921e-06 | 7.621e-08 | 1,1230 [1,0963; 1,1514] | −0,0000 [−0,0005; 0,0005] | không xác định |
+| Group128 | INT8 | 3.392e-07 | 5.301e-08 | 0,0261 [0,0240; 0,0281] | 0,0030 [0,0026; 0,0035] | 1,34 [1,13; 1,60] |
+| Group128Asym | INT8 | 1.732e-07 | 4.424e-08 | 0,0124 [0,0112; 0,0135] | 0,0040 [0,0036; 0,0045] | 0,79 [0,69; 0,91] |
+| SINQ128 | INT8 | 1.661e-07 | 4.378e-08 | 0,0435 [0,0418; 0,0453] | 0,0013 [0,0012; 0,0015] | 8,65 [7,67; 9,88] |
+
+[Nguồn · a3/four_sources.csv](../results/a3/four_sources.csv)
+
+<!-- four_noise -->
+### ΔNLL trên tám lưới, INT4 và INT8
+
+| Phương án | Bit | Số lưới | Trung bình | SD | Khoảng |
+| --- | --- | --- | --- | --- | --- |
+| MinMax (per-tensor) | INT4 | 8 | 3,2634 | 0,0347 | 3,2112 – 3,3178 |
+| Group128 | INT4 | 8 | 0,2394 | 0,0040 | 0,2332 – 0,2449 |
+| Group128Asym | INT4 | 8 | 0,2135 | 0,0088 | 0,1990 – 0,2242 |
+| SINQ128 | INT4 | 8 | 0,1001 | 0,0043 | 0,0922 – 0,1075 |
+| MinMax (per-tensor) | INT8 | 8 | 0,0645 | 0,0021 | 0,0608 – 0,0671 |
+| Group128 | INT8 | 8 | 0,0027 | 0,0011 | 0,0013 – 0,0041 |
+| Group128Asym | INT8 | 8 | 0,0004 | 0,0006 | −0,0002 – 0,0014 |
+| SINQ128 | INT8 | 8 | 0,0002 | 0,0007 | −0,0007 – 0,0011 |
+
+[Nguồn · a3/four_grid_noise.csv](../results/a3/four_grid_noise.csv)
+
+<!-- four_pairs -->
+### Hiệu ΔNLL trung bình trên tám lưới, INT4 và INT8
+
+| Bit | So sánh | Trung bình | CI lưới và tài liệu | Cặp lưới thấp hơn |
+| --- | --- | --- | --- | --- |
+| INT4 | SINQ128 − Group128Asym | −0,1134 | [−0,1227; −0,1043] | 64/64 |
+| INT4 | Group128Asym − Group128 | −0,0260 | [−0,0368; −0,0155] | 64/64 |
+| INT4 | SINQ128 − Group128 | −0,1394 | [−0,1478; −0,1313] | 64/64 |
+| INT4 | Group128 − MinMax (per-tensor) | −3,0239 | [−3,0893; −2,9572] | 64/64 |
+| INT4 | Group128Asym − MinMax (per-tensor) | −3,0499 | [−3,1181; −2,9809] | 64/64 |
+| INT4 | SINQ128 − MinMax (per-tensor) | −3,1633 | [−3,2289; −3,0960] | 64/64 |
+| INT8 | SINQ128 − Group128Asym | −0,0002 | [−0,0011; 0,0006] | 41/64 |
+| INT8 | Group128Asym − Group128 | −0,0023 | [−0,0033; −0,0012] | 63/64 |
+| INT8 | SINQ128 − Group128 | −0,0025 | [−0,0032; −0,0018] | 64/64 |
+| INT8 | Group128 − MinMax (per-tensor) | −0,0618 | [−0,0652; −0,0584] | 64/64 |
+| INT8 | Group128Asym − MinMax (per-tensor) | −0,0640 | [−0,0674; −0,0611] | 64/64 |
+| INT8 | SINQ128 − MinMax (per-tensor) | −0,0643 | [−0,0680; −0,0609] | 64/64 |
+
+[Nguồn · a3/four_grid_pairs.csv](../results/a3/four_grid_pairs.csv)
+
+<!-- format_quality -->
+### Năm định dạng chạy thật trên GPU: chất lượng và bộ nhớ
+
+| Mô hình | PPL | ΔNLL so với FP32 | GB trên GPU |
+| --- | --- | --- | --- |
+| bf16 | 11,5941 | 0,0013 [0,0011; 0,0014] | 3,441 |
+| fp16 | 11,5803 | 0,0001 [0,0000; 0,0001] | 3,441 |
+| fp32 | 11,5794 | 0,0000 [0,0000; 0,0000] | 6,882 |
+| int4 | 14,5243 | 0,2266 [0,2180; 0,2353] | 1,371 |
+| int8 | 11,6400 | 0,0052 [0,0048; 0,0057] | 2,054 |
+
+[Nguồn · a3/format_quality.csv](../results/a3/format_quality.csv)
+
+<!-- format_speed -->
+### Các định dạng chạy thật trên GPU: thời gian qua các lượt đo
+
+| Phép đo | Mô hình | Số lượt | Trung vị (ms) | So với BF16, thấp nhất – cao nhất |
+| --- | --- | --- | --- | --- |
+| prefill | fp32 | 4 | 66,66 | 1,14 – 1,94 |
+| decode | fp32 | 4 | 26,83 | 0,86 – 0,89 |
+| prefill | fp16 | 2 | 48,11 | 1,00 – 1,01 |
+| decode | fp16 | 2 | 27,71 | 1,01 – 1,03 |
+| prefill | bf16 | 4 | 52,03 | 1,00 – 1,00 |
+| decode | bf16 | 4 | 29,66 | 1,00 – 1,00 |
+| prefill | int8_group128_quant | 2 | 51,14 | 1,09 – 1,21 |
+| decode | int8_group128_quant | 2 | 32,53 | 1,19 – 1,25 |
+| prefill | int4_group128_quant | 4 | 55,61 | 0,95 – 1,59 |
+| decode | int4_group128_quant | 4 | 27,31 | 0,90 – 0,91 |
+| matmul_1 | fp32 | 4 | 0,03943 | 1,52 – 2,50 |
+| matmul_1 | fp16 | 2 | 0,01803 | 1,01 – 1,02 |
+| matmul_1 | bf16 | 4 | 0,01998 | 1,00 – 1,00 |
+| matmul_1 | int8_group128_quant | 2 | 0,1363 | 6,95 – 8,60 |
+| matmul_1 | int4_group128_quant | 4 | 0,01568 | 0,78 – 0,92 |
+| matmul_256 | fp32 | 4 | 0,3997 | 11,90 – 12,16 |
+| matmul_256 | fp16 | 2 | 0,04363 | 1,31 – 1,31 |
+| matmul_256 | bf16 | 4 | 0,03324 | 1,00 – 1,00 |
+| matmul_256 | int8_group128_quant | 2 | 0,1579 | 4,68 – 4,79 |
+| matmul_256 | int4_group128_quant | 4 | 0,3615 | 10,67 – 11,02 |
+| prefill | int4_group128_asym | 2 | 57,68 | 0,98 – 1,11 |
+| decode | int4_group128_asym | 2 | 31,09 | 0,89 – 0,91 |
+| prefill | int4_sinq128 | 2 | 59,31 | 1,01 – 1,14 |
+| decode | int4_sinq128 | 2 | 33,73 | 0,97 – 0,98 |
+| matmul_1 | int4_group128_asym | 2 | 0,01881 | 0,78 – 0,84 |
+| matmul_1 | int4_sinq128 | 2 | 0,03104 | 1,31 – 1,34 |
+| matmul_256 | int4_group128_asym | 2 | 0,3582 | 10,67 – 10,95 |
+| matmul_256 | int4_sinq128 | 2 | 0,3643 | 10,85 – 11,13 |
+
+[Nguồn · a3/format_repeats.csv](../results/a3/format_repeats.csv)
 
 <!-- model -->
 ### Chất lượng và chi phí lưu trữ cấp mô hình

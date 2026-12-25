@@ -1,0 +1,13 @@
+experiment,measured,verdict,source
+M1,"tốt nhất ở P99,9: ΔNLL 1,8869",correct,a3/four_thresholds.csv
+M2,"MinMax P99,9 1,8869; Group128 P100 0,2247",correct,a3/four_thresholds.csv
+M3,"ngưỡng tốt nhất cho mô hình là P99,9",correct,a3/four_thresholds.csv
+M4,"trừ P100: group128_asym P99 0,3064; group128_asym P99,5 0,0554; group128_asym P99,9 0,0078; sinq128 P99 0,5746; sinq128 P99,5 0,1416; sinq128 P99,9 −0,0032",wrong,a3/four_thresholds.csv
+M5,"k_clip/k_round 22,79 [21,94; 23,70]",correct,a3/four_sources.csv
+M6,"k_clip/k_round 2,58 [2,36; 2,79]",wrong,a3/four_sources.csv
+M7,"group128_quant P99,997 0,0006; group128_asym P99,998 −0,0005; sinq128 P99,998 0,0000",correct,a3/four_thresholds.csv
+M8,"ΔNLL giảm −7,0%",wrong,a3/four_thresholds.csv
+M9,"sinq128 − group128_asym −0,0002 [−0,0011; 0,0006]; group128_asym − group128_quant −0,0023 [−0,0033; −0,0012]",wrong,a3/four_grid_pairs.csv
+M10,group128_quant thấp hơn ở 64/64 cặp; group128_asym thấp hơn ở 64/64 cặp; sinq128 thấp hơn ở 64/64 cặp,correct,a3/four_grid_pairs.csv
+M11,"FP16 lệch PPL 0,0008; INT8 lệch ΔNLL 0,0010",correct,a3/format_quality.csv
+M12,"INT8 sinh token mất 1,19–1,25 lần thời gian của BF16 qua 2 lượt",correct,a3/format_repeats.csv

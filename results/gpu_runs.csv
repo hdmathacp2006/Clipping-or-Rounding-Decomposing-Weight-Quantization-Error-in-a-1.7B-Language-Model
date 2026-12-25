@@ -1,10 +1,24 @@
 snapshot,run_id,pilot,gpu,gpu_function_seconds
 decompose/e2-sinq/full/decompose.json,e2-sinq,false,NVIDIA A100-SXM4-80GB,2323.71971292
 decompose/krule-20261208/full/decompose.json,krule-20261208,false,NVIDIA A100-SXM4-80GB,461.834138584
-generalize/han-che-20261225/full/model.json,han-che-20261225,false,NVIDIA A100-SXM4-80GB,952.461264735
-generalize/han-che-20261225/full/text.json,han-che-20261225,false,NVIDIA A100-SXM4-80GB,888.303678443
-generalize/han-che-20261225/pilot/model.json,han-che-20261225,true,NVIDIA A100 80GB PCIe,29.050481424
-generalize/han-che-20261225/pilot/text.json,han-che-20261225,true,NVIDIA A100-SXM4-80GB,29.004051841
+formats/bu-20261225/full/formats.json,bu-20261225,false,NVIDIA A100 80GB PCIe,387.994060161
+formats/bu-20261225/pilot/formats.json,bu-20261225,true,NVIDIA A100 80GB PCIe,67.055306637
+four_methods/bu-20261225/full/asym_int4.json,bu-20261225,false,NVIDIA A100 80GB PCIe,1247.02047913
+four_methods/bu-20261225/full/grids_asym_int8.json,bu-20261225,false,NVIDIA A100 80GB PCIe,1043.77273512
+four_methods/bu-20261225/full/grids_group128_int8.json,bu-20261225,false,NVIDIA A100-SXM4-80GB,966.315313174
+four_methods/bu-20261225/full/grids_minmax_int4.json,bu-20261225,false,NVIDIA A100-SXM4-80GB,1070.70090837
+four_methods/bu-20261225/full/grids_minmax_int8.json,bu-20261225,false,NVIDIA A100-SXM4-80GB,1085.43224978
+four_methods/bu-20261225/full/grids_sinq_int8.json,bu-20261225,false,NVIDIA A100-SXM4-80GB,1007.00745707
+four_methods/bu-20261225/full/int8.json,bu-20261225,false,NVIDIA A100-SXM4-80GB,1316.9010292
+four_methods/bu-20261225/full/minmax_int4.json,bu-20261225,false,NVIDIA A100 80GB PCIe,1364.06737671
+four_methods/bu-20261225/pilot/asym_int4.json,bu-20261225,true,NVIDIA A100-SXM4-80GB,30.530302455
+four_methods/bu-20261225/pilot/grids_asym_int8.json,bu-20261225,true,NVIDIA A100-SXM4-80GB,15.125062716
+four_methods/bu-20261225/pilot/grids_group128_int8.json,bu-20261225,true,NVIDIA A100-SXM4-80GB,14.886425692
+four_methods/bu-20261225/pilot/grids_minmax_int4.json,bu-20261225,true,NVIDIA A100 80GB PCIe,27.671922871
+four_methods/bu-20261225/pilot/grids_minmax_int8.json,bu-20261225,true,NVIDIA A100-SXM4-80GB,34.282613405
+four_methods/bu-20261225/pilot/grids_sinq_int8.json,bu-20261225,true,NVIDIA A100-SXM4-80GB,30.958836375
+four_methods/bu-20261225/pilot/int8.json,bu-20261225,true,NVIDIA A100-SXM4-80GB,32.468725185
+four_methods/bu-20261225/pilot/minmax_int4.json,bu-20261225,true,NVIDIA A100-SXM4-80GB,27.662202141
 grids/han-che-20261225/full/group128_asym.json,han-che-20261225,false,NVIDIA A100-SXM4-80GB,1217.81020762
 grids/han-che-20261225/full/group128_quant.json,han-che-20261225,false,NVIDIA A100-SXM4-80GB,1176.4431015
 grids/han-che-20261225/full/sinq128.json,han-che-20261225,false,NVIDIA A100-SXM4-80GB,1237.19323693

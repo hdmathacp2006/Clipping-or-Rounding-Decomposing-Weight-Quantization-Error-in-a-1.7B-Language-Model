@@ -22,6 +22,7 @@ import numpy as np
 
 
 SUPERSCRIPT = str.maketrans("⁻⁰¹²³⁴⁵⁶⁷⁸⁹", "-0123456789")
+HEADING = re.compile(r"#{2,3} (\d+(?:\.\d+)?|[A-Z](?:\.\d+)?(?= ))")  # "## 3. Tên", "### 3.2 Tên", "### B Tên", "### B.1 Tên"
 NUMBER = re.compile(r"(?<![\w.,/])(−?\d+(?:\.\d{3})*,\d+)(?:\s*·\s*10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)|e([−-]\d+))?(%?)"
                     r"|(?<![\w.,/])(−?\d+(?:%|(?=–\d+%)))|(?<![\w.,/])(\d+/\d+)(?![\w,/])")
 FUNCTIONS = {name: getattr(np, name) for name in ("min", "max", "median", "mean", "sum", "abs", "exp", "sqrt", "std", "log10", "size")}
@@ -40,7 +41,7 @@ FUNCTIONS["spearman"] = spearman
 def report_text(tex: str) -> str:
     r"""``report/bao_cao.tex`` thành chữ thường, tiêu đề dạng ``## 1. Tên`` đánh số như LaTeX.
 
-    Bỏ chú thích, tham chiếu, tên tệp, mô tả cột và lệnh chèn bảng sinh tự động; liên kết giữ dạng ``[nhãn](đích)``;
+    Phụ lục ``\phuluc{A}{Tên}`` thành ``### A Tên``, mục con ``\phulucmuc{Tên}`` thành ``### A.1 Tên``. Bỏ chú thích, tham chiếu, tên tệp, mô tả cột và lệnh chèn bảng sinh tự động; liên kết giữ dạng ``[nhãn](đích)``;
     ``$2,7\cdot10^{-4}$`` thành ``2,7·10⁻⁴``.
     """
     body = re.sub(r"(?<!\\)%.*", "", tex.split(r"\begin{document}")[-1])
@@ -59,6 +60,14 @@ def report_text(tex: str) -> str:
         count[:] = [count[0] + 1, 0]
         return f"\n## {count[0]}. {match[2]}\n"
 
+    letter = ["", 0]
+
+    def appendix(match: re.Match) -> str:
+        """Tiêu đề phụ lục mở chữ cái mới; tiêu đề mục con đánh số lại từ 1 trong mỗi phụ lục."""
+        letter[:] = [match[1], 0] if match[1] else [letter[0], letter[1] + 1]
+        return f"\n### {letter[0]} {match[2]}\n" if match[1] else f"\n### {letter[0]}.{letter[1]} {match[3]}\n"
+
+    body = re.sub(r"\\phuluc(?:\{([A-Z])\}\{(.*)\}|muc\{(.*)\})", appendix, body)
     body = re.sub(r"\\(sub)?section\{(.*)\}", heading, body)
     body = re.sub(r"\s*\\cdot\s*10\^\{?(-?\d+)\}?", lambda m: "·10" + m[1].translate(TO_SUPERSCRIPT), body)
     body = body.replace("{,}", ",").replace(r"\%", "%").replace(r"\,", "").replace("$", "").replace(r"\_", "_")
@@ -73,7 +82,7 @@ def prose_numbers(markdown: str):
     """
     section = "0"
     for line in markdown.splitlines():
-        heading = re.match(r"#{2,3} (\d+(?:\.\d+)?)", line)
+        heading = HEADING.match(line)
         if heading:
             section = heading.group(1)
         if line.startswith("#"):
