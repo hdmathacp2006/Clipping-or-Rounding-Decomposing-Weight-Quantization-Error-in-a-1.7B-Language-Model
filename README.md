@@ -12,7 +12,7 @@
 
 **Xem nhanh:** [Báo cáo PDF](report/Nhom01_BaoCao.pdf) · [Kết quả chính](#6-kết-quả-chính) · [Bảng `ket_qua.csv`](results/ket_qua.csv) · [Sổ tay chạy lại](Nhom01_DoAn.ipynb) · [Phân công](report/phan_cong.md) · [Phần do AI viết](report/su_dung_ai.md)
 
-**Chạy lại trong khoảng 6–7 phút, không cần GPU, không cần mạng:**
+**Chạy lại trong khoảng 5–7 phút, không cần GPU, không cần mạng:**
 
 ```
 pip install -r requirements.txt
@@ -220,9 +220,9 @@ Sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy cùng quy trình rồi tr
 
 | Lệnh | Thời gian | Máy |
 | --- | --- | --- |
-| `run_all.py` (27 thí nghiệm, bản nộp, 25/12/2026) | 354 s; 401 s ở một lượt khác, khi máy bận việc khác | Windows 11, Intel Core Ultra 7 155H, Python 3.12 |
+| `run_all.py` (27 thí nghiệm, bản nộp, 25/12/2026) | 276–401 s qua bốn lượt, tùy máy bận hay rảnh | Windows 11, Intel Core Ultra 7 155H, Python 3.12 |
 | `Nhom01_DoAn.ipynb`, gồm cả một lượt `run_all.py` | 431 s | cùng máy |
-| `pytest -q` | 30–43 s; 282 kiểm thử qua, 33 bỏ qua vì cần PyTorch | cùng máy |
+| `pytest -q` | 17–48 s; 282 kiểm thử qua, 33 bỏ qua vì cần PyTorch | cùng máy |
 
 Máy còn dưới 1 GB RAM trống thì chậm hơn nhiều: lượt chậm nhất từng gặp là 1.284 s.
 
