@@ -220,7 +220,7 @@ Sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy cùng quy trình rồi tr
 
 | Lệnh | Thời gian | Máy |
 | --- | --- | --- |
-| `run_all.py` (27 thí nghiệm, bản nộp, 25/12/2026) | 276–401 s qua bốn lượt, tùy máy bận hay rảnh | Windows 11, Intel Core Ultra 7 155H, Python 3.12 |
+| `run_all.py` (27 thí nghiệm, bản nộp, 25/12/2026) | 276–401 s qua ba lượt, tùy máy bận hay rảnh | Windows 11, Intel Core Ultra 7 155H, Python 3.12 |
 | `Nhom01_DoAn.ipynb`, gồm cả một lượt `run_all.py` | 431 s | cùng máy |
 | `pytest -q` | 17–48 s; 282 kiểm thử qua, 33 bỏ qua vì cần PyTorch | cùng máy |
 
