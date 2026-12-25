@@ -1,11 +1,11 @@
 """Cache nguội làm lượng tử chậm đi bao nhiêu (E11), và số token làm phần giải lượng tử giảm thế nào (E12)?
 
-Đầu vào: trọng số tổng hợp có seed; lượt đo thời gian đã lưu mà báo cáo trích (``data/saved_runs/timing``).
-Đầu ra: ``results/tv3/e11_*.csv``, ``e12_*.csv``, ``timing_verdicts.csv``, ``results/tv3/report_run/``.
+Hai phép đo mất khoảng 2 phút và E11 đổi kết luận giữa các lượt, nên chúng nằm trong ``scripts/save_timing_run.py``. ``run_all.py`` chỉ
+phát lại các lượt đã lưu (có SHA-256), như mục 5.2 của đề cho phép.
+Đầu vào: ``data/saved_runs/timing``.
+Đầu ra: ``results/tv3/report_run/``, ``results/tv3/large/``, ``results/tv3/server/``.
 Phụ trách: TV3.
 Chạy riêng: ``python scripts/run_all.py --config config.yaml --only timing``
-
-Thời gian đổi theo từng lượt chạy, nên các bảng này được phép khác nhau giữa hai lượt.
 """
 from __future__ import annotations
 
@@ -17,9 +17,9 @@ from time import perf_counter
 import numpy as np
 
 from src.core.config import Config
-from src.core.io import save_tables
+from src.core.io import read_csv_rows
 from src.core.scoring import verdict
-from src.experiments.timing_replay import replay_controls, replay_timing
+from src.experiments.timing_replay import TIMING_REPORT, replay_controls, replay_server, replay_timing
 from src.quant.quantize import quantize_groupwise_numpy
 
 
@@ -148,10 +148,10 @@ def run_timing(config: Config) -> dict[str, list[dict]]:
 
 
 def run(config: Config) -> dict[str, list[dict]]:
-    """Đo E11, E12 trên máy này, rồi phát lại lượt đo thời gian đã lưu mà báo cáo trích số."""
+    """Phát lại các lượt đo thời gian đã lưu mà báo cáo trích số; trả các vòng E12 cho ``ket_qua.csv``."""
     results = config.path("results")
-    tables = run_timing(config)
-    save_tables(results / "tv3", tables)
     replay_timing(config, results)
     replay_controls(config, results)
-    return {"decode_share": tables["e12_decode_share"]}
+    replay_server(config, results)
+    return {"decode_share": [{k: float(v) if k not in ("round", "tokens") else int(v) for k, v in r.items()}
+                             for r in read_csv_rows(results / TIMING_REPORT / "e12_decode_share.csv")]}

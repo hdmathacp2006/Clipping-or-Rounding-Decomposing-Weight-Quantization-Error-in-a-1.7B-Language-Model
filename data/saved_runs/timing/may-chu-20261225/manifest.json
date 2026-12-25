@@ -1,0 +1,15 @@
+{
+  "files": {
+    "balance_rounds.csv": "d54e0bf1daa6df6069f57d3d33c61fee3d415126dd7c7f32bffeec6e2ee029a0",
+    "balance_slope.csv": "ea3b194fd4fe6e1d14ddb0bc795064e204f96add23cb1fff70e8df6f41764a25",
+    "copy_runs.csv": "3fcaf936c4f8bc40018bc5a0a9b84e6c8a1b6f241848f9a3b3e29e5b26d4be17",
+    "copy_slopes.csv": "58318c9a03216b2429d95bd2e459d45c7e46c46332cfa3f19ccc5f267669fdb7",
+    "decode_cost.csv": "075967b93989850f61624c1006d1e87d1bb94c6dadc00f6eba3f91f2601b0771",
+    "machine.csv": "0b5021fb60ee42530615e0f8d27c8810ad400b3ec6414c31925ba1f204c1c76e",
+    "same_machine/cache_levels.csv": "fe00c72fecba23b22630935a4f1eb086f7604970e9ae1c97de91ee2e46b345a5",
+    "same_machine/complexity_loglog.csv": "6e5049a1033a9d34207064557b279366029a1e686637fcbb2dee04668e235d16",
+    "same_machine/complexity_slopes.csv": "aefa6a5836c31f5a231a05b62a11749482fa0d28ed8c4d80c63b67776bd5f8e4",
+    "same_machine/complexity_summary.csv": "6cfd3ba3728f9857aaad6ca97e38bc30eb1bb347f06b50ee9813a0d6e71ef117",
+    "same_machine/memory_constant.csv": "1327f85ba0c7ba4e9986eea70045d056e3e99ea8d43ff67f6bbf434aac5b1cd7"
+  }
+}

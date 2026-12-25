@@ -65,8 +65,10 @@ def model(results: Path) -> list:
     runs = {r["method"]: r for r in read_csv_rows(folder / "format_comparison.csv")}
     pairs = {r["second"]: r for r in read_csv_rows(folder / "paired_ci.csv") if r["first"] == "fp32_reference"}
     size = lambda r: number(float(r["model_weight_bytes"]) / 1e9, ".2f")
-    rows: list = [("FP32 (đối chứng)", number(runs["fp32_reference"]["ppl"], ".3f"), "0", "—", "—", "—", size(runs["fp32_reference"])),
-                  ("FP16, BF16", number(runs["float16_storage"]["ppl"], ".3f"), "0", "—", "—", "—", size(runs["float16_storage"]))]
+    logits = lambda r: number(r["logits_relative_l2"], ".4f" if float(r["logits_relative_l2"]) < 1 else ".2f")
+    rows: list = [("FP32 (đối chứng)", number(runs["fp32_reference"]["ppl"], ".3f"), "0", "0", "—", "—", "—", size(runs["fp32_reference"]))]
+    for name, label in (("float16_storage", "FP16"), ("bfloat16_storage", "BF16")):
+        rows.append((label, number(runs[name]["ppl"], ".3f"), "0", power(runs[name]["logits_relative_l2"], 1), "—", "—", "—", size(runs[name])))
     for bits in ("8", "4"):
         rows.append(SPACE)
         for method in reversed(METHODS):
@@ -74,7 +76,7 @@ def model(results: Path) -> list:
             ppl = number(r["ppl"], ".3f") if float(r["ppl"]) < 1e4 else power(r["ppl"], 1)
             digits = ".4f" if float(pair["delta_nll_per_token"]) < 10 else ".1f"
             rows.append((f"INT{bits} {METHODS[method]}", ppl,
-                         number(pair["delta_nll_per_token"], digits) + " " + interval(pair, ("ci_low", "ci_high"), digits),
+                         number(pair["delta_nll_per_token"], digits) + " " + interval(pair, ("ci_low", "ci_high"), digits), logits(r),
                          power(r["mse_clip"]), power(r["mse_round"]),
                          number(100 * float(r["clip_fraction"]), ".2f") + r"\%" if float(r["clip_fraction"]) else "0", size(r)))
     return rows
@@ -126,20 +128,6 @@ def conditions(results: Path) -> list:
     return rows
 
 
-def gap(results: Path) -> list:
-    """Bảng tách khoảng hại giữa P99,9 và P100."""
-    data = {r["variant"]: r for r in read_csv_rows(results / "a3/mechanism_variants.csv")}
-    whole = float(data["p99.9_full"]["gap_to_p100"])
-    shuffled = [float(r["gap_to_p100"]) for r in data.values() if r["kind"] == "shuffled"]
-    row = lambda name, key: (name, f'{number(data[key]["gap_to_p100"], ".4f")} {interval(data[key], ("gap_low", "gap_high"), ".4f")}',
-                             number(100 * float(data[key]["gap_to_p100"]) / whole, ".0f") + r"\%")
-    return [row("P99,9 ở mọi projection", "p99.9_full"), row(r"P99,9 chỉ ở \code{down\_proj} của 28 layer", "p99.9_only_down_proj"),
-            row(r"P99,9 chỉ ở \code{down\_proj} của layer 27 (layer cuối)", "p99.9_only_down_proj_L27"), SPACE,
-            row("P99,9 nhưng giữ đúng weight lớn nhất của mỗi group", "p99.9_exact_top"),
-            (f"P99,9 nhưng xáo threshold giữa các group ({len(shuffled)} seed)", f'{number(min(shuffled), ".4f")} … {number(max(shuffled), ".4f")}',
-             f'{number(100 * min(shuffled) / whole, ".0f")}–{number(100 * max(shuffled) / whole, ".0f")}' + r"\%")]
-
-
 def complexity(results: Path) -> list:
     """Bảng độ dốc thời gian và hằng số bộ nhớ."""
     large, orders = results / "tv3/large", {("select", "sinq128"): "$O(KN)$", ("quantize", "sinq128"): "$O(KN)$"}
@@ -156,20 +144,30 @@ def complexity(results: Path) -> list:
     return rows
 
 
-def matmul(results: Path) -> list:
-    """Bảng chi phí ``W @ X``."""
-    names = {"float32": "FP32", "float16": "FP16", "bfloat16": "BF16", "int8_group": "INT8 theo group", "int4_group": "INT4 theo group",
-             "float16_native": "FP16, nhân trực tiếp"}
-    data = {r["format"]: r for r in read_csv_rows(results / TIMING_REPORT / "matmul_cost.csv") if r["out_features"] == "6144"}
-    return [(name, number(float(data[key]["stored_bytes"]) / 2**20, ".1f"), number(1e3 * float(data[key]["median_seconds"]), ".3g"),
-             number(data[key]["time_over_float32"], ".3g") + "×", power(data[key]["relative_output_error"], 1)) for key, name in names.items()]
+def kernel(results: Path) -> list:
+    """Bảng INT4 chạy thật trên GPU: bộ nhớ, chất lượng, thời gian cả mô hình và thời gian một phép nhân."""
+    quality = {r["model"]: r for r in read_csv_rows(results / "a3/kernel_quality.csv")}
+    speed = {(r["task"], r["model"]): float(r["median_seconds"]) for r in read_csv_rows(results / "a3/kernel_speed.csv")}
+    rows = []
+    for name, label in (("bf16", "BF16"), *((m, f"INT4 {METHODS[m]}") for m in ("group128_quant", "group128_asym", "sinq128"))):
+        r = quality[name]
+        rows.append((label, number(float(r["held_bytes"]) / 1e9, ".2f"), number(r["ppl"], ".3f"),
+                     f'{number(r["dnll"], ".4f")} {interval(r, ("dnll_low", "dnll_high"), ".4f")}',
+                     number(1e3 * speed["prefill", name], ".1f"), number(1e3 * speed["decode", name], ".1f"),
+                     number(1e6 * speed["matmul_1", name], ".1f"), number(1e6 * speed["matmul_256", name], ".0f")))
+    return rows
 
 
-def group_sizes(results: Path) -> list:
-    """Bảng MSE theo cỡ nhóm."""
-    data = [r for r in read_csv_rows(results / "a3/blocks_group_grid_summary.csv") if r["bits"] == "4"]
-    return [(r["group_size"], number(r["sym_bits_per_weight"], ".3g"), number(r["asym_bits_per_weight"], ".3g"),
-             number(r["median_sym_mse_over_var"], ".4f"), number(r["median_asym_mse_over_var"], ".4f")) for r in data]
+def sensitivity(results: Path) -> list:
+    """Bảng ΔNLL dự báo từ khai triển bậc hai cạnh ΔNLL đo được của sáu biến thể."""
+    names = {"group128": "Group128", "asym128": "Group128Asym", "sinq128": "SINQ128"}
+    rows = []
+    for r in sorted((r for r in read_csv_rows(results / "a3/sensitivity_variants.csv") if r["source"] == "full"), key=lambda r: float(r["measured"])):
+        method, level = r["label"].split("_p")
+        rows.append((f"{names[method]}, {percentile(float(level) / 100)}", number(r["first"], ".4f"), number(r["second"], ".4f"),
+                     f'{number(r["predicted"], ".4f")} {interval(r, ("predicted_low", "predicted_high"), ".4f")}', number(r["measured"], ".4f"),
+                     number(float(r["predicted"]) / float(r["measured"]), ".2f")))
+    return rows
 
 
 def tradeoff(results: Path) -> list:
@@ -214,8 +212,8 @@ def coverage(results: Path) -> list:
     return rows
 
 
-TABLES = {"nguong": optimum, "mo_hinh": model, "tach_nguon": harm, "phep_chieu": projections, "dieu_kien": conditions, "khoang_chenh": gap, "do_phuc_tap": complexity,
-          "matmul": matmul, "co_group": group_sizes, "tong_hop": tradeoff, "so_theo_cap": comparisons, "coverage": coverage}
+TABLES = {"nguong": optimum, "mo_hinh": model, "tach_nguon": harm, "phep_chieu": projections, "dieu_kien": conditions, "do_phuc_tap": complexity,
+          "kernel": kernel, "do_nhay": sensitivity, "tong_hop": tradeoff, "so_theo_cap": comparisons, "coverage": coverage}
 
 
 def _data(header: tuple[str, ...], rows) -> str:

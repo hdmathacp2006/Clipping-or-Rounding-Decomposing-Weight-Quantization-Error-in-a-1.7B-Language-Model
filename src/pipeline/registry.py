@@ -58,7 +58,7 @@ EXPERIMENTS: tuple[Experiment, ...] = (
     Experiment("coverage", "CI 95% bootstrap phủ giá trị đúng bao nhiêu phần trăm?", "src.experiments.coverage", "TV3", 3),
     Experiment("decode", "Giải lượng tử và nhân ma trận tốn bao nhiêu?", "src.experiments.decode_cost", "TV4", 8,
                to_rows=lambda c, o: rows.decode_rows(c, o["dequant"], o["matmul"])),
-    Experiment("timing", "Cache nguội và số token ảnh hưởng thời gian thế nào (E11, E12)?", "src.experiments.cache_timing", "TV3", 56,
+    Experiment("timing", "Thời gian CPU mà báo cáo trích: E11, E12, đối chứng chép bộ nhớ, số vòng K (phát lại)", "src.experiments.cache_timing", "TV3", 1,
                to_rows=lambda c, o: rows.decode_share_rows(c, o["decode_share"])),
     Experiment("gpu_matrix", "PPL của mọi cấu hình là bao nhiêu? (phát lại lượt GPU)", "src.reporting.snapshots", "TV1", 1,
                to_rows=lambda c, o: o["rows"]),
@@ -69,6 +69,9 @@ EXPERIMENTS: tuple[Experiment, ...] = (
     Experiment("threshold_choice", "Cần bao nhiêu tài liệu để chọn đúng ngưỡng cho mô hình?", "src.experiments.threshold_choice", "TV4", 1),
     Experiment("gpu_limits", "Lưới khác, ngưỡng chọn trên văn bản khác, mô hình khác: kết luận còn đúng không? (phát lại)",
                "src.predictions.limits", "TV3", 5, to_rows=lambda c, o: rows.limits_rows(c, o["scores"], o["grids"])),
+    Experiment("gpu_deployment", "INT4 chạy thật có giữ PPL, có nhanh hơn không; NLL nhạy với sai số nào? (phát lại)",
+               "src.predictions.deployment", "TV4", 1, ("gpu_matrix", "gpu_sources", "gpu_mechanism"),
+               lambda c, o: rows.kernel_rows(c, o["quality"], o["speed"])),
     Experiment("budget", "Còn một phần mười ngân sách GPU thì bỏ gì?", "src.experiments.budget", "TV1", 1, ("gpu_matrix",)),
     Experiment("k_rule", "Chọn ngưỡng theo k đo trên mô hình thì được ngưỡng nào?", "src.experiments.k_rule", "TV2", 1,
                ("blocks", "gpu_sources")),
@@ -76,12 +79,12 @@ EXPERIMENTS: tuple[Experiment, ...] = (
                ("fixture", "outliers", "blocks", "tiles", "sinq_balance", "sinq_reversal", "gpu_matrix", "gpu_sources")),
     Experiment("report_tables", "Dựng bang_bao_cao.md từ mọi CSV", "src.reporting.report_tables", "TV1", 1,
                ("fixture", "outliers", "rounding_bounds", "group_size", "signal", "switch_point", "tiles", "sinq_balance",
-                "sinq_reversal", "holdout", "coverage", "timing", "gpu_mechanism", "gpu_limits", "threshold_choice", "budget", "k_rule",
+                "sinq_reversal", "holdout", "coverage", "timing", "gpu_mechanism", "gpu_limits", "gpu_deployment", "threshold_choice", "budget", "k_rule",
                 "predictions")),
 )
 
 ROW_ORDER = ("fixture", "complexity", "decode", "sinq_balance", "sinq_reversal", "timing", "tiles", "blocks", "gpu_matrix",
-             "gpu_mechanism", "gpu_sources", "gpu_limits")
+             "gpu_mechanism", "gpu_sources", "gpu_limits", "gpu_deployment")
 
 
 def by_name() -> dict[str, Experiment]:

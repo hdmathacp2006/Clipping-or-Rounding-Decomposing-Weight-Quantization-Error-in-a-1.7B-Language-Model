@@ -1,5 +1,5 @@
 {
-  "config_sha256": "2747a613587855746b8841299d104d5a2205814f78c64c3c50c4e0950659bb61",
+  "config_sha256": "c9200ef96ede3c8fbc1959601b68b3ef24d2cd1e39fae381c30d60968fe5b82e",
   "da_xong": [
     "fixture",
     "outliers",
@@ -21,6 +21,7 @@
     "gpu_mechanism",
     "threshold_choice",
     "gpu_limits",
+    "gpu_deployment",
     "budget",
     "k_rule",
     "predictions",

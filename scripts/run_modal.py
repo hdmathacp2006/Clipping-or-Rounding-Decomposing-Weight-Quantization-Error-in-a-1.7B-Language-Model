@@ -5,6 +5,8 @@
     python -m modal run scripts/run_modal.py::study --name grids --run-id grids-1 --stage full  # chạy đủ
     python -m modal run scripts/run_modal.py::study --name grids --run-id grids-1 --stage full --fetch  # tải lượt đã xong
 
+    python -m modal run scripts/run_modal.py::cpu_timing --run-id may-chu-1               # đo thời gian CPU trên máy chủ, không dùng GPU
+
 Tên các thí nghiệm nằm trong ``src/gpu/studies.py``. ``run_all.py`` không gọi tệp này: nó chỉ phát lại ``data/saved_runs``.
 """
 from __future__ import annotations
@@ -85,6 +87,28 @@ def tiles() -> None:
         for filename, content in files.items():
             (folder / filename).write_bytes(content)
         print(folder, {filename: len(content) for filename, content in files.items()})
+
+
+@app.function(**{**resources, "image": image.add_local_dir(str(ROOT / "scripts"), (REMOTE_ROOT / "scripts").as_posix(),
+                                                           ignore=["**/__pycache__/**"])}, cpu=8, memory=16384, max_containers=1)
+def cpu_timing_remote(run_id: str) -> dict[str, bytes]:
+    """Chạy ``save_timing_run.py --controls`` trên một máy chủ không chạy việc khác; trả mọi tệp của lượt đo."""
+    subprocess.run([sys.executable, "scripts/save_timing_run.py", "--config", "config.yaml", "--run-id", run_id, "--controls"],
+                   cwd=REMOTE_ROOT.as_posix(), check=True)
+    folder = Path(REMOTE_ROOT) / "data/saved_runs/timing" / run_id
+    return {path.relative_to(folder).as_posix(): path.read_bytes() for path in folder.rglob("*") if path.is_file()}
+
+
+@app.local_entrypoint()
+def cpu_timing(run_id: str) -> None:
+    """Đo thời gian CPU trên Modal (không dùng GPU) và ghi vào ``data/saved_runs/timing/<run-id>``."""
+    folder = run_directory(CONFIG.path("snapshots") / "timing", run_id)
+    if folder.exists():
+        raise FileExistsError(f"{folder} already exists")
+    for name, content in cpu_timing_remote.remote(run_id).items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_bytes(content)
+    print(folder)
 
 
 def provenance(config: Config, manifest: dict) -> dict:

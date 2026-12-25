@@ -5,7 +5,8 @@ Kiểm số thập phân, phần trăm và số đếm dạng "15/21". Thân b�
 
 ``report/nguon_so.csv`` có một dòng cho mỗi số ở mỗi mục: ``muc`` (số mục), ``so`` (chữ in ra), ``nguon`` (các ô
 ``tệp | cột | điều kiện``, nối bằng `` ;; ``, gọi là a, b, c...) và ``cong_thuc`` (biểu thức theo a, b, c). Điều kiện là ``cột=giá trị``,
-``cột>giá trị``, ``cột<giá trị`` hoặc ``cột~chữ`` (có chứa), nối bằng ``&``. Cột ``measured@2`` là số thập phân thứ hai trong ô chữ; cột
+``cột>giá trị``, ``cột<giá trị`` hoặc ``cột~chữ`` (có chứa), nối bằng ``&``. Cột ``measured@2`` là số thập phân thứ hai trong ô chữ,
+``measured$2`` là số thứ hai thuộc loại bất kỳ (nguyên, dấu chấm hay dấu phẩy); cột
 ``#`` cho 1 ở mỗi dòng khớp, để đếm. Phân số thuần lý thuyết viết ``{14}/15`` trong tệp nguồn thì không bị dò.
 ``config.yaml | khóa.con |`` đọc một tham số. Biểu thức phải cho lại đúng số đã in sau khi làm tròn.
 """
@@ -131,6 +132,7 @@ def cells(root: Path, source: str) -> np.ndarray:
             value = value[int(key)] if isinstance(value, list) or key not in value else value[key]
         return np.atleast_1d(np.asarray(value, dtype=float))
     column, _, position = column.partition("@")
+    column, _, any_position = column.partition("$")
     if column == "#":
         return np.ones(sum(_matches(row, condition) for row in _table(str(root / "results" / path))))
     found = [row[column] for row in _table(str(root / "results" / path)) if _matches(row, condition)]
@@ -138,6 +140,8 @@ def cells(root: Path, source: str) -> np.ndarray:
         raise LookupError(f"No row for {source}")
     if position:
         found = [re.findall(r"-?\d+\.\d+", text)[int(position) - 1] for text in found]
+    if any_position:
+        found = [re.findall(r"-?\d+(?:[.,]\d+)?", text.replace("−", "-"))[int(any_position) - 1].replace(",", ".") for text in found]
     return np.array([float({"true": 1, "false": 0}.get(v.lower(), v)) for v in found if v != ""])
 
 

@@ -19,7 +19,7 @@
 | `ThanhVien3` | Phước Hùng | SINQ128 (cân bằng hàng và cột rồi lượng tử như Asym) | [src/quant/tv3_sinq.py](src/quant/tv3_sinq.py) |
 | `ThanhVien4` | Phúc Tài | Group128 đối xứng; codec INT4/INT8 | [src/quant/tv4_group128.py](src/quant/tv4_group128.py) |
 
-Chi tiết phân công và mục báo cáo: [report/phan_cong.md](report/phan_cong.md).
+Chi tiết phân công và mục báo cáo: [report/phan_cong.md](report/phan_cong.md). Phần do công cụ AI viết: [report/su_dung_ai.md](report/su_dung_ai.md).
 
 ### Sơ đồ mã trong `src/`
 
@@ -40,7 +40,7 @@ Chi tiết phân công và mục báo cáo: [report/phan_cong.md](report/phan_co
 - [tests/test_structure.py](tests/test_structure.py) báo lỗi khi bảng dưới thiếu tệp, một tệp gọi lên tầng trên, một tệp dài từ 500 dòng, một hàm dài quá 60 dòng, hoặc thiếu docstring.
 
 <details>
-<summary>Danh sách mọi tệp (77 tệp)</summary>
+<summary>Danh sách mọi tệp (83 tệp)</summary>
 
 | Tầng | Tệp | Việc |
 | --- | --- | --- |
@@ -61,6 +61,7 @@ Chi tiết phân công và mục báo cáo: [report/phan_cong.md](report/phan_co
 | 2 | [quant/tv2_group128_asym.py](src/quant/tv2_group128_asym.py) | Phương án của ThanhVien2 (Quang Nhật): Group128Asym, mỗi nhóm 128 trọng số một scale và một zero-point. |
 | 2 | [quant/tv3_sinq.py](src/quant/tv3_sinq.py) | Phương án của ThanhVien3 (Phước Hùng): SINQ128, cân bằng hàng và cột rồi mới lượng tử. |
 | 2 | [quant/tv4_group128.py](src/quant/tv4_group128.py) | Phương án của ThanhVien4 (Phúc Tài): Group128, mỗi nhóm 128 trọng số một scale đối xứng. |
+| 3 | [experiments/balance_cost.py](src/experiments/balance_cost.py) | Bước cân bằng của SINQ128 có tốn thời gian tỉ lệ với số vòng K không? |
 | 3 | [experiments/block_data.py](src/experiments/block_data.py) | Đọc các bộ trọng số thật cắt từ Qwen, và hàm đã dùng để cắt chúng. |
 | 3 | [experiments/blocks.py](src/experiments/blocks.py) | Ngưỡng tối ưu của ba phương án không cần đủ cột nằm ở đâu trên 21 khối 32 hàng? |
 | 3 | [experiments/budget.py](src/experiments/budget.py) | Nếu chỉ còn một phần mười ngân sách GPU thì giữ phép đo nào, bỏ phép đo nào? |
@@ -90,14 +91,18 @@ Chi tiết phân công và mục báo cáo: [report/phan_cong.md](report/phan_co
 | 3 | [gpu/generalize.py](src/gpu/generalize.py) | Thứ hạng và ngưỡng tìm được trên Qwen3 và WikiText-2 có giữ nguyên ở mô hình khác, văn bản khác không? |
 | 3 | [gpu/gpu_holdout.py](src/gpu/gpu_holdout.py) | Phần GPU của `report/du_doan_E4_E17.md`: E5 và E13, đo trong một lượt. |
 | 3 | [gpu/grids.py](src/gpu/grids.py) | Thứ hạng của ba phương án có đổi khi lưới lượng tử đổi một chút không? |
+| 3 | [gpu/int4_kernel.py](src/gpu/int4_kernel.py) | INT4 chạy thật trên GPU nhanh và gọn đến đâu, và có cho cùng PPL với cách khôi phục về FP32 không? |
 | 3 | [gpu/matrix.py](src/gpu/matrix.py) | Lượt GPU chính trên Modal: quét trọng số, chấm mô hình và đóng gói bản lưu có SHA-256. |
 | 3 | [gpu/output_split.py](src/gpu/output_split.py) | Vì sao SINQ128 có sai số đầu ra thấp hơn Group128Asym dù MSE trọng số ở nhiều ma trận cao hơn? |
 | 3 | [gpu/scorer.py](src/gpu/scorer.py) | Khung chung của mọi thí nghiệm GPU: nạp mô hình, thay trọng số ngay trong bộ nhớ rồi chấm lại NLL. |
+| 3 | [gpu/sensitivity.py](src/gpu/sensitivity.py) | Vì sao sai số đầu ra nhỏ hơn mà mô hình vẫn tệ hơn? Đo sai số theo hướng mà NLL nhạy. |
 | 3 | [gpu/studies.py](src/gpu/studies.py) | Danh sách các thí nghiệm GPU mà `scripts/run_modal.py::study` chạy được. |
 | 3 | [gpu/texts.py](src/gpu/texts.py) | Các tập văn bản dùng để chấm mô hình, và nơi đặt mô hình trên ổ dữ liệu của Modal. |
 | 3 | [gpu/threshold_mechanism.py](src/gpu/threshold_mechanism.py) | Vì sao Group128 INT4 ở P99,9 hại mô hình hơn P100, dù MSE trọng số thấp hơn? |
 | 3 | [gpu/thresholds.py](src/gpu/thresholds.py) | Chọn ngưỡng cắt trên văn bản khác thì có còn ra P100 không? |
 | 3 | [gpu/variants.py](src/gpu/variants.py) | Trọng số khôi phục của ba phương án theo nhóm, với ngưỡng, lưới hoặc scale cột do thí nghiệm GPU chỉ định. |
+| 4 | [predictions/deployment.py](src/predictions/deployment.py) | INT4 chạy thật có giữ đúng PPL không, và vì sao sai số đầu ra nhỏ hơn mà mô hình vẫn tệ hơn? Phát lại hai lượt GPU, chấm K1–K4, R1–R6. |
+| 4 | [predictions/deployment_verdicts.py](src/predictions/deployment_verdicts.py) | Phán quyết K1–K4 và R1–R6 theo đúng các ngưỡng bác bỏ ghi trong `report/du_doan_kernel_do_nhay.md` trước khi chạy. |
 | 4 | [predictions/early.py](src/predictions/early.py) | Chấm các dự đoán E1–E3 (`report/du_doan_bo_sung.md`) bằng số đo đã có trong `results/`. |
 | 4 | [predictions/limits.py](src/predictions/limits.py) | Những hạn chế của kết quả chính nặng đến đâu? Phát lại bốn thí nghiệm GPU và chấm H1–H12. |
 | 4 | [predictions/limits_verdicts.py](src/predictions/limits_verdicts.py) | Phán quyết H1–H12 theo đúng các ngưỡng bác bỏ ghi trong `report/du_doan_han_che.md` trước khi chạy. |
@@ -114,6 +119,7 @@ Chi tiết phân công và mục báo cáo: [report/phan_cong.md](report/phan_co
 | 5 | [reporting/table_format.py](src/reporting/table_format.py) | Hàm định dạng dùng chung cho các bảng Markdown của báo cáo. |
 | 5 | [reporting/tables_cost.py](src/reporting/tables_cost.py) | Các bảng chi phí: thời gian, bộ nhớ, giải lượng tử, nhân ma trận và độ phủ CI. |
 | 5 | [reporting/tables_decision.py](src/reporting/tables_decision.py) | Bảng quyết định của báo cáo: đo đặc tính của trọng số, rồi chọn phương án và ngưỡng. |
+| 5 | [reporting/tables_deployment.py](src/reporting/tables_deployment.py) | Các bảng của kernel INT4 thật, độ nhạy theo hướng và phép đo thời gian trên máy chủ. |
 | 5 | [reporting/tables_limits.py](src/reporting/tables_limits.py) | Các bảng của bốn thí nghiệm về hạn chế (H1–H12), nghiên cứu chọn ngưỡng và ngân sách. |
 | 5 | [reporting/tables_model.py](src/reporting/tables_model.py) | Các bảng đo trên mô hình: sai số đầu ra, ngưỡng, cơ chế P99,9 và từng nguồn sai số. |
 | 5 | [reporting/tables_predictions.py](src/reporting/tables_predictions.py) | Các bảng phán quyết: dự đoán, số đo được, đúng hay sai. |
@@ -190,7 +196,7 @@ Sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy cùng quy trình rồi tr
 
 | Lệnh | Thời gian | Máy |
 | --- | --- | --- |
-| `run_all.py` (24 thí nghiệm, 25/12/2026) | 519 s (khoảng 9 phút), còn khoảng 3 GB RAM trống và có lệnh khác chạy xen | Windows 11, Intel Core Ultra 7 155H, Python 3.12 |
+| `run_all.py` (25 thí nghiệm, bản nộp, 25/12/2026) | 287 s (khoảng 5 phút), chạy bằng pin, còn khoảng 1,1 GB RAM trống | Windows 11, Intel Core Ultra 7 155H, Python 3.12 |
 | `run_all.py` (có SINQ128 và mảnh đủ hàng, 24/12/2026) | 239–250 s (khoảng 4 phút) khi cắm sạc; 519 s khi chạy bằng pin | Windows 11, Intel Core Ultra 7 155H, Python 3.12 |
 | `run_all.py` (trước khi có SINQ128, 24/12/2026) | 216 s (khoảng 3,6 phút) | Windows 11, Intel Core Ultra 7 155H, còn khoảng 2,9 GB RAM trống, Python 3.12 |
 | `run_all.py` (có E4–E17 và phát lại GPU E5/E13) | 382 s (khoảng 6,4 phút), gồm E11/E12 lặp 3 vòng | Windows 11, Intel Core Ultra 5 125H, 16 GB, Python 3.12.10, trong khi các phiên khác cùng chạy trên máy |
@@ -202,7 +208,7 @@ Sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy cùng quy trình rồi tr
 
 `run_all.py` in thời gian tích lũy sau mỗi pha. Trần 15 phút chỉ giữ được khi máy còn RAM trống: đóng ứng dụng khác trước khi chạy. Benchmark chiếm phần lớn thời gian: mỗi cỡ chạy trong một tiến trình riêng, cỡ lớn nhất dùng khoảng 1 GiB RAM. Nếu cần rút ngắn, giảm `analysis.complexity_repeats` hoặc bỏ cỡ lớn trong `analysis.complexity_sizes`, và ghi lại thay đổi khi so sánh kết quả.
 
-Khi so hai lần chạy, bỏ qua cột `thoi_gian_s` và `bo_nho_byte` của `ket_qua.csv`. Các tệp benchmark (`results/tv3/complexity_*.csv`, `beyond_l3_slopes.csv`, `dequant_*.csv`), các tệp bấm giờ của E11/E12 (`results/tv3/e11_cache*.csv`, `e12_decode_share.csv`, `timing_verdicts.csv`), `matmul_cost.csv`, ba phần `complexity.csv`, `decode.csv`, `timing.csv` trong `results/ket_qua/` và các hình vẽ từ chúng đo thời gian/bộ nhớ nên thay đổi giữa các lần chạy; mọi tệp còn lại là tất định.
+Khi so hai lần chạy, bỏ qua cột `thoi_gian_s` và `bo_nho_byte` của `ket_qua.csv`. Các tệp benchmark (`results/tv3/complexity_*.csv`, `beyond_l3_slopes.csv`, `dequant_*.csv`), `matmul_cost.csv`, hai phần `complexity.csv`, `decode.csv` trong `results/ket_qua/` và các hình vẽ từ chúng đo thời gian/bộ nhớ nên thay đổi giữa các lần chạy; mọi tệp còn lại là tất định.
 
 Vì vậy mọi số bấm giờ trong báo cáo lấy từ một lượt đo cố định, [data/saved_runs/timing/timing-20261224-sinq/](data/saved_runs/timing/timing-20261224-sinq/manifest.json) (`analysis.timing_snapshot`). `run_all.py` kiểm SHA-256 rồi phát lại lượt này vào [results/tv3/report_run/](results/tv3/report_run/matmul_cost.csv) và `results/tv3/large/`; số đo của chính lần chạy hiện tại nằm ngay trong `results/tv3/`. Nếu hệ điều hành không báo cỡ L2/L3, `cache_levels.csv` để trống hai cột `cache_bytes` và `crossing_n`, các phép đo khác vẫn chạy.
 
@@ -211,6 +217,7 @@ Vì vậy mọi số bấm giờ trong báo cáo lấy từ một lượt đo c�
 | Tập lệnh | Làm gì | Kết quả đã lưu, nộp kèm | Thời gian |
 | --- | --- | --- | --- |
 | `python scripts/bench_large.py --config config.yaml` | Benchmark độ phức tạp như trong `run_all.py`, thêm hai cỡ 8.388.608 và 16.777.216 trọng số (`analysis.complexity_sizes_large`) | [results/tv3/large/](results/tv3/large/complexity_slopes.csv): `complexity_loglog.csv`, `complexity_slopes.csv`, `complexity_summary.csv`, `cache_levels.csv`, `memory_constant.csv` | Lượt đã lưu không ghi thời gian tổng. 440 lần đo trong `complexity_loglog.csv` (4 phương án × 2 pha × 11 cỡ × 5 lần) cộng lại 89,8 s; thời gian thực dài hơn vì còn khởi động tiến trình cho mỗi cỡ, sinh dữ liệu, lượt làm nóng và bootstrap độ dốc |
+| `python scripts/save_timing_run.py --config config.yaml` | E11, E12 và mọi số thời gian mà báo cáo trích; `--controls` đo đối chứng chép bộ nhớ, số vòng K của SINQ128 và chi phí khôi phục INT4 | `data/saved_runs/timing/`, phát lại vào [results/tv3/report_run/](results/tv3/report_run/matmul_cost.csv) và [results/tv3/server/](results/tv3/server/doubling.csv) | E11, E12 khoảng 2 phút; `--controls` khoảng 2 phút trên máy chủ |
 | `modal run scripts/run_modal.py::...` (mục 8) | Ma trận perplexity và các lượt E2, quy tắc k, E5/E13 trên GPU | `data/saved_runs/` (kiểm SHA-256, `run_all.py` phát lại) | Giây GPU của từng snapshot: [results/gpu_runs.csv](results/gpu_runs.csv) |
 
 `run_all.py` không gọi `bench_large.py` để giữ dưới 15 phút, chỉ phát lại lượt đã lưu vào `results/tv3/large/` (ghi đè lượt đo mới nếu có); ở cỡ 8M và 16M, RSS đỉnh mỗi tiến trình lên tới 1,06 GiB (`peak_rss_bytes` trong `complexity_summary.csv`). Đo thời gian khi chạy lại (PowerShell, ghi đè `results/tv3/large/`):
@@ -242,6 +249,8 @@ Phiên bản GPU được ghi trong snapshot và ghim trong [requirements-gpu.tx
 - **SINQ128 không phải lúc nào cũng tốt hơn Asym về MSE trọng số:** MSE thấp hơn ở 15/21 mảnh giữ lại, tỉ số 0,92–1,02. Lý do: cột có σ lớn chưa chắc giữ cực trị của hàng, mà cực trị mới quyết định bước lượng tử. Công thức theo bước (ρ) đoán đúng phía ở 41/42 mảnh ([tiles_methods.csv](results/a3/tiles_methods.csv)); trên dữ liệu tổng hợp MSE đổi từ −55% đến +131% ([sinq_reversal.csv](results/a3/sinq_reversal.csv)).
 - **Cắt hại hơn làm tròn:** với Group128 INT4, mỗi đơn vị MSE cắt làm tăng NLL/token gấp 5,1 lần một đơn vị MSE tròn. Cơ chế: sai số cắt tương quan dương với đầu ra của lớp, sai số tròn ≈ 0.
 - **MSE trọng số chọn sai ngưỡng:** từ P100 xuống P99,5, MSE giảm nhưng ΔNLL tăng; P100 tốt nhất trong 6 ngưỡng của Group128 đo trên mô hình ([mechanism_variants.csv](results/a3/mechanism_variants.csv)). Quy tắc k (chọn P99,9) vì vậy sai: ΔNLL +0,0554 [0,0506; 0,0599], PPL 15,32 so với 14,50.
+- **Hướng của sai số giải thích được chỗ đó:** khai triển ΔNLL ≈ ⟨∇L, δ⟩ + ½⟨δ, Fδ⟩ (F là ma trận Fisher) xếp đúng thứ tự cả sáu biến thể INT4 đã thử, kể cả cặp P99,9 và P100 mà MSE và sai số đầu ra đều xếp ngược. Con số dự báo cao hơn thực tế 1,10–1,37 lần ([sensitivity_variants.csv](results/a3/sensitivity_variants.csv)).
+- **Giữ weight ở INT4 trên GPU:** ΔNLL lệch không quá 0,0019 so với cách khôi phục về FP32, bộ nhớ ít hơn BF16 2,5 lần. Tốc độ gần như không lợi: sinh token nhanh hơn 3–10%, đọc 256 token thì chậm hơn 11–21% ([kernel_quality.csv](results/a3/kernel_quality.csv), [kernel_speed.csv](results/a3/kernel_speed.csv)).
 - **Bảng quyết định có điểm đổi đo được:** ở INT8, zero-point của Asym đáng thêm bit khi độ lệch tâm của nhóm d ≥ 0,04. Công thức bước dự báo 0,040; ép d trên nhóm thật thì lựa chọn đổi giữa 0,04 và 0,05 ([switch_summary.csv](results/a3/switch_summary.csv)). Trên 196 tensor đầy đủ Asym có MSE thấp nhất ở mọi tensor ([tensor_decision.csv](results/a3/tensor_decision.csv)).
 - **Cấp mô hình:** SINQ128 cho PPL thấp nhất ở INT4: 12,82, so với 14,15 của Group128Asym, 14,50 của Group128 và 11,58 của FP32. ΔNLL/token SINQ128 − Asym = −0,0990 [−0,1057; −0,0921], 62 tài liệu ghép cặp. Ở INT8 hai phương án chỉ chênh −0,0008 ([paired_ci.csv](results/matrix/a3-sinq-20261224/full/paired_ci.csv)).
 - **Thứ hạng INT4 giữ nguyên khi đổi điều kiện:** SINQ128 < Group128Asym < Group128 về ΔNLL ở 64/64 cặp của 8 lưới, trên SmolLM2-1.7B và trên văn bản web C4 ([limits_grid_pairs.csv](results/a3/limits_grid_pairs.csv), [limits_context_pairs.csv](results/a3/limits_context_pairs.csv)). Trung bình 8 lưới: SINQ128 − Asym = −0,1134 [−0,1227; −0,1043], bốc lại cả lưới lẫn tài liệu.
@@ -260,7 +269,7 @@ Phiên bản GPU được ghi trong snapshot và ghim trong [requirements-gpu.tx
 
 ![Ba đồ thị: SINQ128 thắng khi độ lệch chuẩn các cột chênh nhau, thua khi đỉnh nằm ở cột có σ nhỏ; zero-point hết đáng dùng khi độ lệch tâm d nhỏ hơn khoảng 0,04](report/latex/hinh/nghich.png)
 
-**Chi phí.** SINQ128 quantize chậm hơn Group128Asym 6–10 lần; cả bốn phương án có thời gian tăng gần tuyến tính theo số trọng số ([complexity_summary.csv](results/tv3/large/complexity_summary.csv)).
+**Chi phí.** SINQ128 quantize chậm hơn Group128Asym 4–10 lần; cả bốn phương án có thời gian tăng gần tuyến tính theo số trọng số ([complexity_summary.csv](results/tv3/large/complexity_summary.csv)).
 
 ![Hai đồ thị log–log theo số trọng số N: tổng thời gian và thời gian mỗi trọng số của bốn phương án](report/latex/hinh/thoi_gian.png)
 
@@ -277,6 +286,7 @@ Ngày 24/12/2026 nhóm thay ACIQ-Laplace bằng SINQ128. Những dự đoán c�
 | [du_doan_E4_E17.md](report/du_doan_E4_E17.md) | E4–E17 trên khối giữ lại | Không | [holdout_verdicts.csv](results/a3/holdout/holdout_verdicts.csv), [timing_verdicts.csv](results/tv3/report_run/timing_verdicts.csv): đúng 6, sai 6, E11 và E12 không kết luận |
 | [du_doan_sinq.md](report/du_doan_sinq.md) | S1–S6 về SINQ128, AI viết | Có, commit `8d3d0a4` trước mọi phép đo SINQ128 | [sinq_verdicts.csv](results/a3/sinq_verdicts.csv): S1–S5 đúng, S6 sai |
 | [du_doan_han_che.md](report/du_doan_han_che.md) | H1–H12 về hạn chế: vì sao SINQ128 tốt hơn, lưới khác, ngưỡng, mô hình và văn bản khác; AI viết | Có, commit `924e4ed` trước cả lượt chạy thử | [limits_verdicts.csv](results/a3/limits_verdicts.csv): đúng 10/12; H8, H9 sai |
+| [du_doan_kernel_do_nhay.md](report/du_doan_kernel_do_nhay.md) | K1–K4 về INT4 chạy thật trên GPU, R1–R6 về hướng nhạy của NLL; AI viết | Có, commit `c23e739` trước cả lượt chạy thử | [deployment_verdicts.csv](results/a3/deployment_verdicts.csv): đúng 6/10; K2, K3, K4, R5 sai |
 | [giao_thuc_P999.md](report/giao_thuc_P999.md) | P1–P7 và Q1–Q4 về P99,9, AI viết | Có, trước lượt đầy đủ; lượt chạy thử chạy trước commit vài phút (ghi trong tệp) | [mechanism_verdicts.csv](results/a3/mechanism_verdicts.csv): đúng 7/11 |
 
 E4–E17 đo trên [data/blocks_holdout/](data/blocks_holdout/README.md): 21 khối từ lớp 3, 15, 24, lấy 32 hàng giữa tensor. Mã: [src/experiments/holdout.py](src/experiments/holdout.py) (CPU) và [src/gpu/gpu_holdout.py](src/gpu/gpu_holdout.py) (GPU).
@@ -292,24 +302,24 @@ E4–E17 đo trên [data/blocks_holdout/](data/blocks_holdout/README.md): 21 kh�
 | E6 | Hạng tương tác với đầu vào có hướng ưu tiên | TV2 | CPU | [e6_cross_term.csv](results/a3/holdout/e6_cross_term.csv) |
 | E7 | Cận giải lượng tử FP32 trên ca kiểm mới | TV1 | CPU | [e7_dequant_bound.csv](results/a3/holdout/e7_dequant_bound.csv) |
 | E10 | Độ phủ bootstrap theo cụm | TV3 | CPU | [e10_cluster_coverage.csv](results/a3/holdout/e10_cluster_coverage.csv) |
-| E11 | Bộ đệm ấm và lạnh | TV3, TV1 | CPU, bấm giờ | [e11_cache.csv](results/tv3/e11_cache.csv), [e11_cache_raw.csv](results/tv3/e11_cache_raw.csv) |
-| E12 | Tỷ phần giải lượng tử theo số token | TV4, TV3 | CPU, bấm giờ | [e12_decode_share.csv](results/tv3/e12_decode_share.csv) |
+| E11 | Bộ đệm ấm và lạnh | TV3, TV1 | CPU, bấm giờ, phát lại | [e11_cache.csv](results/tv3/report_run/e11_cache.csv), [e11_cache_raw.csv](results/tv3/report_run/e11_cache_raw.csv) |
+| E12 | Tỷ phần giải lượng tử theo số token | TV4, TV3 | CPU, bấm giờ, phát lại | [e12_decode_share.csv](results/tv3/report_run/e12_decode_share.csv) |
 | E5 | k theo ngưỡng, Group128 INT4 | TV4 | GPU (Modal) | snapshot `data/saved_runs/holdout_gpu/holdout-20261214/full/` |
 | E13 | L2 logits trên 8 vị trí cuối so với mọi vị trí | TV1, TV3 | GPU (Modal) | snapshot `data/saved_runs/holdout_gpu/holdout-20261214/full/` |
 
-E11 và E12 là phép bấm giờ, lặp 3 vòng và chỉ nhận đúng/sai khi cả 3 vòng cùng kết luận. Luật này được thêm sau khi thấy hai lần chạy bất đồng, không ghi trong tệp dự đoán. Cả hai đổi phán quyết giữa bảy lượt đã lưu nên coi là không kết luận được ([timing_verdicts_all_runs.csv](results/tv3/report_run/timing_verdicts_all_runs.csv)).
+E11 và E12 là phép bấm giờ mất khoảng 2 phút, nên nằm trong `scripts/save_timing_run.py`; `run_all.py` phát lại lượt đã lưu. Mỗi phép lặp 3 vòng và chỉ nhận đúng/sai khi cả 3 vòng cùng kết luận. Luật này được thêm sau khi thấy hai lần chạy bất đồng, không ghi trong tệp dự đoán. Cả hai đổi phán quyết giữa bảy lượt đã lưu nên coi là không kết luận được ([timing_verdicts_all_runs.csv](results/tv3/report_run/timing_verdicts_all_runs.csv)).
 
 ## 7. Hạn chế đã biết
 
 - Độ lệch chuẩn giữa các lưới mới đo ở INT4 (0,004–0,009 ΔNLL). Ở INT8 mỗi cấu hình chỉ có một lưới, nên không xếp hạng ba phương án theo nhóm ở INT8.
 - Hai mô hình đều cỡ 1.7B, chưa fine-tune; văn bản chỉ tiếng Anh.
-- Sai số đầu ra của từng ma trận chưa giải thích hết mức hỏng của mô hình: Group128 ở P99,9 có sai số đầu ra thấp hơn P100 mà ΔNLL lại cao hơn.
+- Khai triển bậc hai xếp hạng đúng sáu biến thể nhưng báo cao hơn thực tế 1,10–1,37 lần, vì sai số INT4 quá lớn cho một khai triển quanh weight gốc.
 - Mỗi khối giữ hàng chứa max của tensor nên hơi thiên về đuôi.
-- Forward chạy FP32 sau khi khôi phục nên không đo tốc độ kernel INT4; chi phí suy luận theo định dạng đo bằng phép nhân ma trận trên CPU.
+- Tốc độ INT4 mới đo với một phép nhân có sẵn của PyTorch, trên A100, batch 1. Phép nhân khác hoặc GPU khác có thể cho tỉ lệ khác.
 
 ## 8. Báo cáo, dữ liệu và nộp bài
 
-- [Báo cáo PDF](report/Nhom01_BaoCao.pdf), [nguồn LaTeX](report/bao_cao.tex), [dự đoán tuần 8](report/du_doan.md), [nguồn từng số trong báo cáo](report/nguon_so.csv), [phân công](report/phan_cong.md).
+- [Báo cáo PDF](report/Nhom01_BaoCao.pdf), [nguồn LaTeX](report/bao_cao.tex), [dự đoán tuần 8](report/du_doan.md), [nguồn từng số trong báo cáo](report/nguon_so.csv), [phân công](report/phan_cong.md), [phần do công cụ AI viết](report/su_dung_ai.md).
 - Tệp trong `data/saved_runs/` giữ nguyên byte để kiểm SHA-256 (`.gitattributes` tắt chuyển dòng). [Nguồn và giấy phép dữ liệu](data/SOURCE_AND_LICENSE.md).
 - Đóng gói: `python scripts/package_submission.py` kiểm lại mọi manifest SHA-256, chạy `pytest -q`, rồi tạo `01_A3.zip` cạnh thư mục repo với gốc `doan-A3-01/`. Tệp nén bỏ `.venv/`, `__pycache__/`, `.pytest_cache/`, `data/assets/`, `data/runs/`, mọi `*.log` và tệp nháp ở gốc; nếu thiếu tệp của E4–E17 (`data/blocks_holdout/`, `src/experiments/holdout.py`, `src/gpu/gpu_holdout.py`, kiểm thử) hoặc vượt 100 MB thì dừng.
 - Render lại báo cáo (tách khỏi phần tái lập CPU, cần XeLaTeX của TeX Live hoặc MiKTeX): `python scripts/render_report.py` sinh thân bảng và dữ liệu hình từ `results/` vào [report/latex/](report/latex/dinh_dang.tex), vẽ sáu hình (PDF cho báo cáo, PNG cho README này nếu máy có `pdftocairo`), rồi biên dịch `report/Nhom01_BaoCao.pdf`. Thêm `--data-only` để chỉ sinh bảng và dữ liệu, `--keep-figures` để dùng lại hình cũ.
@@ -337,6 +347,8 @@ E11 và E12 là phép bấm giờ, lặp 3 vòng và chỉ nhận đúng/sai khi
 | `grids` | Thứ hạng có đổi khi lưới lượng tử đổi một chút không |
 | `thresholds` | Chọn ngưỡng trên tập validation rồi xác nhận trên tập test |
 | `generalize` | Thứ hạng trên SmolLM2-1.7B và trên văn bản C4 |
+| `int4_kernel` | INT4 chạy thật trên GPU: có giữ PPL, có nhanh hơn, có gọn hơn không |
+| `sensitivity` | Sai số nằm theo hướng nào thì NLL nhạy: gradient và ma trận Fisher |
 
 Các khối liền kề trong `data/blocks/` được trích một lần từ checkpoint đã ghim ([nguồn và cách trích](data/blocks/README.md)). Tải và kiểm SHA-256 tài sản (khoảng 3,4 GB): `python scripts/download_assets.py`; chỉ kiểm tệp đã có: `python scripts/download_assets.py --verify-only`. Trích lại: `python scripts/extract_blocks.py --checkpoint data/assets/model/model.safetensors`. Tập khối giữ lại cho E4–E17 trích từ cùng checkpoint: `python scripts/extract_blocks.py --set blocks_holdout` ([cách chọn hàng](data/blocks_holdout/README.md)). Mảnh đủ hàng: `--set tiles` và `--set tiles_holdout` ([cách chọn cột](data/tiles/README.md)).
 

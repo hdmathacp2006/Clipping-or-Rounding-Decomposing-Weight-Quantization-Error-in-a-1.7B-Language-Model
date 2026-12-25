@@ -11,7 +11,7 @@ def vi(value: float, digits: int = 3) -> str:
     return f"{value:.{digits}f}".replace(".", ",").replace("-", "−")
 
 
-def _row(code: str, measured: str, holds: bool, source: str) -> dict:
+def row(code: str, measured: str, holds: bool, source: str) -> dict:
     """Một dòng phán quyết."""
     return dict(experiment=code, measured=measured, verdict=verdict(holds), source=f"a3/{source}.csv")
 
@@ -26,11 +26,11 @@ def score_split(criteria: dict, tables: dict, gate: float) -> list[dict]:
     worse = sum(v > dnll["group128_asym"] for v in scales)
     gated = sum(r["kurtosis"] > gate for r in tables["limits_split"] if r["method"] == "sinq128")
     return [
-        _row("H1", f"trung vị: chỗ đặt {vi(whole['median_d_place'])}, độ lớn {vi(whole['median_d_size'])}",
+        row("H1", f"trung vị: chỗ đặt {vi(whole['median_d_place'])}, độ lớn {vi(whole['median_d_size'])}",
              -whole["median_d_place"] > -whole["median_d_size"], "limits_split_summary"),
-        _row("H2", f"đảo cột sai số làm mất {vi(lost, 2)} lợi thế", lost >= criteria["h2_lost_share"], "limits_scores"),
-        _row("H3", f"{worse}/{len(scales)} seed tệ hơn Asym; ΔNLL {'; '.join(vi(v) for v in scales)}", worse == len(scales), "limits_scores"),
-        _row("H4", f"ΔNLL {vi(dnll['kurtosis_gate'], 4)} so với {vi(dnll['sinq128'], 4)}; {gated} ma trận bị bỏ cân bằng",
+        row("H2", f"đảo cột sai số làm mất {vi(lost, 2)} lợi thế", lost >= criteria["h2_lost_share"], "limits_scores"),
+        row("H3", f"{worse}/{len(scales)} seed tệ hơn Asym; ΔNLL {'; '.join(vi(v) for v in scales)}", worse == len(scales), "limits_scores"),
+        row("H4", f"ΔNLL {vi(dnll['kurtosis_gate'], 4)} so với {vi(dnll['sinq128'], 4)}; {gated} ma trận bị bỏ cân bằng",
              dnll["kurtosis_gate"] > dnll["sinq128"], "limits_scores")]
 
 
@@ -42,9 +42,9 @@ def score_grids(criteria: dict, tables: dict) -> list[dict]:
     sds = [r["sd"] for r in tables["limits_grid_noise"]]
     shown = lambda r: f"trung bình {vi(r['mean'], 4)} [{vi(r['t_low'], 4)}; {vi(r['t_high'], 4)}], thấp hơn ở {r['same_seed_lower']}/{r['grids']} lưới"
     return [
-        _row("H5", shown(best), best["same_seed_lower"] == best["grids"] and low <= best["mean"] <= high, "limits_grid_pairs"),
-        _row("H6", shown(zero), zero["same_seed_lower"] >= criteria["h6_grids"] and zero["t_high"] < 0, "limits_grid_pairs"),
-        _row("H7", f"độ lệch chuẩn {'; '.join(vi(s, 4) for s in sds)}",
+        row("H5", shown(best), best["same_seed_lower"] == best["grids"] and low <= best["mean"] <= high, "limits_grid_pairs"),
+        row("H6", shown(zero), zero["same_seed_lower"] >= criteria["h6_grids"] and zero["t_high"] < 0, "limits_grid_pairs"),
+        row("H7", f"độ lệch chuẩn {'; '.join(vi(s, 4) for s in sds)}",
              all(criteria["h7_sd"][0] <= s <= criteria["h7_sd"][1] for s in sds), "limits_grid_noise")]
 
 
@@ -66,9 +66,9 @@ def score_thresholds(criteria: dict, tables: dict) -> list[dict]:
     far = {k: v for k, v in gap.items() if k.endswith("@99.95")}
     text = lambda d: "; ".join(f"{k.split('@')[0]} {vi(v, 4)}" for k, v in d.items())
     return [
-        _row("H8", "; ".join(f"{m} P{100 * p:g}".replace(".", ",") for m, p in picked.items()),
+        row("H8", "; ".join(f"{m} P{100 * p:g}".replace(".", ",") for m, p in picked.items()),
              all(p >= criteria["h8_lowest"] - 1e-12 for p in picked.values()), "limits_scores"),
-        _row("H9", f"P99,99 − P100: {text(near)}; P99,95 − P100: {text(far)}",
+        row("H9", f"P99,99 − P100: {text(near)}; P99,95 − P100: {text(far)}",
              all(abs(v) < criteria["h9_gap"] for v in near.values()) and all(v > 0 for v in far.values()), "limits_scores")]
 
 
@@ -78,12 +78,12 @@ def score_contexts(tables: dict) -> list[dict]:
     for code, where in (("H10", "SmolLM2-1.7B/WikiText-2"), ("H11", "Qwen3-1.7B-Base/C4")):
         here = {r["variant"]: r for r in tables["limits_scores"] if r["where"] == where}
         dnll = {m: here[f"{m}@100"]["dnll"] for m in ORDER}
-        rows.append(_row(code, "; ".join(f"{m} {vi(v, 4)}" for m, v in dnll.items()), sorted(dnll, key=dnll.get) == list(ORDER), "limits_scores"))
+        rows.append(row(code, "; ".join(f"{m} {vi(v, 4)}" for m, v in dnll.items()), sorted(dnll, key=dnll.get) == list(ORDER), "limits_scores"))
         for percentile in ("99.5", "99.9"):
             r = here[f"group128_quant@{percentile}"]
             clipped.append(f"{where.split('/')[0 if code == 'H10' else 1]} P{percentile.replace('.', ',')} {vi(r['gap'], 4)} [{vi(r['gap_low'], 4)}; {vi(r['gap_high'], 4)}]")
             holds &= r["gap_low"] > 0
-    return [*rows, _row("H12", "; ".join(clipped), holds, "limits_scores")]
+    return [*rows, row("H12", "; ".join(clipped), holds, "limits_scores")]
 
 
 def score_limits(criteria: dict, tables: dict, gate: float) -> list[dict]:

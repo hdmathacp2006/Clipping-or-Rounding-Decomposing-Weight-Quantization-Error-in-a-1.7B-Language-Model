@@ -562,10 +562,10 @@ Nhóm 64 trọng số, INT4 (cỡ nhóm của paper): PPL SINQ 12,51, Asym 14,09
 
 | Phương án | Phút GPU | So với 1/10 ngân sách |
 | --- | --- | --- |
-| every GPU run of the project | 404.8 | 1000% |
-| one tenth of it | 40.5 | 100% |
-| 11 configurations, 62 documents | 22.5 | 55% |
-| FP32 and four INT4, 62 documents | 10.2 | 25% |
+| every GPU run of the project | 429.4 | 1000% |
+| one tenth of it | 42.9 | 100% |
+| 11 configurations, 62 documents | 22.5 | 52% |
+| FP32 and four INT4, 62 documents | 10.2 | 24% |
 | one more threshold, 62 documents | 2.0 | 5% |
 
 [Nguồn · a3/budget.csv](../results/a3/budget.csv)
@@ -585,6 +585,133 @@ Nhóm 64 trọng số, INT4 (cỡ nhóm của paper): PPL SINQ 12,51, Asym 14,09
 | 32.0 | group128_asym_int4 − group128_quant_int4 | 100.0% | 0.0032 |
 
 [Nguồn · a3/budget_documents.csv](../results/a3/budget_documents.csv)
+
+<!-- deployment_verdicts -->
+### Dự đoán K1–K4, R1–R6 (du_doan_kernel_do_nhay.md, AI viết)
+
+| Mã | Đo được | Kết quả |
+| --- | --- | --- |
+| K1 | lệch ΔNLL 0,0004; 0,0005; 0,0019 (SINQ128; Group128Asym; Group128); thứ hạng giữ nguyên | Đúng |
+| K2 | đọc cửa sổ 2,2%; sinh token 7,4% | **Sai** |
+| K3 | lệch dung lượng tệp −31,6; −31,6; −31,2% | **Sai** |
+| K4 | một phép nhân bằng 1,31; 0,78; 0,78 lần BF16; sinh token nhanh hơn 3,0; 9,2; 10,3% | **Sai** |
+| R1 | sinq128 0,1321; asym128 0,2709; group128 0,3083 | Đúng |
+| R2 | P100 0,3083; P99,9 0,3385 | Đúng |
+| R3 | group128 6,1 lần; sinq128 18,9 lần | Đúng |
+| R4 | layer 27 down_proj +0,0316; layer 4 up_proj +0,0052 | Đúng |
+| R5 | bậc một 0,0008 [−0,0012; 0,0027] | **Sai** |
+| R6 | dự báo bằng 1,37 lần ΔNLL đo được | Đúng |
+
+[Nguồn · a3/deployment_verdicts.csv](../results/a3/deployment_verdicts.csv)
+
+<!-- kernel_quality -->
+### INT4 chạy thật trên GPU: chất lượng và bộ nhớ
+
+| Mô hình | PPL | ΔNLL so với FP32 | ΔNLL khi khôi phục về FP32 | ΔNLL so với BF16 | GB trên GPU | GB tệp |
+| --- | --- | --- | --- | --- | --- | --- |
+| bf16 | 11.5941 | 0.0013 [0.0011, 0.0014] | 0.0000 | 0.0000 [0.0000, 0.0000] | 3.441 | 4.064 |
+| group128_quant | 14.5243 | 0.2266 [0.2180, 0.2353] | 0.2247 | 0.2253 [0.2167, 0.2339] | 1.371 | 1.994 |
+| group128_asym | 14.1576 | 0.2010 [0.1936, 0.2082] | 0.2006 | 0.1998 [0.1923, 0.2070] | 1.371 | 2.005 |
+| sinq128 | 12.8217 | 0.1019 [0.0977, 0.1062] | 0.1015 | 0.1006 [0.0963, 0.1049] | 1.372 | 2.007 |
+
+[Nguồn · a3/kernel_quality.csv](../results/a3/kernel_quality.csv)
+
+<!-- kernel_speed -->
+### INT4 chạy thật trên GPU: thời gian
+
+| Phép đo | Mô hình | Trung vị (ms) | Nhanh nhất – chậm nhất | So với BF16 | So với Group128Asym |
+| --- | --- | --- | --- | --- | --- |
+| prefill | fp32 | 68.17 | 63.99 – 70.56 | 1.43 | 1.29 |
+| decode | fp32 | 25.53 | 25.45 – 27.86 | 0.89 | 0.99 |
+| prefill | bf16 | 46.89 | 44.47 – 56.21 | 1.00 | 0.90 |
+| decode | bf16 | 28.57 | 28.34 – 36.66 | 1.00 | 1.10 |
+| prefill | group128_quant | 56.72 | 54.57 – 59.21 | 1.21 | 1.09 |
+| decode | group128_quant | 25.92 | 25.6 – 28.54 | 0.90 | 1.00 |
+| prefill | group128_asym | 52.21 | 52.03 – 54.5 | 1.11 | 1.00 |
+| decode | group128_asym | 25.82 | 25.69 – 26 | 0.91 | 1.00 |
+| prefill | sinq128 | 53.33 | 53.22 – 55.78 | 1.14 | 1.02 |
+| decode | sinq128 | 27.72 | 27.51 – 28.13 | 0.97 | 1.07 |
+| matmul_1 | fp32 | 0.03768 | 0.03763 – 0.03769 | 1.85 | 2.39 |
+| matmul_1 | bf16 | 0.02031 | 0.02016 – 0.02038 | 1.00 | 1.29 |
+| matmul_1 | group128_quant | 0.01584 | 0.01575 – 0.01593 | 0.78 | 1.01 |
+| matmul_1 | group128_asym | 0.01578 | 0.01558 – 0.0158 | 0.78 | 1.00 |
+| matmul_1 | sinq128 | 0.02656 | 0.02634 – 0.02673 | 1.31 | 1.69 |
+| matmul_256 | fp32 | 0.3981 | 0.3979 – 0.3981 | 12.16 | 1.11 |
+| matmul_256 | bf16 | 0.03273 | 0.03269 – 0.03281 | 1.00 | 0.09 |
+| matmul_256 | group128_quant | 0.358 | 0.358 – 0.3589 | 10.94 | 1.00 |
+| matmul_256 | group128_asym | 0.358 | 0.358 – 0.3596 | 10.95 | 1.00 |
+| matmul_256 | sinq128 | 0.3642 | 0.3641 – 0.3652 | 11.13 | 1.02 |
+
+[Nguồn · a3/kernel_speed.csv](../results/a3/kernel_speed.csv)
+
+<!-- sensitivity_variants -->
+### ΔNLL dự báo từ gradient và ma trận Fisher
+
+| Biến thể | Nguồn | Bậc một | Bậc hai | Bậc hai, từng ma trận | Tổng dự báo | Đo được |
+| --- | --- | --- | --- | --- | --- | --- |
+| group128_p100 | full | -0.0244 [-0.0304, -0.0184] | 0.3328 [0.3065, 0.3622] | 0.3214 | 0.3083 | 0.2247 |
+| group128_p100 | clip | 0.0000 [0.0000, 0.0000] | 0.0000 [0.0000, 0.0000] | 0.0000 | 0.0000 |  |
+| group128_p100 | round | -0.0244 [-0.0304, -0.0184] | 0.3328 [0.3065, 0.3622] | 0.3214 | 0.3083 |  |
+| group128_p99.9 | full | -0.0073 [-0.0134, -0.0014] | 0.3457 [0.3228, 0.3698] | 0.3418 | 0.3385 | 0.2802 |
+| group128_p99.9 | clip | 0.0003 [-0.0005, 0.0011] | 0.0065 [0.0062, 0.0069] | 0.0049 | 0.0068 |  |
+| group128_p99.9 | round | -0.0076 [-0.0140, -0.0015] | 0.3502 [0.3260, 0.3760] | 0.3470 | 0.3426 |  |
+| group128_p99.75 | full | -0.0027 [-0.0085, 0.0027] | 0.3630 [0.3408, 0.3868] | 0.3496 | 0.3603 | 0.3020 |
+| group128_p99.75 | clip | 0.0008 [-0.0012, 0.0027] | 0.0406 [0.0385, 0.0432] | 0.0307 | 0.0414 | 0.0261 |
+| group128_p99.75 | round | -0.0034 [-0.0097, 0.0024] | 0.3531 [0.3314, 0.3777] | 0.3442 | 0.3497 | 0.2616 |
+| asym128_p100 | full | 0.0054 [0.0006, 0.0101] | 0.2655 [0.2465, 0.2855] | 0.2505 | 0.2709 | 0.2006 |
+| asym128_p100 | clip | 0.0020 [0.0017, 0.0023] | 0.0015 [0.0014, 0.0016] | 0.0014 | 0.0035 |  |
+| asym128_p100 | round | 0.0034 [-0.0013, 0.0080] | 0.2669 [0.2482, 0.2867] | 0.2524 | 0.2703 |  |
+| sinq128_p100 | full | 0.0271 [0.0239, 0.0303] | 0.1050 [0.0966, 0.1132] | 0.1059 | 0.1321 | 0.1015 |
+| sinq128_p100 | clip | 0.0064 [0.0060, 0.0069] | 0.0020 [0.0019, 0.0022] | 0.0018 | 0.0085 |  |
+| sinq128_p100 | round | 0.0207 [0.0176, 0.0236] | 0.1042 [0.0960, 0.1123] | 0.1051 | 0.1249 |  |
+| sinq128_p99.75 | full | 0.0291 [0.0246, 0.0334] | 0.1340 [0.1247, 0.1436] | 0.1190 | 0.1631 | 0.1488 |
+| sinq128_p99.75 | clip | 0.0179 [0.0164, 0.0194] | 0.0342 [0.0321, 0.0364] | 0.0222 | 0.0521 | 0.0440 |
+| sinq128_p99.75 | round | 0.0112 [0.0076, 0.0147] | 0.0932 [0.0858, 0.1010] | 0.0991 | 0.1045 | 0.0865 |
+
+[Nguồn · a3/sensitivity_variants.csv](../results/a3/sensitivity_variants.csv)
+
+<!-- sensitivity_tensors -->
+### Mười ma trận có mức tăng dự báo lớn nhất từ P100 lên P99,9 (Group128)
+
+| Layer | Projection | P100 | P99,9 | Tăng |
+| --- | --- | --- | --- | --- |
+| 27.0 | down_proj | 0.0909 | 0.1225 | 0.0316 |
+| 4.0 | up_proj | 0.0005 | 0.0056 | 0.0052 |
+| 2.0 | up_proj | 0.0017 | 0.0036 | 0.0018 |
+| 10.0 | down_proj | -0.0002 | 0.0014 | 0.0017 |
+| 1.0 | down_proj | 0.0045 | 0.0061 | 0.0015 |
+| 5.0 | up_proj | 0.0015 | 0.0030 | 0.0015 |
+| 6.0 | up_proj | 0.0006 | 0.0019 | 0.0014 |
+| 6.0 | down_proj | 0.0002 | 0.0015 | 0.0013 |
+| 8.0 | down_proj | 0.0013 | 0.0026 | 0.0013 |
+| 15.0 | up_proj | 0.0008 | 0.0019 | 0.0012 |
+
+[Nguồn · a3/sensitivity_tensors.csv](../results/a3/sensitivity_tensors.csv)
+
+<!-- server_doubling -->
+### N gấp đôi thì thời gian tăng mấy lần, trên máy chủ
+
+| Phương án | Pha | ns/weight ở N nhỏ hơn | ns/weight ở N gấp đôi | Thời gian tăng |
+| --- | --- | --- | --- | --- |
+| minmax | select | 1.46 | 1.63 | 2.24 |
+| minmax | quantize | 21.9 | 20.2 | 1.84 |
+| group128_quant | select | 3.47 | 2.9 | 1.67 |
+| group128_quant | quantize | 20.9 | 19.7 | 1.89 |
+| group128_asym | select | 3.39 | 3.16 | 1.87 |
+| group128_asym | quantize | 29.4 | 25.6 | 1.74 |
+| sinq128 | select | 129 | 125 | 1.95 |
+| sinq128 | quantize | 165 | 157 | 1.91 |
+
+[Nguồn · tv3/server/doubling.csv](../results/tv3/server/doubling.csv)
+
+<!-- balance_rounds -->
+### Thời gian cân bằng của SINQ128 theo số vòng K, trên máy chủ
+
+| Số giá trị K | ns/weight mỗi vòng | ns/weight cố định | Độ dốc log–log |
+| --- | --- | --- | --- |
+| 5 | 4.21 | 3.80 | 0.80 [0.7520, 0.8381] |
+
+[Nguồn · tv3/server/balance_slope.csv](../results/tv3/server/balance_slope.csv)
 
 <!-- model -->
 ### Chất lượng và chi phí lưu trữ cấp mô hình

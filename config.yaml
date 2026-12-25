@@ -92,6 +92,8 @@ analysis:
   decode_repeats: 15
   decode_columns: 2048  # column scales of the SINQ128 format
   complexity_warmup: 1
+  # time of the SINQ balancing step against its number of rounds K, at fixed N (scripts/save_timing_run.py --controls)
+  balance_cost: {tiles_shape: [8, 2048, 128], rounds: [1, 2, 4, 8, 16], repeats: 7}
   slope_bootstrap_samples: 1000
   matmul_shapes:
   - [2048, 2048]
@@ -120,6 +122,7 @@ analysis:
   # CPU timing run quoted by the report; run_all.py replays it into results/tv3/report_run and results/tv3/large
   timing_snapshot: timing/timing-20261224-sinq
   controls_snapshot: timing/controls-20261224-sinq  # memory-copy control and INT4 decode cost
+  server_snapshot: timing/may-chu-20261225  # the same --controls measurement on a cloud server, plus time against the SINQ rounds K
   timing_reruns: timing/reruns-20261224  # E11/E12 of three later run_all.py runs
   l3_fallback_bytes: 33554432  # E11 cache flush size when the OS reports no L3 (32 MiB)
   token_block_size: 32
@@ -193,6 +196,8 @@ a3:
   # share of the row extremes held by the top_columns columns of largest sigma (chance level 8/128)
   sinq_traits: {top_columns: 8}
   # refutation bounds written in report/du_doan_sinq.md before the runs
+  sinq_reported_overhead_percent: 1.8  # slowdown quoted from the SINQ paper, compared in report section 4.3; not measured here
+  e1c_spread_points: 0.5  # refutation bound of D-E1c-4 (report/du_doan_bo_sung.md)
   sinq_criteria: {s1_tiles: 19, s2_matrices: 118, s4_nll: 0.005, s5_percentiles: [0.99, 0.999], s5_round_share: 0.5, s6_ratios: [1, 100]}
   # real groups forced to a given off-centre d: where does the zero-point of Group128Asym stop paying back?
   switch_sweep: {off_centre: [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.1, 0.15, 0.2], groups: 1024}
@@ -315,7 +320,7 @@ holdout:
   e10: {seed: 410, simulations: 1000, bootstrap: 1000, clusters: 20, copies: 3, pair: [group128_quant_int4, group128_asym_int4]}
   e11: {seed: 411, bits: 4, processes: 3, pairs: 15, sizes: [65536, 2097152], flush_multiple: 4}
   e12: {seed: 412, weight_std: 0.02, shape: [6144, 2048], tokens: [1, 128], blas_threads: 1, repeats: 5}
-  timing_rounds: 3  # E11/E12 verdict counts only if all rounds agree (added after two runs disagreed)
+  timing_rounds: 3  # E11/E12 verdict counts only if all rounds agree (added after two runs disagreed); scripts/save_timing_run.py
   # E5 + E13 on the GPU (scripts/run_modal.py study --name holdout): lockstep FP32 copy, so batches are smaller
   gpu: {bits: 4, k_percentiles: [0.9975, 0.999], l2_percentiles: [0.999, 1.0], logits_positions: 8, batch_size: 32}
   criteria:

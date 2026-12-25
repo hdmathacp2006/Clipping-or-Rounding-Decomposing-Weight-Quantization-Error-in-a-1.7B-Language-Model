@@ -1,0 +1,4 @@
+phuong_an,bai_toan,kich_co,sai_so,thoi_gian_s,bo_nho_byte,ghi_chu
+group128_quant/INT4/kernel,Qwen3-1.7B-Base/WikiText-2 GPU/int4_kernel,298876,0.226595728344,0.056718552375,1371261184,"ThanhVien4; metric=delta_nll; packed INT4 kernel; [0.218, 0.2353]; seconds per 256-token window; bytes held on the GPU"
+group128_asym/INT4/kernel,Qwen3-1.7B-Base/WikiText-2 GPU/int4_kernel,298876,0.201022441567,0.052205338375,1371261184,"ThanhVien2; metric=delta_nll; packed INT4 kernel; [0.1936, 0.2082]; seconds per 256-token window; bytes held on the GPU"
+sinq128/INT4/kernel,Qwen3-1.7B-Base/WikiText-2 GPU/int4_kernel,298876,0.101911443425,0.053327388,1372293376,"ThanhVien3; metric=delta_nll; packed INT4 kernel; [0.09765, 0.1062]; seconds per 256-token window; bytes held on the GPU"

@@ -1,0 +1,2 @@
+weights,points,slope,r2,ci_low,ci_high,ns_per_weight_per_round,ns_per_weight_fixed
+2097152,5,0.796111053494,0.990542082764,0.751971986237,0.838089241437,4.20567567182,3.80447449287

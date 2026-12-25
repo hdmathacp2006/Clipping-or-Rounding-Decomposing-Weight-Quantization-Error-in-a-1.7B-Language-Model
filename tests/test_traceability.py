@@ -57,7 +57,7 @@ def test_changing_any_single_prose_number_is_caught(registry):
 
 def test_number_without_a_registered_source_is_caught(registry):
     extra = REPORT.replace("## 4. ", "PPL là 4,2424, tăng 42% ở 17/21 tile.\n\n## 4. ", 1)
-    assert problems(ROOT, extra, registry) == [f"§3.6 {number}: no source" for number in ("17/21", "4,2424", "42%")]
+    assert problems(ROOT, extra, registry) == [f"§3.7 {number}: no source" for number in ("17/21", "4,2424", "42%")]
 
 
 def test_generated_tables_and_figure_data_match_results(registry):

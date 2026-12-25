@@ -1,0 +1,11 @@
+experiment,measured,verdict,source
+K1,"lệch ΔNLL 0,0004; 0,0005; 0,0019 (SINQ128; Group128Asym; Group128); thứ hạng giữ nguyên",correct,a3/kernel_quality.csv
+K2,"đọc cửa sổ 2,2%; sinh token 7,4%",wrong,a3/kernel_speed.csv
+K3,"lệch dung lượng tệp −31,6; −31,6; −31,2%",wrong,a3/kernel_quality.csv
+K4,"một phép nhân bằng 1,31; 0,78; 0,78 lần BF16; sinh token nhanh hơn 3,0; 9,2; 10,3%",wrong,a3/kernel_speed.csv
+R1,"sinq128 0,1321; asym128 0,2709; group128 0,3083",correct,a3/sensitivity_variants.csv
+R2,"P100 0,3083; P99,9 0,3385",correct,a3/sensitivity_variants.csv
+R3,"group128 6,1 lần; sinq128 18,9 lần",correct,a3/sensitivity_variants.csv
+R4,"layer 27 down_proj +0,0316; layer 4 up_proj +0,0052",correct,a3/sensitivity_tensors.csv
+R5,"bậc một 0,0008 [−0,0012; 0,0027]",wrong,a3/sensitivity_variants.csv
+R6,"dự báo bằng 1,37 lần ΔNLL đo được",correct,a3/sensitivity_variants.csv

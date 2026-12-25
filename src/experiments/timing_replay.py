@@ -47,6 +47,28 @@ def cache_steps(folder: Path) -> list[dict]:
     return rows
 
 
+def doubling(summary: list[dict]) -> list[dict]:
+    """Thời gian mỗi weight ở hai N lớn nhất (N sau gấp đôi N trước) và số lần thời gian tăng; O(N) thì tăng 2 lần."""
+    rows = []
+    for method, phase in dict.fromkeys((r["method"], r["phase"]) for r in summary):
+        half, whole = sorted((r for r in summary if (r["method"], r["phase"]) == (method, phase)), key=lambda r: int(r["size"]))[-2:]
+        rows.append(dict(method=method, phase=phase, half_size=int(half["size"]), size=int(whole["size"]), ns_half=float(half["ns_per_element"]),
+                         ns_whole=float(whole["ns_per_element"]), growth=float(whole["median_seconds"]) / float(half["median_seconds"])))
+    return rows
+
+
+def replay_server(config: Config, results: Path) -> None:
+    """Chép lượt đo trên máy chủ vào ``tv3/server`` và tính mức tăng thời gian khi N gấp đôi."""
+    folder, target = config.path("snapshots") / config["analysis"]["server_snapshot"], results / "tv3/server"
+    files = read_json(folder / "manifest.json")["files"]
+    verify_inventory(folder, files)
+    for name in files:
+        path = target / Path(name).name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes((folder / name).read_bytes())
+    save_table(target / "doubling.csv", doubling(read_csv_rows(target / "complexity_summary.csv")))
+
+
 def _verdict_row(run: str, r: dict) -> dict:
     """Một phán quyết E11 hoặc E12 của một lượt đã lưu.
 

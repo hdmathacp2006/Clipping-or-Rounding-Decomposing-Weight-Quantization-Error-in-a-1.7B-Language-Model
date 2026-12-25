@@ -129,6 +129,16 @@ def limits_rows(config: Config, scores: list[dict], grids: list[dict]) -> list[d
                               "delta_nll", r["dnll"], note=f'weight MSE {r["mse"]:.4g}') for r in grids]
 
 
+def kernel_rows(config: Config, quality: list[dict], speed: list[dict]) -> list[dict]:
+    """Ba phương án chạy bằng kernel INT4 thật trên GPU: ΔNLL so với FP32, thời gian đọc một cửa sổ, bộ nhớ giữ trên GPU."""
+    seconds = {r["model"]: r["median_seconds"] for r in speed if r["task"] == "prefill"}
+    window = config["evaluation"]["context"]
+    return [result_row(config, method_label(f'{r["model"]}_int4', "kernel"), "Qwen3-1.7B-Base/WikiText-2 GPU/int4_kernel", r["tokens"],
+                       "delta_nll", r["dnll"], seconds[r["model"]], r["held_bytes"],
+                       f'packed INT4 kernel; [{r["dnll_low"]:.4g}, {r["dnll_high"]:.4g}]; seconds per {window}-token window; bytes held on the GPU')
+            for r in quality if r["model"] != "bf16"]
+
+
 def source_rows(config: Config, harm: list[dict]) -> list[dict]:
     """Các lượt GPU chỉ có sai số cắt hoặc chỉ có sai số làm tròn."""
     return [result_row(config, source_label(r["method"], r["bits"], r["kind"]),
