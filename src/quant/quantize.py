@@ -119,6 +119,14 @@ def qmax_for_bits(bits: int) -> int:
     return (1 << (bits - 1)) - 1
 
 
+def abs_quantile(values: Any, percentile: float) -> float:
+    """Phân vị của ``|values|`` trên cả tensor; ``1.0`` là giá trị lớn nhất."""
+    magnitude = abs(values).reshape(-1)
+    if percentile >= 1.0:
+        return float(magnitude.max())
+    return float(np.quantile(magnitude, percentile) if isinstance(values, np.ndarray) else magnitude.quantile(percentile))
+
+
 def quantize_tensor(
     values: Any,
     bits: int,

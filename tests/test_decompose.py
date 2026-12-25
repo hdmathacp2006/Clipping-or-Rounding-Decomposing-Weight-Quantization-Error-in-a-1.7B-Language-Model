@@ -6,7 +6,7 @@ from src.gpu.decompose import source_variants
 
 
 @pytest.mark.parametrize("bits", (4, 8))
-@pytest.mark.parametrize(("method", "percentile"), [("minmax", 1.0), ("group", 1.0), ("group", 0.97), ("group_asym", 0.97),
+@pytest.mark.parametrize(("method", "percentile"), [("minmax", 1.0), ("minmax", 0.97), ("group", 1.0), ("group", 0.97), ("group_asym", 0.97),
                                                     ("sinq", 1.0), ("sinq", 0.97)])
 def test_single_source_variants_match_decomposition(bits, method, percentile):
     values = np.random.default_rng(11).standard_t(3, size=(48, 64)) * np.geomspace(0.2, 1, 64)
@@ -24,7 +24,7 @@ def test_single_source_variants_match_decomposition(bits, method, percentile):
 def test_numpy_and_torch_give_the_same_variants(method):
     torch = pytest.importorskip("torch")
     values = np.random.default_rng(12).standard_t(3, size=(48, 64)) * np.geomspace(0.2, 1, 64)
-    percentile = 1.0 if method == "minmax" else 0.97
+    percentile = 0.97
     expected, _ = source_variants(values, 4, method, percentile, group_size=32)
     actual, _ = source_variants(torch.from_numpy(values), 4, method, percentile, group_size=32)
     for kind, restored in expected.items():

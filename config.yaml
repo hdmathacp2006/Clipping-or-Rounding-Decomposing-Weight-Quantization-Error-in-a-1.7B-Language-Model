@@ -264,6 +264,28 @@ thresholds:
 generalize:
   bits: 4
   percentiles: [0.995, 0.999, 0.9995]  # Group128 only
+# All four methods at the same thresholds, with the same source split and the same eight grids (report/du_doan_bon_phuong_an.md).
+# Only the cells that no earlier run has; 0.9895 and 0.9999x are the weight-MSE optima of results/a3/tiles_summary.csv.
+four_methods:
+  parts:
+    minmax_int4: [{method: minmax, bits: 4, percentiles: [0.98, 0.9895, 0.99, 0.995, 0.9975, 0.999, 0.9995, 0.9999]},
+                  {method: minmax, bits: 4, percentiles: [0.9975], kinds: [clip_only, round_only]}]
+    asym_int4: [{method: group128_asym, bits: 4, percentiles: [0.99, 0.995, 0.9975, 0.999]},
+                {method: group128_asym, bits: 4, percentiles: [0.9975], kinds: [clip_only, round_only]},
+                {method: sinq128, bits: 4, percentiles: [0.99, 0.995, 0.999]}]
+    int8: [{method: minmax, bits: 8, percentiles: [0.9975], kinds: [full, clip_only, round_only]},
+           {method: group128_asym, bits: 8, percentiles: [0.9975], kinds: [full, clip_only, round_only]},
+           {method: minmax, bits: 8, percentiles: [0.99998]},
+           {method: group128_quant, bits: 8, percentiles: [0.99997]},
+           {method: group128_asym, bits: 8, percentiles: [0.99998]},
+           {method: sinq128, bits: 8, percentiles: [0.99998]}]
+    grids_minmax_int4: [{method: minmax, bits: 4, percentiles: [0.9895], grids: true}]
+    grids_minmax_int8: [{method: minmax, bits: 8, percentiles: [1.0], grids: true}]
+    grids_group128_int8: [{method: group128_quant, bits: 8, percentiles: [1.0], grids: true}]
+    grids_asym_int8: [{method: group128_asym, bits: 8, percentiles: [1.0], grids: true}]
+    grids_sinq_int8: [{method: sinq128, bits: 8, percentiles: [1.0], grids: true}]
+# Refutation bounds of M1-M12, written in report/du_doan_bon_phuong_an.md before the runs
+four_methods_criteria: {m1_dnll: 3.0, m3_lowest: 0.99, m6_ratio: [3, 20], m7_gap: 0.002, m8_gain: 0.20, m11_ppl: 0.02, m11_dnll: 0.01}
 # Real packed INT4 on the GPU: torch._weight_int4pack_mm, against the same model in BF16.
 int4_kernel:
   inner_k_tiles: 8  # packing layout of the CUDA kernel

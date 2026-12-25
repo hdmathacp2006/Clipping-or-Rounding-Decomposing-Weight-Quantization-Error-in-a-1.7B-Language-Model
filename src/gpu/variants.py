@@ -1,4 +1,4 @@
-"""Trọng số khôi phục của ba phương án theo nhóm, với ngưỡng, lưới hoặc scale cột do thí nghiệm GPU chỉ định."""
+"""Trọng số khôi phục của bốn phương án, với ngưỡng, lưới hoặc scale cột do thí nghiệm GPU chỉ định."""
 from __future__ import annotations
 
 from typing import Any
@@ -6,7 +6,7 @@ from typing import Any
 import numpy as np
 
 from src.core.config import Config
-from src.quant.quantize import quantize_groupwise, quantize_groupwise_asym, quantize_tensor
+from src.quant.quantize import abs_quantile, quantize_groupwise, quantize_groupwise_asym, quantize_tensor
 from src.quant.tv3_sinq import Balance, SinqSettings, balance, quantize_sinq, to_tiles
 
 GROUP_METHODS = ("group128_quant", "group128_asym", "sinq128")
@@ -16,13 +16,14 @@ def restore(config: Config, method: str, values: Any, bits: int, percentile: flo
             found: Balance | None = None) -> Any:
     """Trọng số khôi phục của ``method`` trên một ma trận.
 
-    ``factors``: hệ số nhân bước của từng nhóm (cần P100); ``found``: scale hàng và cột có sẵn cho SINQ128. Bỏ trống cả hai thì đây
+    ``factors``: hệ số nhân bước của từng nhóm, cần P100; riêng MinMax nhận một hệ số cho cả ma trận, ở phân vị bất kỳ; ``found``: scale hàng và cột có sẵn cho SINQ128. Bỏ trống cả hai thì đây
     đúng là phương án gốc.
     """
     quant = config["quantization"]
     group = int(quant["group_size"])
     if method == "minmax":
-        return quantize_tensor(values, bits, float(abs(values).max())).restored
+        factor = 1.0 if factors is None else float(factors[0])
+        return quantize_tensor(values, bits, factor * abs_quantile(values, percentile)).restored
     if method == "group128_quant":
         if factors is None:
             return quantize_groupwise(values, bits, group, percentile=percentile)[0].restored

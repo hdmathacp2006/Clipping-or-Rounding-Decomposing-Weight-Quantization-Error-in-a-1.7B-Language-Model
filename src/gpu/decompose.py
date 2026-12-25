@@ -21,7 +21,7 @@ import numpy as np
 from src.core.config import Config
 from src.core.io import read_json, save_tables, verify_inventory
 from src.quant.ops_base import is_torch_tensor
-from src.quant.quantize import ErrorBreakdown, QuantResult, qmax_for_bits, quantize_groupwise, quantize_groupwise_asym, quantize_tensor
+from src.quant.quantize import ErrorBreakdown, QuantResult, abs_quantile, qmax_for_bits, quantize_groupwise, quantize_groupwise_asym, quantize_tensor
 from src.quant.tv3_sinq import SinqSettings, quantize_sinq
 
 
@@ -62,7 +62,7 @@ def source_variants(values: Any, bits: int, method: str, percentile: float = 1.0
     ``method``: ``minmax``, ``group`` (đối xứng), ``group_asym`` hoặc ``sinq`` (cần ma trận 2 chiều).
     """
     if method == "minmax":
-        result = quantize_tensor(values, bits, float(abs(values).max()))
+        result = quantize_tensor(values, bits, abs_quantile(values, percentile))
         clipped = values.clip(-result.threshold, result.threshold)
     elif method == "group":
         result, bound = quantize_group_with_bound(values, bits, percentile, group_size)

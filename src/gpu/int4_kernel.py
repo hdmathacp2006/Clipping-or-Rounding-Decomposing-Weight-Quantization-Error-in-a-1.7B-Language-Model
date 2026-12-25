@@ -91,13 +91,17 @@ def build_models(config: Config, scorer: Any) -> dict[str, Any]:
     models = {"fp32": scorer.qwen.model, "bf16": load_model(scorer, torch.bfloat16)}
     for method in GROUP_METHODS:
         models[method] = load_model(scorer, torch.bfloat16)
-    for _, name, w in scorer.weights():
-        path = name.removesuffix(".weight")
-        for method in GROUP_METHODS:
-            parent, leaf = path.rsplit(".", 1)
-            setattr(models[method].get_submodule(parent), leaf, int4_linear(config, method, w))
-    torch.cuda.empty_cache()
+    install_layers(scorer, {m: models[m] for m in GROUP_METHODS}, lambda method, w: int4_linear(config, method, w))
     return models
+
+
+def install_layers(scorer: Any, models: dict[str, Any], build: Callable[[str, Any], Any]) -> None:
+    """Thay 196 lớp tuyến tính của từng mô hình bằng ``build(tên mô hình, trọng số gốc)``."""
+    for _, name, w in scorer.weights():
+        parent, leaf = name.removesuffix(".weight").rsplit(".", 1)
+        for key, model in models.items():
+            setattr(model.get_submodule(parent), leaf, build(key, w))
+    scorer.torch.cuda.empty_cache()
 
 
 def held_bytes(model: Any) -> int:
@@ -156,14 +160,14 @@ def model_timing(config: Config, scorer: Any, models: dict[str, Any]) -> list[di
 def matmul_timing(config: Config, scorer: Any, models: dict[str, Any]) -> list[dict]:
     """Riêng một phép nhân của ma trận ``bench_tensor`` với 1 và 256 token, không có phần còn lại của mô hình."""
     torch, s, rows = scorer.torch, config["int4_kernel"], []
-    path = s["bench_tensor"]
+    path, dtypes = s["bench_tensor"], {"fp32": torch.float32, "fp16": torch.float16}
     with torch.inference_mode():
         for tokens in s["bench_tokens"]:
             x = torch.randn(int(tokens), models["bf16"].get_submodule(path).in_features, device=scorer.device,
                             generator=torch.Generator(scorer.device).manual_seed(int(s["seed"])))
             for turn in range(int(s["warmup"]) + int(s["rounds"])):
                 for name, model in models.items():
-                    layer, data = model.get_submodule(path), x.to(torch.float32 if name == "fp32" else torch.bfloat16)
+                    layer, data = model.get_submodule(path), x.to(dtypes.get(name, torch.bfloat16))
                     seconds = timed(torch, lambda: [layer(data) for _ in range(int(s["bench_calls"]))])
                     if turn >= int(s["warmup"]):
                         rows.append(dict(model=name, tokens=int(tokens), round=turn - int(s["warmup"]),
