@@ -67,17 +67,21 @@ EXPERIMENTS: tuple[Experiment, ...] = (
     Experiment("gpu_mechanism", "Vì sao P99,9 hại hơn P100 dù MSE thấp hơn? (phát lại)", "src.predictions.mechanism", "TV4", 1,
                to_rows=lambda c, o: rows.threshold_rows(c, o["variants"], o["tokens"])),
     Experiment("threshold_choice", "Cần bao nhiêu tài liệu để chọn đúng ngưỡng cho mô hình?", "src.experiments.threshold_choice", "TV4", 1),
+    Experiment("gpu_limits", "Lưới khác, ngưỡng chọn trên văn bản khác, mô hình khác: kết luận còn đúng không? (phát lại)",
+               "src.predictions.limits", "TV3", 5, to_rows=lambda c, o: rows.limits_rows(c, o["scores"], o["grids"])),
+    Experiment("budget", "Còn một phần mười ngân sách GPU thì bỏ gì?", "src.experiments.budget", "TV1", 1, ("gpu_matrix",)),
     Experiment("k_rule", "Chọn ngưỡng theo k đo trên mô hình thì được ngưỡng nào?", "src.experiments.k_rule", "TV2", 1,
                ("blocks", "gpu_sources")),
     Experiment("predictions", "Dự đoán tuần 8, E1–E3 và S1–S6 đúng hay sai?", "src.predictions.score_all", "TV1", 1,
                ("fixture", "outliers", "blocks", "tiles", "sinq_balance", "sinq_reversal", "gpu_matrix", "gpu_sources")),
     Experiment("report_tables", "Dựng bang_bao_cao.md từ mọi CSV", "src.reporting.report_tables", "TV1", 1,
                ("fixture", "outliers", "rounding_bounds", "group_size", "signal", "switch_point", "tiles", "sinq_balance",
-                "sinq_reversal", "holdout", "coverage", "timing", "gpu_mechanism", "k_rule", "predictions")),
+                "sinq_reversal", "holdout", "coverage", "timing", "gpu_mechanism", "gpu_limits", "threshold_choice", "budget", "k_rule",
+                "predictions")),
 )
 
 ROW_ORDER = ("fixture", "complexity", "decode", "sinq_balance", "sinq_reversal", "timing", "tiles", "blocks", "gpu_matrix",
-             "gpu_mechanism", "gpu_sources")
+             "gpu_mechanism", "gpu_sources", "gpu_limits")
 
 
 def by_name() -> dict[str, Experiment]:

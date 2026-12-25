@@ -261,6 +261,14 @@ generalize:
   percentiles: [0.995, 0.999, 0.9995]  # Group128 only
 # How many documents does it take to pick the clipping threshold? (replay of the saved Group128 INT4 curve)
 threshold_choice: {seed: 23, draws: 4000, documents: [1, 2, 4, 8, 16]}
+# With a tenth of the GPU budget: what is lost by scoring fewer documents?
+budget: {seed: 29, draws: 4000, documents: [4, 8, 16, 32]}
+# Saved runs of the four studies
+limits:
+  output_split: output_split/han-che-20261225/full
+  grids: grids/han-che-20261225/full
+  thresholds: thresholds/han-che-20261225/full
+  generalize: generalize/han-che-20261225/full
 # Refutation bounds of H1-H12, written in report/du_doan_han_che.md before the runs
 limits_criteria: {h2_lost_share: 0.5, h5_mean: [-0.13, -0.07], h6_grids: 7, h7_sd: [0.003, 0.015], h8_lowest: 0.9999, h9_gap: 0.02}
 # Held-out set for the E4-E17 predictions (report/du_doan_E4_E17.md): 32 rows from floor((H - 32) / 2)

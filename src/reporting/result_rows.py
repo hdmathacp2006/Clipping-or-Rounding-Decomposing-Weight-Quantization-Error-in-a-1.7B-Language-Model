@@ -112,6 +112,15 @@ def threshold_rows(config: Config, variants: list[dict], tokens: int) -> list[di
                             f'[{r["gap_low"]:.4g}, {r["gap_high"]:.4g}]') for r in variants]
 
 
+def limits_rows(config: Config, scores: list[dict], grids: list[dict]) -> list[dict]:
+    """Bốn thí nghiệm GPU về hạn chế: ΔNLL so với FP32 trong cùng bối cảnh, INT4."""
+    tag = lambda name: name.lower().replace("@", "_p").replace(".", "")
+    rows = [result_row(config, method_label("limits_int4", tag(r["variant"])), f'{r["where"]} GPU/{r["study"]}', r["tokens"], "delta_nll", r["dnll"],
+                       note=f'weight MSE {r["mse"]:.4g}; [{r["dnll_low"]:.4g}, {r["dnll_high"]:.4g}]') for r in scores]
+    return rows + [result_row(config, method_label("limits_int4", f'{r["method"]}_{r["grid"]}'), "Qwen3-1.7B-Base/WikiText-2 GPU/grids", r["tokens"],
+                              "delta_nll", r["dnll"], note=f'weight MSE {r["mse"]:.4g}') for r in grids]
+
+
 def source_rows(config: Config, harm: list[dict]) -> list[dict]:
     """Các lượt GPU chỉ có sai số cắt hoặc chỉ có sai số làm tròn."""
     return [result_row(config, source_label(r["method"], r["bits"], r["kind"]),

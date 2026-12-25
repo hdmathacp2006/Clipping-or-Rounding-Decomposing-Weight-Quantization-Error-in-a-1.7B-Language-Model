@@ -3,7 +3,8 @@
 Đầu vào: các CSV trong ``results/``; thời gian lấy từ lượt đã lưu, không phải lượt vừa chạy. Các bảng dựng ở ``tables_*.py``.
 Đầu ra: ``results/bang_bao_cao.md``.
 Phụ trách: TV1.
-Chạy riêng: ``python scripts/run_all.py --config config.yaml --only report_tables``"""
+Chạy riêng: ``python scripts/run_all.py --config config.yaml --only report_tables``
+"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -12,6 +13,7 @@ from src.core.config import Config
 from src.core.io import atomic_write_text
 from src.reporting.tables_cost import complexity_table, coverage_table, dequant_table, matmul_table, memory_table
 from src.reporting.tables_decision import decision_table
+from src.reporting.tables_limits import limits_tables
 from src.reporting.tables_model import gpu_tables, mechanism_table, sinq_output_table, sources_table, threshold_curve_table
 from src.reporting.tables_predictions import p999_verdicts_table, predictions_table, sinq_verdicts_table, week8_table
 from src.reporting.tables_weight import bounds_table, group_grid_table, k_rule_table, signal_table, sinq_reversal_table, sinq_traits_table, study_tables, switch_table, tile_methods_table, tiles_table, traits_table
@@ -44,7 +46,7 @@ def write_report_tables(results: Path) -> None:
         "mechanism": mechanism_table(results),
         "week8": week8_table(results),
         "p999_verdicts": p999_verdicts_table(results),
-    } | gpu_tables(results)
+    } | limits_tables(results) | gpu_tables(results)
     body = "\n\n".join(f"<!-- {key} -->\n{content}" for key, content in blocks.items())
     atomic_write_text(results / "bang_bao_cao.md", "# Bảng số liệu dùng trong báo cáo\n\n" + body + "\n")
 
