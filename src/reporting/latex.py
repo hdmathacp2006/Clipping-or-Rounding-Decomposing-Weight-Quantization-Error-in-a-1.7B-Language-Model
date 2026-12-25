@@ -54,12 +54,16 @@ def model(results: Path) -> list:
     return rows
 
 
+PROJECTION_SYMBOLS = {"q_proj": "$W^{Q}$", "k_proj": "$W^{K}$", "v_proj": "$W^{V}$", "o_proj": "$W^{O}$",
+                      "gate_proj": r"$W^{\text{gate}}$", "up_proj": r"$W^{\text{up}}$", "down_proj": r"$W^{\text{down}}$"}
+
+
 def projections(results: Path) -> list:
     """Bảng ba phần của mức đổi sai số đầu ra, theo từng phép chiếu."""
     rows: list = []
     data = [r for r in read_csv_rows(results / "a3/limits_split_summary.csv") if r["method"] == "sinq128"]
     for r in sorted(data, key=lambda r: (r["projection"] != "all", float(r["median_output_ratio"]))):
-        name = "Cả 196 ma trận" if r["projection"] == "all" else rf'\code{{{r["projection"].replace("_", chr(92) + "_")}}}'
+        name = "Cả 196 ma trận" if r["projection"] == "all" else PROJECTION_SYMBOLS[r["projection"]]
         rows.append((name, number(r["median_output_ratio"], ".3f"), f'{r["output_lower"]}/{r["tensors"]}',
                      *(number(r[f"median_d_{part}"], ".3f") for part in ("size", "place", "correlation"))))
         rows += [SPACE] * (r["projection"] == "all")

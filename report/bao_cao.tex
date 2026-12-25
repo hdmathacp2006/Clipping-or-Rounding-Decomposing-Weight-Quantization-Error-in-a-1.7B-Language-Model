@@ -49,11 +49,11 @@ Thành phố Hồ Chí Minh, tháng 12 năm 2026
 %---------------------------------------------------------------- tóm tắt, mục lục
 {\Large\bfseries Tóm tắt\par}
 \vspace{2pt}
-Lưu mỗi weight của một mô hình ngôn ngữ bằng 4 bit gây ra hai loại sai số: \emph{clipping error}, khi weight vượt biên và bị kéo về biên, và \emph{rounding error}, khi weight bị làm tròn về một mức của lưới. Đồ án hỏi nguồn nào lớn hơn, và nguồn nào làm hỏng mô hình nhiều hơn.
+Lưu mỗi weight của một mô hình ngôn ngữ bằng 4 bit gây ra hai loại sai số: \emph{clipping error}, khi weight nằm ngoài biên và được thay bằng giá trị biên, và \emph{rounding error}, khi weight bị làm tròn về một mức của lưới. Đồ án xác định nguồn nào lớn hơn, và nguồn nào làm giảm chất lượng mô hình nhiều hơn.
 
-Nhóm so sánh bốn cách chọn lưới (MinMax, Group128, Group128Asym và SINQ128) trên Qwen3-1.7B-Base, đo sai số của weight, sai số đầu ra của từng ma trận và perplexity trên WikiText-2. Ở INT4, tại threshold có tổng sai số nhỏ nhất, rounding chiếm 65\% sai số của MinMax và 90–94\% của ba phương án chia group. Nhưng khi đo tách riêng ở INT4, mỗi đơn vị sai số do clipping lại hại mô hình gấp 2,6 đến 22,8 lần, tùy phương án. Vì vậy, ở cả bốn phương án, threshold tốt nhất cho weight không phải là tốt nhất cho mô hình: mô hình luôn cần clip ít hơn.
+Nhóm so sánh bốn cách chọn lưới (MinMax, Group128, Group128Asym và SINQ128) trên Qwen3-1.7B-Base, đo sai số của weight, sai số đầu ra của từng ma trận và perplexity trên WikiText-2. Ở INT4, tại threshold có tổng sai số nhỏ nhất, rounding chiếm 65\% sai số của MinMax và 90–94\% của ba phương án chia group. Nhưng khi đo tách riêng ở INT4, mỗi đơn vị sai số do clipping lại làm NLL tăng gấp 2,6 đến 22,8 lần so với rounding, tùy phương án. Vì vậy, ở cả bốn phương án, threshold tốt nhất cho weight không phải là tốt nhất cho mô hình: mô hình luôn cần clip ít hơn.
 
-SINQ128 cho mô hình INT4 tốt nhất, với perplexity 12,82 so với 14,15 của phương án đứng thứ hai. Nó làm được điều đó dù tổng sai số gần như không giảm: sai số được \emph{dời} sang các cột ít ảnh hưởng tới đầu ra. Mô hình và văn bản được giữ cố định, nên các con số chỉ nói về mô hình và tập văn bản này.
+SINQ128 cho mô hình INT4 tốt nhất, với perplexity 12,82 so với 14,15 của phương án đứng thứ hai. Kết quả này đạt được dù tổng sai số gần như không giảm: sai số được \emph{chuyển} sang các cột ít ảnh hưởng tới đầu ra. Mô hình và văn bản được giữ cố định, nên các con số chỉ nói về mô hình và tập văn bản này.
 
 \textbf{Từ khóa:} quantization, INT4, clipping error, rounding error, perplexity, SINQ.
 
@@ -75,15 +75,15 @@ Weight & Một tham số đã học của mô hình; các weight xếp thành ma
 Quantization, quantize & Thay mỗi weight bằng một mã nguyên ít bit \\
 INT4, INT8 & Mã nguyên 4 bit và 8 bit \\
 Step size & Khoảng cách giữa hai mức liền nhau của lưới \\
-Threshold & Biên của lưới; weight nằm ngoài bị kéo về biên \\
-Clipping, rounding & Kéo weight về biên; làm tròn weight về mức gần nhất \\
+Threshold & Biên của lưới; weight nằm ngoài được thay bằng giá trị biên \\
+Clipping, rounding & Thay weight ngoài biên bằng giá trị biên; làm tròn weight về mức gần nhất \\
 Group & 128 weight liền nhau trên một hàng, dùng chung một step size \\
 Tile & Mọi hàng của 128 cột liền nhau, tức một chồng group \\
 Zero-point & Mã nguyên ứng với giá trị 0 khi lưới không cân quanh 0 \\
 Outlier & Weight lớn hơn hẳn phần còn lại \\
 Token, logits & Đơn vị văn bản; điểm số mô hình cho mỗi token trước khi đổi ra xác suất \\
 NLL, PPL & Negative log-likelihood trung bình mỗi token; perplexity, bằng $e^{\text{NLL}}$ \\
-Projection & Một trong bảy loại ma trận weight của mỗi layer, ví dụ \code{q\_proj} \\
+Projection & Một trong bảy ma trận weight của mỗi layer. Attention: $W^{Q}$, $W^{K}$, $W^{V}$ tạo query, key, value từ $\mathbf x$, và $W^{O}$ tạo đầu ra. MLP: $W^{\text{down}}\bigl(\operatorname{SiLU}(W^{\text{gate}}\mathbf x)\odot W^{\text{up}}\mathbf x\bigr)$. Tên trong mã là \code{q\_proj}, \code{k\_proj}, \code{v\_proj}, \code{o\_proj}, \code{gate\_proj}, \code{up\_proj}, \code{down\_proj} \\
 P100, P99,5 & Không đặt threshold; threshold ở percentile tương ứng \\
 Slope & Độ dốc của đường thẳng khớp trên thang log–log \\
 CI 95\% & Khoảng tin cậy (confidence interval) \\
@@ -133,13 +133,13 @@ Bước & Mục \\
 
 \subsection{Bối cảnh: quantization weight của mô hình ngôn ngữ}
 
-Một mô hình ngôn ngữ là một chuỗi phép nhân ma trận. Mô hình trong đồ án, Qwen3-1.7B-Base \cite{qwen3}, có 196 ma trận weight với tổng cộng 1,41 tỉ số. Mỗi số thường được lưu bằng 16 bit; nếu lưu bằng 4 bit thì các ma trận này nhẹ đi gần bốn lần và mô hình chạy được trên máy có ít bộ nhớ hơn.
+Một mô hình ngôn ngữ là một chuỗi phép nhân ma trận. Mô hình trong đồ án, Qwen3-1.7B-Base \cite{qwen3}, có 196 ma trận weight với tổng cộng 1,41 tỉ số. Mỗi số thường được lưu bằng 16 bit; nếu lưu bằng 4 bit thì dung lượng các ma trận này giảm gần bốn lần và mô hình chạy được trên máy có ít bộ nhớ hơn.
 
-Cái giá là độ chính xác. Bốn bit chỉ cho 16 mã khác nhau, nên mọi weight dùng chung một lưới phải dồn về nhiều nhất 16 mức. Quantization là việc chọn lưới đó: đặt biên ở đâu, các mức cách nhau bao xa, và những weight nào dùng chung một lưới.
+Đổi lại, weight kém chính xác hơn. Mã 4 bit chỉ biểu diễn được 16 giá trị, nên các weight dùng chung một lưới phải được làm tròn về tối đa 16 mức. Mỗi phương án quantization được xác định bởi vị trí biên, khoảng cách giữa các mức và tập weight dùng chung lưới.
 
 \subsection{Hai nguồn sai số và câu hỏi nghiên cứu}
 
-Hình~\ref{fig:mechanism} cho thấy một group weight với hai cách đặt biên. Ở (a), biên nằm đúng weight lớn nhất $w_2$. Không weight nào bị cắt, nhưng các mức cách xa nhau nên những weight nhỏ bị làm tròn thô. Ở (b), biên hạ xuống một nửa. Lưới dày gấp đôi, các weight nhỏ được giữ sát hơn, nhưng $w_2$ bị kéo về biên và mất một nửa giá trị.
+Hình~\ref{fig:mechanism} cho thấy một group weight với hai cách đặt biên. Ở (a), biên nằm đúng weight lớn nhất $w_2$. Không weight nào bị clip, nhưng các mức cách xa nhau nên weight nhỏ có rounding error lớn. Ở (b), biên hạ xuống một nửa. Khoảng cách giữa các mức giảm một nửa nên các weight nhỏ chính xác hơn, nhưng $w_2$ bị clip và mất một nửa độ lớn.
 
 \begin{figure}[H]
 \centering
@@ -147,10 +147,10 @@ Hình~\ref{fig:mechanism} cho thấy một group weight với hai cách đặt b
 \caption{Cùng một group, lưới INT4 với hai threshold. Hạ threshold làm rounding error nhỏ đi và clipping error lớn lên.}\label{fig:mechanism}
 \end{figure}
 
-Hai sai số vì vậy luôn kéo ngược nhau, và ở giữa có một threshold cho tổng nhỏ nhất. Đồ án trả lời hai câu hỏi:
+Hai sai số vì vậy biến thiên ngược chiều, và có một threshold cho tổng nhỏ nhất. Đồ án trả lời hai câu hỏi:
 \begin{enumerate}
   \item Tại threshold có tổng sai số nhỏ nhất, \textbf{nguồn nào chiếm phần lớn}: clipping hay rounding?
-  \item Với cùng một lượng sai số, \textbf{nguồn nào làm hỏng mô hình nhiều hơn}?
+  \item Với cùng một lượng sai số, \textbf{nguồn nào làm giảm chất lượng mô hình nhiều hơn}?
 \end{enumerate}
 
 \subsection{Dữ liệu và đáp số đối chứng}\label{sec:data}
@@ -163,7 +163,7 @@ Mô hình và văn bản đánh giá (WikiText-2 raw test \cite{wikitext}) đư�
 \toprule
 Cấp đo & Dữ liệu & Đáp số đúng \\
 \midrule
-Ca tính tay & Mẫu nhỏ dựng sẵn; fixture 8.192 weight của một \code{k\_proj} & Tính tay được, ví dụ NLL của logits đều nhau là $\ln(\text{số token trong từ điển})$ \\
+Ca tính tay & Mẫu nhỏ dựng sẵn; fixture 8.192 weight của một $W^{K}$ & Tính tay được, ví dụ NLL của logits đều nhau là $\ln(\text{số token trong từ điển})$ \\
 \addlinespace
 Weight & 21 tile của checkpoint: layer 0, 13, 27 × 7 projection, mỗi tile chứa weight lớn nhất của ma trận. Thêm 21 tile giữ lại (layer 3, 15, 24) để chấm dự đoán & Weight gốc BF16, trước quantization \\
 \addlinespace
@@ -191,7 +191,7 @@ Toàn bộ kết quả đối chiếu nằm ở Mục~\ref{sec:pred}.
 
 Xét một ma trận weight $W\in\mathbb R^{n\times m}$ với $N=nm$ phần tử. Cả bốn phương án đều thay mỗi weight bằng một mã nguyên $b$ bit trên một lưới cách đều, và chỉ khác nhau ở \emph{tập weight dùng chung một step size} (Hình~\ref{fig:four}). MinMax dùng một step size cho cả ma trận. Group128 dùng một step size cho mỗi group 128 weight. Group128Asym thêm cho mỗi group một zero-point. SINQ128 cân bằng các hàng và các cột trước khi áp dụng Group128Asym. Mỗi phương án khắc phục một hạn chế của phương án đứng trước và cần thêm một ít bộ nhớ.
 
-Bốn phương án chỉ dùng weight, không cần dữ liệu hiệu chỉnh (calibration data). Các phương pháp chọn mã theo dữ liệu, như GPTQ \cite{gptq} và AWQ \cite{awq}, nằm ngoài phạm vi đồ án: chúng thay đổi cả tiêu chí tối ưu, nên không cho phép tách riêng ảnh hưởng của lưới.
+Cả bốn phương án tính step size và zero-point trực tiếp từ $W$, không cần dữ liệu hiệu chỉnh (calibration data).
 
 \begin{figure}[H]
 \centering
@@ -205,7 +205,7 @@ Bốn phương án chỉ dùng weight, không cần dữ liệu hiệu chỉnh (
 Cho step size $s>0$, zero-point nguyên $z$ và phạm vi mã $\{q_{\min},\dots,q_{\max}\}$. Đặt $c_{\min}=s(q_{\min}-z)$ và $c_{\max}=s(q_{\max}-z)$. Mã $q$ và giá trị khôi phục $\hat w$ của một weight $w$ là
 \begin{equation}\label{eq:quant}
   \bar w=\min\bigl(\max(w,\,c_{\min}),\,c_{\max}\bigr),\qquad
-  q=\operatorname{round}\!\left(\frac{\bar w}{s}\right)+z,\qquad
+  q=\operatorname{round}\!\left(\frac{\bar w}{s}+z\right),\qquad
   \hat w=s\,(q-z).
 \end{equation}
 \end{dinhnghia}
@@ -232,9 +232,15 @@ Mệnh đề~\ref{prop:split} cho phép đo riêng hai nguồn mà không bỏ s
 \begin{equation}\label{eq:s12}
   \text{MSE}_{\text{round}}\;\approx\;\mathbb E[e_r^2]=\frac1s\int_{-s/2}^{s/2}x^2\,dx=\frac{s^2}{{12}}.
 \end{equation}
-Giả thiết này hỏng khi $s$ lớn hơn nhiều so với độ lệch chuẩn của weight: hầu hết weight khi đó bị làm tròn về 0 và sai số là chính $w$. Ngoài trường hợp ấy, muốn giảm rounding error thì phải giảm step size. Bốn phương án dưới đây là bốn cách chọn $s$.
+Giả thiết này không còn đúng khi $s$ lớn hơn nhiều so với độ lệch chuẩn của weight: hầu hết weight khi đó bị làm tròn về 0 và sai số là chính $w$. Ngoài trường hợp ấy, muốn giảm rounding error thì phải giảm step size. Bốn phương án dưới đây là bốn cách chọn $s$.
 
-\textbf{Threshold.} Biên của lưới được mô tả bằng percentile $p$. Với lưới đối xứng, $c_{\max}=-c_{\min}=c$ là percentile $p$ của $|w|$ trên phạm vi dùng chung step size. Với lưới bất đối xứng, hai biên là percentile $\frac{1-p}{2}$ và $\frac{1+p}{2}$ của $w$. \term{P100} nghĩa là không đặt threshold và là mặc định của cả bốn phương án; các công thức từ~\eqref{eq:minmax} đến~\eqref{eq:asym} ứng với P100.
+\textbf{Threshold.} Gọi $\mathcal G$ là tập weight dùng chung một step size và $P_p(\cdot)$ là percentile $p$ của một tập số, $0<p\le1$. Biên của lưới đối xứng là $\pm c$, biên của lưới bất đối xứng là $\ell$ và $h$, với
+\begin{equation}\label{eq:threshold}
+  c=P_p\bigl(\{|w|:w\in\mathcal G\}\bigr),\qquad
+  \ell=\min\bigl(0,\,P_{(1-p)/2}(\mathcal G)\bigr),\qquad
+  h=\max\bigl(0,\,P_{(1+p)/2}(\mathcal G)\bigr).
+\end{equation}
+Mặc định của cả bốn phương án là $p=1$, ký hiệu \term{P100}: khi đó $c$, $\ell$, $h$ lấy theo giá trị lớn nhất và nhỏ nhất của $\mathcal G$. Các công thức từ~\eqref{eq:minmax} đến~\eqref{eq:asym} ứng với trường hợp này.
 
 \begin{table}[H]
 \caption{Tham số của các định dạng. Sai số tương đối khi làm tròn tối đa bằng nửa epsilon. Dải động: số lớn nhất chia cho số dương nhỏ nhất (dạng normal với số thực).}\label{tab:formats}
@@ -282,27 +288,28 @@ MinMax dùng một lưới đối xứng cho toàn bộ ma trận và chọn ste
 \end{equation}
 Khi đó $c=Qs=\max|W_{ij}|$, nên $\text{MSE}_{\text{clip}}=0$ và toàn bộ sai số là rounding error. Phương án này chỉ lưu thêm một số $s$, tức đúng $b$ bit cho mỗi weight.
 
-Trong ví dụ, phần tử lớn nhất là 40 nên $s={40}/7\approx5,71$. Mọi weight có trị tuyệt đối nhỏ hơn $s/2$ bị làm tròn về 0, gồm cả hai phần tử $-1$ và $1$ của hàng 1.
+\textbf{Ví dụ.} Phần tử lớn nhất là 40 nên $s={40}/7\approx5,71$. Mọi weight có trị tuyệt đối nhỏ hơn $s/2$ bị làm tròn về 0, gồm cả hai phần tử $-1$ và $1$ của hàng 1.
 
-\emph{Hạn chế.} Theo Mệnh đề~\ref{prop:split}, cận sai số của \emph{mọi} weight là $s/2$, mà $s$ chỉ do một phần tử quyết định. Một outlier vì vậy làm tăng sai số trên toàn ma trận.
+\textbf{Hạn chế.} Theo Mệnh đề~\ref{prop:split}, cận sai số của \emph{mọi} weight là $s/2$, mà $s$ chỉ do một phần tử quyết định. Một outlier vì vậy làm tăng sai số trên toàn ma trận.
 
 \subsection{Phương án Group128}\label{sec:group128}
 
-Để giới hạn phạm vi ảnh hưởng của outlier, Group128 chia mỗi hàng thành các group $\mathcal G_g$ gồm $G=128$ weight liền nhau. Mỗi group có một lưới đối xứng riêng \cite{qbert,zeroquant}:
+Để giới hạn phạm vi ảnh hưởng của outlier, Group128 chia mỗi hàng của $W$ thành $m/G$ group $\mathcal G_g$, mỗi group gồm $G=128$ weight liền nhau và có một lưới đối xứng riêng \cite{qbert,zeroquant}:
 \begin{equation}\label{eq:group}
   s_g=\frac{1}{Q}\max_{w\in\mathcal G_g}|w|,\qquad z_g=0.
 \end{equation}
-Giá trị lớn nhất trên một group không vượt quá giá trị lớn nhất trên cả ma trận, nên $s_g$ không lớn hơn $s$ của~\eqref{eq:minmax} với mọi $g$. Cận sai số của từng weight do đó không bao giờ tệ hơn MinMax. Chi phí thêm là một số FP32 cho mỗi group, tức ${32}/G=0,25$ bit/weight.
+Vì $\max_{w\in\mathcal G_g}|w|\le\max_{i,j}|W_{ij}|$ nên $s_g\le s$ với mọi $g$, trong đó $s$ là step size~\eqref{eq:minmax}. Cận sai số $s_g/2$ của từng weight vì vậy không vượt quá cận của MinMax. Chi phí thêm là một số FP32 cho mỗi group, tức ${32}/G=0,25$ bit/weight.
 
-Trong ví dụ, phần tử 40 chỉ còn quyết định step size của hàng 2. Hàng 1 có $s_1={9}/7\approx1,29$, hàng 4 có $s_4\approx0,57$, và MSE giảm từ 3,056 xuống 0,593.
+\textbf{Ví dụ.} Phần tử 40 chỉ còn quyết định step size của hàng 2. Hàng 1 có $s_1={9}/7\approx1,29$, hàng 4 có $s_4\approx0,57$, và MSE giảm từ 3,056 xuống 0,593.
 
-\emph{Hạn chế.} Lưới luôn đối xứng quanh 0, kể cả khi dữ liệu không đối xứng. Hàng 2 chỉ có giá trị trong $[-2;\,40]$ nhưng lưới phủ cả $[-40;\,40]$, nên gần một nửa số mức không được dùng.
+\textbf{Hạn chế.} Lưới luôn đối xứng quanh 0, kể cả khi dữ liệu không đối xứng. Hàng 2 chỉ có giá trị trong $[-2;\,40]$ nhưng lưới phủ cả $[-40;\,40]$, nên gần một nửa số mức không được dùng.
 
 \subsection{Phương án Group128Asym}\label{sec:asym}
 
-Group128Asym giữ cách chia group nhưng dùng lưới bất đối xứng \cite{jacob}, phủ vừa đủ khoảng giá trị của group. Đặt $\ell_g=\min(0,\min_{w\in\mathcal G_g}w)$ và $h_g=\max(0,\max_{w\in\mathcal G_g}w)$, ta có
+Group128Asym giữ cách chia group nhưng dùng lưới bất đối xứng \cite{jacob}, phủ vừa đủ khoảng giá trị $[\ell_g;\,h_g]$ của group:
 \begin{equation}\label{eq:asym}
-  s_g=\frac{h_g-\ell_g}{2^b-1},\qquad z_g=\operatorname{round}\!\left(-\frac{\ell_g}{s_g}\right).
+  \ell_g=\min\Bigl(0,\min_{w\in\mathcal G_g}w\Bigr),\quad h_g=\max\Bigl(0,\max_{w\in\mathcal G_g}w\Bigr),\quad
+  s_g=\frac{h_g-\ell_g}{2^b-1},\quad z_g=\operatorname{round}\!\left(-\frac{\ell_g}{s_g}\right).
 \end{equation}
 Khoảng $[\ell_g;\,h_g]$ luôn chứa 0, và zero-point $z_g$ là số nguyên, nên giá trị 0 được biểu diễn chính xác. Mỗi group lưu thêm $z_g$ bằng 8 bit, tức ${8}/G=0,0625$ bit/weight.
 
@@ -310,43 +317,62 @@ Mức giảm step size so với~\eqref{eq:group} phụ thuộc vào \term{độ 
 \begin{equation}\label{eq:offcentre}
   d=\frac{|\max w+\min w|}{\max w-\min w},
 \end{equation}
-bằng 0 khi hai đầu cân nhau và tiến tới 1 khi group gần như chỉ có một dấu. Mục~\ref{sec:zero} cho công thức của mức giảm theo $d$. Trong ví dụ, hàng 2 có $s_2={42}/15=2,80$, nhỏ hơn một nửa so với 5,71 của Group128, và MSE giảm tiếp xuống 0,206.
+bằng 0 khi hai đầu cân nhau và tiến tới 1 khi group gần như chỉ có một dấu. Mục~\ref{sec:zero} cho công thức của mức giảm theo $d$.
 
-\emph{Hạn chế.} Thứ nhất, khi $d\approx0$ thì lợi ích gần như không còn. Thứ hai, việc làm tròn $z_g$ làm lưới lệch khỏi $[\ell_g;\,h_g]$ tối đa $s_g/2$, nên một ít weight ở mép vẫn bị clip dù ở P100. Thứ ba, trong một group, weight ở cột lớn vẫn quyết định step size cho weight ở cột nhỏ.
+\textbf{Ví dụ.} Hàng 2 có $s_2={42}/15=2,80$, nhỏ hơn một nửa so với 5,71 của Group128, và MSE giảm tiếp xuống 0,206.
+
+\textbf{Hạn chế.} Thứ nhất, khi $d\approx0$ thì lợi ích gần như không còn. Thứ hai, việc làm tròn $z_g$ làm lưới lệch khỏi $[\ell_g;\,h_g]$ tối đa $s_g/2$, nên một ít weight ở mép vẫn bị clip dù ở P100. Thứ ba, trong một group, weight ở cột lớn vẫn quyết định step size cho weight ở cột nhỏ.
 
 \subsection{Phương án SINQ128}\label{sec:sinq}
 
-SINQ128 khắc phục hạn chế thứ ba bằng cách cân bằng ma trận trước khi quantize \cite{sinq}. Phương án làm việc trên từng \emph{tile}, gồm mọi hàng của 128 cột liền nhau. Từ đây tới hết mục, $W\in\mathbb R^{n\times128}$ là một tile.
+SINQ128 khắc phục hạn chế thứ ba bằng cách đưa độ lệch chuẩn của các hàng và các cột về gần nhau trước khi quantize \cite{sinq}. Phương án áp dụng riêng cho từng \emph{tile}, gồm mọi hàng của $G=128$ cột liền nhau; mỗi hàng của tile là một group. Trong mục này, $W\in\mathbb R^{n\times G}$ là một tile.
+
+\begin{dinhnghia}[Mức mất cân bằng]\label{def:imbalance}
+Cho $X\in\mathbb R^{n\times G}$. Phương sai mẫu của hàng $i$ và của cột $j$ là
+\begin{equation}\label{eq:var}
+  \sigma_{\text{row},i}^2(X)=\frac{1}{G-1}\sum_{j=1}^{G}\bigl(X_{ij}-\mu_{\text{row},i}\bigr)^2,\qquad
+  \sigma_{\text{col},j}^2(X)=\frac{1}{n-1}\sum_{i=1}^{n}\bigl(X_{ij}-\mu_{\text{col},j}\bigr)^2,
+\end{equation}
+với $\mu_{\text{row},i}=\frac1G\sum_{j}X_{ij}$ và $\mu_{\text{col},j}=\frac1n\sum_{i}X_{ij}$. Gọi $\sigma_{\min}(X)>0$ và $\sigma_{\max}(X)$ là giá trị nhỏ nhất và lớn nhất trong $n+G$ độ lệch chuẩn đó. Mức mất cân bằng của $X$ là
+\begin{equation}\label{eq:imbalance}
+  I(X)=\frac{\sigma_{\max}(X)}{\sigma_{\min}(X)}\ge1,
+\end{equation}
+bằng 1 khi và chỉ khi mọi hàng và mọi cột có cùng độ lệch chuẩn.
+\end{dinhnghia}
 
 \begin{dinhnghia}[Cân bằng hàng–cột]\label{def:balance}
-Với hai vector dương $r\in\mathbb R^{n}$ và $t\in\mathbb R^{128}$, tile đã cân bằng $\widetilde W$ được xác định bởi
+Với scale của hàng $r\in\mathbb R^{n}_{>0}$ và scale của cột $t\in\mathbb R^{G}_{>0}$, tile đã cân bằng là
 \begin{equation}\label{eq:balance}
-  W=\operatorname{diag}(r)\,\widetilde W\,\operatorname{diag}(t),\qquad\text{tức}\quad \widetilde W_{ij}=\frac{W_{ij}}{r_i\,t_j}.
-\end{equation}
-Gọi $\sigma_{i\cdot}$ và $\sigma_{\cdot j}$ là độ lệch chuẩn mẫu của hàng $i$ và cột $j$. Mức mất cân bằng của một tile là
-\begin{equation}\label{eq:imbalance}
-  I(W)=\frac{\max\bigl(\max_i\sigma_{i\cdot},\;\max_j\sigma_{\cdot j}\bigr)}{\min\bigl(\min_i\sigma_{i\cdot},\;\min_j\sigma_{\cdot j}\bigr)}\;\ge 1.
+  \widetilde W=\operatorname{diag}(r)^{-1}\,W\,\operatorname{diag}(t)^{-1},\qquad \widetilde W_{ij}=\frac{W_{ij}}{r_i\,t_j}.
 \end{equation}
 \end{dinhnghia}
 
-SINQ128 tìm $r$, $t$ để $I(\widetilde W)$ nhỏ, áp dụng Group128Asym lên từng hàng của $\widetilde W$ để được $q_{ij}$, $\tilde s_i$, $z_i$, rồi khôi phục trên thang gốc:
+\textbf{Tính scale.} Đặt $\operatorname{clamp}(x;\,a;\,b)=\min(\max(x,a),b)$ và $\tau=\sigma_{\min}(W)$. SINQ128 tính $r$, $t$ bằng phép lặp, bắt đầu từ $r^{(0)}=\mathbf 1_n$, $t^{(0)}=\mathbf 1_G$. Ở vòng $k$, gọi $W^{(k)}$ là tile cân bằng theo~\eqref{eq:balance} với $r^{(k)}$ và $t^{(k)}$. Scale của vòng kế tiếp là
+\begin{equation}\label{eq:update}
+\begin{aligned}
+  r_i^{(k+1)}&=\operatorname{clamp}\Bigl(r_i^{(k)}\operatorname{clamp}\bigl(\sigma_{\text{row},i}(W^{(k)})/\tau;\;0,7;\;2\bigr);\;e^{-0,3};\;e^{10}\Bigr),\\
+  t_j^{(k+1)}&=\operatorname{clamp}\Bigl(t_j^{(k)}\operatorname{clamp}\bigl(\sigma_{\text{col},j}(W^{(k)})/\tau;\;0,7;\;2\bigr);\;e^{-0,3};\;e^{10}\Bigr).
+\end{aligned}
+\end{equation}
+Phép clamp bên trong giới hạn thay đổi của một vòng, phép clamp bên ngoài giới hạn độ lớn của scale. Chia hàng làm thay đổi độ lệch chuẩn của cột và ngược lại, nên $I(W^{(k)})$ có thể tăng trở lại. Phép lặp dừng khi $I$ tăng hoặc khi đủ $K=16$ vòng, và giữ vòng $k^\ast$ có $I$ nhỏ nhất.
+
+\textbf{Quantize và khôi phục.} Với $r=r^{(k^\ast)}$, $t=t^{(k^\ast)}$, Group128Asym được áp dụng cho từng hàng của $\widetilde W$, cho step size $\tilde s_i$, zero-point $z_i$ và mã $q_{ij}$. Weight khôi phục trên thang gốc là
 \begin{equation}\label{eq:sinq}
-  \widehat W_{ij}=(r_i\tilde s_i)\,(q_{ij}-z_i)\,t_j.
+  \widehat W_{ij}=r_i\,\tilde s_i\,(q_{ij}-z_i)\,t_j.
 \end{equation}
 
-\begin{thuattoan}{alg:sinq}{SINQ128 trên một tile}{tile $W\in\mathbb R^{n\times128}$; số bit $b$; số vòng tối đa $K=16$}{mã $q_{ij}$; zero-point $z_i$; scale $r_i\tilde s_i$ của mỗi group; scale $t_j$ của mỗi cột}
-  \item $\alpha\leftarrow0$;\; $\beta\leftarrow0$;\; $\tau\leftarrow$ độ lệch chuẩn nhỏ nhất trong mọi hàng, mọi cột của $W$ \hfill\textit{$\alpha,\beta$: log của $r,t$}
-  \item \textbf{lặp} tối đa $K$ vòng:
-  \item \hspace*{1.2em}$\widetilde W_{ij}\leftarrow W_{ij}\,e^{-\alpha_i-\beta_j}$;\; tính $\tilde\sigma_{i\cdot}$, $\tilde\sigma_{\cdot j}$ và $I(\widetilde W)$
-  \item \hspace*{1.2em}\textbf{nếu} $I$ nhỏ nhất từ đầu tới giờ: ghi nhớ $(\alpha,\beta)$;\; \textbf{nếu không}: dừng
-  \item \hspace*{1.2em}$\beta_j\leftarrow\beta_j+\ln\operatorname{clamp}(\tilde\sigma_{\cdot j}/\tau;\;0,7;\;2)$;\quad $\alpha_i\leftarrow\alpha_i+\ln\operatorname{clamp}(\tilde\sigma_{i\cdot}/\tau;\;0,7;\;2)$
-  \item \hspace*{1.2em}giữ $\alpha$, $\beta$ trong $[-0,3;\,10]$
-  \item $r\leftarrow e^{\alpha}$;\; $t\leftarrow e^{\beta}$ của vòng \emph{được ghi nhớ}, không phải vòng cuối
-  \item quantize từng hàng của $\widetilde W$ theo~\eqref{eq:asym} và~\eqref{eq:quant}, được $q_{ij}$, $\tilde s_i$, $z_i$
-  \item trả về $q_{ij}$, $z_i$, $r_i\tilde s_i$, $t_j$ \hfill\textit{khôi phục theo~\eqref{eq:sinq}}
+\begin{thuattoan}{alg:sinq}{SINQ128 trên một tile}{tile $W\in\mathbb R^{n\times G}$; số bit $b$; số vòng tối đa $K$}{mã $q_{ij}$; zero-point $z_i$; scale $r_i\tilde s_i$ của mỗi group; scale $t_j$ của mỗi cột}
+  \item $r^{(0)}\leftarrow\mathbf 1_n$;\quad $t^{(0)}\leftarrow\mathbf 1_G$;\quad $\tau\leftarrow\sigma_{\min}(W)$
+  \item \textbf{với} $k$ từ $0$ tới $K-1$:
+  \item \hspace*{1.2em}tính $W^{(k)}$ theo~\eqref{eq:balance}, $\sigma_{\text{row},i}$ và $\sigma_{\text{col},j}$ theo~\eqref{eq:var}, $I_k\leftarrow I(W^{(k)})$ theo~\eqref{eq:imbalance}
+  \item \hspace*{1.2em}\textbf{nếu} $k>0$ và $I_k>I_{k-1}$ \textbf{thì} dừng vòng lặp
+  \item \hspace*{1.2em}$k^\ast\leftarrow k$;\quad tính $r^{(k+1)}$, $t^{(k+1)}$ theo~\eqref{eq:update}
+  \item $r\leftarrow r^{(k^\ast)}$;\quad $t\leftarrow t^{(k^\ast)}$;\quad $\widetilde W\leftarrow W^{(k^\ast)}$
+  \item \textbf{với} mỗi hàng $i$ của $\widetilde W$: tính $\tilde s_i$, $z_i$ theo~\eqref{eq:asym} và $q_{ij}$ theo~\eqref{eq:quant}
+  \item trả về $q_{ij}$, $z_i$, $r_i\tilde s_i$, $t_j$
 \end{thuattoan}
 
-Ở đây $\operatorname{clamp}(x;\,a;\,b)=\min(\max(x,a),b)$. Dòng 5 chia mỗi hàng và mỗi cột cho mức vượt của nó so với $\tau$; phép clamp giới hạn thay đổi trong mỗi vòng. Chia hàng làm thay đổi độ lệch chuẩn của cột và ngược lại, nên phép chia phải lặp. $I$ không giảm đơn điệu, vì vậy dòng 4 giữ vòng tốt nhất: ở ví dụ 4×4, $I$ giảm từ 9,51 xuống 1,32 rồi tăng lại. Phụ lục~\ref{app:vonglap} tính tay trọn một vòng lặp.
+\textbf{Ví dụ.} Trên ma trận 4×4, $I$ giảm từ 9,51 xuống 1,32 rồi tăng lại. Phụ lục~\ref{app:vonglap} tính tay trọn một vòng lặp.
 
 \begin{menhde}[Sai số của SINQ128]\label{prop:sinq}
 Trên thang của $W$, weight ở ô $(i,j)$ có step size hiệu dụng $r_i\tilde s_i t_j$, do đó $|e_r|\le\frac12\,r_i\tilde s_i t_j$. Đẳng thức~\eqref{eq:decomp} vẫn đúng.
@@ -358,17 +384,17 @@ Gọi $\tilde e_c$, $\tilde e_r$ là hai sai số khi quantize $\widetilde W_{ij
 \begin{figure}[H]
 \centering
 \hinh{vi_du_sinq}
-\caption{Ví dụ 4×4: bình phương sai số từng ô của Group128Asym và của SINQ128. Ô càng đậm sai số càng lớn. SINQ128 dồn sai số vào cột 1.}\label{fig:cells}
+\caption{Ví dụ 4×4: bình phương sai số từng ô của Group128Asym và của SINQ128. Ô càng đậm sai số càng lớn. Với SINQ128, sai số tập trung ở cột 1.}\label{fig:cells}
 \nguon{\kq{a3/worked_example.csv}}
 \end{figure}
 
 Mệnh đề~\ref{prop:sinq} chỉ ra khác biệt cốt lõi: ba phương án trước có cùng một step size cho mọi cột trong group, còn ở SINQ128 step size tỉ lệ với $t_j$. Cột có weight lớn nhận sai số lớn hơn, các cột còn lại nhận sai số nhỏ hơn. Hình~\ref{fig:cells} minh họa điều này. MSE gần như không đổi (0,198 so với 0,206), nhưng tổng sai số bình phương ở cột 1 tăng từ 0,79 lên 2,46, còn ở ba cột kia giảm từ 2,51 xuống 0,72. Nếu cột 1 nhận input nhỏ, sai số đầu ra của ma trận sẽ giảm dù MSE không đổi; Mục~\ref{sec:out} kiểm chứng điều này trên mô hình thật.
 
-\emph{Hạn chế.} Khi quantize, thuật toán cần thêm tối đa $K$ lượt đọc weight; khi suy luận, input phải nhân thêm với $t$. MSE có thể \emph{tăng} nếu weight lớn nhất của các hàng không nằm ở các cột được chia (Mục~\ref{sec:reversal}). Bộ nhớ cho $t$ là một số FP32 cho mỗi cột, không đáng kể khi $n$ cỡ hàng nghìn.
+\textbf{Hạn chế.} Khi quantize, thuật toán cần thêm tối đa $K$ lượt đọc weight; khi suy luận, input phải nhân thêm với $t$. MSE có thể \emph{tăng} nếu weight lớn nhất của các hàng không nằm ở các cột được chia (Mục~\ref{sec:reversal}). Bộ nhớ cho $t$ là một số FP32 cho mỗi cột, không đáng kể khi $n$ cỡ hàng nghìn.
 
 \subsection{Các thước đo sai số}\label{sec:metric}
 
-Sai số được đo ở ba cấp (Hình~\ref{fig:path}). Cấp weight dùng MSE theo~\eqref{eq:decomp}, tách được hai nguồn nhưng không cho biết mô hình kém đi bao nhiêu. Cấp mô hình thì ngược lại. Cấp đầu ra của từng ma trận nối hai cấp này.
+Sai số được đo ở ba cấp (Hình~\ref{fig:path}). MSE của weight tách được hai nguồn, nhưng coi mọi weight quan trọng như nhau. NLL và perplexity cho biết chất lượng dự báo của cả mô hình, nhưng không chỉ ra sai số đến từ đâu. Sai số đầu ra của từng ma trận nối hai cấp này.
 
 \begin{figure}[H]
 \centering
@@ -376,17 +402,24 @@ Sai số được đo ở ba cấp (Hình~\ref{fig:path}). Cấp weight dùng MS
 \caption{Sai số đi từ weight tới mô hình, và thước đo ở mỗi chặng.}\label{fig:path}
 \end{figure}
 
-\textbf{Sai số đầu ra} của một ma trận là sai số tương đối của tích $W\mathbf x$, cộng trên các input $\mathbf x$ mà ma trận nhận được khi mô hình đọc dữ liệu đánh giá (bỏ token đầu mỗi window):
+\textbf{Sai số đầu ra.} Khi suy luận, mô hình chỉ dùng $W$ qua tích $W\mathbf x$, nên ảnh hưởng của quantization lên một ma trận là độ lệch của tích này. Gọi $\mathcal X$ là tập input mà ma trận nhận được khi mô hình FP32 đọc dữ liệu đánh giá. Sai số đầu ra tương đối là
 \begin{equation}\label{eq:out}
-  \frac{\sum_{\mathbf x}\bigl\|(W-\widehat W)\,\mathbf x\bigr\|^2}{\sum_{\mathbf x}\bigl\|W\mathbf x\bigr\|^2}.
+  R(\widehat W)=\frac{\sum_{\mathbf x\in\mathcal X}\bigl\|(W-\widehat W)\,\mathbf x\bigr\|^2}{\sum_{\mathbf x\in\mathcal X}\bigl\|W\mathbf x\bigr\|^2},
 \end{equation}
+tức tỉ số giữa năng lượng của sai số và năng lượng của đầu ra gốc. $R=0$ khi đầu ra không đổi, $R=1$ khi sai số lớn ngang đầu ra. $\mathcal X$ không gồm token đầu của mỗi window, vì input ở đó lớn hơn hẳn các vị trí khác và sẽ chi phối cả hai tổng.
 
-\textbf{Perplexity} là nghịch đảo xác suất mà mô hình gán cho chuỗi token $y_1,\dots,y_T$, chuẩn hóa theo số token:
+\textbf{NLL và perplexity.} Mô hình ngôn ngữ đọc các token đứng trước và cho một phân phối xác suất của token kế tiếp; mô hình càng tốt thì xác suất gán cho token thật càng cao. Gọi $y_1,\dots,y_T$ là các token được chấm, $c_i$ là ngữ cảnh đứng trước $y_i$ trong cùng tài liệu và $P(y_i\mid c_i)$ là xác suất mô hình gán cho $y_i$. Khi đó
 \begin{equation}\label{eq:ppl}
-  \text{PPL}=P(y_1,\dots,y_T)^{-\frac1T}
-  =\exp\Bigl(\,\underbrace{-\frac1T\sum_{i=1}^{T}\ln P(y_i\mid y_1,\dots,y_{i-1})}_{\overline{\text{NLL}},\;\text{đơn vị nat/token}}\Bigr).
+  \overline{\text{NLL}}=-\frac1T\sum_{i=1}^{T}\ln P(y_i\mid c_i),\qquad
+  \text{PPL}=e^{\overline{\text{NLL}}}=\Bigl(\prod_{i=1}^{T}P(y_i\mid c_i)\Bigr)^{-1/T}.
 \end{equation}
-Mức suy giảm của mô hình là $\Delta\text{NLL}=\overline{\text{NLL}}_{\text{quant}}-\overline{\text{NLL}}_{\text{FP32}}=\ln(\text{PPL}_{\text{quant}}/\text{PPL}_{\text{FP32}})$, bằng 0 khi không có mất mát. Mỗi token được chấm đúng một lần, dựa trên tối đa 255 token đứng trước nó trong cùng tài liệu (window 256, stride 128).
+$\overline{\text{NLL}}$ (nat/token) là mức bất ngờ trung bình của mô hình trước token thật. PPL là nghịch đảo của trung bình nhân các xác suất trên, và đo \emph{độ phân vân}: PPL bằng $k$ nghĩa là, xét trung bình, mô hình phân vân ngang với việc chọn đều giữa $k$ token. Giá trị nhỏ nhất là 1, đạt khi mọi token được dự báo chắc chắn; nếu đoán đều trên cả từ điển thì PPL bằng số token của từ điển. Mô hình FP32 trong đồ án có PPL 11,58.
+
+\textbf{Mức suy giảm} do quantization là
+\begin{equation}\label{eq:dnll}
+  \Delta\text{NLL}=\overline{\text{NLL}}_{\text{quant}}-\overline{\text{NLL}}_{\text{FP32}}=\ln\frac{\text{PPL}_{\text{quant}}}{\text{PPL}_{\text{FP32}}},
+\end{equation}
+nên PPL tăng $e^{\Delta\text{NLL}}$ lần; $\Delta\text{NLL}=0$ khi mô hình không kém đi. Đồ án so sánh bằng $\Delta$NLL vì nó là trung bình theo token, tính được cho từng tài liệu và do đó có CI ghép cặp (Mục~\ref{sec:unc}). Mỗi token được chấm đúng một lần, với ngữ cảnh tối đa 255 token (window 256, stride 128).
 
 \subsection{Nguồn gốc và cài đặt}\label{sec:source}
 
@@ -418,39 +451,78 @@ Mục này đi từ trái sang phải trên Hình~\ref{fig:path}: kiểm phép �
 
 \subsection{Kiểm chứng phép đo}\label{sec:check}
 
-\textbf{Đẳng thức tách sai số đúng tới mức làm tròn của máy.} Trên giấy, hai vế của~\eqref{eq:decomp} bằng nhau; trên máy, chúng lệch nhau do làm tròn float64. Mỗi số hạng của các tổng đi qua không quá $N+10$ phép làm tròn, nên theo \cite{higham} độ lệch không được vượt quá
-\[
-  \gamma_{N+10}\bigl(\text{MSE}+\text{MSE}_{\text{clip}}+\text{MSE}_{\text{round}}+2\sqrt{\text{MSE}_{\text{clip}}\text{MSE}_{\text{round}}}\bigr),\qquad \gamma_n=\frac{nu}{1-nu},\quad u=2^{-53}.
-\]
-Số hạng cuối chặn hạng chéo $e_ce_r$ bằng bất đẳng thức Cauchy–Schwarz. Trong 2.208 lần đo, độ lệch lớn nhất chỉ bằng $2,7\cdot10^{-4}$ lần cận này (\kq{a3/identity_bound.csv}).
+\textbf{Đẳng thức tách sai số trên số thực dấu phẩy động.} Đẳng thức~\eqref{eq:decomp} đúng với số thực, còn trên máy mỗi phép tính đều bị làm tròn. Nhóm vì vậy tính riêng từng tổng, gồm cả hạng chéo $\text{MSE}_{\times}=\frac2N\sum_je_{c,j}e_{r,j}$, rồi kiểm phần dư $D=|\text{MSE}-\text{MSE}_{\text{clip}}-\text{MSE}_{\text{round}}-\text{MSE}_{\times}|$ có nằm trong mức mà phép làm tròn cho phép hay không.
 
-\textbf{Các phép kiểm bắt được lỗi cố ý.} Nhóm gây bốn lỗi nhỏ: tăng tổng rounding error thêm $10^{-9}$ lần, lệch một weight khôi phục đi 8 đơn vị cuối của FP32, đổi chỗ hai tài liệu giữa FP32 và bản quantize, và đổi một byte trong tệp kết quả đã lưu. Cả bốn đều bị phát hiện, còn bản không có lỗi thì qua (\repo{tests/test_injected_errors.py}{test\_injected\_errors.py}).
+\begin{menhde}[Cận của phần dư]\label{prop:residual}
+Cho $w_j,\bar w_j,\hat w_j$ là các số FP64 và $u=2^{-53}$. Nếu mọi phép tính sau đó dùng FP64 và không tràn số, phần dư tính được thỏa
+\begin{equation}\label{eq:residual}
+  D\le\gamma_{N+6}\Bigl(\text{MSE}+\text{MSE}_{\text{clip}}+\text{MSE}_{\text{round}}+2\sqrt{\text{MSE}_{\text{clip}}\,\text{MSE}_{\text{round}}}\Bigr),\qquad \gamma_k=\frac{ku}{1-ku}.
+\end{equation}
+\end{menhde}
+\begin{proof}
+Vì $w_j-\hat w_j=(w_j-\bar w_j)+(\bar w_j-\hat w_j)$, phần dư bằng 0 khi tính chính xác; $D$ chỉ gồm sai số làm tròn. Mỗi phép tính nhân kết quả đúng với một thừa số $1+\delta$, $|\delta|\le u$. Một số hạng của mỗi tổng nhận nhiều nhất 3 thừa số khi tạo tích hai hiệu, $N-1$ khi cộng dồn, 1 khi chia cho $N$ và 3 khi ghép bốn tổng, tức $N+6$ thừa số. Tích của $k$ thừa số như vậy bằng $1+\theta$ với $|\theta|\le\gamma_k$ \cite[Bổ đề 3.1]{higham}. Mỗi tổng do đó lệch không quá $\gamma_{N+6}$ lần tổng trị tuyệt đối các số hạng của nó. Với ba MSE, tổng này là chính MSE đó; với hạng chéo, bất đẳng thức Cauchy–Schwarz cho $\frac2N\sum_j|e_{c,j}e_{r,j}|\le2\sqrt{\text{MSE}_{\text{clip}}\,\text{MSE}_{\text{round}}}$. Cộng bốn cận được~\eqref{eq:residual}.
+\end{proof}
+Khi kiểm, nhóm dùng $\gamma_{N+10}$ để bù cho việc vế phải được tính từ các MSE đã làm tròn. Trong 2.208 lần đo, $D$ lớn nhất chỉ bằng $2,7\cdot10^{-4}$ lần cận này (\kq{a3/identity_bound.csv}).
+
+\textbf{Kiểm thử bằng chèn lỗi (fault injection).} Một phép kiểm chỉ đáng tin nếu nó bác bỏ được dữ liệu sai. Với mỗi phép kiểm ở Bảng~\ref{tab:fault}, nhóm chạy trên dữ liệu tổng hợp đúng, chèn một sai lệch nhỏ rồi chạy lại. Cả bốn phép kiểm đều chấp nhận dữ liệu đúng và bác bỏ dữ liệu đã chèn lỗi.
+
+\begin{table}[H]
+\caption{Bốn lỗi được chèn và phép kiểm phát hiện chúng. ULP (unit in the last place): khoảng cách giữa hai số FP32 liền nhau.}\label{tab:fault}
+\footnotesize\begin{tabularx}{\linewidth}{@{}L{1.05} L{0.95}@{}}
+\toprule
+Lỗi được chèn & Phép kiểm phát hiện \\
+\midrule
+Nhân $\sum_je_{r,j}^2$ với $1+10^{-9}$ & Phần dư $D$ vượt cận của Mệnh đề~\ref{prop:residual} \\
+Dịch một weight khôi phục đi 8 ULP của FP32 & Cận sai số của phép khôi phục FP32, chỉ đúng weight đó \\
+Đổi chỗ hai tài liệu trong kết quả của bản quantize & Số token của từng tài liệu không khớp với FP32 \\
+Đổi một byte trong tệp kết quả đã lưu & Mã băm SHA-256 không khớp \\
+\bottomrule
+\end{tabularx}
+\nguon{\repo{tests/test_injected_errors.py}{test\_injected\_errors.py}}
+\end{table}
 
 \subsection{Kết quả chính: rounding là nguồn lớn hơn tại threshold tốt nhất}\label{sec:main}
 
-Gọi $\text{MSE}(p)=\text{MSE}_{\text{clip}}(p)+\text{MSE}_{\text{round}}(p)$ là sai số của một tile khi threshold đặt ở percentile $p$. Nhóm quét $p$ từ thấp tới P100 trên một lưới các mức cho trước, rồi lấy threshold tối ưu và tỉ phần của rounding tại đó:
+\textbf{Quy trình quét.} Đơn vị đo là một tile $W\in\mathbb R^{n\times128}$ lấy từ checkpoint, có chứa weight lớn nhất của ma trận gốc. Đại lượng được quét là percentile $p$, tức tỉ lệ weight nằm trong biên. Với mỗi $p$ thuộc tập mức ở Bảng~\ref{tab:sets}, biên được tính theo~\eqref{eq:threshold} trên tập weight dùng chung step size của từng phương án (Bảng~\ref{tab:sweep}), rồi cả tile được quantize và tách sai số theo~\eqref{eq:decomp}.
+
+\begin{table}[H]
+\caption{Cách tính biên và step size từ percentile $p$. $P_p$ nội suy tuyến tính giữa hai giá trị liền nhau đã sắp xếp.}\label{tab:sweep}
+\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l l l l@{}}
+\toprule
+Phương án & Percentile lấy trên & Biên & Step size \\
+\midrule
+MinMax & $|W_{ij}|$ của cả tile & $c=P_p(|W|)$ & $s=c/Q$ \\
+Group128 & $|w|$ của từng group $\mathcal G_g$ & $c_g=P_p(|\mathcal G_g|)$ & $s_g=c_g/Q$ \\
+Group128Asym & $w$ của từng group $\mathcal G_g$ & $\ell_g$, $h_g$ theo~\eqref{eq:threshold} & $s_g=(h_g-\ell_g)/(2^b-1)$ \\
+SINQ128 & từng hàng của $\widetilde W$; $r$, $t$ không phụ thuộc $p$ & $\tilde\ell_i$, $\tilde h_i$ theo~\eqref{eq:threshold} & $\tilde s_i=(\tilde h_i-\tilde\ell_i)/(2^b-1)$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Gọi $\text{MSE}(p)=\text{MSE}_{\text{clip}}(p)+\text{MSE}_{\text{round}}(p)$ là sai số của tile ở mức $p$. Threshold tối ưu $p^\ast$, tỉ phần rounding $\phi$ và mức giảm MSE $\eta$ so với P100 của tile là
 \begin{equation}\label{eq:pstar}
   p^\ast=\operatorname*{arg\,min}_{p}\;\text{MSE}(p),\qquad
-  \phi=\frac{\text{MSE}_{\text{round}}(p^\ast)}{\text{MSE}(p^\ast)}.
+  \phi=\frac{\text{MSE}_{\text{round}}(p^\ast)}{\text{MSE}(p^\ast)},\qquad
+  \eta=1-\frac{\text{MSE}(p^\ast)}{\text{MSE}(1)}.
 \end{equation}
-Rounding là nguồn lớn hơn khi và chỉ khi $\phi$ vượt một nửa. Hình~\ref{fig:main} là kết quả chính của đồ án: ở INT4, rounding chiếm phần lớn MSE của cả bốn phương án.
+Rounding là nguồn lớn hơn khi và chỉ khi $\phi$ vượt một nửa. Ba đại lượng được tính cho từng tile rồi tóm tắt trên 21 tile (Hình~\ref{fig:main}, Bảng~\ref{tab:pstar}).
 
 \begin{ketquachinh}[float=tb]
 Ở INT4, tại threshold cho MSE nhỏ nhất, \textbf{rounding chiếm 65\% MSE của MinMax và 90–94\% MSE của Group128, Group128Asym và SINQ128} (median của 21 tile).
 \tcblower
 \vspace*{-4.5mm}\centering
 \hinh{nguong}
-\captionof{figure}{MSE chia cho phương sai $\sigma^2$ của tile, 21 tile. Đường: median; dải mờ: P10–P90 giữa các tile. Đi sang phải là clip ít dần. Trong ngoặc: median của $p^\ast$.}\label{fig:main}
+\captionof{figure}{MSE chia cho phương sai $\sigma^2$ của tile, theo phần trăm weight nằm ngoài threshold, $100(1-p)$; sang phải là clip ít dần. Đường: median của 21 tile. Dải nhạt cùng màu: từ percentile 10 tới percentile 90 của 21 tile. Vạch đứng: median của $p^\ast$, ghi trong ngoặc.}\label{fig:main}
 \nguon{\kq{a3/tiles_curve_bands.csv}}
 \end{ketquachinh}
 
-\textbf{Cách đọc Hình~\ref{fig:main}.} Trong mỗi ô, đường clipping đi xuống và đường rounding đi lên khi nới threshold; đáy của đường tổng là $p^\ast$. Ở ba phương án theo group, đáy nằm rất gần mép phải, nơi đường tổng gần như trùng với đường rounding.
+\textbf{Cách đọc Hình~\ref{fig:main}.} Trong mỗi ô, đường clipping đi xuống và đường rounding đi lên khi nới threshold; đáy của đường tổng là $p^\ast$. Ở ba phương án theo group, đáy nằm gần mép phải, nơi đường tổng gần trùng với đường rounding. Dải nhạt cho biết các tile khác nhau bao nhiêu, không phải khoảng tin cậy. Dải của MinMax rộng nhất vì tỉ số giữa weight lớn nhất và $\sigma$, vốn quyết định step size, khác nhau nhiều giữa các tile.
 
 \begin{table}[H]
-\caption{Threshold tối ưu $p^\ast$ trên 21 tile. Hai cột cuối là median của tỉ phần $\phi$ ở~\eqref{eq:pstar}, và của mức MSE giảm so với P100.}\label{tab:pstar}
+\caption{Threshold tối ưu trên 21 tile, theo~\eqref{eq:pstar}. CI 95\% là của median $p^\ast$, bootstrap theo tile. Min–max: giá trị nhỏ nhất và lớn nhất của $p^\ast$. Hai cột cuối là median.}\label{tab:pstar}
 \small\setlength{\tabcolsep}{3pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l l l l r r@{}}
 \toprule
-Phương án & Median $p^\ast$ & CI 95\% & Khoảng $p^\ast$ & Phần rounding & MSE giảm \\
+Phương án & Median $p^\ast$ & CI 95\% & Min–max $p^\ast$ & Tỉ phần $\phi$ & Mức giảm $\eta$ \\
 \midrule
 \bang{nguong}
 \bottomrule
@@ -458,18 +530,22 @@ Phương án & Median $p^\ast$ & CI 95\% & Khoảng $p^\ast$ & Phần rounding &
 \nguon{\kq{a3/tiles_summary.csv}}
 \end{table}
 
-\textbf{Vì sao chỉ MinMax cần clipping.} Ở MinMax INT4, clip khoảng 1\% weight làm MSE giảm 95,8\%, vì vài weight lớn đang quyết định step size của cả ma trận. Khi chia group, mỗi group đã tự chọn step size, nên phần lợi còn lại chỉ là 5–10\%. Tại P99,5, một group 128 weight chỉ có trung bình 0,64 weight nằm ngoài threshold: phép clip chủ yếu gọt bớt weight lớn nhất của group.
+\textbf{Vì sao chỉ MinMax cần clipping.} Ở MinMax INT4, clip khoảng 1\% weight làm MSE giảm 95,8\%, vì vài weight lớn đang quyết định step size của cả ma trận. Khi chia group, mỗi group đã tự chọn step size, nên phần lợi còn lại chỉ là 5–10\%. Tại P99,5, một group 128 weight chỉ có trung bình 0,64 weight nằm ngoài threshold: phép clip chủ yếu làm giảm weight lớn nhất của group.
 
-\textbf{Vì sao $p^\ast$ ở INT8 nằm sát P100.} Tại cùng một threshold, clipping error không phụ thuộc số bit, còn rounding MSE tỉ lệ với $s^2$. Từ INT4 lên INT8, rounding MSE của lưới đối xứng phải giảm $({127}/7)^2\approx329$ lần; số đo là 328,4 lần. Rounding đã nhỏ như vậy thì clip thêm một chút là lỗ ngay.
+\textbf{Vì sao $p^\ast$ ở INT8 nằm sát P100.} Tại cùng một threshold, clipping error không phụ thuộc số bit, còn rounding MSE tỉ lệ với $s^2$. Từ INT4 lên INT8, rounding MSE của lưới đối xứng phải giảm $({127}/7)^2\approx329$ lần; số đo là 328,4 lần. Khi rounding đã nhỏ, chỉ một ít clipping cũng làm MSE tăng.
 
-\textbf{Kết luận này chắc đến đâu.} Phần “rounding là nguồn lớn hơn” chắc hơn vị trí của $p^\ast$. Ở INT4, trên \emph{cả 21 tile} của ba phương án theo group, rounding chiếm ít nhất 81,6\% MSE. Với MinMax thì có ngoại lệ: ở 3/21 tile, clipping mới là nguồn lớn hơn (\kq{a3/tiles_minima.csv}). Còn $p^\ast$ thì có thể xê dịch: quanh đáy, đường median của Group128 rất phẳng, từ P99 đến P99,55 chỉ cao hơn đáy chưa tới 1\%.
+\textbf{Độ vững của kết luận.} Kết luận rounding là nguồn lớn hơn vững hơn vị trí của $p^\ast$. Ở INT4, trên \emph{cả 21 tile} của ba phương án theo group, rounding chiếm ít nhất 81,6\% MSE. Với MinMax thì có ngoại lệ: ở 3/21 tile, clipping mới là nguồn lớn hơn (\kq{a3/tiles_minima.csv}). Còn $p^\ast$ thì có thể xê dịch: quanh đáy, đường median của Group128 rất phẳng, từ P99 đến P99,55 chỉ cao hơn đáy chưa tới 1\%.
 
-\subsection{Trên mô hình, SINQ128 mất ít nhất ở INT4}\label{sec:model}
+\subsection{Trên mô hình, SINQ128 suy giảm ít nhất ở INT4}\label{sec:model}
 
-Kết quả trên nói về weight. Bảng~\ref{tab:model} cho biết mô hình mất bao nhiêu khi cả 196 ma trận được quantize ở P100.
+Bảng~\ref{tab:model} ghi chất lượng của mô hình khi cả 196 ma trận được quantize ở P100. PPL và $\Delta$NLL theo~\eqref{eq:ppl} và~\eqref{eq:dnll}. Cột “Logits” là độ lệch tương đối của vector logits $\mathbf z_k$, tức điểm số trước softmax, ở vị trí cuối của mỗi window $k$:
+\begin{equation}\label{eq:logits}
+  \sqrt{\frac{\sum_k\bigl\|\mathbf z_k^{\text{quant}}-\mathbf z_k^{\text{FP32}}\bigr\|^2}{\sum_k\bigl\|\mathbf z_k^{\text{FP32}}\bigr\|^2}}.
+\end{equation}
+$\text{MSE}_{\text{clip}}$ và $\text{MSE}_{\text{round}}$ là trung bình trên mọi weight của 196 ma trận.
 
 \begin{table}[H]
-\caption{11 cấu hình ở P100, cùng 62 tài liệu. $\Delta$NLL so với FP32, kèm paired CI 95\%. Logits: sai số tương đối theo chuẩn $\ell_2$ của tensor đầu ra so với FP32. Giây: thời gian suy luận 8 window trên GPU A100, median 3 lượt, weight đã khôi phục về FP32. GB: dung lượng đo trên tệp weight đã lưu.}\label{tab:model}
+\caption{Chất lượng, sai số và chi phí của 11 cấu hình ở P100, cùng 62 tài liệu. $\Delta$NLL kèm paired CI 95\%. Giây: thời gian suy luận 8 window trên GPU A100, median 3 lượt, weight đã khôi phục về FP32. GB: dung lượng tệp weight.}\label{tab:model}
 \footnotesize\setlength{\tabcolsep}{1.6pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l r l r r r r r@{}}
 \toprule
 Cấu hình & PPL & $\Delta$NLL/token & Logits & MSE$_{\text{clip}}$ & MSE$_{\text{round}}$ & Giây & GB \\
@@ -480,33 +556,33 @@ Cấu hình & PPL & $\Delta$NLL/token & Logits & MSE$_{\text{clip}}$ & MSE$_{\te
 \nguon{\kq{matrix/a3-sinq-20261224/full/format_comparison.csv} · \kq{matrix/a3-sinq-20261224/full/paired_ci.csv}. Phụ trách: Phi Hùng (FP32, FP16, BF16, MinMax), Phúc Tài (Group128), Quang Nhật (Group128Asym), Phước Hùng (SINQ128)}
 \end{table}
 
-\textbf{INT4 tách rõ bốn phương án.} So với FP32, PPL tăng 10,7\% với SINQ128, 22,2\% với Group128Asym và 25,2\% với Group128. Tính theo $\Delta$NLL, SINQ128 bỏ được 49\% mức hỏng của Group128Asym với gần như cùng dung lượng. Thứ hạng này không phụ thuộc thước đo: sai số logits trong bảng xếp giống hệt, và KL divergence so với FP32 cũng vậy, 0,105 (SINQ128), 0,236 (Group128Asym) và 0,293 (Group128).
+\textbf{INT4 tách rõ bốn phương án.} So với FP32, PPL tăng 10,7\% với SINQ128, 22,2\% với Group128Asym và 25,2\% với Group128. $\Delta$NLL của SINQ128 thấp hơn của Group128Asym 49\%, với gần như cùng dung lượng. Thứ hạng này không phụ thuộc thước đo: sai số logits trong bảng xếp giống hệt, và KL divergence từ phân phối dự báo của FP32 tới của bản quantize cũng vậy, 0,105 (SINQ128), 0,236 (Group128Asym) và 0,293 (Group128).
 
-\textbf{INT8 thì gần như không mất gì.} Ba phương án theo group đều sát FP32, và chênh lệch của SINQ128 nhỏ hơn nhiễu vì CI chứa 0. Với mô hình và văn bản này, chọn phương án nào trong ba phương án ở 8 bit không còn quan trọng.
+\textbf{Ở INT8, mức suy giảm gần như bằng 0.} Ba phương án theo group đều sát FP32, và CI của SINQ128 chứa 0, tức chưa phân biệt được với FP32. Với mô hình và văn bản này, chọn phương án nào trong ba phương án ở 8 bit không còn quan trọng.
 
-\textbf{Ở P100, MinMax INT4 hỏng hẳn vì rounding.} Weight lớn nhất của một ma trận thường gấp 15,9 lần độ lệch chuẩn (median), nên $s=\max|w|/7\approx2,3\sigma$. Mọi weight nhỏ hơn $s/2$ thành 0; ma trận gần như bị xóa. Clip bớt thì đỡ nhiều, nhưng mức tốt nhất đo được, P99,9, vẫn có PPL 76,4 (Mục~\ref{sec:threshold}).
+\textbf{Ở P100, MinMax INT4 mất khả năng dự báo do rounding.} Weight lớn nhất của một ma trận thường gấp 15,9 lần độ lệch chuẩn (median), nên $s=\max|w|/7\approx2,3\sigma$. Mọi weight nhỏ hơn $s/2$ thành 0; phần lớn ma trận bằng 0. Ở threshold tốt nhất, P99,9, PPL vẫn là 76,4 (Mục~\ref{sec:threshold}).
 
-\textbf{FP16 và BF16 không phải nơi mất độ chính xác.} Checkpoint gốc là BF16 nên lưu BF16 không mất gì; FP16 chỉ đổi vài weight nằm dưới $2^{-14}$, tức dưới dải động của nó (Bảng~\ref{tab:formats}), và PPL không đổi. Mọi mất mát trong bảng đến từ INT8 và INT4.
+\textbf{FP16 và BF16 không làm giảm chất lượng mô hình.} Checkpoint gốc là BF16 nên lưu BF16 không gây sai số; FP16 chỉ đổi vài weight nằm dưới $2^{-14}$, tức dưới dải động của nó (Bảng~\ref{tab:formats}), và PPL không đổi.
 
-\subsection{SINQ128 thắng nhờ chỗ đặt sai số, không nhờ giảm MSE}\label{sec:out}
+\subsection{Lợi thế của SINQ128 đến từ vị trí của sai số, không từ việc giảm MSE}\label{sec:out}
 
-\textbf{Vấn đề.} Ở INT4, rounding MSE của SINQ128 và Group128Asym gần như bằng nhau ($1,34\cdot10^{-5}$ và $1,35\cdot10^{-5}$), nhưng $\Delta$NLL của SINQ128 chỉ bằng một nửa. MSE của weight không giải thích được chênh lệch này.
+\textbf{Vấn đề.} Ở INT4, rounding MSE của SINQ128 và Group128Asym gần như bằng nhau ($1,34\cdot10^{-5}$ và $1,35\cdot10^{-5}$), nhưng $\Delta$NLL của SINQ128 chỉ bằng một nửa.
 
-\textbf{Sai số đầu ra thấp hơn ở hầu hết ma trận.} Hình~\ref{fig:out} đặt hai tỉ số cạnh nhau. Tỉ số MSE dao động quanh 1, còn tỉ số sai số đầu ra nằm dưới 1 ở 192/196 ma trận, với median 0,756. Ở 53 ma trận, SINQ128 có MSE \emph{cao hơn}, và cả 53 vẫn có sai số đầu ra thấp hơn. Biết MSE của weight không giúp đoán được sai số đầu ra.
+\textbf{Sai số đầu ra thấp hơn ở hầu hết ma trận.} Hình~\ref{fig:out} đặt hai tỉ số cạnh nhau. Tỉ số MSE dao động quanh 1, còn tỉ số sai số đầu ra nằm dưới 1 ở 192/196 ma trận, với median 0,756. Ở 53 ma trận, SINQ128 có MSE \emph{cao hơn}, và cả 53 vẫn có sai số đầu ra thấp hơn. MSE của weight vì vậy không dự báo được sai số đầu ra.
 
 \begin{figure}[htb]\vspace{4pt}
 \begin{minipage}[t]{0.46\linewidth}\vspace{0pt}
 \hinh{dau_ra}
-\captionof{figure}{SINQ128 chia cho Group128Asym, INT4. Mỗi chấm là một ma trận.}\label{fig:out}
+\captionof{figure}{Tỉ số SINQ128 trên Group128Asym của sai số đầu ra $R$ và của MSE, INT4. Mỗi chấm là một ma trận.}\label{fig:out}
 \nguon{\kq{a3/sinq_output.csv}}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.52\linewidth}\vspace{0pt}\footnotesize
-\captionof{table}{Sai số đầu ra của SINQ128 so với Group128Asym, và ba phần của mức thay đổi theo~\eqref{eq:split}. Mọi cột là median; “thấp hơn” là số ma trận mà SINQ128 thấp hơn.}\label{tab:proj}
+\captionof{table}{$R$ của SINQ128 chia cho $R$ của Group128Asym (tỉ số), số ma trận có tỉ số dưới 1, và hiệu của ba phần ở~\eqref{eq:split} chia cho tổng của Group128Asym. Trong mỗi ma trận, ba hiệu cộng lại bằng tỉ số trừ 1; bảng ghi median.}\label{tab:proj}
 \setlength{\tabcolsep}{1.5pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l r r r r r@{}}
 \toprule
-& & Thấp & \multicolumn{3}{c}{Thay đổi do} \\
+& & & \multicolumn{3}{c}{Hiệu của phần} \\
 \cmidrule(l){4-6}
-Projection & Tỉ số & hơn & độ lớn & chỗ đặt & t.\,quan \\
+Projection & Tỉ số & $<1$ & độ lớn & vị trí & t.\,quan \\
 \midrule
 \bang{phep_chieu}
 \bottomrule
@@ -515,31 +591,43 @@ Projection & Tỉ số & hơn & độ lớn & chỗ đặt & t.\,quan \\
 \end{minipage}
 \end{figure}
 
-\textbf{Cơ chế.} Gọi $E=W-\widehat W$, $a_j=\sum_i E_{ij}^2$ là sai số nằm ở cột $j$, $v_j=\sum_{\mathbf x}x_j^2$ là độ lớn input của cột đó, và $\bar v$ là trung bình của $v_j$. Khai triển $\|E\mathbf x\|^2=\sum_i(\sum_jE_{ij}x_j)^2$, cộng theo $\mathbf x$ rồi viết $v_j=\bar v+(v_j-\bar v)$ thì được ba phần, không có phép xấp xỉ nào:
-\begin{equation}\label{eq:split}
-  \sum_{\mathbf x}\|E\mathbf x\|^2=\underbrace{\bar v\sum_j a_j}_{\text{độ lớn}}
-  +\underbrace{\sum_j(v_j-\bar v)\,a_j}_{\text{chỗ đặt}}
-  +\underbrace{\sum_{j\ne j'}\Bigl(\sum_{\mathbf x} x_jx_{j'}\Bigr)\Bigl(\sum_i E_{ij}E_{ij'}\Bigr)}_{\text{tương quan}}.
+\textbf{Cơ chế.} Tử số của~\eqref{eq:out} được tách theo cột. Với $W\in\mathbb R^{n\times m}$ và $E=W-\widehat W$, đặt
+\begin{equation}\label{eq:colstats}
+  a_j=\sum_{i=1}^{n}E_{ij}^2,\qquad v_j=\sum_{\mathbf x\in\mathcal X}x_j^2,\qquad \bar v=\frac1m\sum_{j=1}^{m}v_j,
 \end{equation}
-Phần \emph{độ lớn} tỉ lệ với MSE. Phần \emph{chỗ đặt} giảm khi sai số nằm ở cột có input nhỏ. Bảng~\ref{tab:proj} cho thấy gần như toàn bộ mức giảm đến từ chỗ đặt: median −0,221, so với −0,010 của độ lớn. Đây đúng là điều ví dụ 4×4 minh họa: cột có weight lớn nhận nhiều sai số hơn, và cột đó thường có input nhỏ.
+tức tổng bình phương sai số ở cột $j$, năng lượng input đi vào cột $j$, và trung bình của $v_j$.
 
-\textbf{Mức lợi khác nhau giữa các projection.} \code{v\_proj} lợi nhất, sai số đầu ra chỉ còn 0,507 lần; \code{gate\_proj} gần như không lợi, 0,898 lần. Một lý do có thể là mối liên hệ giữa weight và input: ở \code{v\_proj}, nghịch đảo độ lệch chuẩn của cột giải thích được 35\% biến thiên của độ lớn input ($R^2$, median), còn ở \code{gate\_proj} thì chỉ 0,1\%. Khi cột có weight lớn không phải là cột có input nhỏ, dời sai số sang đó không được lợi. Đây chưa phải lời giải thích đủ: với năm projection còn lại, $R^2$ không xếp đúng thứ tự mức lợi.
+\begin{menhde}[Tách sai số đầu ra]\label{prop:output}
+Với mọi $W$, $\widehat W$ và tập input $\mathcal X$,
+\begin{equation}\label{eq:split}
+  \sum_{\mathbf x\in\mathcal X}\|E\mathbf x\|^2=\underbrace{\bar v\sum_{j}a_j}_{\text{độ lớn}}
+  +\underbrace{\sum_{j}(v_j-\bar v)\,a_j}_{\text{vị trí}}
+  +\underbrace{\sum_{j\ne j'}\Bigl(\sum_{\mathbf x\in\mathcal X}x_jx_{j'}\Bigr)\Bigl(\sum_{i}E_{ij}E_{ij'}\Bigr)}_{\text{tương quan}}.
+\end{equation}
+\end{menhde}
+\begin{proof}
+$\|E\mathbf x\|^2=\sum_i\bigl(\sum_jE_{ij}x_j\bigr)^2=\sum_{j,j'}x_jx_{j'}\sum_iE_{ij}E_{ij'}$. Cộng theo $\mathbf x$: các số hạng $j\ne j'$ là phần tương quan, các số hạng $j=j'$ cho $\sum_jv_ja_j$. Thay $v_j=\bar v+(v_j-\bar v)$ được hai phần đầu.
+\end{proof}
 
-\textbf{Đối chứng trên mô hình.} Nếu lời giải thích đúng, làm mất sự khớp giữa sai số và cột phải làm mất lợi ích. Nhóm giữ nguyên ma trận sai số của SINQ128 nhưng xáo thứ tự cột trong từng tile, nên MSE không đổi. $\Delta$NLL tăng từ 0,1015 lên ít nhất 0,307 ở cả 3 lần xáo, tệ hơn cả Group128Asym. Xáo các $t_j$ rồi quantize lại cũng cho kết quả tệ hơn Asym. Vậy lợi ích đến từ việc $t_j$ khớp đúng cột, không phải từ việc có thêm một bộ scale.
+Vì $\sum_ja_j=N\cdot\text{MSE}$, phần \emph{độ lớn} chỉ phụ thuộc MSE. Phần \emph{vị trí} bằng $m$ lần hiệp phương sai giữa $v_j$ và $a_j$ trên các cột, nên nó âm khi sai số tập trung ở những cột có input nhỏ. Bảng~\ref{tab:proj} cho thấy gần như toàn bộ mức giảm đến từ vị trí: median −0,221, so với −0,010 của độ lớn. Ví dụ 4×4 minh họa đúng cơ chế này: cột có weight lớn nhận nhiều sai số hơn, và cột đó thường có input nhỏ.
 
-Phép tách~\eqref{eq:split} và hai đối chứng này là của nhóm; bài báo gốc giải thích SINQ bằng mối liên hệ giữa độ lệch chuẩn của cột và input. Ở INT8 cơ chế vẫn thế (thấp hơn ở 193/196 ma trận), nhưng mức hỏng ban đầu đã quá nhỏ để còn gì đáng kể mà giảm.
+\textbf{Mức lợi khác nhau giữa các projection.} $W^{V}$ lợi nhất, sai số đầu ra chỉ còn 0,507 lần; $W^{\text{gate}}$ lợi ít nhất, 0,898 lần. Một lý do có thể là mối liên hệ giữa weight và input: ở $W^{V}$, nghịch đảo độ lệch chuẩn của cột giải thích được 35\% biến thiên của độ lớn input ($R^2$, median), còn ở $W^{\text{gate}}$ thì chỉ 0,1\%. Khi cột có weight lớn không phải là cột có input nhỏ, chuyển sai số sang đó không có lợi. Đây chưa phải lời giải thích đủ: với năm projection còn lại, $R^2$ không xếp đúng thứ tự mức lợi.
 
-\subsection{Ở INT4, mỗi đơn vị MSE của clipping hại mô hình hơn rounding}\label{sec:harm}
+\textbf{Đối chứng trên mô hình.} Nếu lời giải thích đúng, làm mất sự khớp giữa sai số và cột phải làm mất lợi ích. Nhóm giữ nguyên ma trận sai số của SINQ128 nhưng xáo thứ tự cột trong từng tile, nên MSE không đổi. $\Delta$NLL tăng từ 0,1015 lên ít nhất 0,307 ở cả 3 lần xáo, cao hơn cả Group128Asym. Xáo các $t_j$ rồi quantize lại cũng cho kết quả kém hơn Asym. Vậy lợi ích đến từ việc $t_j$ khớp đúng cột, không phải từ việc có thêm một bộ scale.
 
-\textbf{Cách đo.} Nhóm chạy hai biến thể trên GPU ở P99,75: \emph{chỉ clipping} (weight thay bằng $\bar w$) và \emph{chỉ rounding} (weight thay bằng $\hat w+e_c$). Tác hại của một đơn vị MSE từ mỗi nguồn là
+Phép tách~\eqref{eq:split} và hai đối chứng này là của nhóm; bài báo gốc giải thích SINQ bằng mối liên hệ giữa độ lệch chuẩn của cột và input. Ở INT8 cơ chế không đổi (thấp hơn ở 193/196 ma trận), nhưng $\Delta$NLL ban đầu đã quá nhỏ nên mức lợi không đáng kể.
+
+\subsection{Ở INT4, mỗi đơn vị MSE của clipping làm NLL tăng nhiều hơn rounding}\label{sec:harm}
+
+\textbf{Cách đo.} Nhóm chạy hai biến thể trên GPU ở P99,75: \emph{chỉ clipping} (weight thay bằng $\bar w$) và \emph{chỉ rounding} (weight thay bằng $\hat w+e_c$). Mức tăng NLL trên một đơn vị MSE của mỗi nguồn là
 \begin{equation}\label{eq:k}
   k_{\text{clip}}=\frac{\Delta\text{NLL}_{\text{chỉ clipping}}}{\text{MSE}_{\text{clip}}},\qquad
   k_{\text{round}}=\frac{\Delta\text{NLL}_{\text{chỉ rounding}}}{\text{MSE}_{\text{round}}}.
 \end{equation}
-Ví dụ với Group128 INT4: riêng clipping tạo MSE $3,39\cdot10^{-7}$ và làm NLL tăng 0,0261; riêng rounding tạo MSE lớn hơn nhiều, $1,74\cdot10^{-5}$, nhưng NLL chỉ tăng 0,2616. Chia ra rồi so, mỗi đơn vị MSE của clipping hại hơn 5,1 lần.
+Với Group128 INT4, riêng clipping có MSE $3,39\cdot10^{-7}$ và làm NLL tăng 0,0261; riêng rounding có MSE $1,74\cdot10^{-5}$ và làm NLL tăng 0,2616. Tỉ số $k_{\text{clip}}/k_{\text{round}}$ vì vậy là 5,1.
 
 \begin{table}[H]
-\caption{Tác hại của từng nguồn khi tách riêng, threshold P99,75, kèm paired CI 95\%. Không xác định: riêng rounding không làm NLL tăng một cách đo được, nên $k_{\text{round}}$ không khác 0.}\label{tab:harm}
+\caption{Ảnh hưởng của từng nguồn khi tách riêng, threshold P99,75, kèm paired CI 95\%. Không xác định: riêng rounding không làm NLL tăng một cách đo được, nên $k_{\text{round}}$ không khác 0.}\label{tab:harm}
 \footnotesize\setlength{\tabcolsep}{2.5pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l l l r r l@{}}
 \toprule
 Phương án & $\Delta$NLL chỉ clipping & $\Delta$NLL chỉ rounding & $k_{\text{clip}}$ & $k_{\text{round}}$ & $k_{\text{clip}}/k_{\text{round}}$ \\
@@ -550,17 +638,24 @@ Phương án & $\Delta$NLL chỉ clipping & $\Delta$NLL chỉ rounding & $k_{\te
 \nguon{\kq{a3/four_sources.csv}}
 \end{table}
 
-\textbf{Ở INT4, clipping hại hơn ở cả bốn phương án}, từ 2,6 lần (Group128Asym) tới 22,8 lần (MinMax). Một lý do là dấu của sai số. Clipping error luôn cùng dấu với $w$ nên kéo đầu ra về phía 0 một cách có hệ thống: với Group128, tương quan giữa phần đầu ra do clipping gây ra và $W\mathbf x$ có median 0,219. Rounding error lúc dương lúc âm nên tương quan đó chỉ là −0,001 (\kq{a3/signal_correlation_summary.csv}).
+\textbf{Ở INT4, clipping ảnh hưởng nhiều hơn ở cả bốn phương án}, từ 2,6 lần (Group128Asym) tới 22,8 lần (MinMax). Một lý do là dấu của sai số. Clipping error luôn cùng dấu với $w$ nên có xu hướng làm giảm độ lớn đầu ra: với Group128, tương quan giữa phần đầu ra do clipping gây ra và $W\mathbf x$ có median 0,219. Rounding error đổi dấu nên tương quan đó chỉ là −0,001 (\kq{a3/signal_correlation_summary.csv}).
 
-\textbf{Nguồn lớn hơn về MSE chưa chắc là nguồn làm hỏng mô hình.} Với MinMax INT4 ở P99,75, rounding chiếm 89,5\% MSE, nhưng riêng clipping làm NLL tăng 1,12 còn riêng rounding chỉ 0,42. Ở ba phương án theo group, rounding lớn tới mức vẫn gây hại nhiều hơn: 10,0 lần với Group128, 14,3 lần với Group128Asym, 2,0 lần với SINQ128.
+\textbf{Nguồn có MSE lớn hơn chưa chắc ảnh hưởng nhiều hơn tới mô hình.} Với MinMax INT4 ở P99,75, rounding chiếm 89,5\% MSE, nhưng riêng clipping làm NLL tăng 1,12 còn riêng rounding chỉ 0,42. Ở ba phương án theo group, rounding MSE đủ lớn để vẫn làm NLL tăng nhiều hơn: 10,0 lần với Group128, 14,3 lần với Group128Asym, 2,0 lần với SINQ128.
 
-\textbf{Ở INT8, tổng tác hại đảo chiều, còn tỉ số thì không theo một quy luật.} Rounding MSE đã nhỏ đi khoảng 300 lần nên gần như mọi tác hại ở P99,75 đến từ clipping. Tỉ số trên mỗi đơn vị MSE vẫn lớn hơn 1 với Group128 và SINQ128, nhưng với Group128Asym thì nhỏ hơn 1: 0,8 [0,7; 0,9]. Kết luận “clipping hại hơn” vì vậy chỉ đúng chung cho INT4.
+\textbf{Ở INT8, tổng ảnh hưởng đảo chiều, còn tỉ số không theo một quy luật.} Rounding MSE đã nhỏ đi khoảng 300 lần nên gần như toàn bộ mức tăng NLL ở P99,75 đến từ clipping. Tỉ số trên mỗi đơn vị MSE vẫn lớn hơn 1 với Group128 và SINQ128, nhưng với Group128Asym thì nhỏ hơn 1: 0,8 [0,7; 0,9]. Kết luận “clipping ảnh hưởng nhiều hơn” vì vậy chỉ đúng chung cho INT4.
 
-\textbf{Trong ba phương án theo group, SINQ128 nhạy với clipping nhất.} So với Group128 INT4, $k_{\text{round}}$ của nó nhỏ hơn 2,2 lần vì rounding error nằm ở chỗ ít hại hơn, còn $k_{\text{clip}}$ lớn hơn 1,7 lần. Hai điều này cùng đẩy tỉ số lên cao.
+\textbf{Trong ba phương án theo group, SINQ128 nhạy với clipping nhất.} So với Group128 INT4, $k_{\text{round}}$ của nó nhỏ hơn 2,2 lần vì rounding error nằm ở các cột ít ảnh hưởng hơn, còn $k_{\text{clip}}$ lớn hơn 1,7 lần.
 
 \textbf{Giới hạn.} Mỗi tỉ số chỉ đúng cho cấu hình của nó: từ INT4 lên INT8, $k_{\text{round}}$ của Group128 đã tăng 3,8 lần. Hai nguồn cũng không cộng đúng bằng tổng ở cấp mô hình: khi có cả hai, $\Delta$NLL INT4 của Group128 lớn hơn tổng hai lần đo riêng 0,014, còn của MinMax lớn hơn 0,69.
 
 \subsection{Threshold tốt nhất cho MSE không tốt nhất cho mô hình}\label{sec:threshold}
+
+Gọi $\mathcal P$ là tập threshold được đo trên cả mô hình (Bảng~\ref{tab:sets}). Với mỗi $p\in\mathcal P$, cả 196 ma trận được quantize ở cùng percentile $p$, rồi đo MSE và $\Delta$NLL. Hai tiêu chí cho hai threshold tối ưu:
+\begin{equation}\label{eq:ptwo}
+  p_{\text{MSE}}=\operatorname*{arg\,min}_{p\in\mathcal P}\,\text{MSE}(p),\qquad
+  p_{\text{NLL}}=\operatorname*{arg\,min}_{p\in\mathcal P}\,\Delta\text{NLL}(p).
+\end{equation}
+Nếu MSE đại diện tốt cho chất lượng mô hình thì hai mức này trùng nhau.
 
 \begin{figure}[tb]
 \centering
@@ -570,12 +665,12 @@ Phương án & $\Delta$NLL chỉ clipping & $\Delta$NLL chỉ rounding & $k_{\te
 \end{figure}
 
 \begin{table}[H]
-\caption{Threshold có MSE nhỏ nhất và threshold có $\Delta$NLL nhỏ nhất, trong các mức đã đo trên cả mô hình. Cột cuối: $\Delta$NLL ở mức tốt nhất trừ $\Delta$NLL ở P100, kèm paired CI 95\%.}\label{tab:model_threshold}
+\caption{Threshold tối ưu theo MSE và theo $\Delta$NLL trên cả mô hình, theo~\eqref{eq:ptwo}. Hiệu: $\Delta\text{NLL}(p_{\text{NLL}})-\Delta\text{NLL}(\text{P100})$, kèm paired CI 95\%.}\label{tab:model_threshold}
 \footnotesize\setlength{\tabcolsep}{2.5pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l r r l r l r l@{}}
 \toprule
-& Số & P100 & \multicolumn{2}{c}{MSE nhỏ nhất} & \multicolumn{3}{c}{$\Delta$NLL nhỏ nhất} \\
+& & P100 & \multicolumn{2}{c}{Tối ưu theo MSE} & \multicolumn{3}{c}{Tối ưu theo $\Delta$NLL} \\
 \cmidrule(lr){4-5}\cmidrule(l){6-8}
-Phương án & mức & $\Delta$NLL & Mức & $\Delta$NLL & Mức & $\Delta$NLL & Trừ P100 \\
+Phương án & $|\mathcal P|$ & $\Delta$NLL & $p_{\text{MSE}}$ & $\Delta$NLL & $p_{\text{NLL}}$ & $\Delta$NLL & Hiệu \\
 \midrule
 \bang{nguong_mo_hinh}
 \bottomrule
@@ -583,21 +678,21 @@ Phương án & mức & $\Delta$NLL & Mức & $\Delta$NLL & Mức & $\Delta$NLL &
 \nguon{\kq{a3/four_thresholds.csv}}
 \end{table}
 
-\textbf{Ở INT4, mô hình luôn cần clip ít hơn mức mà MSE chọn.} Điều này đúng ở cả bốn phương án (Hình~\ref{fig:threshold}, Bảng~\ref{tab:model_threshold}): MSE nhỏ nhất ở P99 với MinMax và P99,5 với ba phương án theo group, còn $\Delta$NLL nhỏ nhất ở P99,9 trở lên. Đây là hệ quả của mục trước: phần MSE bớt được là rounding, phần thêm vào là clipping, và clipping hại hơn.
+\textbf{Ở INT4, mô hình luôn cần clip ít hơn mức mà MSE chọn.} Điều này đúng ở cả bốn phương án (Hình~\ref{fig:threshold}, Bảng~\ref{tab:model_threshold}): MSE nhỏ nhất ở P99 với MinMax và P99,5 với ba phương án theo group, còn $\Delta$NLL nhỏ nhất ở P99,9 trở lên. Đây là hệ quả của mục trước: phần MSE giảm được là rounding, phần tăng là clipping.
 
-\textbf{Chỉ MinMax thật sự cần clip.} Từ P100 về P99,9, $\Delta$NLL của nó giảm từ 14,15 xuống 1,89. Nhưng ở mức tốt nhất đó nó vẫn hỏng gấp 8,4 lần Group128 không clip: clip không thay được việc chia group. Với ba phương án theo group, mức tốt nhất chỉ hơn P100 nhiều nhất 0,0032, nhỏ hơn dao động do đổi lưới (SD 0,0043 của SINQ128 ở Mục~\ref{sec:conditions}).
+\textbf{Chỉ MinMax có lợi rõ rệt từ clipping.} Từ P100 về P99,9, $\Delta$NLL của nó giảm từ 14,15 xuống 1,89. Tuy vậy, $\Delta$NLL tại đó vẫn gấp 8,4 lần của Group128 không clip: clipping không thay được việc chia group. Với ba phương án theo group, mức tốt nhất chỉ hơn P100 nhiều nhất 0,0032, nhỏ hơn dao động do đổi lưới (SD 0,0043 của SINQ128 ở Mục~\ref{sec:conditions}).
 
 \textbf{Ở INT8 thì không cần clip.} Đặt threshold ở mức có MSE nhỏ nhất, ba phương án theo group đổi không quá 0,0006. Với MinMax, MSE giảm 4,6 lần nhưng $\Delta$NLL lại tăng 7,0\%.
 
-\textbf{Phạt nặng clipping vẫn chưa đủ.} Nhân clipping MSE với tỉ số 5,1 đo được ở trên rồi tối ưu lại, luật này chọn P99,9 cho Group128. P99,9 vẫn tệ hơn P100 một khoảng 0,0554 [0,0506; 0,0599].
+\textbf{Tăng trọng số cho clipping vẫn chưa đủ.} Nhân clipping MSE với tỉ số 5,1 đo được ở trên rồi tối ưu lại, luật này chọn P99,9 cho Group128. $\Delta$NLL ở đó vẫn cao hơn P100 là 0,0554 [0,0506; 0,0599].
 
-\textbf{Chọn threshold ngoài tập test.} Nhóm chọn lại threshold bằng $\Delta$NLL trên 8 bài của WikiText-2 validation, rồi kiểm trên test. Ngay trên validation, mức tốt nhất cũng chỉ hơn P100 0,0026, dưới mức dao động giữa các lưới ở Mục~\ref{sec:conditions}. Tám bài là đủ cho Group128: bốc ngẫu nhiên từ 2 tài liệu trở lên trong tập test, cả 4.000 lần bốc đều chọn P100 (\kq{a3/threshold_choice.csv}). Vậy với ba phương án theo group, P100 là lựa chọn an toàn, dù không phải điểm tốt nhất duy nhất: SINQ128 clip tới P99,9 vẫn cho kết quả ngang P100.
+\textbf{Chọn threshold ngoài tập test.} Nhóm chọn lại threshold bằng $\Delta$NLL trên 8 bài của WikiText-2 validation, rồi kiểm trên test. Ngay trên validation, mức tốt nhất cũng chỉ hơn P100 0,0026, dưới mức dao động giữa các lưới ở Mục~\ref{sec:conditions}. Tám bài là đủ cho Group128: bốc ngẫu nhiên từ 2 tài liệu trở lên trong tập test, cả 4.000 lần bốc đều chọn P100 (\kq{a3/threshold_choice.csv}). Vậy với ba phương án theo group, P100 là lựa chọn an toàn, dù không phải điểm tốt nhất duy nhất: SINQ128 ở P99,9 cũng tương đương.
 
-\textbf{Khoảng chênh giữa P99,9 và P100 nằm ở đâu.} Nhóm bật P99,9 ở từng phần của mô hình (\kq{a3/mechanism_variants.csv}). Chỉ bật ở \code{down\_proj} của 28 layer đã cho 63\% khoảng chênh. Hai cách giải thích đơn giản chỉ đúng một phần nhỏ. Nó không đến từ việc mất weight lớn nhất của group: trả lại đúng các weight này chỉ lấy lại 18\%. Nó cũng không do step size nhỏ đi một cách ngẫu nhiên: xáo threshold giữa các group giữ nguyên phân phối step size mà khoảng chênh chỉ còn trung bình 28\%. Phần còn lại dẫn tới câu hỏi của mục sau: sai số nằm ở \emph{hướng nào}.
+\textbf{Khoảng chênh giữa P99,9 và P100 nằm ở đâu.} Nhóm bật P99,9 ở từng phần của mô hình (\kq{a3/mechanism_variants.csv}). Chỉ bật ở $W^{\text{down}}$ của 28 layer đã cho 63\% khoảng chênh. Hai cách giải thích đơn giản chỉ đúng một phần nhỏ. Nó không đến từ việc mất weight lớn nhất của group: trả lại đúng các weight này chỉ lấy lại 18\%. Nó cũng không do step size nhỏ đi một cách ngẫu nhiên: xáo threshold giữa các group giữ nguyên phân phối step size mà khoảng chênh chỉ còn trung bình 28\%. Phần còn lại dẫn tới câu hỏi của mục sau: sai số nằm ở \emph{hướng nào}.
 
 \subsection{Hướng của sai số giải thích phần còn lại}\label{sec:sensitivity}
 
-\textbf{Vấn đề.} Ở P99,9, cả MSE lẫn sai số đầu ra của Group128 đều thấp hơn P100, mà mô hình vẫn tệ hơn. Hai thước đo này coi mọi hướng như nhau; mô hình thì không.
+\textbf{Vấn đề.} Ở P99,9, cả MSE lẫn sai số đầu ra của Group128 đều thấp hơn P100, nhưng NLL lại cao hơn. Hai thước đo này xem mọi hướng của sai số như nhau; NLL thì không.
 
 \textbf{Cách đo.} Gọi $\varepsilon$ là sai số của mọi weight trong mô hình. Khai triển Taylor quanh weight gốc cho
 \begin{equation}\label{eq:fisher}
@@ -607,10 +702,10 @@ Phương án & mức & $\Delta$NLL & Mức & $\Delta$NLL & Mức & $\Delta$NLL &
 với $F$ là ma trận Fisher, thay cho Hessian \cite{fisher}. Ma trận $F$ có cỡ $10^9\times10^9$ nên không lưu được, nhưng số hạng bậc hai chỉ cần một số cho mỗi window.
 
 \begin{menhde}[Ước lượng số hạng bậc hai]\label{prop:fisher}
-Với mỗi token $t$ của một window, giữ ngữ cảnh thật và bốc nhãn $y_t$ từ phân phối mà mô hình FP32 dự báo, độc lập giữa các $t$. Gọi $g_t=-\nabla\log p(y_t)$ và $F=\sum_t\mathbb E[g_tg_t^\top]$. Khi đó $\tfrac12\bigl(\sum_t\langle g_t,\varepsilon\rangle\bigr)^2$ là ước lượng không chệch của $\tfrac12\langle\varepsilon,F\varepsilon\rangle$.
+Với mỗi token $i$ của một window, giữ ngữ cảnh thật và bốc nhãn $y_i$ từ phân phối mà mô hình FP32 dự báo, độc lập giữa các $i$. Gọi $g_i=-\nabla\log p(y_i)$ và $F=\sum_i\mathbb E[g_ig_i^\top]$. Khi đó $\tfrac12\bigl(\sum_i\langle g_i,\varepsilon\rangle\bigr)^2$ là ước lượng không chệch của $\tfrac12\langle\varepsilon,F\varepsilon\rangle$.
 \end{menhde}
 \begin{proof}
-Vì nhãn được bốc từ chính mô hình, $\mathbb E[g_t]=-\sum_yp(y)\nabla\log p(y)=-\nabla\sum_yp(y)=0$. Các $g_t$ độc lập nên mọi hạng chéo có kỳ vọng 0, và $\mathbb E\bigl[(\sum_t\langle g_t,\varepsilon\rangle)^2\bigr]=\sum_t\mathbb E[\langle g_t,\varepsilon\rangle^2]=\langle\varepsilon,F\varepsilon\rangle$.
+Vì nhãn được bốc từ chính mô hình, $\mathbb E[g_i]=-\sum_yp(y)\nabla\log p(y)=-\nabla\sum_yp(y)=0$. Các $g_i$ độc lập nên mọi hạng chéo có kỳ vọng 0, và $\mathbb E\bigl[(\sum_i\langle g_i,\varepsilon\rangle)^2\bigr]=\sum_i\mathbb E[\langle g_i,\varepsilon\rangle^2]=\langle\varepsilon,F\varepsilon\rangle$.
 \end{proof}
 
 Phép đo cần một lượt forward và hai lượt backward trên FP32: một với nhãn thật cho số hạng bậc một, một với nhãn bốc cho số hạng bậc hai. Không cần chạy mô hình đã quantize.
@@ -627,9 +722,9 @@ Biến thể & Bậc một & Bậc hai & Tổng dự báo & Đo được & Dự 
 \nguon{\kq{a3/sensitivity_variants.csv}}
 \end{table}
 
-\textbf{Dự báo xếp đúng thứ tự cả sáu biến thể}, kể cả cặp P99,9 và P100 mà hai thước đo kia xếp ngược. Tính riêng từng nguồn, nó cũng cho cùng kết luận với Bảng~\ref{tab:harm}: mỗi đơn vị MSE của clipping hại hơn 6,1 lần với Group128 và 18,9 lần với SINQ128. Với Group128, tác hại của clipping gần như nằm trọn ở số hạng bậc hai, tức là clipping đặt sai số vào những hướng có độ cong lớn. Với SINQ128, hướng chỉ giải thích một phần: số hạng bậc một chiếm 34\% tác hại dự báo của clipping.
+\textbf{Dự báo xếp đúng thứ tự cả sáu biến thể}, kể cả cặp P99,9 và P100 mà hai thước đo kia xếp ngược. Tính riêng từng nguồn, nó cũng cho cùng kết luận với Bảng~\ref{tab:harm}: mỗi đơn vị MSE của clipping làm NLL tăng gấp 6,1 lần rounding với Group128 và 18,9 lần với SINQ128. Với Group128, ảnh hưởng của clipping gần như nằm trọn ở số hạng bậc hai, tức là clipping đặt sai số vào những hướng có độ cong lớn. Với SINQ128, hướng chỉ giải thích một phần: số hạng bậc một chiếm 34\% ảnh hưởng dự báo của clipping.
 
-\textbf{Dự báo chỉ đúng chỗ.} Trong 196 ma trận, \code{down\_proj} của layer cuối có tác hại tăng nhiều nhất khi hạ threshold từ P100 xuống P99,9, gấp 6 lần ma trận đứng thứ hai. Kiểm trên mô hình: chỉ bật P99,9 ở riêng ma trận này đã tạo ra 45\% khoảng chênh.
+\textbf{Dự báo xác định đúng ma trận nhạy nhất.} Trong 196 ma trận, $W^{\text{down}}$ của layer cuối có mức tăng NLL dự báo lớn nhất khi hạ threshold từ P100 xuống P99,9, gấp 6 lần ma trận đứng thứ hai. Kiểm tra trên mô hình: chỉ bật P99,9 ở riêng ma trận này đã tạo ra 45\% khoảng chênh.
 
 \textbf{Giới hạn.} Công thức chỉ đúng khi sai số nhỏ. Ở INT4 nó báo cao hơn thực tế 1,10–1,37 lần, nên chỉ dùng để xếp hạng và định vị, không dùng để đoán đúng con số.
 
@@ -647,7 +742,7 @@ Phương án & Lưới gốc & Trung bình 8 lưới & SD & Khoảng \\
 \nguon{\kq{a3/four_grid_noise.csv} · \kq{a3/four_grid_pairs.csv}}
 \end{table}
 
-Mô hình và văn bản vẫn giữ nguyên; thứ duy nhất đổi là lưới. Mỗi lưới chỉ là một mẫu của rounding error, nên một lần chạy chưa đủ để xếp hạng. MinMax INT4 được lặp ở P98,95 vì ở P100 mô hình đã hỏng hẳn.
+Mô hình và văn bản vẫn giữ nguyên; thứ duy nhất đổi là lưới. Mỗi lưới chỉ là một mẫu của rounding error, nên một lần chạy chưa đủ để xếp hạng. MinMax INT4 được lặp ở P98,95 vì ở P100 mô hình đã mất khả năng dự báo.
 
 \textbf{Ở INT4, thứ hạng của cả bốn phương án đứng vững.} SINQ128 thấp hơn Group128Asym ở cả 8 lần so cùng seed, Group128Asym thấp hơn Group128 cũng vậy, và cả ba đều thấp hơn MinMax. Ghép chéo mọi lưới vẫn được 64/64 cặp, nhưng các cặp này dùng chung 8 lưới mỗi bên nên không phải 64 lần thử độc lập.
 
@@ -722,7 +817,7 @@ Slope 0,93 của Group128Asym không có nghĩa là nó nhanh hơn $O(N)$: nó c
 
 \subsection{Thời gian suy luận và các định dạng chạy thật trên GPU}\label{sec:kernel}
 
-\textbf{Khi weight đã khôi phục về FP32}, mọi chế độ chạy nhanh như nhau: cột “Giây” của Bảng~\ref{tab:model} chỉ nằm từ 0,513 đến 0,519. Số bit khi lưu không đổi gì ở phép nhân, vì GPU vẫn nhân số FP32. Muốn thấy giá của định dạng, phải đo cả bước khôi phục, hoặc nhân thẳng trên mã nguyên.
+\textbf{Khi weight đã khôi phục về FP32}, mọi chế độ chạy nhanh như nhau: cột “Giây” của Bảng~\ref{tab:model} chỉ nằm từ 0,513 đến 0,519. Số bit khi lưu không đổi gì ở phép nhân, vì GPU vẫn nhân số FP32. Để thấy chi phí của định dạng, cần đo cả bước khôi phục, hoặc nhân thẳng trên mã nguyên.
 
 \textbf{Tính cả bước khôi phục, trên CPU.} NumPy không nhân trực tiếp được với mã INT4 hay INT8. Bảng~\ref{tab:matmul} cho thấy mọi định dạng đều chậm hơn FP32, từ 5,1 đến 12,4 lần. INT4 chậm nhất vì mỗi byte chứa hai mã phải tách ra. Trên CPU, lợi ích của INT4 vì vậy chỉ là dung lượng.
 
@@ -762,9 +857,9 @@ nên chỉ cần nhân từng phần tử của input với $t$ trước khi g�
 
 \textbf{Bộ nhớ là lợi ích chắc chắn}: INT4 ít hơn BF16 2,5 lần, INT8 ít hơn 1,7 lần. Không đủ 4 và 2 lần vì embedding và normalization vẫn là BF16.
 
-\textbf{Tốc độ sinh token của INT4 nhỉnh hơn một chút.} Phép nhân INT4 với một token nhanh hơn BF16, và cả mô hình sinh token nhanh hơn 9–11\% với Group128 và Group128Asym ở mọi lượt đo. Mức lợi nhỏ vì ở cỡ 1.7B phần lớn thời gian là gọi lần lượt hàng trăm lớp.
+\textbf{Tốc độ sinh token của INT4 cao hơn một ít.} Phép nhân INT4 với một token nhanh hơn BF16, và cả mô hình sinh token nhanh hơn 9–11\% với Group128 và Group128Asym ở mọi lượt đo. Mức lợi nhỏ vì ở cỡ 1.7B phần lớn thời gian là gọi lần lượt hàng trăm lớp.
 
-\textbf{Tốc độ đọc thì chưa kết luận được.} Riêng một phép nhân 256 token, INT4 chậm hơn BF16 khoảng 11 lần, vì BF16 dùng đơn vị nhân ma trận của A100. Nhưng thời gian của cả mô hình còn phụ thuộc máy chủ: tỉ số INT4/BF16 của Group128 đổi từ 0,95 đến 1,59 qua bốn lượt. Một lượt đo vì vậy không đủ để nói bên nào nhanh hơn.
+\textbf{Tốc độ đọc prompt chưa đủ cơ sở để kết luận.} Riêng một phép nhân 256 token, INT4 chậm hơn BF16 khoảng 11 lần, vì BF16 dùng đơn vị nhân ma trận của A100. Nhưng thời gian của cả mô hình còn phụ thuộc máy chủ: tỉ số INT4/BF16 của Group128 đổi từ 0,95 đến 1,59 qua bốn lượt. Một lượt đo vì vậy không đủ để kết luận định dạng nào nhanh hơn.
 
 \textbf{INT8 đổi thời gian lấy bộ nhớ.} Khôi phục weight trước mỗi phép nhân làm mô hình sinh token chậm hơn BF16 19–25\%. Muốn INT8 nhanh hơn thì phải có phép nhân thẳng trên mã nguyên.
 
@@ -784,7 +879,7 @@ Phương án & Bit/weight & Cả mô hình (GB) & Quantize (ns/weight) & Khôi p
 \nguon{\kq{tv3/report_run/decode_cost.csv} · \kq{tv3/large/cache_steps.csv} · \kq{matrix/a3-sinq-20261224/full/paired_ci.csv}}
 \end{table}
 
-Từ MinMax lên Group128, thêm 0,25 bit/weight cứu được mô hình khỏi hỏng hẳn: đây là khoản chi đáng nhất, kể cả khi so với MinMax đã clip ở mức tốt nhất (Bảng~\ref{tab:model_threshold}). Từ Group128Asym lên SINQ128, dung lượng chỉ thêm 0,1\%, $\Delta$NLL giảm một nửa, còn giá phải trả nằm ở thời gian. Khoản quantize chỉ trả một lần; khoản nhân $t_j$ trả ở mỗi lần chạy.
+Từ MinMax lên Group128, thêm 0,25 bit/weight cho mức giảm $\Delta$NLL lớn nhất trong các bước thêm bộ nhớ, kể cả khi so với MinMax đã clip ở mức tốt nhất (Bảng~\ref{tab:model_threshold}). Từ Group128Asym lên SINQ128, dung lượng chỉ thêm 0,1\%, $\Delta$NLL giảm một nửa, còn chi phí thêm nằm ở thời gian. Chi phí quantize chỉ phát sinh một lần; chi phí nhân $t_j$ phát sinh ở mỗi lần suy luận.
 
 %======================================================================
 \section{Ưu điểm và nhược điểm}\label{sec:proscons}
@@ -829,7 +924,7 @@ Theo~\eqref{eq:offcentre}, $\max|w|=\frac12\bigl((\max w-\min w)+|\max w+\min w|
 \end{proof}
 Thừa số đầu là lợi ích của việc thêm một mã: $({14}/15)^2\approx0,87$ ở INT4, nhưng chỉ $({254}/255)^2\approx0,99$ ở INT8. Thừa số sau là lợi ích của việc ôm sát dữ liệu, chỉ có khi $d>0$. Vì vậy ở INT8, zero-point chỉ có ích khi group lệch tâm.
 
-Các ma trận thật đều lệch tâm một ít: trong 128 weight, $\max w$ và $|\min w|$ hiếm khi bằng nhau dù phân phối cân quanh 0, nên median của $d$ trong từng ma trận nằm từ 0,075 đến 0,101. Công thức~\eqref{eq:ratio} đoán đúng bên thắng ở cả 392 trường hợp (196 ma trận × 2 mức bit).
+Các ma trận thật đều lệch tâm một ít: trong 128 weight, $\max w$ và $|\min w|$ hiếm khi bằng nhau dù phân phối cân quanh 0, nên median của $d$ trong từng ma trận nằm từ 0,075 đến 0,101. Công thức~\eqref{eq:ratio} dự báo đúng phương án có MSE thấp hơn ở cả 392 trường hợp (196 ma trận × 2 mức bit).
 
 \subsection{Cân bằng giảm được MSE khi weight lớn nằm đúng ở cột được chia}
 
@@ -852,7 +947,7 @@ Mức mất cân bằng $I$ thì không dự báo được gì: −0,05 [−0,33
 
 \subsection{Bảng quyết định}\label{sec:decision}
 
-\textbf{Mức hòa vốn.} Mỗi bit thêm vào mã làm MSE giảm 4 lần, nên trả thêm $\Delta b$ bit/weight chỉ đáng khi MSE còn dưới $4^{-\Delta b}$ lần. Với 0,25 bit của Group128, MSE phải giảm ít nhất 29\%. Với 0,0625 bit của zero-point, tỉ số MSE phải dưới 0,917; thay vào~\eqref{eq:ratio}, ở INT8 điều này xảy ra khi $d>0,040$.
+\textbf{Mức hòa vốn.} Mỗi bit thêm vào mã làm MSE giảm 4 lần, nên dùng thêm $\Delta b$ bit/weight chỉ có lợi khi MSE còn dưới $4^{-\Delta b}$ lần. Với 0,25 bit của Group128, MSE phải giảm ít nhất 29\%. Với 0,0625 bit của zero-point, tỉ số MSE phải dưới 0,917; thay vào~\eqref{eq:ratio}, ở INT8 điều này xảy ra khi $d>0,040$.
 
 \textbf{Cách đo đặc tính.} Mọi đặc tính trừ sai số đầu ra tính được từ weight trong một lượt quét: tỉ lệ group có $|w|>8\sigma$, median của $d$, và $\rho$ sau khi chạy Thuật toán~\ref{alg:sinq}. Sai số đầu ra cần thêm một lượt chạy mô hình trên vài tài liệu.
 
@@ -860,21 +955,21 @@ Mức mất cân bằng $I$ thì không dự báo được gì: −0,05 [−0,33
 \caption{Bảng quyết định: đo đặc tính của weight, rồi chọn. Outlier là weight 8σ.}\label{tab:decision}
 \footnotesize\begin{tabularx}{\linewidth}{@{}L{0.98} l L{1.27} L{0.75}@{}}
 \toprule
-Đặc tính đo được & Chọn & Bằng chứng & Giá phải trả \\
+Đặc tính đo được & Chọn & Bằng chứng & Chi phí hoặc rủi ro \\
 \midrule
 INT4, tới 39\% group có outlier & Group128 & MSE giảm 46\% so với MinMax, hòa vốn ở 29\% & +0,25 bit/weight \\
-INT4, từ 63\% group có outlier & MinMax & Group128 chỉ giảm 28\% MSE, không đủ bù & Thiệt nếu outlier thưa \\
+INT4, từ 63\% group có outlier & MinMax & Group128 chỉ giảm 28\% MSE, không đủ bù & Bất lợi nếu outlier thưa \\
 \addlinespace
 INT8, $d\ge0,04$ & Group128Asym & 196/196 ma trận: tỉ số MSE 0,76–0,84 & +0,0625 bit/weight \\
-INT8, $d<0,04$ & Group128 & Ép $d=0$: tỉ số 1,04; không đáng thêm bit ở cả 21 block & Thiệt nếu đo sai $d$ \\
+INT8, $d<0,04$ & Group128 & Ép $d=0$: tỉ số 1,04; thêm bit không có lợi ở cả 21 block & Bất lợi nếu đo sai $d$ \\
 \addlinespace
 INT4, đo được sai số đầu ra và SINQ128 thấp hơn & SINQ128 & PPL 12,82 so với 14,15; sai số đầu ra thấp hơn ở 192/196 ma trận & Thêm một scale mỗi cột; chạy chậm hơn \\
 INT4, chỉ có weight, $\rho<1$ & SINQ128 & Cột chênh nhau 10 lần: MSE thấp hơn Asym 49\%; dấu của $\rho-1$ đúng ở 41/42 tile & Như trên \\
 INT4, chỉ có weight, $\rho>1$ & Group128Asym & Đỉnh 8σ ở cột $\sigma$ nhỏ: MSE của SINQ128 cao hơn 131\% & Không dự báo được sai số đầu ra \\
 \addlinespace
-INT4 theo group, chọn threshold & P100 & Group128: P99,95 đã tệ hơn 0,029 [0,026; 0,031]. SINQ128: P99,75 thì PPL lên 13,44 & MSE cao hơn \\
-INT4, buộc dùng MinMax & P99,9 & PPL 76,4 so với $1,6\cdot10^{7}$ ở P100 và 327 ở P99, mức mà MSE chọn & Vẫn hỏng nặng \\
-INT8, chọn threshold & P100 & Clip ở mức MSE nhỏ nhất: MinMax tệ hơn 7,0\%, ba phương án kia đổi không quá 0,0006 & MSE cao hơn \\
+INT4 theo group, chọn threshold & P100 & Group128: P99,95 đã kém hơn 0,029 [0,026; 0,031]. SINQ128: P99,75 thì PPL lên 13,44 & MSE cao hơn \\
+INT4, buộc dùng MinMax & P99,9 & PPL 76,4 so với $1,6\cdot10^{7}$ ở P100 và 327 ở P99, mức mà MSE chọn & PPL vẫn rất cao \\
+INT8, chọn threshold & P100 & Clip ở mức MSE nhỏ nhất: MinMax kém hơn 7,0\%, ba phương án kia đổi không quá 0,0006 & MSE cao hơn \\
 \bottomrule
 \end{tabularx}
 \nguon{\kq{a3/outlier_reversal_summary.csv} · \kq{a3/tensor_decision.csv} · \kq{a3/switch_summary.csv} · \kq{a3/tiles_methods.csv} · \kq{a3/sinq_reversal.csv} · \kq{a3/mechanism_variants.csv} · \kq{a3/four_thresholds.csv}}
@@ -882,7 +977,7 @@ INT8, chọn threshold & P100 & Clip ở mức MSE nhỏ nhất: MinMax tệ hơ
 
 \textbf{Hai chỗ cần dè dặt.} Hai dòng đầu chỉ có bằng chứng trên dữ liệu tổng hợp. Dòng $\rho>1$ có thể chọn sai cho mô hình: 53/53 ma trận Qwen có MSE của SINQ128 cao hơn vẫn có sai số đầu ra thấp hơn. Nếu có dữ liệu chạy thử, nên dùng dòng “đo được sai số đầu ra”.
 
-\subsection{Thí nghiệm nghịch: điều kiện SINQ128 thua}\label{sec:reversal}
+\subsection{Thí nghiệm nghịch: điều kiện SINQ128 kém hơn Group128Asym}\label{sec:reversal}
 
 \begin{figure}[tb]
 \centering
@@ -891,13 +986,13 @@ INT8, chọn threshold & P100 & Clip ở mức MSE nhỏ nhất: MinMax tệ hơ
 \nguon{\kq{a3/sinq_reversal.csv} · \kq{a3/switch_summary.csv}}
 \end{figure}
 
-\textbf{SINQ128 thua ở (b).} SINQ128 tốt nhất trên mô hình nên được chọn để làm cho thua. Nhóm dựng tile có 64 cột với $\sigma$ gấp 4 lần các cột kia, rồi đặt vào mỗi hàng một đỉnh ở cột có $\sigma$ \emph{nhỏ}. Không có đỉnh, SINQ128 tốt hơn Asym 19,3\%; đỉnh 8σ làm nó tệ hơn 131\%.
+\textbf{SINQ128 kém hơn ở (b).} SINQ128 tốt nhất trên mô hình nên được chọn cho thí nghiệm nghịch. Nhóm dựng tile có 64 cột với $\sigma$ gấp 4 lần các cột kia, rồi đặt vào mỗi hàng một đỉnh ở cột có $\sigma$ \emph{nhỏ}. Không có đỉnh, SINQ128 tốt hơn Asym 19,3\%; đỉnh 8σ làm MSE của nó cao hơn 131\%.
 
-\textbf{Đặc tính gây ra điều này là vị trí của weight lớn nhất.} Cột chứa đỉnh có $t_j$ nhỏ, nên sau khi chia cho $t_j$, đỉnh vẫn quyết định step size của cả hàng. Các cột có $t_j$ lớn lại nhân step size đó lên, nên sai số tăng. Đỉnh cao hẳn, 32σ, thì làm $\sigma$ của chính cột đó lớn lên; $t_j$ hấp thụ được nó và SINQ128 thắng lại 7,2\%.
+\textbf{Đặc tính gây ra điều này là vị trí của weight lớn nhất.} Cột chứa đỉnh có $t_j$ nhỏ, nên sau khi chia cho $t_j$, đỉnh vẫn quyết định step size của cả hàng. Các cột có $t_j$ lớn lại nhân step size đó lên, nên sai số tăng. Đỉnh cao hẳn, 32σ, thì làm $\sigma$ của chính cột đó lớn lên; $t_j$ hấp thụ được nó và SINQ128 lại tốt hơn 7,2\%.
 
 \textbf{Trường hợp ngược lại, (a).} Khi độ lệch chuẩn của các cột trải từ 1 đến $\kappa$ lần, MSE của SINQ128 thấp hơn 49\% ở $\kappa=10$. Từ $\kappa=30$, công thức dự báo quá lạc quan, vì với Asym các cột quá nhỏ bị làm tròn hẳn về 0. Sai số của chúng khi đó là chính $w$, nhỏ hơn mức $s^{2}/12$ mà công thức giả định.
 
-\textbf{Zero-point thua ở (c).} Mọi ma trận thật đều có $d$ trên điểm chuyển, nên phải ép $d$. Số block mà zero-point đáng dùng nhảy từ 1/21 ở $d=0,04$ lên 21/21 ở $d=0,05$, đúng chỗ công thức dự báo.
+\textbf{Zero-point không còn lợi ở (c).} Mọi ma trận thật đều có $d$ trên điểm chuyển, nên nhóm phải đặt $d$ thấp hơn. Số block mà zero-point có lợi tăng từ 1/21 ở $d=0,04$ lên 21/21 ở $d=0,05$, khớp với điểm chuyển mà công thức dự báo.
 
 %======================================================================
 \section{Định lượng bất định}\label{sec:unc}
@@ -954,16 +1049,16 @@ Trong 91 dự đoán, 64 đúng, 25 sai và 2 không kết luận được vì t
 Vì sao đoán sai (số lần) & Dự đoán $\to$ \emph{đo được} \\
 \midrule
 Coi MSE hoặc sai số đầu ra là đại diện cho mô hình (4) &
-E3-INT4: P99,75 tốt hơn P100 $\to$ \emph{PPL 15,66, tệ hơn 14,50 của P100}. E3-INT8: hai threshold như nhau $\to$ \emph{11,94 so với 11,63}. P4: sai số đầu ra ở P99,9 cao hơn P100 $\to$ \emph{thấp hơn, dù mô hình tệ hơn}. M8: clip MinMax INT8 ở mức MSE nhỏ nhất thì $\Delta$NLL giảm ít nhất 20\% $\to$ \emph{tăng 7,0\%}. \\
+E3-INT4: P99,75 tốt hơn P100 $\to$ \emph{PPL 15,66, cao hơn 14,50 của P100}. E3-INT8: hai threshold như nhau $\to$ \emph{11,94 so với 11,63}. P4: sai số đầu ra ở P99,9 cao hơn P100 $\to$ \emph{thấp hơn, dù NLL của mô hình cao hơn}. M8: clip MinMax INT8 ở mức MSE nhỏ nhất thì $\Delta$NLL giảm ít nhất 20\% $\to$ \emph{tăng 7,0\%}. \\
 \addlinespace
 Đoán chỗ mô hình nhạy mà không đo (6) &
-E5: $k$ ở P99,9 gấp 5–40 lần ở P99,75 $\to$ \emph{0,90 lần}. E13: logits ở 8 vị trí cuối window lệch nhiều hơn ít nhất 5\% $\to$ \emph{lệch ít hơn 0,9\%}. P2: giữ weight lớn nhất lấy lại ít nhất 50\% khoảng chênh $\to$ \emph{18\%}. Q1: \code{down\_proj} layer 2 gây ít nhất 25\% $\to$ \emph{3,6\%, layer 27 mới là 72,1\%}. R5: clipping làm NLL tăng ngay ở bậc một $\to$ \emph{không khác 0}. M6: $k$ của Group128Asym INT4 nằm trong 3–20 $\to$ \emph{2,6}. \\
+E5: $k$ ở P99,9 gấp 5–40 lần ở P99,75 $\to$ \emph{0,90 lần}. E13: logits ở 8 vị trí cuối window lệch nhiều hơn ít nhất 5\% $\to$ \emph{lệch ít hơn 0,9\%}. P2: giữ weight lớn nhất lấy lại ít nhất 50\% khoảng chênh $\to$ \emph{18\%}. Q1: $W^{\text{down}}$ layer 2 gây ít nhất 25\% $\to$ \emph{3,6\%, layer 27 mới là 72,1\%}. R5: clipping làm NLL tăng ngay ở bậc một $\to$ \emph{không khác 0}. M6: $k$ của Group128Asym INT4 nằm trong 3–20 $\to$ \emph{2,6}. \\
 \addlinespace
 Lấy đường cong của Group128 áp cho SINQ128 (3) &
-H8, H9: mọi phương án theo group cần threshold từ P99,99 trở lên $\to$ \emph{SINQ128 chịu được clip tới P99,95}. M4: ở P99, P99,5 và P99,9, cả Group128Asym lẫn SINQ128 đều tệ hơn P100 $\to$ \emph{SINQ128 ở P99,9 tốt hơn 0,0032}. \\
+H8, H9: mọi phương án theo group cần threshold từ P99,99 trở lên $\to$ \emph{SINQ128 chịu được clip tới P99,95}. M4: ở P99, P99,5 và P99,9, cả Group128Asym lẫn SINQ128 đều kém hơn P100 $\to$ \emph{SINQ128 ở P99,9 tốt hơn 0,0032}. \\
 \addlinespace
 Tính sai giá của một threshold chung cho cả ma trận (3) &
-Tuần 8, TV2: có outlier 8σ thì một phương án clip cả ma trận, nay nhóm đã bỏ, vượt Group128 $\to$ \emph{MSE 0,1728, tệ hơn 0,0720}. E15: ở INT8, MinMax thắng phương án ấy ở ít nhất 11/21 block $\to$ \emph{1/21}. E14: thêm hai mức sát P100 làm đổi $p^\ast$ ở ít nhất 3/21 block INT8 $\to$ \emph{0/21}. \\
+Tuần 8, TV2: có outlier 8σ thì một phương án clip cả ma trận, nay nhóm đã bỏ, vượt Group128 $\to$ \emph{MSE 0,1728, cao hơn 0,0720}. E15: ở INT8, MinMax tốt hơn phương án ấy ở ít nhất 11/21 block $\to$ \emph{1/21}. E14: thêm hai mức sát P100 làm đổi $p^\ast$ ở ít nhất 3/21 block INT8 $\to$ \emph{0/21}. \\
 \addlinespace
 Lấy quy luật từ dữ liệu tổng hợp (1) &
 E4: bảng quyết định cũ chọn đúng ít nhất 2/3 số block thật $\to$ \emph{5/20}. \\
@@ -982,7 +1077,7 @@ K2: scale cột tốn không quá 5\% $\to$ \emph{7,4\% khi sinh token}. K3: b�
 
 \begin{itemize}
   \item \textbf{Một mô hình, một tập văn bản.} Chúng được giữ cố định để chênh lệch đo được chỉ đến từ lựa chọn số học. Đổi lại, mức lợi của SINQ128 chỉ đúng cho Qwen3-1.7B-Base trên WikiText-2; ở nơi khác phải đo lại.
-  \item \textbf{Ở INT8 chưa phân được SINQ128 với Group128Asym.} CI của hiệu rộng hơn chính hiệu đó. Muốn tách được phải thêm cả lưới lẫn tài liệu, nhưng khác biệt nhỏ như vậy không đổi khuyến nghị nào.
+  \item \textbf{Ở INT8 chưa phân được SINQ128 với Group128Asym.} CI của hiệu rộng hơn chính hiệu đó. Muốn tách được phải thêm lưới và tài liệu, nhưng khác biệt nhỏ này không đổi khuyến nghị.
   \item \textbf{Tốc độ INT4 mới đo với một phép nhân, trên một loại GPU, batch 1.} Kết luận về bộ nhớ chuyển sang GPU khác được, kết luận về tốc độ thì chưa.
   \item \textbf{Công thức~\eqref{eq:fisher} xếp hạng đúng nhưng chưa đoán đúng con số}, vì INT4 tạo sai số quá lớn cho một khai triển bậc hai. Lần sau sẽ dùng nó để chọn ma trận cần nhiều bit hơn, rồi kiểm lại.
   \item \textbf{Nếu làm lại: đo mô hình trước, quét MSE sau.} Nhóm quét MSE trước, và mức MSE thấp nhất không phải mức tốt nhất cho mô hình ở bất kỳ phương án INT4 nào. Lần sau sẽ chọn threshold bằng $\Delta$NLL trên vài tài liệu ngoài tập test, rồi mới dùng MSE để giải thích.
@@ -994,12 +1089,12 @@ K2: scale cột tốn không quá 5\% $\to$ \emph{7,4\% khi sinh token}. K3: b�
 Bốn câu hỏi mà đề đặt cho mọi đồ án được trả lời như sau.
 \begin{enumerate}
   \item \textbf{Cơ chế.} Bốn phương án khác nhau ở tập weight dùng chung một step size: cả ma trận, từng group, từng group kèm zero-point, và từng group sau khi cân bằng hàng với cột.
-  \item \textbf{Độ chính xác và nguồn sai số.} Ở INT4, tại threshold có MSE nhỏ nhất, rounding là nguồn lớn hơn ở cả bốn phương án. Nhưng trên mỗi đơn vị MSE, clipping hại mô hình gấp 2,6 lần (Group128Asym) đến 22,8 lần (MinMax). Threshold tốt nhất cho mô hình vì vậy luôn cao hơn threshold tốt nhất cho MSE: P99,9 với MinMax, và nên để P100 khi đã chia group.
+  \item \textbf{Độ chính xác và nguồn sai số.} Ở INT4, tại threshold có MSE nhỏ nhất, rounding là nguồn lớn hơn ở cả bốn phương án. Nhưng trên mỗi đơn vị MSE, clipping làm NLL tăng gấp 2,6 lần (Group128Asym) đến 22,8 lần (MinMax) so với rounding. Threshold tốt nhất cho mô hình vì vậy luôn cao hơn threshold tốt nhất cho MSE: P99,9 với MinMax, và nên để P100 khi đã chia group.
   \item \textbf{Chi phí.} Thời gian và bộ nhớ của cả bốn đều tỉ lệ với $N$. SINQ128 quantize chậm hơn Group128Asym 4–10 lần nhưng chỉ làm một lần. Giữ weight ở INT4 trên GPU tốn ít bộ nhớ hơn BF16 2,5 lần, tốc độ gần như không đổi.
-  \item \textbf{Mạnh, yếu ở đâu.} SINQ128 mạnh khi cột có weight lớn là cột có input nhỏ, và thua về MSE khi weight lớn nhất của mỗi hàng nằm ngoài các cột có $\sigma$ lớn. Zero-point có lợi khi group lệch tâm; chia group có lợi khi phần lớn group không chứa outlier.
+  \item \textbf{Điều kiện áp dụng.} SINQ128 có lợi khi cột có weight lớn là cột có input nhỏ, và có MSE cao hơn Group128Asym khi weight lớn nhất của mỗi hàng nằm ngoài các cột có $\sigma$ lớn. Zero-point có lợi khi group lệch tâm; chia group có lợi khi phần lớn group không chứa outlier.
 \end{enumerate}
 
-\textbf{Khuyến nghị.} Ở INT4, nên dùng SINQ128: với mô hình và văn bản đã đo, nó bỏ được 49\% mức hỏng của Group128Asym mà gần như không tốn thêm bộ nhớ. Ở INT8, cả ba phương án chia group làm NLL tăng không quá 0,0043 mỗi token, và không cần clip. Group128Asym là đủ: nó tốt hơn Group128, còn SINQ128 không tốt hơn nó. Chất lượng của mô hình phụ thuộc vào \emph{vị trí} của sai số, không chỉ vào độ lớn. Cách chạy lại mọi kết quả ở Phụ lục~\ref{app:thietlap}.
+\textbf{Khuyến nghị.} Ở INT4, nên dùng SINQ128: với mô hình và văn bản đã đo, $\Delta$NLL của nó thấp hơn của Group128Asym 49\% mà bộ nhớ gần như không tăng. Ở INT8, cả ba phương án chia group làm NLL tăng không quá 0,0043 mỗi token, và không cần clip. Group128Asym là đủ: nó tốt hơn Group128, còn SINQ128 không tốt hơn nó. Chất lượng của mô hình phụ thuộc vào \emph{vị trí} của sai số, không chỉ vào độ lớn. Cách chạy lại mọi kết quả ở Phụ lục~\ref{app:thietlap}.
 
 \bigskip
 %======================================================================
@@ -1011,8 +1106,6 @@ Bốn câu hỏi mà đề đặt cho mọi đồ án được trả lời như 
 \bibitem{jacob} B. Jacob và cộng sự. \emph{Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference}. CVPR 2018. arXiv:1712.05877.
 \bibitem{qbert} S. Shen và cộng sự. \emph{Q-BERT: Hessian Based Ultra Low Precision Quantization of BERT}. AAAI 2020.
 \bibitem{zeroquant} Z. Yao và cộng sự. \emph{ZeroQuant: Efficient and Affordable Post-Training Quantization for Large-Scale Transformers}. NeurIPS 2022. arXiv:2206.01861.
-\bibitem{gptq} E. Frantar, S. Ashkboos, T. Hoefler, D. Alistarh. \emph{GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers}. ICLR 2023. arXiv:2210.17323.
-\bibitem{awq} J. Lin và cộng sự. \emph{AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration}. MLSys 2024. arXiv:2306.00978.
 \bibitem{higham} N. J. Higham. \emph{Accuracy and Stability of Numerical Algorithms}, 2nd ed. SIAM, 2002.
 \bibitem{fisher} F. Kunstner, L. Balles, P. Hennig. \emph{Limitations of the Empirical Fisher Approximation for Natural Gradient Descent}. NeurIPS 2019. arXiv:1905.12558.
 \bibitem{efron} B. Efron, R. J. Tibshirani. \emph{An Introduction to the Bootstrap}. Chapman \& Hall, 1993.
@@ -1032,7 +1125,7 @@ Hạng mục & Giá trị \\
 Mô hình & Qwen3-1.7B-Base, 28 layer × 7 projection = 196 ma trận, dùng chung cho mọi cấu hình \\
 Văn bản đánh giá & WikiText-2 raw test, 62 tài liệu tách theo tiêu đề bài; window 256 token, bước trượt 128. Mỗi token chấm một lần; bỏ token đầu tài liệu vì không có ngữ cảnh \\
 Văn bản chọn threshold & 8 tài liệu đầu của WikiText-2 raw validation (Mục~\ref{sec:threshold}) \\
-Mẫu weight & 21 tile chính (layer 0, 13, 27) và 21 tile giữ lại (layer 3, 15, 24); 21 + 21 block 32 hàng cùng các layer đó; fixture 8.192 weight của \code{k\_proj} layer 0 \\
+Mẫu weight & 21 tile chính (layer 0, 13, 27) và 21 tile giữ lại (layer 3, 15, 24); 21 + 21 block 32 hàng cùng các layer đó; fixture 8.192 weight của $W^{K}$ layer 0 \\
 \addlinespace
 Threshold, cấp weight & INT4: P90, P95 và 41 mức cách đều từ P98 đến P100. INT8: P90, P95, P98, P99, P99,5, P99,9, P99,95 và 11 mức cách đều từ P99,99 đến P100 \\
 Threshold, cấp mô hình & INT4: P99, P99,5, P99,75, P99,9, P99,95, P99,99, P100; MinMax thêm P98 và P98,95. INT8: P99,75, percentile có MSE nhỏ nhất trên tile, P100 \\
@@ -1063,7 +1156,7 @@ Thời gian tính & Chạy lại trên CPU khoảng 6 phút. GPU: 56 lượt, t�
 \nguon{\repo{requirements.txt}{requirements.txt} · \repo{requirements-gpu.txt}{requirements-gpu.txt} · \repo{data/tai_ve.json}{tai\_ve.json} · \repo{data/SOURCE_AND_LICENSE.md}{SOURCE\_AND\_LICENSE.md}}
 \end{table}
 
-\textbf{Chạy lại.} Từ thư mục gốc, sau \code{pip install -r requirements.txt}, lệnh \code{python scripts/run\_all.py -{}-config config.yaml} sinh lại toàn bộ \code{results/}; nó kiểm SHA-256 của các lượt GPU đã lưu rồi đọc lại số liệu, nên không cần GPU. Lệnh \code{pytest -q} chạy kiểm thử, gồm cả việc đối chiếu mỗi con số trong lời văn với tệp, cột và điều kiện lọc ghi ở \repo{report/nguon_so.csv}{nguon\_so.csv}. Bảng và hình có số đo được sinh thẳng từ \code{results/} bằng \code{python scripts/render\_report.py}. Cách tải mô hình và đo lại trên GPU ở \repo{README.md}{README}, mục 8.
+\textbf{Chạy lại.} Từ thư mục gốc, sau \code{pip install -r requirements.txt}, lệnh \code{python scripts/run\_all.py -{}-config config.yaml} sinh lại toàn bộ \code{results/}; nó kiểm SHA-256 của các lượt GPU đã lưu rồi đọc lại số liệu, nên không cần GPU. Lệnh \code{pytest -q} chạy kiểm thử, gồm việc đối chiếu mỗi con số trong lời văn với nguồn ghi ở \repo{report/nguon_so.csv}{nguon\_so.csv}. Bảng và hình có số đo được sinh thẳng từ \code{results/} bằng \code{python scripts/render\_report.py}. Cách tải mô hình và đo lại trên GPU ở \repo{README.md}{README}, mục 8.
 
 \phuluc{B}{Tính tay một vòng lặp của SINQ128}\label{app:vonglap}
 
@@ -1072,11 +1165,11 @@ Lấy $W=\left(\begin{smallmatrix}8&1\\-8&-1\end{smallmatrix}\right)$. Cột 1 c
   t=(2;\,1),\quad r=(2;\,2),\qquad
   \widetilde W=\left(\begin{matrix}{8}/{4}&{1}/{2}\\-{8}/{4}&-{1}/{2}\end{matrix}\right)=\left(\begin{matrix}2&{1}/{2}\\-2&-{1}/{2}\end{matrix}\right),\qquad I(\widetilde W)=4.
 \end{equation}
-Đây là dòng 3–6 của Thuật toán~\ref{alg:sinq}. Vòng kế tiếp làm hai cột gần nhau hơn, nhưng hai số trong mỗi hàng khi đó gần bằng nhau nên độ lệch chuẩn của hàng giảm mạnh và $I$ tăng. Thuật toán dừng và giữ kết quả có $I=4$.
+Đây là dòng 3–5 của Thuật toán~\ref{alg:sinq} với $k=0$. Ở vòng kế tiếp, hai số trong mỗi hàng gần bằng nhau nên độ lệch chuẩn của hàng giảm mạnh và $I$ tăng; thuật toán dừng và giữ kết quả có $I=4$.
 
 \phuluc{C}{Hồ sơ dự đoán}\label{app:dudoan}
 
-Mỗi dự đoán có một mức bác bỏ ghi trong tệp, và dự đoán sai được giữ nguyên. Không phải bộ nào cũng chứng minh được là viết trước khi đo: Bảng~\ref{tab:predsets} ghi thứ tự giữa commit của tệp dự đoán và lượt đo, bằng chứng ở \repo{README.md}{README}, mục 6.1. Ba dự đoán H10–H12 đã rút vì cần đổi mô hình và văn bản; lý do ghi ở \repo{data/lich_su/README.md}{data/lich\_su}.
+Mỗi dự đoán có một mức bác bỏ ghi trong tệp, và dự đoán sai được giữ nguyên. Không phải bộ nào cũng chứng minh được là viết trước khi đo: Bảng~\ref{tab:predsets} ghi thứ tự giữa commit của tệp dự đoán và lượt đo, bằng chứng ở \repo{README.md}{README}, mục 6.1. H10–H12 đã rút vì cần đổi mô hình và văn bản, xem \repo{data/lich_su/README.md}{data/lich\_su}.
 
 \begin{table}[H]
 \caption{Kết quả chấm của từng bộ. KKL: không kết luận được vì thời gian đo dao động giữa các lượt.}\label{tab:predsets}

@@ -28,6 +28,7 @@ muc,so,nguon,cong_thuc
 2.6,"2,46",a3/worked_example_summary.csv | error_first_column | method=sinq128,a
 2.6,"2,51",a3/worked_example_summary.csv | error_other_columns | method=group128_asym,a
 2.6,"0,72",a3/worked_example_summary.csv | error_other_columns | method=sinq128,a
+2.7,"11,58",matrix/a3-sinq-20261224/full/format_comparison.csv | ppl | method=fp32_reference,a
 2.8,37/196,a3/limits_split.csv | kurtosis | method=sinq128 & kurtosis>5,size(a)
 2.8,"0,0007",a3/limits_scores.csv | gap | study=output_split & variant=kurtosis_gate,a
 2.8,"−0,0014",a3/limits_scores.csv | gap_low | study=output_split & variant=kurtosis_gate,a
