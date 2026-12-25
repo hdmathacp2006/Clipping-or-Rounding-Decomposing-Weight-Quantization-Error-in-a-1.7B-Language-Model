@@ -113,11 +113,19 @@ def threshold_rows(config: Config, variants: list[dict], tokens: int) -> list[di
 
 
 def limits_rows(config: Config, scores: list[dict], grids: list[dict]) -> list[dict]:
-    """Bốn thí nghiệm GPU về hạn chế: ΔNLL so với FP32 trong cùng bối cảnh, INT4."""
-    tag = lambda name: name.lower().replace("@", "_p").replace(".", "")
-    rows = [result_row(config, method_label("limits_int4", tag(r["variant"])), f'{r["where"]} GPU/{r["study"]}', r["tokens"], "delta_nll", r["dnll"],
+    """Bốn thí nghiệm GPU về hạn chế: ΔNLL so với FP32 trong cùng bối cảnh, INT4.
+
+    Biến thể ``sinq128@99.95`` thuộc phương án ``sinq128``; các đối chứng không mang tên phương án đều sửa từ SINQ128.
+    """
+    def label(variant: str) -> str:
+        """Tên chuẩn cho cột ``phuong_an``."""
+        method, _, percentile = variant.partition("@")
+        known = method in STRATEGY_NAMES
+        return method_label(f"{method if known else 'sinq128'}_int4", ("p" + percentile.replace(".", "") if percentile else "") if known else variant)
+
+    rows = [result_row(config, label(r["variant"]), f'{r["where"]} GPU/{r["study"]}', r["tokens"], "delta_nll", r["dnll"],
                        note=f'weight MSE {r["mse"]:.4g}; [{r["dnll_low"]:.4g}, {r["dnll_high"]:.4g}]') for r in scores]
-    return rows + [result_row(config, method_label("limits_int4", f'{r["method"]}_{r["grid"]}'), "Qwen3-1.7B-Base/WikiText-2 GPU/grids", r["tokens"],
+    return rows + [result_row(config, method_label(f'{r["method"]}_int4', r["grid"]), "Qwen3-1.7B-Base/WikiText-2 GPU/grids", r["tokens"],
                               "delta_nll", r["dnll"], note=f'weight MSE {r["mse"]:.4g}') for r in grids]
 
 
