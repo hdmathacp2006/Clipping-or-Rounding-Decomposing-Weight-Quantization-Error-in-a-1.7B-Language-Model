@@ -423,6 +423,169 @@ Nhóm 64 trọng số, INT4 (cỡ nhóm của paper): PPL SINQ 12,51, Asym 14,09
 
 [Nguồn · a3/mechanism_verdicts.csv](../results/a3/mechanism_verdicts.csv)
 
+<!-- limits_verdicts -->
+### Dự đoán H1–H12 (du_doan_han_che.md, AI viết)
+
+| Mã | Đo được | Kết quả |
+| --- | --- | --- |
+| H1 | trung vị: chỗ đặt −0,221, độ lớn −0,010 | Đúng |
+| H2 | đảo cột sai số làm mất 2,48 lợi thế | Đúng |
+| H3 | 3/3 seed tệ hơn Asym; ΔNLL 0,394; 0,305; 0,275 | Đúng |
+| H4 | ΔNLL 0,1022 so với 0,1015; 37 ma trận bị bỏ cân bằng | Đúng |
+| H5 | trung bình −0,1134 [−0,1216; −0,1053], thấp hơn ở 8/8 lưới | Đúng |
+| H6 | trung bình −0,0260 [−0,0359; −0,0160], thấp hơn ở 8/8 lưới | Đúng |
+| H7 | độ lệch chuẩn 0,0088; 0,0040; 0,0043 | Đúng |
+| H8 | group128_asym P100; group128_quant P99,99; sinq128 P99,9 | **Sai** |
+| H9 | P99,99 − P100: group128_asym 0,0000; group128_quant −0,0020; sinq128 0,0004; P99,95 − P100: group128_asym 0,0086; sinq128 −0,0008 | **Sai** |
+| H10 | sinq128 0,1014; group128_asym 0,1599; group128_quant 0,2205; minmax 14,4312 | Đúng |
+| H11 | sinq128 0,0837; group128_asym 0,2047; group128_quant 0,2371; minmax 13,9393 | Đúng |
+| H12 | SmolLM2-1.7B P99,5 2,2756 [2,2178; 2,3417]; SmolLM2-1.7B P99,9 0,0460 [0,0429; 0,0493]; C4 P99,5 0,1726 [0,1664; 0,1788]; C4 P99,9 0,0444 [0,0420; 0,0468] | Đúng |
+
+[Nguồn · a3/limits_verdicts.csv](../results/a3/limits_verdicts.csv)
+
+<!-- limits_split -->
+### Ba phần của sai số đầu ra, hiệu so với Group128Asym
+
+| Phương án | Projection | Tỉ số sai số đầu ra | Độ lớn | Chỗ đặt | Tương quan | Chỗ đặt thấp hơn |
+| --- | --- | --- | --- | --- | --- | --- |
+| sinq128 | all | 0.756 | -0.010 | -0.221 | 0.000 | 191.0/196.0 |
+| sinq128 | q_proj | 0.619 | -0.008 | -0.369 | 0.005 | 27.0/28.0 |
+| sinq128 | k_proj | 0.802 | -0.017 | -0.185 | 0.002 | 26.0/28.0 |
+| sinq128 | v_proj | 0.507 | -0.026 | -0.469 | -0.005 | 28.0/28.0 |
+| sinq128 | o_proj | 0.859 | -0.012 | -0.127 | -0.000 | 28.0/28.0 |
+| sinq128 | gate_proj | 0.898 | 0.004 | -0.099 | 0.002 | 27.0/28.0 |
+| sinq128 | up_proj | 0.700 | 0.003 | -0.314 | 0.002 | 28.0/28.0 |
+| sinq128 | down_proj | 0.794 | -0.038 | -0.165 | -0.000 | 27.0/28.0 |
+| group128_quant | all | 1.388 | 0.408 | -0.008 | 0.001 | 146.0/196.0 |
+| group128_quant | q_proj | 1.405 | 0.414 | -0.010 | 0.004 | 23.0/28.0 |
+| group128_quant | k_proj | 1.410 | 0.427 | -0.021 | 0.009 | 27.0/28.0 |
+| group128_quant | v_proj | 1.341 | 0.467 | -0.107 | -0.006 | 28.0/28.0 |
+| group128_quant | o_proj | 1.368 | 0.373 | -0.007 | -0.001 | 18.0/28.0 |
+| group128_quant | gate_proj | 1.394 | 0.395 | -0.003 | 0.000 | 18.0/28.0 |
+| group128_quant | up_proj | 1.389 | 0.391 | -0.003 | 0.003 | 20.0/28.0 |
+| group128_quant | down_proj | 1.416 | 0.417 | 0.001 | 0.001 | 12.0/28.0 |
+
+[Nguồn · a3/limits_split_summary.csv](../results/a3/limits_split_summary.csv)
+
+<!-- limits_noise -->
+### ΔNLL trên tám lưới
+
+| Phương án | Số lưới | Trung bình | SD | Khoảng |
+| --- | --- | --- | --- | --- |
+| group128_asym | 8.0 | 0.2135 | 0.0088 | 0.1990 – 0.2242 |
+| group128_quant | 8.0 | 0.2394 | 0.0040 | 0.2332 – 0.2449 |
+| sinq128 | 8.0 | 0.1001 | 0.0043 | 0.0922 – 0.1075 |
+
+[Nguồn · a3/limits_grid_noise.csv](../results/a3/limits_grid_noise.csv)
+
+<!-- limits_pairs -->
+### Hiệu ΔNLL trung bình trên tám lưới
+
+| So sánh | Trung bình | Khoảng t giữa các lưới | CI lưới và tài liệu | Cặp lưới thấp hơn |
+| --- | --- | --- | --- | --- |
+| sinq128 − group128_asym | -0.1134 | [-0.1216, -0.1053] | [-0.1227, -0.1043] | 64.0/64.0 |
+| group128_asym − group128_quant | -0.0260 | [-0.0359, -0.0160] | [-0.0368, -0.0155] | 64.0/64.0 |
+| sinq128 − group128_quant | -0.1394 | [-0.1436, -0.1352] | [-0.1478, -0.1313] | 64.0/64.0 |
+
+[Nguồn · a3/limits_grid_pairs.csv](../results/a3/limits_grid_pairs.csv)
+
+<!-- limits_scores -->
+### Mọi biến thể của bốn thí nghiệm, INT4
+
+| Thí nghiệm | Bối cảnh | Biến thể | ΔNLL | MSE |
+| --- | --- | --- | --- | --- |
+| output_split | Qwen3-1.7B-Base/WikiText-2 | error_perm_601 | 0.3071 [0.2962, 0.3164] | 1.353e-05 |
+| output_split | Qwen3-1.7B-Base/WikiText-2 | error_perm_602 | 0.4261 [0.4141, 0.4380] | 1.353e-05 |
+| output_split | Qwen3-1.7B-Base/WikiText-2 | error_perm_603 | 0.3084 [0.2998, 0.3172] | 1.353e-05 |
+| output_split | Qwen3-1.7B-Base/WikiText-2 | group128_asym | 0.2006 [0.1933, 0.2076] | 1.366e-05 |
+| output_split | Qwen3-1.7B-Base/WikiText-2 | kurtosis_gate | 0.1022 [0.0971, 0.1075] | 1.354e-05 |
+| output_split | Qwen3-1.7B-Base/WikiText-2 | scale_perm_601 | 0.3936 [0.3816, 0.4058] | 1.744e-05 |
+| output_split | Qwen3-1.7B-Base/WikiText-2 | scale_perm_602 | 0.3047 [0.2963, 0.3129] | 1.741e-05 |
+| output_split | Qwen3-1.7B-Base/WikiText-2 | scale_perm_603 | 0.2746 [0.2651, 0.2845] | 1.744e-05 |
+| output_split | Qwen3-1.7B-Base/WikiText-2 | sinq128 | 0.1015 [0.0973, 0.1057] | 1.353e-05 |
+| thresholds_choose | Qwen3-1.7B-Base/WikiText-2 validation | group128_asym@100 | 0.1869 [0.1771, 0.2029] | 1.366e-05 |
+| thresholds_choose | Qwen3-1.7B-Base/WikiText-2 validation | group128_asym@99.5 | 0.2398 [0.2278, 0.2498] | 1.301e-05 |
+| thresholds_choose | Qwen3-1.7B-Base/WikiText-2 validation | group128_asym@99.9 | 0.1968 [0.1881, 0.2112] | 1.341e-05 |
+| thresholds_choose | Qwen3-1.7B-Base/WikiText-2 validation | group128_asym@99.95 | 0.1962 [0.1881, 0.2096] | 1.353e-05 |
+| thresholds_choose | Qwen3-1.7B-Base/WikiText-2 validation | group128_asym@99.99 | 0.1872 [0.1781, 0.2024] | 1.363e-05 |
+| thresholds_choose | Qwen3-1.7B-Base/WikiText-2 validation | group128_quant@100 | 0.2098 [0.1981, 0.2217] | 1.915e-05 |
+| thresholds_choose | Qwen3-1.7B-Base/WikiText-2 validation | group128_quant@99.5 | 0.4734 [0.4450, 0.5000] | 1.721e-05 |
+| thresholds_choose | Qwen3-1.7B-Base/WikiText-2 validation | group128_quant@99.9 | 0.2608 [0.2469, 0.2791] | 1.85e-05 |
+| thresholds_choose | Qwen3-1.7B-Base/WikiText-2 validation | group128_quant@99.95 | 0.2333 [0.2191, 0.2477] | 1.881e-05 |
+| thresholds_choose | Qwen3-1.7B-Base/WikiText-2 validation | group128_quant@99.99 | 0.2075 [0.1950, 0.2190] | 1.908e-05 |
+| thresholds_choose | Qwen3-1.7B-Base/WikiText-2 validation | sinq128@100 | 0.0941 [0.0897, 0.1028] | 1.353e-05 |
+| thresholds_choose | Qwen3-1.7B-Base/WikiText-2 validation | sinq128@99.5 | 0.2371 [0.2236, 0.2491] | 1.285e-05 |
+| thresholds_choose | Qwen3-1.7B-Base/WikiText-2 validation | sinq128@99.9 | 0.0915 [0.0848, 0.1024] | 1.328e-05 |
+| thresholds_choose | Qwen3-1.7B-Base/WikiText-2 validation | sinq128@99.95 | 0.0928 [0.0871, 0.1036] | 1.339e-05 |
+| thresholds_choose | Qwen3-1.7B-Base/WikiText-2 validation | sinq128@99.99 | 0.0942 [0.0893, 0.1029] | 1.35e-05 |
+| thresholds_confirm | Qwen3-1.7B-Base/WikiText-2 | group128_asym@100 | 0.2006 [0.1933, 0.2076] | 1.366e-05 |
+| thresholds_confirm | Qwen3-1.7B-Base/WikiText-2 | group128_asym@99.95 | 0.2091 [0.2017, 0.2161] | 1.353e-05 |
+| thresholds_confirm | Qwen3-1.7B-Base/WikiText-2 | group128_asym@99.99 | 0.2006 [0.1934, 0.2075] | 1.363e-05 |
+| thresholds_confirm | Qwen3-1.7B-Base/WikiText-2 | group128_quant@100 | 0.2247 [0.2160, 0.2334] | 1.915e-05 |
+| thresholds_confirm | Qwen3-1.7B-Base/WikiText-2 | group128_quant@99.99 | 0.2227 [0.2140, 0.2316] | 1.908e-05 |
+| thresholds_confirm | Qwen3-1.7B-Base/WikiText-2 | sinq128@100 | 0.1015 [0.0973, 0.1057] | 1.353e-05 |
+| thresholds_confirm | Qwen3-1.7B-Base/WikiText-2 | sinq128@99.95 | 0.1007 [0.0963, 0.1054] | 1.339e-05 |
+| thresholds_confirm | Qwen3-1.7B-Base/WikiText-2 | sinq128@99.99 | 0.1019 [0.0974, 0.1063] | 1.35e-05 |
+| generalize | SmolLM2-1.7B/WikiText-2 | group128_asym@100 | 0.1599 [0.1548, 0.1663] | 0.0001345 |
+| generalize | SmolLM2-1.7B/WikiText-2 | group128_quant@100 | 0.2205 [0.2120, 0.2295] | 0.0001869 |
+| generalize | SmolLM2-1.7B/WikiText-2 | group128_quant@99.5 | 2.4961 [2.4328, 2.5684] | 0.0001684 |
+| generalize | SmolLM2-1.7B/WikiText-2 | group128_quant@99.9 | 0.2665 [0.2568, 0.2767] | 0.0001808 |
+| generalize | SmolLM2-1.7B/WikiText-2 | group128_quant@99.95 | 0.2343 [0.2259, 0.2429] | 0.0001837 |
+| generalize | SmolLM2-1.7B/WikiText-2 | minmax@100 | 14.4312 [14.0777, 14.7892] | 0.008701 |
+| generalize | SmolLM2-1.7B/WikiText-2 | sinq128@100 | 0.1014 [0.0971, 0.1062] | 0.0001334 |
+| generalize | Qwen3-1.7B-Base/C4 | group128_asym@100 | 0.2047 [0.1985, 0.2113] | 1.366e-05 |
+| generalize | Qwen3-1.7B-Base/C4 | group128_quant@100 | 0.2371 [0.2284, 0.2460] | 1.915e-05 |
+| generalize | Qwen3-1.7B-Base/C4 | group128_quant@99.5 | 0.4098 [0.3975, 0.4228] | 1.721e-05 |
+| generalize | Qwen3-1.7B-Base/C4 | group128_quant@99.9 | 0.2816 [0.2717, 0.2909] | 1.85e-05 |
+| generalize | Qwen3-1.7B-Base/C4 | group128_quant@99.95 | 0.2600 [0.2509, 0.2688] | 1.881e-05 |
+| generalize | Qwen3-1.7B-Base/C4 | minmax@100 | 13.9393 [13.8380, 14.0473] | 0.0006049 |
+| generalize | Qwen3-1.7B-Base/C4 | sinq128@100 | 0.0837 [0.0792, 0.0893] | 1.353e-05 |
+
+[Nguồn · a3/limits_scores.csv](../results/a3/limits_scores.csv)
+
+<!-- threshold_choice -->
+### Chọn ngưỡng bằng n tài liệu, Group128 INT4
+
+| Số tài liệu | Ngưỡng | Tỉ lệ được chọn | NLL mất thêm trung bình |
+| --- | --- | --- | --- |
+| 1.0 | P99.75 | 1.5% | 0.0012 |
+| 1.0 | P100 | 98.5% | 0.0012 |
+| 2.0 | P100 | 100.0% | 0.0000 |
+| 4.0 | P100 | 100.0% | 0.0000 |
+| 8.0 | P100 | 100.0% | 0.0000 |
+| 16.0 | P100 | 100.0% | 0.0000 |
+
+[Nguồn · a3/threshold_choice.csv](../results/a3/threshold_choice.csv)
+
+<!-- budget -->
+### Ngân sách GPU
+
+| Phương án | Phút GPU | So với 1/10 ngân sách |
+| --- | --- | --- |
+| every GPU run of the project | 404.8 | 1000% |
+| one tenth of it | 40.5 | 100% |
+| 11 configurations, 62 documents | 22.5 | 55% |
+| FP32 and four INT4, 62 documents | 10.2 | 25% |
+| one more threshold, 62 documents | 2.0 | 5% |
+
+[Nguồn · a3/budget.csv](../results/a3/budget.csv)
+
+<!-- budget_documents -->
+### Bớt tài liệu thì mất gì
+
+| Số tài liệu | So sánh | Đúng dấu | SD |
+| --- | --- | --- | --- |
+| 4.0 | sinq128_int4 − group128_asym_int4 | 100.0% | 0.0132 |
+| 4.0 | group128_asym_int4 − group128_quant_int4 | 96.6% | 0.0119 |
+| 8.0 | sinq128_int4 − group128_asym_int4 | 100.0% | 0.0092 |
+| 8.0 | group128_asym_int4 − group128_quant_int4 | 99.6% | 0.0087 |
+| 16.0 | sinq128_int4 − group128_asym_int4 | 100.0% | 0.0059 |
+| 16.0 | group128_asym_int4 − group128_quant_int4 | 100.0% | 0.0059 |
+| 32.0 | sinq128_int4 − group128_asym_int4 | 100.0% | 0.0034 |
+| 32.0 | group128_asym_int4 − group128_quant_int4 | 100.0% | 0.0032 |
+
+[Nguồn · a3/budget_documents.csv](../results/a3/budget_documents.csv)
+
 <!-- model -->
 ### Chất lượng và chi phí lưu trữ cấp mô hình
 

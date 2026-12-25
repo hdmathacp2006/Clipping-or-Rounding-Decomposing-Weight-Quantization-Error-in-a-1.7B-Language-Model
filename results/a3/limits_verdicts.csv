@@ -1,0 +1,13 @@
+experiment,measured,verdict,source
+H1,"trung vị: chỗ đặt −0,221, độ lớn −0,010",correct,a3/limits_split_summary.csv
+H2,"đảo cột sai số làm mất 2,48 lợi thế",correct,a3/limits_scores.csv
+H3,"3/3 seed tệ hơn Asym; ΔNLL 0,394; 0,305; 0,275",correct,a3/limits_scores.csv
+H4,"ΔNLL 0,1022 so với 0,1015; 37 ma trận bị bỏ cân bằng",correct,a3/limits_scores.csv
+H5,"trung bình −0,1134 [−0,1216; −0,1053], thấp hơn ở 8/8 lưới",correct,a3/limits_grid_pairs.csv
+H6,"trung bình −0,0260 [−0,0359; −0,0160], thấp hơn ở 8/8 lưới",correct,a3/limits_grid_pairs.csv
+H7,"độ lệch chuẩn 0,0088; 0,0040; 0,0043",correct,a3/limits_grid_noise.csv
+H8,"group128_asym P100; group128_quant P99,99; sinq128 P99,9",wrong,a3/limits_scores.csv
+H9,"P99,99 − P100: group128_asym 0,0000; group128_quant −0,0020; sinq128 0,0004; P99,95 − P100: group128_asym 0,0086; sinq128 −0,0008",wrong,a3/limits_scores.csv
+H10,"sinq128 0,1014; group128_asym 0,1599; group128_quant 0,2205; minmax 14,4312",correct,a3/limits_scores.csv
+H11,"sinq128 0,0837; group128_asym 0,2047; group128_quant 0,2371; minmax 13,9393",correct,a3/limits_scores.csv
+H12,"SmolLM2-1.7B P99,5 2,2756 [2,2178; 2,3417]; SmolLM2-1.7B P99,9 0,0460 [0,0429; 0,0493]; C4 P99,5 0,1726 [0,1664; 0,1788]; C4 P99,9 0,0444 [0,0420; 0,0468]",correct,a3/limits_scores.csv

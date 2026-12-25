@@ -1,0 +1,6 @@
+plan,seconds,minutes,share_of_tenth
+every GPU run of the project,24290.2441721,404.837402869,10
+one tenth of it,2429.02441721,40.4837402869,1
+"11 configurations, 62 documents",1347.29196906,22.454866151,0.554663822855
+"FP32 and four INT4, 62 documents",609.940217408,10.1656702901,0.25110501693
+"one more threshold, 62 documents",122.904817449,2.04841362416,0.0505984281503

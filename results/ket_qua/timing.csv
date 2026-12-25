@@ -1,0 +1,7 @@
+phuong_an,bai_toan,kich_co,sai_so,thoi_gian_s,bo_nho_byte,ghi_chu
+group128_quant/INT4/decode_t1_r0,"CPU benchmark/E12 decode + matmul 6144x2048 @ 1 tokens, round 0",1,,0.185179900029,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.72e-07
+group128_quant/INT4/decode_t128_r0,"CPU benchmark/E12 decode + matmul 6144x2048 @ 128 tokens, round 0",128,,0.335578800063,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.85e-07
+group128_quant/INT4/decode_t1_r1,"CPU benchmark/E12 decode + matmul 6144x2048 @ 1 tokens, round 1",1,,0.137739700032,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.72e-07
+group128_quant/INT4/decode_t128_r1,"CPU benchmark/E12 decode + matmul 6144x2048 @ 128 tokens, round 1",128,,0.232353899977,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.85e-07
+group128_quant/INT4/decode_t1_r2,"CPU benchmark/E12 decode + matmul 6144x2048 @ 1 tokens, round 2",1,,0.155372900073,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.72e-07
+group128_quant/INT4/decode_t128_r2,"CPU benchmark/E12 decode + matmul 6144x2048 @ 128 tokens, round 2",128,,0.233092900016,,ThanhVien4; metric=none; E12 decode + W @ X; relative output error 2.85e-07

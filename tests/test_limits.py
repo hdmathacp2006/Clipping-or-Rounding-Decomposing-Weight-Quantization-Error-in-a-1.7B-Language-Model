@@ -98,3 +98,15 @@ def test_every_limit_prediction_has_a_verdict_and_the_bounds_are_the_published_o
 def test_budget_covers_every_saved_gpu_run():
     rows = {r["plan"]: r["seconds"] for r in _rows("budget.csv")}
     assert rows["every GPU run of the project"] == pytest.approx(sum(r["gpu_function_seconds"] for r in read_numbers(ROOT / "results/gpu_runs.csv")))
+
+
+def test_every_new_result_row_names_an_owner():
+    """Lỗi từng gặp: nhãn không mang tên phương án làm ``run_all.py`` dừng ở bước ghép."""
+    from src.reporting.result_rows import limits_rows
+    config = Config.load(ROOT / "config.yaml")
+    score = lambda name: dict(variant=name, where="x", study="y", tokens=1, dnll=0.1, dnll_low=0.0, dnll_high=0.2, mse=1e-5)
+    rows = limits_rows(config, [score(n) for n in ("minmax@100", "sinq128@99.95", "group128_asym", "error_perm_601")],
+                       [dict(method="group128_quant", grid="base", tokens=1, dnll=0.1, mse=1e-5)])
+    assert [r["phuong_an"] for r in rows] == ["minmax/INT4/p100", "sinq128/INT4/p9995", "group128_asym/INT4", "sinq128/INT4/error_perm_601",
+                                              "group128_quant/INT4/base"]
+    assert [r["ghi_chu"].split(";")[0] for r in rows] == ["ThanhVien1", "ThanhVien3", "ThanhVien2", "ThanhVien3", "ThanhVien4"]

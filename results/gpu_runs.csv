@@ -1,6 +1,16 @@
 snapshot,run_id,pilot,gpu,gpu_function_seconds
 decompose/e2-sinq/full/decompose.json,e2-sinq,false,NVIDIA A100-SXM4-80GB,2323.71971292
 decompose/krule-20261208/full/decompose.json,krule-20261208,false,NVIDIA A100-SXM4-80GB,461.834138584
+generalize/han-che-20261225/full/model.json,han-che-20261225,false,NVIDIA A100-SXM4-80GB,952.461264735
+generalize/han-che-20261225/full/text.json,han-che-20261225,false,NVIDIA A100-SXM4-80GB,888.303678443
+generalize/han-che-20261225/pilot/model.json,han-che-20261225,true,NVIDIA A100 80GB PCIe,29.050481424
+generalize/han-che-20261225/pilot/text.json,han-che-20261225,true,NVIDIA A100-SXM4-80GB,29.004051841
+grids/han-che-20261225/full/group128_asym.json,han-che-20261225,false,NVIDIA A100-SXM4-80GB,1217.81020762
+grids/han-che-20261225/full/group128_quant.json,han-che-20261225,false,NVIDIA A100-SXM4-80GB,1176.4431015
+grids/han-che-20261225/full/sinq128.json,han-che-20261225,false,NVIDIA A100-SXM4-80GB,1237.19323693
+grids/han-che-20261225/pilot/group128_asym.json,han-che-20261225,true,NVIDIA A100-SXM4-80GB,28.223656168
+grids/han-che-20261225/pilot/group128_quant.json,han-che-20261225,true,NVIDIA A100-SXM4-80GB,24.037160181
+grids/han-che-20261225/pilot/sinq128.json,han-che-20261225,true,NVIDIA A100-SXM4-80GB,47.194142383
 holdout_gpu/holdout-20261214/full/holdout.json,holdout-20261214,false,NVIDIA A100-SXM4-80GB,1201.10884139
 holdout_gpu/holdout-20261214/pilot/holdout.json,holdout-20261214,true,NVIDIA A100-SXM4-80GB,23.275167872
 lambda_pair/tv3-20261206-160353/full-lambda1.json,tv3-20261206-160353,false,NVIDIA A100-SXM4-80GB,263.395063023
@@ -21,3 +31,9 @@ mechanism/p999-local-20261224/full/local_0.json,p999-local-20261224,false,NVIDIA
 mechanism/p999-local-20261224/full/local_1.json,p999-local-20261224,false,NVIDIA A100-SXM4-80GB,1170.01465691
 mechanism/p999-local-20261224/full/local_2.json,p999-local-20261224,false,NVIDIA A100-SXM4-80GB,1089.60344602
 mechanism/p999-local-20261224/full/local_3.json,p999-local-20261224,false,NVIDIA A100-SXM4-80GB,1066.76467968
+output_split/han-che-20261225/full/output_split.json,han-che-20261225,false,NVIDIA A100 80GB PCIe,1530.85106922
+output_split/han-che-20261225/pilot/output_split.json,han-che-20261225,true,NVIDIA A100 80GB PCIe,52.703970078
+thresholds/han-che-20261225/full/choose.json,han-che-20261225,false,NVIDIA A100 80GB PCIe,260.326831646
+thresholds/han-che-20261225/full/confirm.json,han-che-20261225,false,NVIDIA A100-SXM4-80GB,1101.94348444
+thresholds/han-che-20261225/pilot/choose.json,han-che-20261225,true,NVIDIA A100-SXM4-80GB,48.755356422
+thresholds/han-che-20261225/pilot/confirm.json,han-che-20261225,true,NVIDIA A100-SXM4-80GB,39.427000476

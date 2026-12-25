@@ -1,0 +1,29 @@
+{
+  "config_sha256": "2747a613587855746b8841299d104d5a2205814f78c64c3c50c4e0950659bb61",
+  "da_xong": [
+    "fixture",
+    "outliers",
+    "blocks",
+    "rounding_bounds",
+    "group_size",
+    "signal",
+    "switch_point",
+    "tiles",
+    "sinq_balance",
+    "sinq_reversal",
+    "holdout",
+    "complexity",
+    "coverage",
+    "decode",
+    "timing",
+    "gpu_matrix",
+    "gpu_sources",
+    "gpu_mechanism",
+    "threshold_choice",
+    "gpu_limits",
+    "budget",
+    "k_rule",
+    "predictions",
+    "report_tables"
+  ]
+}

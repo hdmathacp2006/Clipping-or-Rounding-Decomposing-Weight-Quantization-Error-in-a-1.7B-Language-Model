@@ -1,0 +1,13 @@
+phuong_an,bai_toan,kich_co,sai_so,thoi_gian_s,bo_nho_byte,ghi_chu
+minmax/INT4,Qwen3-1.7B-Base/k_proj fixture/original,8192,0.000136519274909,,,ThanhVien1; metric=weight_mse; c=0.28515625
+group128_quant/INT4,Qwen3-1.7B-Base/k_proj fixture/original,8192,3.27102523728e-05,,,ThanhVien4; metric=weight_mse; c=0.13176727294921875
+group128_asym/INT4,Qwen3-1.7B-Base/k_proj fixture/original,8192,2.0761163339e-05,,,ThanhVien2; metric=weight_mse; c=0.11456298828125
+minmax/INT8,Qwen3-1.7B-Base/k_proj fixture/original,8192,4.23349458317e-07,,,ThanhVien1; metric=weight_mse; c=0.28515625
+group128_quant/INT8,Qwen3-1.7B-Base/k_proj fixture/original,8192,9.77698461617e-08,,,ThanhVien4; metric=weight_mse; c=0.13176727294921875
+group128_asym/INT8,Qwen3-1.7B-Base/k_proj fixture/original,8192,7.18655282366e-08,,,ThanhVien2; metric=weight_mse; c=0.11456298828125
+minmax/INT4,Qwen3-1.7B-Base/k_proj fixture/outlier,8192,0.00141779289034,,,ThanhVien1; metric=weight_mse; c=2.8515625
+group128_quant/INT4,Qwen3-1.7B-Base/k_proj fixture/outlier,8192,5.09355034045e-05,,,ThanhVien4; metric=weight_mse; c=0.17186737060546875
+group128_asym/INT4,Qwen3-1.7B-Base/k_proj fixture/outlier,8192,4.12827171543e-05,,,ThanhVien2; metric=weight_mse; c=0.134613037109375
+minmax/INT8,Qwen3-1.7B-Base/k_proj fixture/outlier,8192,4.21220617582e-05,,,ThanhVien1; metric=weight_mse; c=2.8515625
+group128_quant/INT8,Qwen3-1.7B-Base/k_proj fixture/outlier,8192,7.30137192698e-07,,,ThanhVien4; metric=weight_mse; c=0.17186737060546875
+group128_asym/INT8,Qwen3-1.7B-Base/k_proj fixture/outlier,8192,2.42426165858e-07,,,ThanhVien2; metric=weight_mse; c=0.134613037109375
