@@ -74,7 +74,7 @@ EXPERIMENTS: tuple[Experiment, ...] = (
                "src.predictions.deployment", "TV4", 1, ("gpu_matrix", "gpu_sources", "gpu_mechanism"),
                lambda c, o: rows.kernel_rows(c, o["quality"], o["speed"])),
     Experiment("gpu_four_methods", "Bốn phương án ở cùng ngưỡng, cùng phép tách nguồn, cùng tám lưới; định dạng nào chạy nhanh? (phát lại)",
-               "src.predictions.four_methods", "TV1", 4, to_rows=rows.four_method_rows),
+               "src.predictions.four_methods", "TV3", 4, to_rows=rows.four_method_rows),
     Experiment("budget", "Còn một phần mười ngân sách GPU thì bỏ gì?", "src.experiments.budget", "TV1", 1, ("gpu_matrix",)),
     Experiment("k_rule", "Chọn ngưỡng theo k đo trên mô hình thì được ngưỡng nào?", "src.experiments.k_rule", "TV2", 1,
                ("blocks", "gpu_sources")),

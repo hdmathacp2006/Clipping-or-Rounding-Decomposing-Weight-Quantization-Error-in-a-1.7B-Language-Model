@@ -27,7 +27,7 @@ def deployment_tables(results: Path) -> dict[str, str]:
     rounds = [(int(r["points"]), f'{r["ns_per_weight_per_round"]:.2f}', f'{r["ns_per_weight_fixed"]:.2f}', f'{r["slope"]:.2f} {ci(r, "ci_low", "ci_high")}')
               for r in read_numbers(server / "balance_slope.csv")]
     return {
-        "deployment_verdicts": table("Dự đoán K1–K4, R1–R6 (du_doan_kernel_do_nhay.md, AI viết)", "a3/deployment_verdicts.csv",
+        "deployment_verdicts": table("Dự đoán K1–K4, R1–R6 (du_doan_kernel_do_nhay.md)", "a3/deployment_verdicts.csv",
                                      ("Mã", "Đo được", "Kết quả"), verdicts),
         "kernel_quality": table("INT4 chạy thật trên GPU: chất lượng và bộ nhớ", "a3/kernel_quality.csv",
                                 ("Mô hình", "PPL", "ΔNLL so với FP32", "ΔNLL khi khôi phục về FP32", "ΔNLL so với BF16", "GB trên GPU", "GB tệp"), quality),

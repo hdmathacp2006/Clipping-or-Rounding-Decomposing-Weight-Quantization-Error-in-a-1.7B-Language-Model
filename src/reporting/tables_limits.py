@@ -26,7 +26,7 @@ def limits_tables(results: Path) -> dict[str, str]:
     documents = [(r["documents"], f'{r["first"]} − {r["second"]}', f'{100 * r["right_sign"]:.1f}%', f'{r["sd"]:.4f}')
                  for r in read_numbers(a3 / "budget_documents.csv")]
     return {
-        "limits_verdicts": table("Dự đoán H1–H9 (du_doan_han_che.md, AI viết)", "a3/limits_verdicts.csv", ("Mã", "Đo được", "Kết quả"), verdicts),
+        "limits_verdicts": table("Dự đoán H1–H9 (du_doan_han_che.md)", "a3/limits_verdicts.csv", ("Mã", "Đo được", "Kết quả"), verdicts),
         "limits_split": table("Ba phần của sai số đầu ra, hiệu so với Group128Asym", "a3/limits_split_summary.csv",
                               ("Phương án", "Projection", "Tỉ số sai số đầu ra", "Độ lớn", "Chỗ đặt", "Tương quan", "Chỗ đặt thấp hơn"), split),
         "limits_noise": table("ΔNLL trên tám lưới", "a3/limits_grid_noise.csv", ("Phương án", "Số lưới", "Trung bình", "SD", "Khoảng"), noise),

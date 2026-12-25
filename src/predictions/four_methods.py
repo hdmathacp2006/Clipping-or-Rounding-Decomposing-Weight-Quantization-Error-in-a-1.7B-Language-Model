@@ -3,7 +3,7 @@
 Đầu vào: ``data/saved_runs/{four_methods,formats}`` và các lượt trước ghi ở ``four_methods_runs`` (mã GPU ở ``src/gpu``),
 ``report/du_doan_bon_phuong_an.md``. Mọi lượt dùng cùng 62 tài liệu, nên ghép cặp được theo tài liệu.
 Đầu ra: ``results/a3/four_*.csv``, ``format_*.csv``, ``four_methods_verdicts.csv``.
-Phụ trách: TV1.
+Phụ trách: TV3.
 Chạy riêng: ``python scripts/run_all.py --config config.yaml --only gpu_four_methods``
 """
 from __future__ import annotations

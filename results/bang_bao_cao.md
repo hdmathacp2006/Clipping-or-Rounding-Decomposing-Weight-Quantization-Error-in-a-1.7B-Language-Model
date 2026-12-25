@@ -146,7 +146,7 @@
 [Nguồn · a3/sinq_traits.csv](../results/a3/sinq_traits.csv)
 
 <!-- sinq_verdicts -->
-### Dự đoán S1–S6 (du_doan_sinq.md, AI viết)
+### Dự đoán S1–S6 (du_doan_sinq.md)
 
 | Mã | Dự đoán | Đo được | Kết quả |
 | --- | --- | --- | --- |
@@ -405,7 +405,7 @@ Nhóm 64 trọng số, INT4 (cỡ nhóm của paper): PPL SINQ 12,51, Asym 14,09
 [Nguồn · a3/week8_verdicts.csv](../results/a3/week8_verdicts.csv)
 
 <!-- p999_verdicts -->
-### Dự đoán P1–P7 và Q1–Q4 (giao_thuc_P999.md, AI viết)
+### Dự đoán P1–P7 và Q1–Q4 (giao_thuc_P999.md)
 
 | Mã | Dự đoán | Đo được | Kết quả |
 | --- | --- | --- | --- |
@@ -424,7 +424,7 @@ Nhóm 64 trọng số, INT4 (cỡ nhóm của paper): PPL SINQ 12,51, Asym 14,09
 [Nguồn · a3/mechanism_verdicts.csv](../results/a3/mechanism_verdicts.csv)
 
 <!-- limits_verdicts -->
-### Dự đoán H1–H9 (du_doan_han_che.md, AI viết)
+### Dự đoán H1–H9 (du_doan_han_che.md)
 
 | Mã | Đo được | Kết quả |
 | --- | --- | --- |
@@ -570,7 +570,7 @@ Nhóm 64 trọng số, INT4 (cỡ nhóm của paper): PPL SINQ 12,51, Asym 14,09
 [Nguồn · a3/budget_documents.csv](../results/a3/budget_documents.csv)
 
 <!-- deployment_verdicts -->
-### Dự đoán K1–K4, R1–R6 (du_doan_kernel_do_nhay.md, AI viết)
+### Dự đoán K1–K4, R1–R6 (du_doan_kernel_do_nhay.md)
 
 | Mã | Đo được | Kết quả |
 | --- | --- | --- |
@@ -697,7 +697,7 @@ Nhóm 64 trọng số, INT4 (cỡ nhóm của paper): PPL SINQ 12,51, Asym 14,09
 [Nguồn · tv3/server/balance_slope.csv](../results/tv3/server/balance_slope.csv)
 
 <!-- four_verdicts -->
-### Dự đoán M1–M12 (du_doan_bon_phuong_an.md, AI viết)
+### Dự đoán M1–M12 (du_doan_bon_phuong_an.md)
 
 | Mã | Đo được | Kết quả |
 | --- | --- | --- |

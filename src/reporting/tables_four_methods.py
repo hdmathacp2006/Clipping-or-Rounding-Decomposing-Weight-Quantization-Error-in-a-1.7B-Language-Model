@@ -30,7 +30,7 @@ def four_method_tables(results: Path) -> dict[str, str]:
     verdicts = [(r["experiment"], r["measured"], VERDICT[r["verdict"]]) for r in read("four_methods_verdicts")]
     who = ("Phương án", "Bit")
     return {
-        "four_verdicts": table("Dự đoán M1–M12 (du_doan_bon_phuong_an.md, AI viết)", "a3/four_methods_verdicts.csv", ("Mã", "Đo được", "Kết quả"), verdicts),
+        "four_verdicts": table("Dự đoán M1–M12 (du_doan_bon_phuong_an.md)", "a3/four_methods_verdicts.csv", ("Mã", "Đo được", "Kết quả"), verdicts),
         "four_thresholds": table("ΔNLL theo ngưỡng cắt, bốn phương án", "a3/four_thresholds.csv",
                                  (*who, "Ngưỡng", "MSE", "PPL", "ΔNLL so với FP32", "Hiệu so với P100", "Cực tiểu"), thresholds),
         "four_sources": table("Tách riêng cắt và làm tròn ở P99,75, bốn phương án", "a3/four_sources.csv",

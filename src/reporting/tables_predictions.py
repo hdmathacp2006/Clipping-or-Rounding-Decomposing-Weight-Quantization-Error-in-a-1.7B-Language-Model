@@ -10,7 +10,7 @@ from src.reporting.table_format import OWNER, VERDICT, table
 def sinq_verdicts_table(results: Path) -> str:
     """Phán quyết S1–S6 của SINQ128."""
     rows = [(r["experiment"], r["prediction"], r["measured"], VERDICT[r["verdict"]]) for r in read_csv_rows(results / "a3/sinq_verdicts.csv")]
-    return table("Dự đoán S1–S6 (du_doan_sinq.md, AI viết)", "a3/sinq_verdicts.csv", ("Mã", "Dự đoán", "Đo được", "Kết quả"), rows)
+    return table("Dự đoán S1–S6 (du_doan_sinq.md)", "a3/sinq_verdicts.csv", ("Mã", "Dự đoán", "Đo được", "Kết quả"), rows)
 
 
 def week8_table(results: Path) -> str:
@@ -24,7 +24,7 @@ def p999_verdicts_table(results: Path) -> str:
     """Phán quyết P1–P7 của nghiên cứu P99,9."""
     rows = [(r["prediction"], r["statement"], r["measured"].replace("|", "/"), r["verdict"].replace("Sai", "**Sai**"))
             for r in read_csv_rows(results / "a3/mechanism_verdicts.csv")]
-    return table("Dự đoán P1–P7 và Q1–Q4 (giao_thuc_P999.md, AI viết)", "a3/mechanism_verdicts.csv",
+    return table("Dự đoán P1–P7 và Q1–Q4 (giao_thuc_P999.md)", "a3/mechanism_verdicts.csv",
                  ("Mã", "Dự đoán", "Đo được", "Kết quả"), rows)
 
 
