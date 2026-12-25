@@ -595,7 +595,7 @@ K2: scale cột tốn không quá 5\% $\to$ \emph{7,4\% khi sinh token}. K3: b�
 \nguon{\kq{a3/week8_verdicts.csv} · \kq{a3/e1_e3_verdicts.csv} · \kq{a3/holdout/holdout_verdicts.csv} · \kq{a3/mechanism_verdicts.csv} · \kq{a3/sinq_verdicts.csv} · \kq{a3/limits_verdicts.csv} · \kq{a3/deployment_verdicts.csv}}
 \end{table}
 
-\textbf{Dự đoán tuần 8 bị sai là của TV2}, về \term{ACIQ-Laplace}, phương án nhóm dùng trước SINQ128. ACIQ clip cả ma trận ở một threshold, nên mỗi outlier chịu clipping error tăng theo \emph{bình phương} phần vượt; Group128 chỉ phải nới step size của group chứa nó. ACIQ bị thay vì mọi phương án theo group đều tốt hơn nó. Phán quyết cũ giữ ở \repo{data/lich_su/README.md}{data/lich\_su}.
+\textbf{Dự đoán tuần 8 bị sai là của TV2}, về một phương án clip cả ma trận mà nhóm đã thay bằng SINQ128 (ACIQ, \repo{data/lich_su/README.md}{data/lich\_su}). Khi chỉ có một threshold, mỗi outlier chịu clipping error tăng theo \emph{bình phương} phần vượt; Group128 chỉ phải nới step size của group chứa nó.
 
 \textbf{S6 sai vì} khi mọi cột cùng $\sigma$, cột có độ lệch chuẩn \emph{của mẫu} nhỉnh hơn thường là cột đang giữ một weight rất lớn, nên chia cho $t_j$ vẫn hạ được step size một chút; công thức~\eqref{eq:rho} báo trước đúng mức 0,2\% này. Hai dự đoán đúng quan trọng nhất, SINQ128 có sai số đầu ra và PPL thấp hơn Asym, lặp lại kết quả đã công bố, không phải phát hiện mới.
 

@@ -19,7 +19,6 @@ from typing import Any
 import numpy as np
 
 from src.core.config import Config
-from src.core.history import without_retired
 from src.core.io import read_json, save_tables, verify_inventory
 from src.quant.ops_base import is_torch_tensor
 from src.quant.quantize import ErrorBreakdown, QuantResult, qmax_for_bits, quantize_groupwise, quantize_groupwise_asym, quantize_tensor
@@ -138,7 +137,7 @@ def analyze_sources(config: Config, stage: str = "full") -> tuple[list[dict], li
     for folder in sorted((config.path("snapshots") / "decompose").glob(f"*/{stage}")):
         verify_inventory(folder, read_json(folder / "manifest.json")["files"])
         run = read_json(folder / "decompose.json")
-        results = without_retired(run["evaluation"])
+        results = run["evaluation"]
         ref = results.pop("fp32_reference")
         ref_nll = np.array([d["nll"] for d in ref["doc_stats"]])
         tokens = np.array([d["tokens"] for d in ref["doc_stats"]], dtype=float)

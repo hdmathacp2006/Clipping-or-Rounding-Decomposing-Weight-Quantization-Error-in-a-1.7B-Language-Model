@@ -12,7 +12,7 @@ from typing import Any, Iterator
 import numpy as np
 
 from src.core.config import Config
-from src.core.history import without_retired
+from src.core.history import only_current
 from src.core.io import read_json, save_table, verify_inventory
 from src.quant.strategies import STRATEGY_NAMES
 from src.reporting.labels import method_label, result_row
@@ -31,7 +31,7 @@ class ResultReporter:
         directory = self.config.path("snapshots") / self.config["analysis"]["archived_run"] / "snapshot"
         manifest = read_json(directory / "manifest.json")
         verify_inventory(directory, manifest["files"])
-        for method, result in without_retired(read_json(directory / "eval_summary.json")).items():
+        for method, result in only_current(self.config, read_json(directory / "eval_summary.json")).items():
             yield result_row(self.config, method_label(method), "WikiText-2/archived/qwen1p7b-b2",
                              result["total_tokens"], "logits_l2", result["logits_l2"], result["elapsed_s"],
                              result.get("variant_bytes", ""),

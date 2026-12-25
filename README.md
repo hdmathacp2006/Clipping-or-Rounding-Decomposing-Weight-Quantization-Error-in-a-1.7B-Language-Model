@@ -278,7 +278,7 @@ Chi tiết trong [báo cáo](report/Nhom01_BaoCao.pdf).
 
 ### 6.1 Các tệp dự đoán
 
-Ngày 24/12/2026 nhóm thay ACIQ-Laplace bằng SINQ128. Những dự đoán cần ACIQ (E4, E15, E16, E17, một dự đoán tuần 8, hai hàng E2) không chạy lại được; phán quyết của chúng, gồm cả các dự đoán sai, đọc từ [data/lich_su](data/lich_su/README.md) và vẫn nằm trong các bảng dưới.
+Đồ án dùng bốn phương án: MinMax, Group128, Group128Asym và SINQ128. Vài dự đoán viết trước 24/12/2026 (E4, E15, E16, E17, một dự đoán tuần 8, hai hàng E2) cần một phương án nhóm đã bỏ nên không chạy lại được; phán quyết của chúng, gồm cả các dự đoán sai, đọc từ [data/lich_su](data/lich_su/README.md).
 
 | Tệp | Nội dung | Có commit trước lượt đo? | Chấm ở |
 | --- | --- | --- | --- |
@@ -294,12 +294,10 @@ E4–E17 đo trên [data/blocks_holdout/](data/blocks_holdout/README.md): 21 kh�
 
 | Dự đoán | Nội dung | Phụ trách | Chạy ở đâu | Kết quả |
 | --- | --- | --- | --- | --- |
-| E4 | Bảng quyết định trên khối chưa dùng | TV4, TV2 | Đã đóng băng | [phan_quyet_cu.csv](data/lich_su/phan_quyet_cu.csv) |
+| E4, E15, E16, E17 | Dự đoán cần phương án đã bỏ | TV1, TV2, TV4 | Đã đóng băng | [phan_quyet_cu.csv](data/lich_su/phan_quyet_cu.csv) |
 | E8 | Nguồn sai số tại cực tiểu, Group128 INT4 | TV1 | CPU | [e8_round_share.csv](results/a3/holdout/e8_round_share.csv), [hình](results/a3/holdout/e8_threshold_curves.png) |
 | E9 | Lợi thế Asym theo độ lệch nhóm, INT8 | TV3 | CPU | [e9_skew.csv](results/a3/holdout/e9_skew.csv) |
 | E14 | Hai phân vị mới sát P100 | TV2 | CPU | [e14_extra_points.csv](results/a3/holdout/e14_extra_points.csv) |
-| E15, E16 | MinMax so với ACIQ theo số bit và theo độ nặng đuôi | TV1; TV2 | Đã đóng băng | [phan_quyet_cu.csv](data/lich_su/phan_quyet_cu.csv) |
-| E17 | Thí nghiệm nghịch: ACIQ thua MinMax khi ngoại lai dày | TV2, TV1 | Đã đóng băng | [phan_quyet_cu.csv](data/lich_su/phan_quyet_cu.csv) |
 | E6 | Hạng tương tác với đầu vào có hướng ưu tiên | TV2 | CPU | [e6_cross_term.csv](results/a3/holdout/e6_cross_term.csv) |
 | E7 | Cận giải lượng tử FP32 trên ca kiểm mới | TV1 | CPU | [e7_dequant_bound.csv](results/a3/holdout/e7_dequant_bound.csv) |
 | E10 | Độ phủ bootstrap theo cụm | TV3 | CPU | [e10_cluster_coverage.csv](results/a3/holdout/e10_cluster_coverage.csv) |

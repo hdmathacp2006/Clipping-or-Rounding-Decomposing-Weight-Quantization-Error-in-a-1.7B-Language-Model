@@ -17,6 +17,8 @@ from src.core.scoring import spearman, winners
 from src.experiments.switch_point import bit_penalty, predicted_asym_ratio
 from src.quant.strategies import STRATEGY_NAMES
 
+CURRENT_VARIANTS = ("p", "asym", "minmax", "group128", "sinq")  # tên biến thể của bốn phương án; p99, p100...: Group128
+
 
 def load_snapshot(config: Config, key: str = "snapshot") -> dict[str, dict]:
     """Các phần của một lượt đã lưu, sau khi kiểm SHA-256."""
@@ -71,7 +73,7 @@ def layer_table(runs: dict[str, dict]) -> list[dict]:
     sigma2 = {r["tensor"]: r["sigma"] ** 2 for r in runs["layers"]["result"]["traits"]}
     p100 = {r["tensor"]: r for r in errors if r["variant"] == "p100_full"}
     rows = []
-    for name in dict.fromkeys(r["variant"] for r in errors if not r["variant"].startswith("aciq")):  # phương án đã bỏ
+    for name in dict.fromkeys(r["variant"] for r in errors if r["variant"].startswith(CURRENT_VARIANTS)):
         subset = [r for r in errors if r["variant"] == name]
         relative = np.array([r["out_rest"] / r["signal_rest"] for r in subset])
         reference = np.array([p100[r["tensor"]]["out_rest"] / p100[r["tensor"]]["signal_rest"] for r in subset])
