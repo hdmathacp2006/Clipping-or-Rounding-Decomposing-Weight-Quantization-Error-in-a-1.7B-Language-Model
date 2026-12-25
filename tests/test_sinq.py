@@ -4,12 +4,13 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from src.blocks import load_blocks
-from src.config import Config
-from src.quantize import quantize_groupwise_asym
-from src.sinq_studies import extreme_share, spiked_tile, step_ratio
-from src.strategies import build_all_strategies, build_rowwise_strategies
-from src.tv3_sinq import SinqSettings, balance, balanced, imbalance, quantize_sinq, to_tiles
+from src.experiments.block_data import load_blocks
+from src.core.config import Config
+from src.quant.quantize import quantize_groupwise_asym
+from src.experiments.sinq_balance import extreme_share, step_ratio
+from src.experiments.sinq_reversal import spiked_tile
+from src.quant.strategies import build_all_strategies, build_rowwise_strategies
+from src.quant.tv3_sinq import SinqSettings, balance, balanced, imbalance, quantize_sinq, to_tiles
 
 ROOT = Path(__file__).resolve().parents[1]
 HAND = np.array([[8.0, 1.0], [-8.0, -1.0]])
@@ -148,7 +149,7 @@ def test_tiles_are_the_columns_named_before_the_measurement(name):
 
 
 def test_model_verdicts_follow_the_bounds_written_before_the_run():
-    from src.sinq_model import model_verdicts
+    from src.predictions.sinq import model_verdicts
 
     config = Config.load(ROOT / "config.yaml")
     assert model_verdicts(config, [], []) == {}
@@ -163,7 +164,7 @@ def test_model_verdicts_follow_the_bounds_written_before_the_run():
 
 
 def test_column_input_fit_sees_a_product_that_stays_constant():
-    from src.threshold_mechanism import column_input_fit
+    from src.gpu.threshold_mechanism import column_input_fit
 
     std = np.geomspace(1, 8, 64)
     fit = column_input_fit(std, 3 / std)

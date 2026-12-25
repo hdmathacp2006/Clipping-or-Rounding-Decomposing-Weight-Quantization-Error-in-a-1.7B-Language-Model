@@ -4,8 +4,9 @@ import numpy as np
 import pytest
 import yaml
 
-from src.quantize import quantize_groupwise_numpy
-from src.strategies import ThresholdRequest, build_all_strategies
+from src.quant.quantize import quantize_groupwise_numpy
+from src.quant.strategies import build_all_strategies
+from src.quant.strategy import ThresholdRequest
 
 
 @pytest.mark.parametrize("name", ("minmax", "group128_quant", "group128_asym", "sinq128"))
@@ -33,8 +34,8 @@ def test_end_to_end_small_config(tmp_path):
     import shutil
 
     import yaml
-    from src.config import Config
-    from src.sweep import run_a3
+    from src.core.config import Config
+    from src.experiments import fixture
 
     root = Path(__file__).resolve().parents[1]
     design = yaml.safe_load((root/"config.yaml").read_text(encoding="utf-8"))
@@ -45,16 +46,16 @@ def test_end_to_end_small_config(tmp_path):
     path = tmp_path/"config.yaml"
     path.write_text(yaml.safe_dump(design), encoding="utf-8")
     config = Config.load(path)
-    run_a3(config)
+    fixture.run(config)
     result = config.path("results")/"a3"/"method_comparison.csv"
     first = result.read_bytes()
-    run_a3(config)
+    fixture.run(config)
     assert result.read_bytes() == first and first.count(b"\n") == 13  # 3 methods x 2 bit widths x 2 cases, and the header
 
 
 def test_one_seed_moves_every_random_stream(tmp_path):
     """Section 5.4 of the assignment: all randomness follows the single top-level seed of config.yaml."""
-    from src.config import Config
+    from src.core.config import Config
 
     text = (Path(__file__).resolve().parents[1] / "config.yaml").read_text(encoding="utf-8")
     written = yaml.safe_load(text)

@@ -11,11 +11,11 @@ import dataclasses
 import numpy as np
 import pytest
 
-from src.block_studies import U32, fp32_dequant_bounds, identity_bound
-from src.config import Config
-from src.decompose import analyze_sources
-from src.io import read_json, sha256_file, verify_inventory, write_json
-from src.quantize import ErrorBreakdown, quantize_groupwise_numpy, quantize_tensor
+from src.experiments.rounding_bounds import U32, fp32_dequant_bounds, identity_bound
+from src.core.config import Config
+from src.gpu.decompose import analyze_sources
+from src.core.io import read_json, sha256_file, verify_inventory, write_json
+from src.quant.quantize import ErrorBreakdown, quantize_groupwise_numpy, quantize_tensor
 
 GROUP = 128
 

@@ -7,10 +7,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from src import block_studies as studies
-from src.config import Config
-from src.ops import NUMPY_OPS
-from src.quantize import ErrorBreakdown, quantize_groupwise_numpy, quantize_tensor
+from src.experiments.k_rule import k_rule
+from src.experiments.rounding_bounds import identity_bound
+from src.experiments.signal import signal_correlation
+from src.core.config import Config
+from src.quant.ops_numpy import NUMPY_OPS
+from src.quant.quantize import ErrorBreakdown, quantize_groupwise_numpy, quantize_tensor
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -61,15 +63,15 @@ def test_mutation_wrong_total_breaks_the_identity_bound():
     wrong_total = float(np.sum((clipped - restored) ** 2))
     good = ErrorBreakdown(*NUMPY_OPS._group_error_sums(values, clipped, restored)).to_row()
     bad = ErrorBreakdown(n, s_clip, s_round, s_cross, wrong_total, count).to_row()
-    assert good["identity_residual"] <= studies.identity_bound(good)
-    assert bad["identity_residual"] > 1e6 * studies.identity_bound(bad)
+    assert good["identity_residual"] <= identity_bound(good)
+    assert bad["identity_residual"] > 1e6 * identity_bound(bad)
 
 
 def test_identity_bound_holds_on_hand_checked_case():
     values = np.array([0.0, 0.25, 0.5, 1.0])
     row = quantize_tensor(values, 2, 0.5).breakdown.to_row()
     assert row["mse_clip"] == pytest.approx(0.0625)
-    assert row["identity_residual"] <= studies.identity_bound(row)
+    assert row["identity_residual"] <= identity_bound(row)
 
 
 def test_k_rule_with_k_one_is_the_plain_mse_minimum():
@@ -78,13 +80,13 @@ def test_k_rule_with_k_one_is_the_plain_mse_minimum():
               for p, c, r in ((0.99, 4e-6, 1e-5), (0.999, 1e-6, 1.5e-5), (1.0, 0.0, 2e-5))]
     contrasts = [dict(contrast="group128_p9975 INT4: k_clip/k_round", point=5.0, low=4.0, high=6.0),
                  dict(contrast="group128_p9975 INT4: dnll(full) - dnll(clip) - dnll(round)", point=0.01)]
-    rows = {r["k_choice"]: r for r in studies.k_rule(config, curves, contrasts)}
+    rows = {r["k_choice"]: r for r in k_rule(config, curves, contrasts)}
     assert rows["mse_min"]["median_p"] == 0.99  # 1.4e-5 < 1.6e-5 < 2e-5
     assert rows["k_point"]["median_p"] == 0.999  # 5e-6 + 1.5e-5 beats 2e-5 + 1e-5 and 2e-5
 
 
 def test_plasmode_coverage_detects_dependent_documents():
-    from src.uncertainty import plasmode_coverage
+    from src.core.uncertainty import plasmode_coverage
 
     rng = np.random.default_rng(0)
     tokens = rng.integers(50, 500, size=40)
@@ -101,14 +103,14 @@ def test_signal_correlation_sees_clipping_shrink_the_output():
     rng = np.random.default_rng(3)
     values = rng.laplace(scale=0.02, size=32 * 256)
     meta = dict(tensor="t", rows=32)
-    rows = list(studies.signal_correlation(config, [(meta, values)]))
+    rows = list(signal_correlation(config, [(meta, values)]))
     group = next(r for r in rows if (r["method"], r["bits"]) == ("group128_p9975", 4))
     assert group["corr_output_clip"] > 0.05  # clipping pulls large weights toward zero, along the signal
     assert abs(group["corr_output_round"]) < group["corr_output_clip"]
 
 
 def test_next_gpu_run_measures_every_pair_the_report_compares():
-    from src.decompose import run_specs
+    from src.gpu.decompose import run_specs
 
     keys = {(s["label"], bits, kind) for s in run_specs(Config.load(ROOT / "config.yaml")) for bits in s["bits"] for kind in s["kinds"]}
     for label in ("group128_p9975", "sinq128_p9975"):

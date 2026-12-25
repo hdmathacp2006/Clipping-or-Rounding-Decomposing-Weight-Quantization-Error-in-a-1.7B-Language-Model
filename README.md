@@ -14,56 +14,110 @@
 
 | Khóa trong `config.yaml` | Thành viên | Phương án | Mã |
 | --- | --- | --- | --- |
-| `ThanhVien1` | Phi Hùng | MinMax toàn tensor; lưu trữ FP16/BF16 | [src/tv1_minmax.py](src/tv1_minmax.py) |
-| `ThanhVien2` | Quang Nhật | Group128Asym (zero-point nguyên) | [src/tv2_group128_asym.py](src/tv2_group128_asym.py) |
-| `ThanhVien3` | Phước Hùng | SINQ128 (cân bằng hàng và cột rồi lượng tử như Asym) | [src/tv3_sinq.py](src/tv3_sinq.py) |
-| `ThanhVien4` | Phúc Tài | Group128 đối xứng; codec INT4/INT8 | [src/tv4_group128.py](src/tv4_group128.py) |
+| `ThanhVien1` | Phi Hùng | MinMax toàn tensor; lưu trữ FP16/BF16 | [src/quant/tv1_minmax.py](src/quant/tv1_minmax.py) |
+| `ThanhVien2` | Quang Nhật | Group128Asym (zero-point nguyên) | [src/quant/tv2_group128_asym.py](src/quant/tv2_group128_asym.py) |
+| `ThanhVien3` | Phước Hùng | SINQ128 (cân bằng hàng và cột rồi lượng tử như Asym) | [src/quant/tv3_sinq.py](src/quant/tv3_sinq.py) |
+| `ThanhVien4` | Phúc Tài | Group128 đối xứng; codec INT4/INT8 | [src/quant/tv4_group128.py](src/quant/tv4_group128.py) |
 
 Chi tiết phân công và mục báo cáo: [report/phan_cong.md](report/phan_cong.md).
 
 ### Sơ đồ mã trong `src/`
 
-`scripts/run_all.py` chỉ gọi các thí nghiệm theo thứ tự. Mã chia bốn tầng: 1 nền, 2 lượng tử, 3 thí nghiệm, 4 chấm và báo cáo. Một tệp chỉ được gọi tệp cùng tầng hoặc tầng dưới; [tests/test_structure.py](tests/test_structure.py) đọc bảng này và báo lỗi khi mã làm trái hoặc bảng thiếu tệp. Thêm phương án mới: viết một tệp ở tầng 2 theo `strategy.py`, đăng ký trong `strategies.py`, khai người phụ trách trong `config.yaml`, rồi bổ sung tên vào các bảng so sánh.
+`scripts/run_all.py` đọc tham số rồi gọi `src/pipeline/runner.py`; danh sách thí nghiệm nằm ở `src/pipeline/registry.py`. Mã chia bảy thư mục, xếp thành sáu tầng. Một tệp chỉ được gọi tệp cùng tầng hoặc tầng dưới.
+
+| Tầng | Thư mục | Việc |
+| --- | --- | --- |
+| 1 | `src/core/` | Nền: cấu hình, đọc ghi tệp, bootstrap, luật chấm |
+| 2 | `src/quant/` | Lượng tử: bốn phương án và phép tách sai số |
+| 3 | `src/experiments/` | Thí nghiệm CPU, mỗi tệp một câu hỏi |
+| 3 | `src/gpu/` | Thí nghiệm GPU, chạy trên Modal |
+| 4 | `src/predictions/` | Chấm dự đoán viết trước khi đo |
+| 5 | `src/reporting/` | Dựng `ket_qua.csv`, bảng, dữ liệu hình và dò số của báo cáo |
+| 6 | `src/pipeline/` | Danh sách thí nghiệm và cách chạy |
+
+- **Thêm phương án:** viết một tệp ở `src/quant/` theo giao diện `strategy.py`, đăng ký trong `strategies.py`, khai người phụ trách trong `config.yaml`.
+- **Thêm thí nghiệm:** viết một tệp ở `src/experiments/` có hàm `run(config)`, rồi thêm một mục vào `registry.py`.
+- [tests/test_structure.py](tests/test_structure.py) báo lỗi khi bảng dưới thiếu tệp, một tệp gọi lên tầng trên, một tệp dài từ 500 dòng, một hàm dài quá 60 dòng, hoặc thiếu docstring.
+
+<details>
+<summary>Danh sách mọi tệp (72 tệp)</summary>
 
 | Tầng | Tệp | Việc |
 | --- | --- | --- |
-| 1 | [config.py](src/config.py) | Nạp và kiểm `config.yaml`, một hạt giống cho mọi nguồn ngẫu nhiên |
-| 1 | [history.py](src/history.py) | Đọc phán quyết đã đóng băng của phương án đã bỏ |
-| 1 | [io.py](src/io.py) | Đọc ghi CSV/JSON, kiểm SHA-256 |
-| 1 | [ops.py](src/ops.py) | Phép toán mảng, hai bản NumPy và PyTorch |
-| 1 | [scoring.py](src/scoring.py) | Luật chung khi chấm: hòa, bên thắng, hạng, đúng/sai |
-| 1 | [synthetic.py](src/synthetic.py) | Sinh dữ liệu tổng hợp |
-| 1 | [uncertainty.py](src/uncertainty.py) | Bootstrap ghép cặp theo tài liệu, độ phủ của CI |
-| 2 | [quantize.py](src/quantize.py) | Lượng tử, tách MSE cắt và MSE tròn |
-| 2 | [strategy.py](src/strategy.py) | Giao diện chung của bốn phương án |
-| 2 | [tv1_minmax.py](src/tv1_minmax.py) | Phương án TV1: MinMax |
-| 2 | [tv2_group128_asym.py](src/tv2_group128_asym.py) | Phương án TV2: Group128Asym |
-| 2 | [tv3_sinq.py](src/tv3_sinq.py) | Phương án TV3: SINQ128, thuật toán 1 của bài SINQ |
-| 2 | [tv4_group128.py](src/tv4_group128.py) | Phương án TV4: Group128 đối xứng |
-| 2 | [strategies.py](src/strategies.py) | Danh sách bốn phương án |
-| 3 | [sweep.py](src/sweep.py) | Quét ngưỡng trên mẫu `k_proj` (fixture) |
-| 3 | [blocks.py](src/blocks.py) | Quét ngưỡng trên 21 khối của checkpoint |
-| 3 | [sinq_studies.py](src/sinq_studies.py) | Kết quả chính: đường cong ngưỡng của bốn phương án trên 21 mảnh đủ hàng; thí nghiệm nghịch và dự đoán S1–S6 của SINQ128 |
-| 3 | [block_studies.py](src/block_studies.py) | Cận sai số, độ lệch tâm, điểm đổi, tương quan với tín hiệu trên 21 khối |
-| 3 | [controlled_studies.py](src/controlled_studies.py) | Thí nghiệm nghịch: ngoại lai dày, dịch tâm, lưu trữ FP16/BF16 |
-| 3 | [complexity.py](src/complexity.py) | Đo thời gian, bộ nhớ, độ dốc log–log |
-| 3 | [holdout.py](src/holdout.py) | E4–E17 trên khối giữ lại (phần CPU) |
-| 3 | [checkpoint.py](src/checkpoint.py) | GPU: tải và mã hóa trọng số |
-| 3 | [evaluator.py](src/evaluator.py) | GPU: perplexity theo cửa sổ trượt |
-| 3 | [matrix.py](src/matrix.py) | GPU: ma trận phương án × số bit |
-| 3 | [decompose.py](src/decompose.py) | GPU: chỉ cắt hoặc chỉ làm tròn |
-| 3 | [gpu_holdout.py](src/gpu_holdout.py) | GPU: E5 và E13 |
-| 3 | [threshold_mechanism.py](src/threshold_mechanism.py) | GPU: vì sao P99,9 tệ hơn P100 |
-| 4 | [week8_predictions.py](src/week8_predictions.py) | Chấm bảy dự đoán tuần 8 |
-| 4 | [early_predictions.py](src/early_predictions.py) | Chấm E1–E3 |
-| 4 | [mechanism_analysis.py](src/mechanism_analysis.py) | Chấm P1–P7, Q1–Q4; bảng quyết định trên 196 tensor |
-| 4 | [sinq_model.py](src/sinq_model.py) | Chấm S2–S4: SINQ128 trên mô hình và trên 196 ma trận |
-| 4 | [model_comparisons.py](src/model_comparisons.py) | CI ghép cặp giữa hai lượt GPU |
-| 4 | [reporting.py](src/reporting.py) | Nhãn và khuôn dòng của `ket_qua.csv`, phát lại snapshot, hình chi phí |
-| 4 | [result_rows.py](src/result_rows.py) | Dựng các dòng của `ket_qua.csv` |
-| 4 | [report_tables.py](src/report_tables.py) | Dựng bảng số [bang_bao_cao.md](results/bang_bao_cao.md) |
-| 4 | [report_latex.py](src/report_latex.py) | Dựng thân bảng và dữ liệu hình cho báo cáo LaTeX |
-| 4 | [traceability.py](src/traceability.py) | Dò từng số trong báo cáo về `results/` |
+| 1 | [core/config.py](src/core/config.py) | Đọc `config.yaml`, kiểm tra các mục bắt buộc và tính mã băm SHA-256 của cấu hình. |
+| 1 | [core/history.py](src/core/history.py) | Phán quyết không tính lại được nữa, vì phương án mà chúng nói tới đã bị bỏ khỏi đồ án. |
+| 1 | [core/io.py](src/core/io.py) | Đọc ghi CSV/JSON, kiểm SHA-256 và đo đỉnh bộ nhớ. Mọi tệp được ghi qua tệp tạm nên không bao giờ dở dang. |
+| 1 | [core/scoring.py](src/core/scoring.py) | Luật chấm dùng chung cho mọi thí nghiệm: hòa, thắng, hạng và phán quyết. |
+| 1 | [core/synthetic.py](src/core/synthetic.py) | Dữ liệu tổng hợp có seed, dùng chung cho các thí nghiệm CPU. |
+| 1 | [core/uncertainty.py](src/core/uncertainty.py) | CI bootstrap ghép cặp theo tài liệu, và phép kiểm xem CI đó phủ giá trị đúng bao nhiêu phần trăm. |
+| 2 | [quant/ops.py](src/quant/ops.py) | Chọn bộ phép toán NumPy hay PyTorch theo kiểu của mảng, để mã lượng tử chỉ viết một lần. |
+| 2 | [quant/ops_base.py](src/quant/ops_base.py) | Giao diện chung của hai bộ phép toán lượng tử: `ops_numpy.py` (CPU) và `ops_torch.py` (GPU). Cả hai tính bằng FP64. |
+| 2 | [quant/ops_numpy.py](src/quant/ops_numpy.py) | Bộ phép toán lượng tử bằng NumPy, dùng cho mọi thí nghiệm CPU. |
+| 2 | [quant/ops_torch.py](src/quant/ops_torch.py) | Bộ phép toán lượng tử bằng PyTorch, dùng trên GPU; kết quả khớp bản NumPy (`tests/test_numerics.py`). |
+| 2 | [quant/quantize.py](src/quant/quantize.py) | Lượng tử đều (đối xứng và bất đối xứng) và phân rã MSE thành phần cắt và phần làm tròn. |
+| 2 | [quant/strategies.py](src/quant/strategies.py) | Danh sách bốn phương án của đồ án, mỗi thành viên một tệp. |
+| 2 | [quant/strategy.py](src/quant/strategy.py) | Giao diện chung mà bốn phương án phải theo. |
+| 2 | [quant/tv1_minmax.py](src/quant/tv1_minmax.py) | Phương án của ThanhVien1 (Phi Hùng): MinMax, một ngưỡng cho cả ma trận. |
+| 2 | [quant/tv2_group128_asym.py](src/quant/tv2_group128_asym.py) | Phương án của ThanhVien2 (Quang Nhật): Group128Asym, mỗi nhóm 128 trọng số một scale và một zero-point. |
+| 2 | [quant/tv3_sinq.py](src/quant/tv3_sinq.py) | Phương án của ThanhVien3 (Phước Hùng): SINQ128, cân bằng hàng và cột rồi mới lượng tử. |
+| 2 | [quant/tv4_group128.py](src/quant/tv4_group128.py) | Phương án của ThanhVien4 (Phúc Tài): Group128, mỗi nhóm 128 trọng số một scale đối xứng. |
+| 3 | [experiments/block_data.py](src/experiments/block_data.py) | Đọc các bộ trọng số thật cắt từ Qwen, và hàm đã dùng để cắt chúng. |
+| 3 | [experiments/blocks.py](src/experiments/blocks.py) | Ngưỡng tối ưu của ba phương án không cần đủ cột nằm ở đâu trên 21 khối 32 hàng? |
+| 3 | [experiments/cache_timing.py](src/experiments/cache_timing.py) | Cache nguội làm lượng tử chậm đi bao nhiêu (E11), và số token làm phần giải lượng tử giảm thế nào (E12)? |
+| 3 | [experiments/complexity.py](src/experiments/complexity.py) | Thời gian và bộ nhớ của bốn phương án tăng theo số trọng số N với bậc nào? |
+| 3 | [experiments/complexity_plots.py](src/experiments/complexity_plots.py) | Hai hình của phép đo độ phức tạp, vẽ lại từ các CSV trong `results/tv3`. |
+| 3 | [experiments/copy_control.py](src/experiments/copy_control.py) | Đối chứng: chỉ chép bộ nhớ, không tính toán, thì thời gian có tăng nhanh hơn N không? |
+| 3 | [experiments/coverage.py](src/experiments/coverage.py) | CI 95% bootstrap theo tài liệu phủ giá trị đúng bao nhiêu phần trăm? |
+| 3 | [experiments/curve_bands.py](src/experiments/curve_bands.py) | Dải P10–P90 của đường cong MSE theo ngưỡng trên nhiều ma trận, và hàm vẽ dải đó (hình chính của báo cáo). |
+| 3 | [experiments/decode_cost.py](src/experiments/decode_cost.py) | Giải lượng tử về FP32 và nhân `W @ X` tốn bao nhiêu với từng định dạng lưu? |
+| 3 | [experiments/fixture.py](src/experiments/fixture.py) | Trên mẫu `k_proj` thật, ngưỡng nào cho MSE thấp nhất, và phần cắt hay phần làm tròn lớn hơn? |
+| 3 | [experiments/group_size.py](src/experiments/group_size.py) | Đổi cỡ nhóm G thì MSE và số bit lưu trữ đổi thế nào, và lưới bất đối xứng có luôn hơn lưới đối xứng không? |
+| 3 | [experiments/holdout.py](src/experiments/holdout.py) | Các dự đoán E4–E14 viết trước có đúng trên khối giữ lại (tầng 3, 15, 24, hàng ở giữa) không? |
+| 3 | [experiments/k_rule.py](src/experiments/k_rule.py) | Nếu phạt sai số cắt nặng hơn đúng bằng mức đo trên mô hình thì ngưỡng nào thắng? |
+| 3 | [experiments/outliers.py](src/experiments/outliers.py) | Ngoại lai dày đến đâu thì chia nhóm hết lợi, zero-point giúp gì khi lưới lệch, và lưu FP32 mất bao nhiêu? |
+| 3 | [experiments/rounding_bounds.py](src/experiments/rounding_bounds.py) | Sai số dấu phẩy động có đủ nhỏ để tin đồng nhất thức MSE và bước khôi phục FP32 không? |
+| 3 | [experiments/signal.py](src/experiments/signal.py) | Sai số cắt có làm đầu ra `W·x` co về 0 một cách có hệ thống không, và hai nguồn sai số có cộng dồn không? |
+| 3 | [experiments/sinq_balance.py](src/experiments/sinq_balance.py) | Cân bằng hàng và cột làm MSE trọng số giảm ở mảnh nào, và đặc tính nào của mảnh báo trước điều đó? |
+| 3 | [experiments/sinq_reversal.py](src/experiments/sinq_reversal.py) | Thí nghiệm nghịch của TV3: khi nào SINQ128 thua Group128Asym? |
+| 3 | [experiments/switch_point.py](src/experiments/switch_point.py) | Nhóm lệch tâm bao nhiêu thì zero-point của Group128Asym đáng 8 bit thêm vào? |
+| 3 | [experiments/tiles.py](src/experiments/tiles.py) | Kết quả chính: MSE cắt, làm tròn và tổng của bốn phương án theo ngưỡng cắt, trên 21 mảnh đủ hàng của Qwen. |
+| 3 | [experiments/timing_replay.py](src/experiments/timing_replay.py) | Phát lại các lượt đo thời gian đã lưu (có kiểm SHA-256) mà báo cáo trích số. |
+| 3 | [gpu/checkpoint.py](src/gpu/checkpoint.py) | Tải mô hình và dữ liệu, đọc safetensors, và lưu hoặc khôi phục trọng số đã lượng tử. |
+| 3 | [gpu/decompose.py](src/gpu/decompose.py) | Riêng cắt, hoặc riêng làm tròn, làm hại mô hình bao nhiêu? |
+| 3 | [gpu/evaluator.py](src/gpu/evaluator.py) | Chấm PPL của mô hình FP32 trên các cửa sổ trượt; NLL cộng dồn bằng FP64 theo từng tài liệu. |
+| 3 | [gpu/generalize.py](src/gpu/generalize.py) | Thứ hạng và ngưỡng tìm được trên Qwen3 và WikiText-2 có giữ nguyên ở mô hình khác, văn bản khác không? |
+| 3 | [gpu/gpu_holdout.py](src/gpu/gpu_holdout.py) | Phần GPU của `report/du_doan_E4_E17.md`: E5 và E13, đo trong một lượt. |
+| 3 | [gpu/grids.py](src/gpu/grids.py) | Thứ hạng của ba phương án có đổi khi lưới lượng tử đổi một chút không? |
+| 3 | [gpu/matrix.py](src/gpu/matrix.py) | Lượt GPU chính trên Modal: quét trọng số, chấm mô hình và đóng gói bản lưu có SHA-256. |
+| 3 | [gpu/output_split.py](src/gpu/output_split.py) | Vì sao SINQ128 có sai số đầu ra thấp hơn Group128Asym dù MSE trọng số ở nhiều ma trận cao hơn? |
+| 3 | [gpu/scorer.py](src/gpu/scorer.py) | Khung chung của mọi thí nghiệm GPU: nạp mô hình, thay trọng số ngay trong bộ nhớ rồi chấm lại NLL. |
+| 3 | [gpu/studies.py](src/gpu/studies.py) | Danh sách các thí nghiệm GPU mà `scripts/run_modal.py::study` chạy được. |
+| 3 | [gpu/texts.py](src/gpu/texts.py) | Các tập văn bản dùng để chấm mô hình, và nơi đặt mô hình trên ổ dữ liệu của Modal. |
+| 3 | [gpu/threshold_mechanism.py](src/gpu/threshold_mechanism.py) | Vì sao Group128 INT4 ở P99,9 hại mô hình hơn P100, dù MSE trọng số thấp hơn? |
+| 3 | [gpu/thresholds.py](src/gpu/thresholds.py) | Chọn ngưỡng cắt trên văn bản khác thì có còn ra P100 không? |
+| 3 | [gpu/variants.py](src/gpu/variants.py) | Trọng số khôi phục của ba phương án theo nhóm, với ngưỡng, lưới hoặc scale cột do thí nghiệm GPU chỉ định. |
+| 4 | [predictions/early.py](src/predictions/early.py) | Chấm các dự đoán E1–E3 (`report/du_doan_bo_sung.md`) bằng số đo đã có trong `results/`. |
+| 4 | [predictions/mechanism.py](src/predictions/mechanism.py) | Vì sao P99,9 hại mô hình hơn P100? Phát lại lượt GPU, chấm P1–P7 và thử luật zero-point trên 196 ma trận. |
+| 4 | [predictions/score_all.py](src/predictions/score_all.py) | Chấm mọi tệp dự đoán của nhóm bằng số đo đã có trong `results/`. |
+| 4 | [predictions/sinq.py](src/predictions/sinq.py) | SINQ128 trên mô hình: sai số đầu ra của 196 ma trận với đầu vào thật, và phán quyết S1–S6. |
+| 4 | [predictions/week8.py](src/predictions/week8.py) | Chấm bảy dự đoán nộp ở tuần 8 (`report/du_doan.md`, commit e2e68de, 07/12/2026), commit trước khi đo. |
+| 5 | [reporting/labels.py](src/reporting/labels.py) | Tên phương án và khuôn một dòng của `ket_qua.csv`. |
+| 5 | [reporting/latex.py](src/reporting/latex.py) | Thân bảng và dữ liệu hình của `report/bao_cao.tex`, sinh từ `results/` bởi `scripts/render_report.py`. |
+| 5 | [reporting/paired.py](src/reporting/paired.py) | CI ghép cặp theo tài liệu giữa các cấu hình của những lượt GPU đã lưu. |
+| 5 | [reporting/report_tables.py](src/reporting/report_tables.py) | Ghép `results/bang_bao_cao.md` từ các bảng ở `tables_*.py`. Thời gian lấy từ lượt đã lưu, không phải lượt này. |
+| 5 | [reporting/result_rows.py](src/reporting/result_rows.py) | Các dòng của `results/ket_qua.csv`: mỗi hàm đổi kết quả của một thí nghiệm thành dòng 7 cột. |
+| 5 | [reporting/snapshots.py](src/reporting/snapshots.py) | PPL của mọi cấu hình là bao nhiêu? Phát lại các lượt GPU đã lưu, sau khi kiểm SHA-256. |
+| 5 | [reporting/table_format.py](src/reporting/table_format.py) | Hàm định dạng dùng chung cho các bảng Markdown của báo cáo. |
+| 5 | [reporting/tables_cost.py](src/reporting/tables_cost.py) | Các bảng chi phí: thời gian, bộ nhớ, giải lượng tử, nhân ma trận và độ phủ CI. |
+| 5 | [reporting/tables_decision.py](src/reporting/tables_decision.py) | Bảng quyết định của báo cáo: đo đặc tính của trọng số, rồi chọn phương án và ngưỡng. |
+| 5 | [reporting/tables_model.py](src/reporting/tables_model.py) | Các bảng đo trên mô hình: sai số đầu ra, ngưỡng, cơ chế P99,9 và từng nguồn sai số. |
+| 5 | [reporting/tables_predictions.py](src/reporting/tables_predictions.py) | Các bảng phán quyết: dự đoán, số đo được, đúng hay sai. |
+| 5 | [reporting/tables_weight.py](src/reporting/tables_weight.py) | Các bảng đo trên trọng số: ngưỡng tối ưu, SINQ, điểm đổi của zero-point, cỡ nhóm và cận làm tròn. |
+| 5 | [reporting/traceability.py](src/reporting/traceability.py) | Dò nguồn của mọi con số gõ trong báo cáo về đúng ô trong `results/`. |
+| 6 | [pipeline/registry.py](src/pipeline/registry.py) | Danh sách mọi thí nghiệm của `run_all.py`, theo đúng thứ tự chạy. |
+| 6 | [pipeline/runner.py](src/pipeline/runner.py) | Chạy tất cả hoặc vài thí nghiệm, rồi ghép `results/ket_qua.csv`. |
+
+</details>
 
 ## 2. Cách cài
 
@@ -87,7 +141,7 @@ python scripts/run_all.py --config config.yaml
 pytest -q
 ```
 
-Lệnh thứ nhất sinh lại toàn bộ `results/` từ đầu: quét ngưỡng trên fixture, thí nghiệm nghịch, chấm các tệp dự đoán (mục 6.1), benchmark độ phức tạp và giải lượng tử, phát lại các snapshot GPU đã kiểm SHA-256, [bảng bảy cột](results/ket_qua.csv) và [bảng số cho báo cáo](results/bang_bao_cao.md). Không truy cập mạng; mọi đường dẫn tính từ thư mục gốc. Mọi tham số và hạt giống nằm trong [config.yaml](config.yaml). Đổi một dòng `seed` ở đầu tệp là đổi mọi nguồn ngẫu nhiên của phần CPU (các khóa `*_seed` khác được dời theo khi nạp, xem `apply_master_seed` trong [src/config.py](src/config.py)); chỉ bốn hoán vị `shuffle_seeds` cố định vì thuộc về lượt GPU đã lưu. Đã chạy thử với `seed` 20261224 và 7: mọi phán quyết trên các tệp dự đoán (trừ hai phép bấm giờ E11, E12) và mọi bên thắng trong bảng quyết định giữ nguyên. Các kiểm thử đối chiếu số trong báo cáo tự bỏ qua khi `seed` khác `report_seed`, vì báo cáo ghi số của bản nộp.
+Lệnh thứ nhất sinh lại toàn bộ `results/` từ đầu: quét ngưỡng trên fixture, thí nghiệm nghịch, chấm các tệp dự đoán (mục 6.1), benchmark độ phức tạp và giải lượng tử, phát lại các snapshot GPU đã kiểm SHA-256, [bảng bảy cột](results/ket_qua.csv) và [bảng số cho báo cáo](results/bang_bao_cao.md). Không truy cập mạng; mọi đường dẫn tính từ thư mục gốc. Mọi tham số và hạt giống nằm trong [config.yaml](config.yaml). Đổi một dòng `seed` ở đầu tệp là đổi mọi nguồn ngẫu nhiên của phần CPU (các khóa `*_seed` khác được dời theo khi nạp, xem `apply_master_seed` trong [src/core/config.py](src/core/config.py)); chỉ bốn hoán vị `shuffle_seeds` cố định vì thuộc về lượt GPU đã lưu. Đã chạy thử với `seed` 20261224 và 7: mọi phán quyết trên các tệp dự đoán (trừ hai phép bấm giờ E11, E12) và mọi bên thắng trong bảng quyết định giữ nguyên. Các kiểm thử đối chiếu số trong báo cáo tự bỏ qua khi `seed` khác `report_seed`, vì báo cáo ghi số của bản nộp.
 
 Sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy cùng quy trình rồi trình bày kết quả; hàm tính toán vẫn nằm trong `src/`. Cài `pip install -r requirements-notebook.txt`, rồi mở bằng `jupyter lab` và chọn *Run All*, hoặc chạy `python -m nbconvert --to notebook --execute Nhom01_DoAn.ipynb`. Đã đo trên môi trường cài sạch (Python 3.12): 3,3 phút. Bản báo cáo nộp: [report/Nhom01_BaoCao.pdf](report/Nhom01_BaoCao.pdf).
 
@@ -184,7 +238,7 @@ Ngày 24/12/2026 nhóm thay ACIQ-Laplace bằng SINQ128. Những dự đoán c�
 | [du_doan_sinq.md](report/du_doan_sinq.md) | S1–S6 về SINQ128, AI viết | Có, commit `8d3d0a4` trước mọi phép đo SINQ128 | [sinq_verdicts.csv](results/a3/sinq_verdicts.csv): S1–S5 đúng, S6 sai |
 | [giao_thuc_P999.md](report/giao_thuc_P999.md) | P1–P7 và Q1–Q4 về P99,9, AI viết | Có, trước lượt đầy đủ; lượt chạy thử chạy trước commit vài phút (ghi trong tệp) | [mechanism_verdicts.csv](results/a3/mechanism_verdicts.csv): đúng 7/11 |
 
-E4–E17 đo trên [data/blocks_holdout/](data/blocks_holdout/README.md): 21 khối từ lớp 3, 15, 24, lấy 32 hàng giữa tensor. Mã: [src/holdout.py](src/holdout.py) (CPU) và [src/gpu_holdout.py](src/gpu_holdout.py) (GPU).
+E4–E17 đo trên [data/blocks_holdout/](data/blocks_holdout/README.md): 21 khối từ lớp 3, 15, 24, lấy 32 hàng giữa tensor. Mã: [src/experiments/holdout.py](src/experiments/holdout.py) (CPU) và [src/gpu/gpu_holdout.py](src/gpu/gpu_holdout.py) (GPU).
 
 | Dự đoán | Nội dung | Phụ trách | Chạy ở đâu | Kết quả |
 | --- | --- | --- | --- | --- |
@@ -215,7 +269,7 @@ E11 và E12 là phép bấm giờ, lặp 3 vòng và chỉ nhận đúng/sai khi
 
 - [Báo cáo PDF](report/Nhom01_BaoCao.pdf), [nguồn LaTeX](report/bao_cao.tex), [dự đoán tuần 8](report/du_doan.md), [nguồn từng số trong báo cáo](report/nguon_so.csv), [phân công](report/phan_cong.md).
 - Tệp trong `data/saved_runs/` giữ nguyên byte để kiểm SHA-256 (`.gitattributes` tắt chuyển dòng). [Nguồn và giấy phép dữ liệu](data/SOURCE_AND_LICENSE.md).
-- Đóng gói: `python scripts/package_submission.py` kiểm lại mọi manifest SHA-256, chạy `pytest -q`, rồi tạo `01_A3.zip` cạnh thư mục repo với gốc `doan-A3-01/`. Tệp nén bỏ `.venv/`, `__pycache__/`, `.pytest_cache/`, `data/assets/`, `data/runs/`, mọi `*.log` và tệp nháp ở gốc; nếu thiếu tệp của E4–E17 (`data/blocks_holdout/`, `src/holdout.py`, `src/gpu_holdout.py`, kiểm thử) hoặc vượt 100 MB thì dừng.
+- Đóng gói: `python scripts/package_submission.py` kiểm lại mọi manifest SHA-256, chạy `pytest -q`, rồi tạo `01_A3.zip` cạnh thư mục repo với gốc `doan-A3-01/`. Tệp nén bỏ `.venv/`, `__pycache__/`, `.pytest_cache/`, `data/assets/`, `data/runs/`, mọi `*.log` và tệp nháp ở gốc; nếu thiếu tệp của E4–E17 (`data/blocks_holdout/`, `src/experiments/holdout.py`, `src/gpu/gpu_holdout.py`, kiểm thử) hoặc vượt 100 MB thì dừng.
 - Render lại báo cáo (tách khỏi phần tái lập CPU, cần XeLaTeX của TeX Live hoặc MiKTeX): `python scripts/render_report.py` sinh thân bảng và dữ liệu hình từ `results/` vào [report/latex/](report/latex/dinh_dang.tex), vẽ sáu hình (PDF cho báo cáo, PNG cho README này nếu máy có `pdftocairo`), rồi biên dịch `report/Nhom01_BaoCao.pdf`. Thêm `--data-only` để chỉ sinh bảng và dữ liệu, `--keep-figures` để dùng lại hình cũ.
 
 ### Chạy lại ma trận GPU trên Modal
@@ -223,22 +277,24 @@ E11 và E12 là phép bấm giờ, lặp 3 vòng và chỉ nhận đúng/sai khi
 ```powershell
 .\.venv\Scripts\python.exe -m pip install modal
 .\.venv\Scripts\python.exe -m modal setup
-.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::main' --run-id a3-assets --stage prepare
-$RunId = 'a3-sinq-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
-.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::matrix' --run-id $RunId --stage pilot
-.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::matrix' --run-id $RunId --stage full
-# Biến thể chỉ cắt / chỉ làm tròn: danh sách ở mục decompose_run của config.yaml; thêm --fetch để chỉ tải lại lượt đã xong
-.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::decompose' --run-id e2-sinq --stage full
-# E5 và E13 trên tập khối giữ lại; snapshot ghi vào data/saved_runs/holdout_gpu/<run-id>/<stage>/; thêm --fetch để chỉ tải lại lượt đã xong
-.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::holdout' --run-id holdout-20261214 --stage pilot
-.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::holdout' --run-id holdout-20261214 --stage full
-# Sai số đầu ra của cả 196 ma trận, có SINQ128 (S2), khoảng 5 phút
-.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::mechanism' --run-id layers-sinq --stage full --study layers
-# Vì sao P99,9 tệ hơn P100: lượt chính (5 máy, khoảng 21 phút) và lượt từng lớp down_proj (4 máy)
-.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::mechanism' --run-id p999-20261224 --stage full
-.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::mechanism' --run-id p999-local-20261224 --stage full --study local
+# Tải mô hình và văn bản đúng phiên bản (chỉ CPU, một lần)
+.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::prepare'
+# Mọi thí nghiệm GPU chạy bằng một lệnh; thử bằng --stage pilot trước, thêm --fetch để chỉ tải lại lượt đã xong
+.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::study' --name matrix --run-id ten-luot --stage pilot
+.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::study' --name matrix --run-id ten-luot --stage full
 .\.venv\Scripts\python.exe scripts/run_all.py --config config.yaml
 ```
+
+| `--name` | Câu hỏi |
+| --- | --- |
+| `matrix` | PPL của FP32, FP16, BF16 và bốn phương án ở INT4, INT8 |
+| `decompose` | Riêng cắt, riêng làm tròn làm hại bao nhiêu (danh sách ở `decompose_run` của `config.yaml`) |
+| `holdout` | E5 và E13 |
+| `mechanism`, `mechanism_local`, `mechanism_layers` | Vì sao P99,9 tệ hơn P100; theo từng lớp `down_proj`; sai số đầu ra của 196 ma trận |
+| `output_split` | Vì sao SINQ128 có sai số đầu ra thấp hơn: độ lớn, chỗ đặt hay tương quan |
+| `grids` | Thứ hạng có đổi khi lưới lượng tử đổi một chút không |
+| `thresholds` | Chọn ngưỡng trên tập validation rồi xác nhận trên tập test |
+| `generalize` | Thứ hạng trên SmolLM2-1.7B và trên văn bản C4 |
 
 Các khối liền kề trong `data/blocks/` được trích một lần từ checkpoint đã ghim ([nguồn và cách trích](data/blocks/README.md)). Tải và kiểm SHA-256 tài sản (khoảng 3,4 GB): `python scripts/download_assets.py`; chỉ kiểm tệp đã có: `python scripts/download_assets.py --verify-only`. Trích lại: `python scripts/extract_blocks.py --checkpoint data/assets/model/model.safetensors`. Tập khối giữ lại cho E4–E17 trích từ cùng checkpoint: `python scripts/extract_blocks.py --set blocks_holdout` ([cách chọn hàng](data/blocks_holdout/README.md)). Mảnh đủ hàng: `--set tiles` và `--set tiles_holdout` ([cách chọn cột](data/tiles/README.md)).
 

@@ -1,5 +1,5 @@
 # The one seed of the CPU pipeline. Every other *seed key below names a separate random stream and is shifted by
-# seed - report_seed when this file is loaded (src/config.py), so changing this line redraws all of them.
+# seed - report_seed when this file is loaded (src/core/config.py), so changing this line redraws all of them.
 seed: 24110053
 # Seed of the submitted results; the report's prose numbers are checked against results/ only for this seed.
 report_seed: 24110053
@@ -124,7 +124,7 @@ analysis:
   l3_fallback_bytes: 33554432  # E11 cache flush size when the OS reports no L3 (32 MiB)
   token_block_size: 32
   bootstrap_seed: 23
-# Next GPU decompose run (scripts/run_modal.py decompose): clipping and rounding of two group methods applied apart,
+# Next GPU decompose run (scripts/run_modal.py study --name decompose): clipping and rounding of two group methods applied apart,
 # the unclipped references, and the INT4 pair at the group size used by the SINQ paper.
 decompose_run:
   bits: [4, 8]
@@ -212,7 +212,7 @@ tiles_holdout:
   layers: [3, 15, 24]
   columns: 128
   anchor: middle
-# Why P99.9 hurts more than P100 (src/threshold_mechanism.py); protocol and predictions in report/giao_thuc_P999.md
+# Why P99.9 hurts more than P100 (src/gpu/threshold_mechanism.py); protocol and predictions in report/giao_thuc_P999.md
 mechanism:
   snapshot: mechanism/p999-20261224/full
   local_snapshot: mechanism/p999-local-20261224/full  # one down_proj layer at a time
@@ -229,6 +229,38 @@ mechanism:
   local_parts: 4
   top_dims: 8
   batch_size: 64
+# Four GPU studies on the limits of the first results; predictions in report/du_doan_han_che.md, written before the runs.
+# Extra assets are downloaded once by `modal run scripts/run_modal.py::prepare`.
+extra_assets:
+  models:
+    smollm2: {repo: HuggingFaceTB/SmolLM2-1.7B, revision: effd688a12921b4cc83e3312b6feb579f70f9c71, layers: 24}
+  texts:
+    wikitext_validation: {repo: Salesforce/wikitext, revision: b08601e04326c79dfdd32d625aee71d232d685c3,
+                          file: wikitext-2-raw-v1/validation-00000-of-00001.parquet}
+    c4: {repo: allenai/c4, revision: 1588ec454efa1a09f29cd18ddd04fe05fc8653a2, file: en/c4-validation.00000-of-00008.json.gz,
+         tokens: 300000}  # whole web pages from the start of the file until 300,000 tokens
+# Why SINQ128 has a lower output error: size, place and correlation of the weight error, then two controls on the model.
+output_split:
+  bits: 4
+  permutation_seeds: [601, 602, 603]  # drawn on the GPU, part of the saved run: not shifted by the master seed
+  kurtosis_threshold: 5.0  # rule of the authors' code (E[(x - mean)^4] / var^2), not in the paper
+# One quantization grid per method is one draw of the rounding: repeat every comparison on eight grids.
+grids:
+  bits: 4
+  step_span: [1.0, 1.02]  # each group's step is multiplied by an independent uniform factor
+  grid_seeds: [701, 702, 703, 704, 705, 706, 707, 708]
+# Choose the threshold on eight validation articles, confirm on the whole test set.
+thresholds:
+  bits: 4
+  documents: 8
+  percentiles: [0.995, 0.999, 0.9995, 0.9999, 1.0]
+  confirm: {group128_quant: [0.9999, 1.0], group128_asym: [0.9995, 0.9999, 1.0], sinq128: [0.9995, 0.9999, 1.0]}
+# The same ranking on another model and on another kind of text.
+generalize:
+  bits: 4
+  percentiles: [0.995, 0.999, 0.9995]  # Group128 only
+# Refutation bounds of H1-H12, written in report/du_doan_han_che.md before the runs
+limits_criteria: {h2_lost_share: 0.5, h5_mean: [-0.13, -0.07], h6_grids: 7, h7_sd: [0.003, 0.015], h8_lowest: 0.9999, h9_gap: 0.02}
 # Held-out set for the E4-E17 predictions (report/du_doan_E4_E17.md): 32 rows from floor((H - 32) / 2)
 blocks_holdout:
   layers: [3, 15, 24]
@@ -246,7 +278,7 @@ holdout:
   e11: {seed: 411, bits: 4, processes: 3, pairs: 15, sizes: [65536, 2097152], flush_multiple: 4}
   e12: {seed: 412, weight_std: 0.02, shape: [6144, 2048], tokens: [1, 128], blas_threads: 1, repeats: 5}
   timing_rounds: 3  # E11/E12 verdict counts only if all rounds agree (added after two runs disagreed)
-  # E5 + E13 on the GPU (scripts/run_modal.py::holdout): lockstep FP32 copy, so batches are smaller
+  # E5 + E13 on the GPU (scripts/run_modal.py study --name holdout): lockstep FP32 copy, so batches are smaller
   gpu: {bits: 4, k_percentiles: [0.9975, 0.999], l2_percentiles: [0.999, 1.0], logits_positions: 8, batch_size: 32}
   criteria:
     e8: {round_share: 0.70, round_blocks: 14, gain: 0.03, gain_blocks: 11}

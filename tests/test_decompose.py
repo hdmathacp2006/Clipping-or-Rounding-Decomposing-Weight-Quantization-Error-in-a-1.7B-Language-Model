@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from src.decompose import source_variants
+from src.gpu.decompose import source_variants
 
 
 @pytest.mark.parametrize("bits", (4, 8))
@@ -34,9 +34,9 @@ def test_numpy_and_torch_give_the_same_variants(method):
 def test_every_configured_variant_has_a_label_with_an_owner():
     from pathlib import Path
 
-    from src.config import Config
-    from src.decompose import run_specs
-    from src.result_rows import source_label
+    from src.core.config import Config
+    from src.gpu.decompose import run_specs
+    from src.reporting.result_rows import source_label
 
     config = Config.load(Path(__file__).parents[1] / "config.yaml")
     labels = [source_label(s["label"], b, k) for s in run_specs(config) for b in s["bits"] for k in s["kinds"]]

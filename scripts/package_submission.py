@@ -1,7 +1,7 @@
-"""Package the clean A3 submission archive excluding virtual environments and caches.
+"""Đóng gói ``01_A3.zip`` để nộp, bỏ môi trường ảo và cache.
 
-Before zipping, every snapshot manifest under ``data/saved_runs`` is re-hashed from the
-working tree and ``pytest -q`` must pass, so a CRLF-converted snapshot can never be shipped.
+Trước khi nén, mọi bản lưu trong ``data/saved_runs`` được băm lại và ``pytest -q`` phải qua, nên không thể nộp nhầm một bản lưu đã
+bị đổi ký tự xuống dòng.
 """
 from __future__ import annotations
 
@@ -16,24 +16,24 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.io import verify_inventory  # noqa: E402
+from src.core.io import verify_inventory  # noqa: E402
 
 ARCHIVE_ROOT = "doan-A3-01"
-ARCHIVE_NAME = "01_A3.zip"  # MaNhom_MaDeTai.zip, required by section 3.1
+ARCHIVE_NAME = "01_A3.zip"  # MaNhom_MaDeTai.zip, theo mục 3.1 của đề
 EXCLUDED_DIRS = {".venv", "__pycache__", ".git", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".claude"}
 EXCLUDED_SUFFIXES = {".pyc", ".pyo", ".tmp", ".part", ".zip", ".log"}
-# internal notes and root scratch files, not part of the section-4 structure
+# ghi chú nội bộ và tệp nháp, không thuộc cấu trúc ở mục 4
 EXCLUDED_FILES = {"danh_gia_do_an.md", "danh_gia_lai_do_an.md", "BAN_GIAO_PHIEN.md", "phieu_goi_y_du_doan.md",
                   "tong_quat.md", "tong_quat.pdf", "VIEC_CAN_SUA_DIEM_10.md"}
-# held-out predictions E4-E17: refuse to ship an archive that lost any of them
+# phần dự đoán E4–E17: thiếu tệp nào thì không đóng gói
 REQUIRED = ("data/blocks_holdout/blocks_bf16.npy", "data/blocks_holdout/parent.json", "data/blocks_holdout/LICENSE",
             "data/tiles/blocks_bf16.npy", "data/tiles_holdout/blocks_bf16.npy",
-            "data/lich_su/phan_quyet_cu.csv", "src/tv3_sinq.py", "src/report_latex.py", "src/holdout.py", "src/gpu_holdout.py", "tests/test_holdout.py", "tests/test_injected_errors.py",
+            "data/lich_su/phan_quyet_cu.csv", "src/quant/tv3_sinq.py", "src/reporting/latex.py", "src/experiments/holdout.py", "src/gpu/gpu_holdout.py", "src/pipeline/registry.py", "tests/test_holdout.py", "tests/test_injected_errors.py",
             "report/du_doan.md", "report/du_doan_bo_sung.md", "report/du_doan_E4_E17.md", "report/giao_thuc_P999.md", "report/du_doan_sinq.md", "report/bao_cao.tex", "report/Nhom01_BaoCao.pdf", "report/nguon_so.csv", "report/phan_cong.md", "scripts/run_all.py", "config.yaml", "results/ket_qua.csv")
 
 
 def verify_snapshots(root: Path) -> int:
-    """Re-hash every file listed by a ``manifest.json``/``*-manifest.json``; return files checked."""
+    """Băm lại mọi tệp có trong các bản kê; trả số tệp đã kiểm."""
     checked = 0
     for manifest in sorted((root / "data/saved_runs").rglob("*manifest.json")):
         files = json.loads(manifest.read_text(encoding="utf-8"))["files"]
@@ -43,7 +43,7 @@ def verify_snapshots(root: Path) -> int:
 
 
 def build_archive(root: Path, output_zip: Path) -> tuple[int, int]:
-    """Create a deterministic submission ZIP under ``output_zip`` and return ``(files, bytes)``."""
+    """Tạo tệp ZIP giống hệt giữa hai lần chạy; trả ``(số tệp, số byte)``."""
     output_zip.parent.mkdir(parents=True, exist_ok=True)
     paths = [
         path for path in sorted(root.rglob("*"))
@@ -74,7 +74,7 @@ def build_archive(root: Path, output_zip: Path) -> tuple[int, int]:
 
 
 def main() -> None:
-    """CLI entrypoint: verify snapshots, run tests, then package ``01_A3.zip`` next to the repo."""
+    """Kiểm bản lưu, chạy kiểm thử, rồi nén ra cạnh thư mục repo."""
     parser = argparse.ArgumentParser(description="Package clean A3 submission zip (<= 100 MB).")
     parser.add_argument(
         "--output",

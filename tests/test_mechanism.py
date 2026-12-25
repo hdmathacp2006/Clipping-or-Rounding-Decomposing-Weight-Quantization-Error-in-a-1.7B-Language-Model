@@ -6,9 +6,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from src.config import Config
-from src.io import aligned, read_csv_rows, save_table
-from src.threshold_mechanism import group_thresholds, job_groups, job_label, local_groups, restored_for
+from src.core.config import Config
+from src.core.io import aligned, read_csv_rows, save_table
+from src.gpu.threshold_mechanism import group_thresholds, job_groups, job_label, local_groups, restored_for
 
 ROOT = Path(__file__).resolve().parents[1]
 W = np.random.default_rng(3).laplace(size=(8, 256))
@@ -76,7 +76,7 @@ def test_save_table_refuses_rows_with_other_columns(tmp_path):
 
 
 def test_snapshot_reproduces_the_registered_verdicts():
-    from src.mechanism_analysis import load_snapshot, variant_table
+    from src.predictions.mechanism import load_snapshot, variant_table
 
     config = Config.load(ROOT / "config.yaml")
     rows = {r["variant"]: r for r in variant_table(config, load_snapshot(config))[0]}
@@ -97,7 +97,7 @@ def test_aligned_rows_keep_every_value(tmp_path):
 
 def test_shuffle_check_reproduces_the_small_sample_tables():
     """Runs 0, 0, 2, 2: mean 1, SD 2/sqrt(3). Table values at 3 df: chi2 0.2158 and 9.3484; t(0.95) = 2.3534."""
-    from src.mechanism_analysis import shuffle_check
+    from src.predictions.mechanism import shuffle_check
 
     sd = 2 / np.sqrt(3)
     runs = [dict(kind="shuffled", variant=f"s{i}", gap_to_p100=v) for i, v in enumerate((0.0, 0.0, 2.0, 2.0))]

@@ -1,4 +1,4 @@
-"""Write the report's generated tables and figure data from results/, then compile report/bao_cao.tex with XeLaTeX."""
+"""Ghi các bảng và dữ liệu hình của báo cáo từ ``results/``, rồi biên dịch ``report/bao_cao.tex`` bằng XeLaTeX."""
 from __future__ import annotations
 
 import argparse
@@ -12,8 +12,8 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.io import atomic_write_text  # noqa: E402
-from src.report_latex import generated_files  # noqa: E402
+from src.core.io import atomic_write_text  # noqa: E402
+from src.reporting.latex import generated_files  # noqa: E402
 
 REPORT = ROOT / "report"
 SUBMISSION_PDF = REPORT / "Nhom01_BaoCao.pdf"
@@ -21,7 +21,7 @@ FIGURES = ("co_che", "nguong", "dau_ra", "mo_hinh_theo_nguong", "thoi_gian", "ng
 
 
 def compile_tex(engine: str, job: str, source: str, build: Path, timeout: int = 280) -> Path:
-    """Two passes in a temporary folder, so no auxiliary file is left in ``report/``."""
+    """Biên dịch hai lượt trong thư mục tạm, để ``report/`` không có tệp phụ."""
     command = [engine, "-interaction=nonstopmode", "-halt-on-error", f"-output-directory={build}", f"-jobname={job}", source]
     for _ in range(2):
         run = subprocess.run(command, cwd=REPORT, capture_output=True, stdin=subprocess.DEVNULL, timeout=timeout)
@@ -37,7 +37,7 @@ def compile_tex(engine: str, job: str, source: str, build: Path, timeout: int = 
 
 
 def write_png(name: str) -> None:
-    """README copy of a figure: ``hinh/<name>.pdf`` as PNG with a white margin (GitHub shows no PDF inline)."""
+    """Bản PNG của một hình cho README (GitHub không hiện PDF)."""
     from PIL import Image, ImageOps
 
     target = REPORT / f"latex/hinh/{name}.png"
@@ -49,6 +49,7 @@ def write_png(name: str) -> None:
 
 
 def main() -> None:
+    """Ghi bảng, dựng hình rồi biên dịch báo cáo."""
     parser = argparse.ArgumentParser(description="Build the A3 report from report/bao_cao.tex and results/.")
     parser.add_argument("--data-only", action="store_true", help="only write report/latex/bang and report/latex/data")
     parser.add_argument("--keep-figures", action="store_true", help="reuse the figure PDFs in report/latex/hinh")

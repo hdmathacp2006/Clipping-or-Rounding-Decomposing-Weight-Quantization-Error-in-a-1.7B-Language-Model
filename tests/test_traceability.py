@@ -10,8 +10,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from src.report_latex import generated_files
-from src.traceability import problems, prose_numbers, report_text
+from src.reporting.latex import generated_files
+from src.reporting.traceability import problems, prose_numbers, report_text
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = report_text((ROOT / "report/bao_cao.tex").read_text(encoding="utf-8"))

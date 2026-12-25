@@ -5,10 +5,10 @@ from pathlib import Path
 
 import numpy as np
 
-from src.blocks import load_blocks
-from src.config import Config
-from src.gpu_holdout import variant
-from src.scoring import best_percentile, rank, spearman
+from src.experiments.block_data import load_blocks
+from src.core.config import Config
+from src.gpu.gpu_holdout import variant
+from src.core.scoring import best_percentile, rank, spearman
 
 ROOT = Path(__file__).resolve().parents[1]
 

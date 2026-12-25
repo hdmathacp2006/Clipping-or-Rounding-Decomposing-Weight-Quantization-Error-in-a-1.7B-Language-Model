@@ -6,13 +6,8 @@ import math
 import numpy as np
 import pytest
 
-from src.evaluator import (
-    ModelEvaluator,
-    ReferenceCache,
-    TokenWindow,
-    WindowBuilder,
-)
-from src.uncertainty import ratio_interval
+from src.gpu.evaluator import ModelEvaluator, ReferenceCache, TokenWindow, WindowBuilder
+from src.core.uncertainty import ratio_interval
 
 
 class FixedLogitsModel:
@@ -76,7 +71,7 @@ def test_model_evaluator_ppl_and_logits_l2() -> None:
 
 
 def test_kl_divergence_matches_hand_value_and_ignores_logit_shift() -> None:
-    from src.evaluator import kl_divergence
+    from src.gpu.evaluator import kl_divergence
 
     ref = np.log(np.array([[0.5, 0.25, 0.25]]))
     q = np.log(np.array([[0.25, 0.5, 0.25]]))

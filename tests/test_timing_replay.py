@@ -2,9 +2,10 @@
 import csv
 from pathlib import Path
 
-from src.complexity import TIMING_REPORT, cache_crossings, replay_timing
-from src.config import Config
-from src.io import read_csv_rows, read_json, save_table
+from src.experiments.complexity import cache_crossings
+from src.experiments.timing_replay import TIMING_REPORT, replay_timing
+from src.core.config import Config
+from src.core.io import read_csv_rows, read_json, save_table
 
 ROOT = Path(__file__).resolve().parents[1]
 SUMMARY = [dict(method="minmax", phase="select", theory_bytes_per_weight=8.0)]

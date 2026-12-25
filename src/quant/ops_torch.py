@@ -1,0 +1,324 @@
+"""Bộ phép toán lượng tử bằng PyTorch, dùng trên GPU; kết quả khớp bản NumPy (``tests/test_numerics.py``)."""
+from __future__ import annotations
+
+import math
+from typing import Any
+
+import numpy as np
+
+from src.quant.ops_base import TensorStats
+
+
+class TorchOps:
+    """Bản PyTorch FP64 của ``ArrayOps``."""
+
+    name: str = "torch"
+
+    def abs_moments(self, values: Any) -> tuple[float, float]:
+        """``(E|x|, max|x|)`` ở FP64."""
+        import torch
+
+        abs_t = torch.abs(values.detach().to(dtype=torch.float64))
+        return (float(abs_t.mean().item()), float(abs_t.max().item())) if abs_t.numel() else (0.0, 0.0)
+
+    def stats(self, values: Any) -> TensorStats:
+        """``TensorStats`` của một tensor PyTorch."""
+        import torch
+
+        t = values.detach().to(dtype=torch.float64).reshape(-1)
+        n = int(t.numel())
+        if n == 0:
+            return TensorStats(0, 0.0, 0.0, 0.0, 0.0, 0.0)
+        abs_t = torch.abs(t)
+        mean_abs = float(abs_t.mean().item())
+        max_abs = float(abs_t.max().item())
+        centered = t - t.mean()
+        var = float((centered * centered).mean().item())
+        std = math.sqrt(var) if var > 0.0 else 0.0
+        if std > 0.0:
+            z = centered / std
+            kurtosis = float((z * z * z * z).mean().item() - 3.0)
+            outlier_ratio = max_abs / std
+        else:
+            kurtosis = 0.0
+            outlier_ratio = 0.0
+        return TensorStats(n, mean_abs, max_abs, std, kurtosis, outlier_ratio)
+
+    def clip_round_int8(
+        self,
+        values_f64: Any,
+        threshold: float,
+        qmax: int,
+        bias: float = 0.0,
+    ) -> tuple[Any, Any, float]:
+        """Cắt về ``[-threshold, threshold]`` rồi làm tròn; đúng nửa thì về số chẵn."""
+        import torch
+
+        t = values_f64.to(dtype=torch.float64)
+        c = float(threshold)
+        if c <= 0.0:
+            return torch.zeros_like(t), torch.zeros_like(t, dtype=torch.int8), 1.0
+        scale = c / float(qmax)
+        clipped = torch.clamp(t, -c, c)
+        shifted = clipped + float(bias)
+        codes = torch.clamp(torch.round(shifted / scale), -qmax, qmax).to(torch.int8)
+        return clipped, codes, scale
+
+    def dequantize_codes(self, codes: Any, scale: float) -> Any:
+        """Giá trị FP64 khôi phục từ mã đối xứng."""
+        import torch
+
+        return codes.to(dtype=torch.float64) * float(scale)
+
+    def abs_histogram(
+        self,
+        values: Any,
+        bins: int,
+        chunk_elements: int = 1_048_576,
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Histogram của ``|values|``, cộng dồn từng khúc để không tràn VRAM."""
+        import torch
+
+        flat = values.detach().to(dtype=torch.float64).reshape(-1)
+        n = int(flat.numel())
+        if n == 0:
+            return np.zeros(bins, dtype=np.float64), np.linspace(0.0, 1.0, bins + 1)
+        max_abs = float(torch.abs(flat).max().item())
+        if max_abs <= 0.0:
+            counts = np.zeros(bins, dtype=np.float64)
+            counts[0] = float(n)
+            return counts, np.linspace(0.0, 1.0, bins + 1)
+        edges = np.linspace(0.0, max_abs, bins + 1, dtype=np.float64)
+        counts = np.zeros(bins, dtype=np.float64)
+        scale = bins / max_abs
+        for start in range(0, n, chunk_elements):
+            chunk = torch.abs(flat[start : start + chunk_elements])
+            idx = torch.clamp((chunk * scale).to(torch.int64), 0, bins - 1)
+            bc = torch.bincount(idx, minlength=bins).cpu().numpy().astype(np.float64)
+            counts += bc
+        return counts, edges
+
+    def chunk_error_sums(
+        self,
+        original: Any,
+        clipped: Any,
+        restored: Any,
+        threshold: float,
+    ) -> tuple[int, float, float, float, float, int]:
+        """Tổng bình phương sai số cắt, làm tròn, chéo và toàn phần của một khúc."""
+        import torch
+
+        orig = original.to(dtype=torch.float64)
+        clip = clipped.to(dtype=torch.float64)
+        rest = restored.to(dtype=torch.float64)
+        e_clip = orig - clip
+        e_round = clip - rest
+        e_total = orig - rest
+        sum_clip = float((e_clip * e_clip).sum().item())
+        sum_round = float((e_round * e_round).sum().item())
+        sum_cross = float((2.0 * (e_clip * e_round).sum()).item())
+        sum_total = float((e_total * e_total).sum().item())
+        clipped_count = int((torch.abs(orig) > float(threshold)).sum().item())
+        return int(orig.numel()), sum_clip, sum_round, sum_cross, sum_total, clipped_count
+
+    def _group_error_sums(
+        self, flat: Any, clipped_flat: Any, restored_flat: Any
+    ) -> tuple[int, float, float, float, float, int]:
+        """Tổng sai số khi mỗi nhóm có ngưỡng riêng."""
+        clipping = flat - clipped_flat
+        rounding = clipped_flat - restored_flat
+        total = flat - restored_flat
+        return (
+            int(flat.numel()),
+            float(clipping.square().sum().item()),
+            float(rounding.square().sum().item()),
+            float((2.0 * (clipping * rounding)).sum().item()),
+            float(total.square().sum().item()),
+            int((flat != clipped_flat).sum().item()),
+        )
+
+    def pack_int4(self, codes: Any) -> Any:
+        """Ghép hai mã INT4 có dấu vào một byte, ngay trên thiết bị."""
+        import torch
+
+        flat = codes.detach().to(dtype=torch.int8).reshape(-1)
+        if flat.numel() % 2 == 1:
+            pad = torch.zeros(1, dtype=torch.int8, device=flat.device)
+            flat = torch.cat([flat, pad], dim=0)
+        unsigned = (flat.to(dtype=torch.int16) + 8).to(dtype=torch.uint8)
+        lo = unsigned[0::2] & 0x0F
+        hi = (unsigned[1::2] & 0x0F) << 4
+        return (lo | hi).to(dtype=torch.uint8)
+
+    def unpack_int4(self, packed: Any, shape: tuple[int, ...]) -> Any:
+        """Tách byte đã ghép thành mã ``int8`` có dạng ``shape``."""
+        import torch
+
+        raw = packed.detach().to(dtype=torch.uint8).reshape(-1)
+        n = int(math.prod(shape))
+        out = torch.empty(raw.numel() * 2, dtype=torch.int8, device=raw.device)
+        out[0::2] = (raw & 0x0F).to(dtype=torch.int8) - 8
+        out[1::2] = ((raw >> 4) & 0x0F).to(dtype=torch.int8) - 8
+        return out[:n].reshape(shape)
+
+    def group_max_abs_mean(self, values: Any, group_size: int) -> float:
+        """Trung bình của ``max|x_g|`` trên các nhóm."""
+        import torch
+        from torch.nn.functional import pad
+
+        flat = values.detach().to(dtype=torch.float64).reshape(-1)
+        if flat.numel() == 0:
+            return 0.0
+        groups = pad(flat, (0, -flat.numel() % group_size)).reshape(-1, group_size)
+        return float(groups.abs().amax(dim=1).mean().item())
+
+    def group_half_range_mean(self, values: Any, group_size: int) -> float:
+        """Trung bình nửa khoảng của nhóm, khoảng luôn chứa 0."""
+        import torch
+        from torch.nn.functional import pad
+
+        flat = values.detach().to(dtype=torch.float64).reshape(-1)
+        count = flat.numel()
+        if count == 0:
+            return 0.0
+        groups = pad(flat, (0, -count % group_size)).reshape(-1, group_size)
+        x_min = groups.amin(dim=1)
+        x_max = groups.amax(dim=1)
+        rem = count % group_size
+        if rem:
+            x_min[-1] = groups[-1, :rem].amin()
+            x_max[-1] = groups[-1, :rem].amax()
+        return float((0.5 * (x_max.clamp_min(0) - x_min.clamp_max(0))).mean().item())
+
+    def quantize_groupwise_sym(
+        self,
+        values: Any,
+        bits: int,
+        group_size: int,
+        *,
+        percentile: float = 1.0,
+        thresholds: Any | None = None,
+    ) -> tuple[Any, Any, Any, float, float, tuple[int, float, float, float, float, int]]:
+        """Lượng tử đối xứng từng nhóm; phần đệm của nhóm cuối không tính vào sai số."""
+        import torch
+        from torch.nn.functional import pad
+
+        if not 0 < percentile <= 1:
+            raise ValueError("Group percentile must be in (0, 1]")
+        qmax = (1 << (bits - 1)) - 1
+        original = values.detach().to(dtype=torch.float64)
+        flat = original.reshape(-1)
+        count = flat.numel()
+        if count == 0:
+            codes = original.to(dtype=torch.int8)
+            return codes, original, flat, 0.0, 1.0, (0, 0.0, 0.0, 0.0, 0.0, 0)
+
+        groups = pad(flat, (0, -count % group_size)).reshape(-1, group_size)
+        if thresholds is not None:
+            thresh_tensor = torch.as_tensor(thresholds, dtype=torch.float64, device=flat.device).reshape(-1)
+            if thresh_tensor.numel() != groups.shape[0]:
+                raise ValueError(
+                    f"Expected {groups.shape[0]} group thresholds, got {thresh_tensor.numel()}."
+                )
+            clipped_groups = torch.clamp(groups, -thresh_tensor[:, None], thresh_tensor[:, None])
+        elif percentile == 1:
+            thresh_tensor = groups.abs().amax(dim=1)
+            clipped_groups = groups
+        else:
+            thresh_tensor = torch.quantile(groups.abs(), percentile, dim=1)
+            remainder = count % group_size
+            if remainder:
+                thresh_tensor[-1] = torch.quantile(groups[-1, :remainder].abs(), percentile)
+            clipped_groups = torch.clamp(groups, -thresh_tensor[:, None], thresh_tensor[:, None])
+
+        scales = torch.where(thresh_tensor > 0.0, thresh_tensor / qmax, 1.0)
+        group_codes = (clipped_groups / scales[:, None]).round().clamp(-qmax, qmax).to(torch.int8)
+        codes = group_codes.reshape(-1)[:count].reshape(original.shape)
+        restored = (group_codes * scales[:, None]).reshape(-1)[:count].reshape(original.shape)
+        clipped_flat = clipped_groups.reshape(-1)[:count]
+        sums = self._group_error_sums(flat, clipped_flat, restored.reshape(-1))
+        return (
+            codes,
+            restored,
+            scales,
+            float(thresh_tensor.mean().item()),
+            float(scales.mean().item()),
+            sums,
+        )
+
+    @staticmethod
+    def _asym_range(groups: Any, count: int, percentile: float) -> tuple[Any, Any]:
+        """Hai đầu ``(x_min, x_max)`` của từng nhóm, luôn chứa 0; cùng quy ước với bản NumPy."""
+        import torch
+
+        x_min, x_max = groups.amin(dim=1), groups.amax(dim=1)
+        remainder = count % groups.shape[1]
+        if remainder:
+            tail = groups[-1, :remainder]
+            x_min[-1], x_max[-1] = tail.amin(), tail.amax()
+        if percentile < 1.0:
+            tail_mass = (1.0 - percentile) / 2.0
+            probabilities = groups.new_tensor([tail_mass, 1.0 - tail_mass])
+            x_min, x_max = torch.quantile(groups, probabilities, dim=1).unbind()
+            if remainder:
+                x_min[-1], x_max[-1] = torch.quantile(tail, probabilities).unbind()
+        return x_min.clamp_max(0.0), x_max.clamp_min(0.0)
+
+    def quantize_groupwise_asym(
+        self,
+        values: Any,
+        bits: int,
+        group_size: int,
+        *,
+        percentile: float = 1.0,
+        step_factors: Any | None = None,
+    ) -> tuple[Any, Any, Any, Any, float, float, tuple[int, float, float, float, float, int]]:
+        """Lượng tử bất đối xứng từng nhóm lên mã ``[0, 2^b - 1]``; ``step_factors`` như bản NumPy."""
+        import torch
+        from torch.nn.functional import pad
+
+        if bits not in (4, 8):
+            raise ValueError(f"Unsupported bit-width {bits}; expected 4 or 8.")
+        if not 0.0 <= percentile <= 1.0:
+            raise ValueError("Percentile must be in [0, 1]")
+        u_max = float((1 << bits) - 1)
+        original = values.detach().to(dtype=torch.float64)
+        flat = original.reshape(-1)
+        count = flat.numel()
+        if count == 0:
+            codes = original.to(dtype=torch.uint8)
+            return codes, original, flat, codes, 0.0, 1.0, (0, 0.0, 0.0, 0.0, 0.0, 0)
+
+        groups = pad(flat, (0, -count % group_size)).reshape(-1, group_size)
+        x_min, x_max = self._asym_range(groups, count, percentile)
+        span = x_max - x_min
+        scales = torch.where(span > 0.0, span / u_max, 1.0)
+        if step_factors is not None:
+            scales = scales * step_factors
+        zero_points = torch.clamp(torch.round(-x_min / scales), 0.0, u_max)
+        zp_u8 = zero_points.to(dtype=torch.uint8)
+
+        q_low = -zero_points[:, None] * scales[:, None]
+        q_high = (u_max - zero_points[:, None]) * scales[:, None]
+        clipped_groups = torch.clamp(groups, q_low, q_high)
+        group_codes = torch.clamp(
+            torch.round(clipped_groups / scales[:, None] + zero_points[:, None]), 0.0, u_max
+        ).to(torch.uint8)
+        codes = group_codes.reshape(-1)[:count].reshape(original.shape)
+        restored_groups = (group_codes.to(dtype=torch.float64) - zero_points[:, None]) * scales[:, None]
+        restored = restored_groups.reshape(-1)[:count].reshape(original.shape)
+
+        clipped_flat = clipped_groups.reshape(-1)[:count]
+        sums = self._group_error_sums(flat, clipped_flat, restored.reshape(-1))
+        return (
+            codes,
+            restored,
+            scales,
+            zp_u8,
+            float((0.5 * span).mean().item()),
+            float(scales.mean().item()),
+            sums,
+        )
+
+
+TORCH_OPS = TorchOps()

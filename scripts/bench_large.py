@@ -1,8 +1,8 @@
-"""Complexity benchmark including the 8M and 16M sizes, kept out of run_all.py for its runtime budget.
+"""Đo độ phức tạp cả ở N = 8 và 16 triệu; tách khỏi ``run_all.py`` vì tốn thời gian.
 
     python scripts/bench_large.py --config config.yaml
 
-Writes results/tv3/large/: the same tables as run_all's benchmark, over complexity_sizes + complexity_sizes_large.
+Ghi ``results/tv3/large/``: cùng các bảng của thí nghiệm ``complexity``, trên ``complexity_sizes`` và ``complexity_sizes_large``.
 """
 from __future__ import annotations
 
@@ -13,11 +13,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.complexity import ComplexityBenchmark  # noqa: E402
-from src.config import Config  # noqa: E402
+from src.experiments.complexity import ComplexityBenchmark  # noqa: E402
+from src.core.config import Config  # noqa: E402
 
 
 def main() -> None:
+    """Đọc ``--config`` rồi chạy phép đo."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", required=True, type=Path)
     config = Config.load(parser.parse_args().config)

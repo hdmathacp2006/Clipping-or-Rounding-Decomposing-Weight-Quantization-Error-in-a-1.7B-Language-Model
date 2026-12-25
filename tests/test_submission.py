@@ -6,12 +6,12 @@ import re
 import numpy as np
 import pytest
 
-from src.config import Config
-from src.model_comparisons import paired_row
-from src.quantize import quantize_groupwise_asym, quantize_groupwise_numpy
-from src.tv2_group128_asym import Group128Asym
-from src.strategy import ThresholdRequest
-from src.traceability import report_text
+from src.core.config import Config
+from src.reporting.paired import paired_row
+from src.quant.quantize import quantize_groupwise_asym, quantize_groupwise_numpy
+from src.quant.tv2_group128_asym import Group128Asym
+from src.quant.strategy import ThresholdRequest
+from src.reporting.traceability import report_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -48,7 +48,7 @@ def test_numpy_torch_groupwise_parity(bits, percentile):
 @pytest.mark.parametrize("bits", (4, 8))
 def test_numpy_torch_four_strategy_parity(bits):
     torch = pytest.importorskip("torch")
-    from src.strategies import build_all_strategies
+    from src.quant.strategies import build_all_strategies
 
     rng = np.random.default_rng(2026)
     values = rng.standard_t(3, size=(6, 64))
@@ -170,8 +170,8 @@ def test_owner_mapping_is_explicit():
 
 @pytest.mark.parametrize("declared_matches", (None, True, False))
 def test_snapshot_strategy_roster_comes_from_measured_sweep(tmp_path, declared_matches):
-    from src.io import read_json, sha256_file, write_json
-    from src.reporting import ResultReporter
+    from src.core.io import read_json, sha256_file, write_json
+    from src.reporting.snapshots import ResultReporter
 
     original = Config.load(ROOT / "config.yaml")
     config = Config(tmp_path, original.data, original.fingerprint)

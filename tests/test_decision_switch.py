@@ -4,9 +4,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from src.block_studies import bit_penalty, predicted_asym_ratio, switch_point, switch_summary, switch_sweep
-from src.config import Config
-from src.io import read_csv_rows
+from src.experiments.switch_point import bit_penalty, predicted_asym_ratio, switch_point, switch_summary, switch_sweep
+from src.core.config import Config
+from src.core.io import read_csv_rows
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = Config.load(ROOT / "config.yaml")
