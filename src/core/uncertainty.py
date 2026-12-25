@@ -1,6 +1,7 @@
 """CI bootstrap ghép cặp theo tài liệu, và phép kiểm xem CI đó phủ giá trị đúng bao nhiêu phần trăm."""
 from __future__ import annotations
 
+from math import lgamma, log, pi
 from statistics import NormalDist
 from typing import Any, Iterator
 
@@ -91,3 +92,53 @@ def plasmode_coverage(settings: dict[str, Any], differences: Any, tokens: Any) -
         yield {"scenario": scenario, "documents": n, "cluster_size": m, "confidence": settings["confidence"],
                "trials": trials, "draws": settings["coverage_bootstrap_samples"], "coverage": hits / trials,
                "wilson_low": low, "wilson_high": high, "median_ci_width": float(np.median(widths)), "truth": truth}
+
+
+class PairedDocuments:
+    """NLL từng tài liệu của nhiều cấu hình trong một lượt chấm, dùng chung một bộ mẫu bootstrap để so ghép cặp.
+
+    ``results``: tên → điểm có ``doc_stats``; phải có ``fp32_reference`` làm mốc.
+    """
+
+    def __init__(self, results: dict[str, dict], analysis: dict[str, Any]) -> None:
+        """Bốc sẵn chỉ số bootstrap theo ``bootstrap_seed`` và ``bootstrap_samples``."""
+        documents = results["fp32_reference"]["doc_stats"]
+        self.results = results
+        self.tokens = np.array([d["tokens"] for d in documents], dtype=float)
+        self.alpha = (1 - analysis["confidence"]) / 2
+        self.draws = np.random.default_rng(analysis["bootstrap_seed"]).integers(
+            0, self.tokens.size, size=(analysis["bootstrap_samples"], self.tokens.size))
+
+    def nll(self, name: str) -> np.ndarray:
+        """NLL của từng tài liệu; báo lỗi nếu số token không khớp với FP32."""
+        documents = self.results[name]["doc_stats"]
+        if [d["tokens"] for d in documents] != self.tokens.astype(int).tolist():
+            raise ValueError(f"{name}: per-document token counts differ from FP32")
+        return np.array([d["nll"] for d in documents])
+
+    def gap(self, name: str, reference: str = "fp32_reference") -> tuple[float, np.ndarray]:
+        """``(giá trị, mẫu bootstrap)`` của NLL/token của ``name`` trừ của ``reference``."""
+        difference = self.nll(name) - self.nll(reference)
+        boot = difference[self.draws].sum(axis=1) / self.tokens[self.draws].sum(axis=1)
+        return difference.sum() / self.tokens.sum(), boot
+
+    def ci(self, samples: np.ndarray) -> list[float]:
+        """Hai đầu khoảng percentile của ``samples``."""
+        return [float(v) for v in np.quantile(samples, [self.alpha, 1 - self.alpha])]
+
+
+def t_quantile(probability: float, freedom: int) -> float:
+    """Phân vị của phân phối Student, tính bằng tích phân Simpson và chia đôi (không cần SciPy)."""
+    log_scale = lgamma((freedom + 1) / 2) - lgamma(freedom / 2) - 0.5 * log(freedom * pi)
+
+    def cdf(x: float) -> float:
+        """P(T <= x) với x >= 0."""
+        grid = np.linspace(0.0, x, 2001)
+        density = np.exp(log_scale - (freedom + 1) / 2 * np.log1p(grid**2 / freedom))
+        return 0.5 + float((density[0] + density[-1] + 4 * density[1:-1:2].sum() + 2 * density[2:-1:2].sum()) * x / 6000)
+
+    low, high = 0.0, 1000.0
+    for _ in range(80):
+        middle = (low + high) / 2
+        low, high = (middle, high) if cdf(middle) < probability else (low, middle)
+    return (low + high) / 2

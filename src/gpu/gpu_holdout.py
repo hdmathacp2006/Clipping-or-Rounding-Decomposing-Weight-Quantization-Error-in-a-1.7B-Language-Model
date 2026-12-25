@@ -17,6 +17,7 @@ import numpy as np
 from src.core.config import Config
 from src.core.io import print_progress, read_json, verify_inventory
 from src.core.scoring import verdict
+from src.core.uncertainty import PairedDocuments
 from src.gpu.decompose import quantize_group_with_bound
 from src.quant.quantize import ErrorBreakdown, qmax_for_bits
 
@@ -125,43 +126,17 @@ def evaluate_holdout(config: Config, assets_root: Path, pilot: bool, device: str
     return results
 
 
-class _PairedHarm:
-    """ΔNLL/token so với FP32 của từng biến thể trong một lượt đã lưu, chung một bộ mẫu bootstrap tài liệu."""
-
-    def __init__(self, results: dict, analysis: dict) -> None:
-        """Lấy NLL và số token của FP32 rồi bốc sẵn chỉ số bootstrap."""
-        documents = results["fp32_reference"]["doc_stats"]
-        self.results = results
-        self.reference = np.array([d["nll"] for d in documents])
-        self.tokens = np.array([d["tokens"] for d in documents], dtype=float)
-        self.alpha = (1 - analysis["confidence"]) / 2
-        self.draws = np.random.default_rng(analysis["bootstrap_seed"]).integers(
-            0, self.tokens.size, size=(analysis["bootstrap_samples"], self.tokens.size))
-
-    def dnll(self, key: str) -> tuple[float, np.ndarray]:
-        """``(giá trị, mẫu bootstrap)`` của ΔNLL/token."""
-        documents, tokens = self.results[key]["doc_stats"], self.tokens
-        if [d["tokens"] for d in documents] != tokens.astype(int).tolist():
-            raise ValueError(f"{key}: per-document token counts differ from FP32")
-        diff = np.array([d["nll"] for d in documents]) - self.reference
-        return diff.sum() / tokens.sum(), diff[self.draws].sum(axis=1) / tokens[self.draws].sum(axis=1)
-
-    def ci(self, samples: np.ndarray) -> list[float]:
-        """Hai đầu khoảng percentile của ``samples``."""
-        return [float(v) for v in np.quantile(samples, [self.alpha, 1 - self.alpha])]
-
-
 def score_e5(config: Config, results: dict) -> tuple[list[dict], dict]:
     """E5: ``k = (ΔNLL cắt / MSE cắt) / (ΔNLL tròn / MSE tròn)`` ở hai ngưỡng, tỉ số giữa chúng và phán quyết."""
-    gpu, criteria, paired = config["holdout"]["gpu"], config["holdout"]["criteria"]["e5"], _PairedHarm(results, config["analysis"])
+    gpu, criteria, paired = config["holdout"]["gpu"], config["holdout"]["criteria"]["e5"], PairedDocuments(results, config["analysis"])
     bits, ci = int(gpu["bits"]), paired.ci
     rows, k = [], {}
     for p in map(float, gpu["k_percentiles"]):
-        (c_point, c_boot), (r_point, r_boot) = (paired.dnll(label(p, bits, kind)) for kind in ("clip_only", "round_unbounded"))
+        (c_point, c_boot), (r_point, r_boot) = (paired.gap(label(p, bits, kind)) for kind in ("clip_only", "round_unbounded"))
         m_c, m_r = (results[label(p, bits, kind)]["mse"] for kind in ("clip_only", "round_unbounded"))
         point, boot = (c_point / m_c) / (r_point / m_r), (c_boot / m_c) / (r_boot / m_r)
         k[p] = (point, boot, ci(r_boot))
-        full_point, full_boot = paired.dnll(label(p, bits, "full"))
+        full_point, full_boot = paired.gap(label(p, bits, "full"))
         rows.append(dict(experiment="E5", percentile=p, mse_clip=m_c, mse_round=m_r, dnll_clip=c_point,
                          dnll_clip_low=ci(c_boot)[0], dnll_clip_high=ci(c_boot)[1], dnll_round=r_point,
                          dnll_round_low=ci(r_boot)[0], dnll_round_high=ci(r_boot)[1], dnll_full=full_point,

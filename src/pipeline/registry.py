@@ -66,6 +66,7 @@ EXPERIMENTS: tuple[Experiment, ...] = (
                to_rows=lambda c, o: rows.source_rows(c, o["harm"])),
     Experiment("gpu_mechanism", "Vì sao P99,9 hại hơn P100 dù MSE thấp hơn? (phát lại)", "src.predictions.mechanism", "TV4", 1,
                to_rows=lambda c, o: rows.threshold_rows(c, o["variants"], o["tokens"])),
+    Experiment("threshold_choice", "Cần bao nhiêu tài liệu để chọn đúng ngưỡng cho mô hình?", "src.experiments.threshold_choice", "TV4", 1),
     Experiment("k_rule", "Chọn ngưỡng theo k đo trên mô hình thì được ngưỡng nào?", "src.experiments.k_rule", "TV2", 1,
                ("blocks", "gpu_sources")),
     Experiment("predictions", "Dự đoán tuần 8, E1–E3 và S1–S6 đúng hay sai?", "src.predictions.score_all", "TV1", 1,
