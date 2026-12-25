@@ -18,8 +18,9 @@ SPACE = r"\addlinespace"
 
 
 def number(value, spec: str) -> str:
-    """Số có dấu phẩy thập phân và dấu trừ đúng kiểu."""
-    return format(float(value), spec).replace(".", ",").replace("-", "−")
+    """Số có dấu phẩy thập phân và dấu trừ đúng kiểu; số làm tròn về 0 thì không mang dấu trừ."""
+    text = format(float(value), spec)
+    return (text if float(text) else text.lstrip("-")).replace(".", ",").replace("-", "−")
 
 
 def power(value, digits: int = 2) -> str:
@@ -96,14 +97,32 @@ def harm(results: Path) -> list:
 
 
 def projections(results: Path) -> list:
-    """Bảng sai số đầu ra theo từng phép chiếu."""
+    """Bảng ba phần của mức đổi sai số đầu ra, theo từng phép chiếu."""
     rows: list = []
-    data = [r for r in read_csv_rows(results / "a3/sinq_output_summary.csv") if r["bits"] == "4"]
+    fit = {r["projection"]: r["median_column_input_r2"] for r in read_csv_rows(results / "a3/sinq_output_summary.csv") if r["bits"] == "4"}
+    data = [r for r in read_csv_rows(results / "a3/limits_split_summary.csv") if r["method"] == "sinq128"]
     for r in sorted(data, key=lambda r: (r["projection"] != "all", float(r["median_output_ratio"]))):
         name = "Cả 196 ma trận" if r["projection"] == "all" else rf'\code{{{r["projection"].replace("_", chr(92) + "_")}}}'
-        rows.append((name, number(r["median_output_ratio"], ".3f"), f'{r["output_lower"]}/{r["tensors"]}', number(r["median_mse_ratio"], ".3f"),
-                     f'{r["mse_lower"]}/{r["tensors"]}', number(r["median_column_input_r2"], ".3f")))
+        rows.append((name, number(r["median_output_ratio"], ".3f"), f'{r["output_lower"]}/{r["tensors"]}',
+                     *(number(r[f"median_d_{part}"], ".3f") for part in ("size", "place", "correlation")), number(fit[r["projection"]], ".3f")))
         rows += [SPACE] * (r["projection"] == "all")
+    return rows
+
+
+def conditions(results: Path) -> list:
+    """Bảng ΔNLL INT4 của bốn phương án khi đổi lưới, đổi mô hình hoặc đổi văn bản."""
+    a3, methods = results / "a3", ("sinq128", "group128_asym", "group128_quant", "minmax")
+    harm = {r["second"]: r for r in read_csv_rows(model_folder(results) / "paired_ci.csv") if r["first"] == "fp32_reference"}
+    noise = {r["method"]: r for r in read_csv_rows(a3 / "limits_grid_noise.csv")}
+    scores = {(r["where"], r["variant"]): r for r in read_csv_rows(a3 / "limits_scores.csv") if r["study"] == "generalize"}
+    ppl = lambda where: number(math.exp(math.log(float(scores[where, "sinq128@100"]["ppl"])) - float(scores[where, "sinq128@100"]["dnll"])), ".2f")
+    cell = lambda r: number(r["dnll"], ".4f" if float(r["dnll"]) < 1 else ".2f")
+    base = read_csv_rows(model_folder(results) / "format_comparison.csv")
+    fp32 = next(number(r["ppl"], ".2f") for r in base if r["method"] == "fp32_reference")
+    rows = [("Qwen3-1.7B, WikiText-2", fp32, *(number(harm[f"{m}_int4"]["delta_nll_per_token"], ".4f" if m != "minmax" else ".2f") for m in methods)),
+            ("— trung bình 8 lưới (SD)", fp32, *(f'{number(noise[m]["mean"], ".4f")} ({number(noise[m]["sd"], ".4f")})' if m in noise else "—" for m in methods))]
+    for where, name in (("SmolLM2-1.7B/WikiText-2", "SmolLM2-1.7B, WikiText-2"), ("Qwen3-1.7B-Base/C4", "Qwen3-1.7B, C4 (trang web)")):
+        rows.append((name, ppl(where), *(cell(scores[where, f"{m}@100"]) for m in methods)))
     return rows
 
 
@@ -195,7 +214,7 @@ def coverage(results: Path) -> list:
     return rows
 
 
-TABLES = {"nguong": optimum, "mo_hinh": model, "tach_nguon": harm, "phep_chieu": projections, "khoang_chenh": gap, "do_phuc_tap": complexity,
+TABLES = {"nguong": optimum, "mo_hinh": model, "tach_nguon": harm, "phep_chieu": projections, "dieu_kien": conditions, "khoang_chenh": gap, "do_phuc_tap": complexity,
           "matmul": matmul, "co_group": group_sizes, "tong_hop": tradeoff, "so_theo_cap": comparisons, "coverage": coverage}
 
 
