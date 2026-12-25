@@ -2,7 +2,7 @@
 
 Đầu vào: ``data/saved_runs/{int4_kernel,sensitivity}`` (mã GPU ở ``src/gpu``), ``report/du_doan_kernel_do_nhay.md``.
 Đầu ra: ``results/a3/kernel_*.csv``, ``results/a3/sensitivity_*.csv``, ``results/a3/deployment_verdicts.csv``.
-Phụ trách: TV4.
+Phụ trách: TV4 (kernel INT4), TV1 (độ nhạy).
 Chạy riêng: ``python scripts/run_all.py --config config.yaml --only gpu_deployment``
 """
 from __future__ import annotations
