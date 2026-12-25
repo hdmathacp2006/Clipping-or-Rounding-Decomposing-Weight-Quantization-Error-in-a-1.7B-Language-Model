@@ -205,7 +205,7 @@ Sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy cùng quy trình rồi tr
 | `run_all.py` | 1.284 s (khoảng 21 phút) | cùng máy khi chỉ còn khoảng 0,7 GB RAM trống (bị swap) |
 | `run_all.py` | khoảng 70 s | Linux, Python 3.13, máy rảnh (lượt chấm thử trước khi sửa) |
 | `Nhom01_DoAn.ipynb` | 5,9 phút, gồm cả một lượt `run_all.py` | Windows 11, Intel Core Ultra 7 155H, Python 3.12 |
-| `pytest -q` | 42 s (247 qua, 14 bỏ qua vì môi trường này không có `torch` và `modal`) | cùng máy |
+| `pytest -q` | 42 s (253 qua, 14 bỏ qua vì môi trường này không có `torch` và `modal`) | cùng máy |
 
 `run_all.py` in thời gian tích lũy sau mỗi pha. Trần 15 phút chỉ giữ được khi máy còn RAM trống: đóng ứng dụng khác trước khi chạy. Benchmark chiếm phần lớn thời gian: mỗi cỡ chạy trong một tiến trình riêng, cỡ lớn nhất dùng khoảng 1 GiB RAM. Nếu cần rút ngắn, giảm `analysis.complexity_repeats` hoặc bỏ cỡ lớn trong `analysis.complexity_sizes`, và ghi lại thay đổi khi so sánh kết quả.
 
@@ -351,6 +351,6 @@ E11 và E12 là phép bấm giờ mất khoảng 2 phút, nên nằm trong `scri
 | `int4_kernel` | INT4 chạy thật trên GPU: có giữ PPL, có nhanh hơn, có gọn hơn không |
 | `sensitivity` | Sai số nằm theo hướng nào thì NLL nhạy: gradient và ma trận Fisher |
 
-Các khối liền kề trong `data/blocks/` được trích một lần từ checkpoint đã ghim ([nguồn và cách trích](data/blocks/README.md)). Tải và kiểm SHA-256 tài sản (khoảng 3,4 GB): `python scripts/download_assets.py`; chỉ kiểm tệp đã có: `python scripts/download_assets.py --verify-only`. Trích lại: `python scripts/extract_blocks.py --checkpoint data/assets/model/model.safetensors`. Tập khối giữ lại cho E4–E17 trích từ cùng checkpoint: `python scripts/extract_blocks.py --set blocks_holdout` ([cách chọn hàng](data/blocks_holdout/README.md)). Mảnh đủ hàng: `--set tiles` và `--set tiles_holdout` ([cách chọn cột](data/tiles/README.md)).
+Các khối liền kề trong `data/blocks/` được trích một lần từ checkpoint đã ghim ([nguồn và cách trích](data/blocks/README.md)). Mô hình và văn bản gốc không nộp kèm: `python scripts/download_assets.py` tải Qwen3-1.7B-Base và WikiText-2 (khoảng 3,4 GB) rồi so số byte và SHA-256 với [data/tai_ve.json](data/tai_ve.json). Thêm `--extra` để tải cả SmolLM2-1.7B và C4 (tổng khoảng 6,9 GB), `--verify-only` để chỉ kiểm tệp đã có. Phần tải cần `huggingface_hub` trong `requirements-gpu.txt`; `run_all.py` không cần các tệp này. Trích lại: `python scripts/extract_blocks.py --checkpoint data/assets/model/model.safetensors`. Tập khối giữ lại cho E4–E17 trích từ cùng checkpoint: `python scripts/extract_blocks.py --set blocks_holdout` ([cách chọn hàng](data/blocks_holdout/README.md)). Mảnh đủ hàng: `--set tiles` và `--set tiles_holdout` ([cách chọn cột](data/tiles/README.md)).
 
 Ma trận dùng cùng checkpoint, tài liệu và cửa sổ cho FP32, FP16, BF16 và bốn phương án ở INT4/INT8; mỗi lượt ghi GPU, phiên bản gói, kích thước tệp và thời gian khôi phục.
