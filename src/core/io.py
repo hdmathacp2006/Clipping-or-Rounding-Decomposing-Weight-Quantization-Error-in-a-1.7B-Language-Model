@@ -113,6 +113,18 @@ def read_numbers(path: str | Path) -> list[dict[str, Any]]:
     return [{key: number(cell) for key, cell in row.items()} for row in read_csv_rows(path)]
 
 
+def largest_gap(path: str | Path, rows: Iterable[dict[str, Any]], keys: tuple[str, ...], values: tuple[str, ...]) -> tuple[int, float]:
+    """So ``rows`` vừa tính với CSV ở ``path``: ``(số dòng, độ lệch tương đối lớn nhất)`` trên các cột ``values``.
+
+    Hai bảng được ghép theo các cột ``keys``; báo ``ValueError`` nếu chúng không có cùng bộ dòng.
+    """
+    new, saved = ({tuple(r[k] for k in keys): r for r in table} for table in (rows, read_numbers(path)))
+    if new.keys() != saved.keys():
+        raise ValueError(f"{path}: rows differ from the saved table")
+    gaps = [abs(r[v] - saved[k][v]) / (abs(saved[k][v]) or 1.0) for k, r in new.items() for v in values]
+    return len(new), float(max(gaps))
+
+
 def aligned(rows: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
     """Cho mọi dòng cùng một bộ cột (ô không có giá trị để trống), để ``save_table`` nhận."""
     rows = list(rows)

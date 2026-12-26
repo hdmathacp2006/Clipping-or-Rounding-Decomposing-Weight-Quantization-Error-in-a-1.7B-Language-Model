@@ -73,7 +73,7 @@ python scripts/run_all.py --config config.yaml --only blocks,k_rule
 
 Lệnh thứ nhất sinh lại toàn bộ `results/` từ đầu: quét threshold trên fixture, thí nghiệm nghịch, chấm các tệp dự đoán (mục 6.1), benchmark độ phức tạp và khôi phục weight, phát lại các snapshot GPU đã kiểm SHA-256, [bảng bảy cột](results/ket_qua.csv) và [bảng số cho báo cáo](results/bang_bao_cao.md). Không truy cập mạng; mọi đường dẫn tính từ thư mục gốc. Mọi tham số và hạt giống nằm trong [config.yaml](config.yaml). Đổi một dòng `seed` ở đầu tệp là đổi mọi nguồn ngẫu nhiên của phần CPU (các khóa `*_seed` khác được dời theo khi nạp, xem `apply_master_seed` trong [src/core/config.py](src/core/config.py)); chỉ bốn hoán vị `shuffle_seeds` cố định vì thuộc về lượt GPU đã lưu. Đã chạy thử với `seed` 20261224 và 7: mọi phán quyết trên các tệp dự đoán (trừ hai phép bấm giờ E11, E12) và mọi bên thắng trong bảng quyết định giữ nguyên. Các kiểm thử đối chiếu số trong báo cáo tự bỏ qua khi `seed` khác `report_seed`, vì báo cáo ghi số của bản nộp.
 
-Sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy cùng quy trình rồi trình bày kết quả; hàm tính toán vẫn nằm trong `src/`. Cài `pip install -r requirements-notebook.txt`, rồi mở bằng `jupyter lab` và chọn *Run All*, hoặc chạy `python -m nbconvert --to notebook --execute Nhom01_DoAn.ipynb`. Đã đo trên môi trường cài sạch (Python 3.12): 3,3 phút ngày 24/12/2026; 5,3–9,4 phút ngày 25/12/2026 và 3,4 phút ngày 26/12/2026, tùy RAM còn trống. Bản báo cáo nộp: [report/Nhom01_BaoCao.pdf](report/Nhom01_BaoCao.pdf).
+Sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) tính lại các kết quả chính bằng cách gọi thẳng hàm trong `src/`; mọi bảng dựng từ giá trị hàm vừa trả về, rồi được so với CSV trong `results/`. Cài `pip install -r requirements-notebook.txt`, mở bằng `jupyter lab` và chọn *Run All*, hoặc chạy `python -m nbconvert --to notebook --execute Nhom01_DoAn.ipynb`. Trên máy không có GPU, riêng phần mô hình tính PPL và CI từ NLL từng tài liệu của lượt A100 đã lưu. Bản báo cáo nộp: [report/Nhom01_BaoCao.pdf](report/Nhom01_BaoCao.pdf).
 
 ### Chạy với seed hoặc dữ liệu khác
 
@@ -99,15 +99,17 @@ tiles:
 
 ### Chạy trên Kaggle
 
-[Nhom01_DoAn_Kaggle.ipynb](Nhom01_DoAn_Kaggle.ipynb) chạy từ đầu đến cuối trên Kaggle: tự tải mã từ nhánh `main` của kho này, tải checkpoint và WikiText-2, đo ma trận perplexity trên hai GPU T4 ([scripts/run_multi_gpu.py](scripts/run_multi_gpu.py)), chạy đủ 27 thí nghiệm CPU và trình bày kết quả. Hai GPU chia nhau window văn bản, vẫn chấm đủ 62 tài liệu ở FP32; trên một mô hình nhỏ, NLL mỗi token khớp cách chạy một GPU tới 10⁻⁷. Đây là bản đo lại trên GPU nên lâu hơn 15 phút; sổ tay nộp, chạy trong 15 phút, là `Nhom01_DoAn.ipynb`. Tải tệp lên bằng *Create → Notebook → File → Import Notebook*, chọn *Accelerator: GPU T4 x2* và *Internet: On*, rồi *Save & Run All*. Biến `GPU_STAGE` ở ô đầu chọn `full`, `pilot` (thử nhanh) hoặc `off` (chỉ phát lại lượt đã lưu). Các lượt GPU phụ (E2, quy tắc k, E5, E13) vẫn được phát lại từ `data/saved_runs/`.
+Cùng sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy được trên Kaggle và ở đó đo cả phần mô hình từ checkpoint gốc: tải Qwen3-1.7B-Base và WikiText-2, quantize 196 ma trận bằng bốn phương án INT4, thêm hai biến thể chỉ clipping và chỉ rounding của Group128, rồi đo NLL ở FP32 trên hai GPU T4 ([src/gpu/live.py](src/gpu/live.py)). Tải tệp lên bằng *Create → Notebook → File → Import Notebook*, chọn *Accelerator: GPU T4 x2* và *Internet: On*, rồi *Run All*; sổ tay tự lấy mã từ nhánh `main` của kho này.
+
+Để chạy dưới 15 phút, sổ tay đo 8 tài liệu đầu của tập test (4 nếu chỉ có một GPU) và đặt PPL cạnh lượt A100 tính trên đúng các tài liệu đó. Muốn đo lại đủ 62 tài liệu, chạy `python scripts/download_assets.py` rồi `python scripts/run_multi_gpu.py --run-id kaggle-1 --stage full`; lệnh này lâu hơn 15 phút.
 
 ## 4. Thời gian chạy đã đo
 
 | Lệnh | Thời gian | Máy |
 | --- | --- | --- |
 | `run_all.py` (27 thí nghiệm, 25–26/12/2026) | 177–435 s qua sáu lượt, tùy máy bận hay rảnh | Windows 11, Intel Core Ultra 7 155H, Python 3.12 |
-| `Nhom01_DoAn.ipynb`, gồm cả một lượt `run_all.py` | 204–486 s | cùng máy |
-| `pytest -q` | 17–48 s; 283 kiểm thử qua, 33 bỏ qua vì cần PyTorch | cùng máy |
+| `Nhom01_DoAn.ipynb`, không GPU | 1,4–2,1 phút qua bốn lượt (26/12/2026) | cùng máy |
+| `pytest -q` | 17–48 s; 292 kiểm thử qua, 33 bỏ qua vì cần PyTorch | cùng máy |
 
 Máy còn dưới 1 GB RAM trống thì chậm hơn nhiều: lượt chậm nhất từng gặp là 1.284 s.
 
@@ -219,6 +221,7 @@ Phiên bản GPU được ghi trong snapshot và ghim trong [requirements-gpu.tx
 | 3 | [gpu/grids.py](src/gpu/grids.py) | Thứ hạng của ba phương án có đổi khi lưới đổi một chút không? |
 | 3 | [gpu/int4_kernel.py](src/gpu/int4_kernel.py) | INT4 chạy thật trên GPU nhanh và gọn đến đâu, và có cho cùng PPL với cách khôi phục về FP32 không? |
 | 3 | [gpu/matrix.py](src/gpu/matrix.py) | Lượt GPU chính trên Modal: quét weight, chấm mô hình và đóng gói bản lưu có SHA-256. |
+| 3 | [gpu/live.py](src/gpu/live.py) | Đo bốn phương án trên checkpoint Qwen3-1.7B-Base ngay trong sổ tay `Nhom01_DoAn.ipynb`. |
 | 3 | [gpu/multi_gpu.py](src/gpu/multi_gpu.py) | Lượt ma trận PPL của `matrix.py` chia cho nhiều GPU, dùng trên Kaggle T4 x2. Cách tính mọi con số giữ nguyên. |
 | 3 | [gpu/output_split.py](src/gpu/output_split.py) | Vì sao SINQ128 có sai số đầu ra thấp hơn Group128Asym dù MSE của weight ở nhiều ma trận cao hơn? |
 | 3 | [gpu/scorer.py](src/gpu/scorer.py) | Khung chung của mọi thí nghiệm GPU: nạp mô hình, thay weight ngay trong bộ nhớ rồi chấm lại NLL. |

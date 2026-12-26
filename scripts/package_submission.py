@@ -23,7 +23,7 @@ ARCHIVE_NAME = "01_A3.zip"  # MaNhom_MaDeTai.zip, theo mục 3.1 của đề
 EXCLUDED_DIRS = {"__pycache__"}  # và mọi thư mục ẩn: .git, .venv, bộ đệm
 EXCLUDED_SUFFIXES = {".pyc", ".pyo", ".tmp", ".part", ".zip", ".log"}
 # phần dự đoán E5–E14: thiếu tệp nào thì không đóng gói
-REQUIRED = ("data/blocks_holdout/blocks_bf16.npy", "data/blocks_holdout/parent.json", "data/blocks_holdout/LICENSE",
+REQUIRED = ("Nhom01_DoAn.ipynb", "data/blocks_holdout/blocks_bf16.npy", "data/blocks_holdout/parent.json", "data/blocks_holdout/LICENSE",
             "data/tiles/blocks_bf16.npy", "data/tiles_holdout/blocks_bf16.npy",
             "data/tai_ve.json", "scripts/download_assets.py", "scripts/run_multi_gpu.py", "src/quant/tv3_sinq.py", "src/reporting/latex.py", "src/experiments/holdout.py", "src/gpu/gpu_holdout.py", "src/pipeline/registry.py",
             "src/predictions/limits.py", "src/predictions/deployment.py", "src/predictions/four_methods.py", "tests/test_holdout.py", "tests/test_injected_errors.py",

@@ -4,18 +4,15 @@ from __future__ import annotations
 from pathlib import Path
 
 
+def grid(columns: tuple[str, ...], rows) -> str:
+    """Một bảng Markdown dựng từ các dòng đang có trong bộ nhớ."""
+    lines = [columns, ["---"] * len(columns), *rows]
+    return "\n".join("| " + " | ".join(map(str, line)) + " |" for line in lines)
+
+
 def table(title: str, source: str, columns: tuple[str, ...], rows) -> str:
-    """Một bảng Markdown có tiêu đề và liên kết tới CSV nguồn."""
-    lines = [
-        f"### {title}",
-        "",
-        "| " + " | ".join(columns) + " |",
-        "| " + " | ".join(["---"] * len(columns)) + " |",
-        *("| " + " | ".join(map(str, row)) + " |" for row in rows),
-        "",
-        f"[Nguồn · {source}](../results/{source})",
-    ]
-    return "\n".join(lines)
+    """Bảng của ``grid`` kèm tiêu đề và liên kết tới CSV nguồn."""
+    return f"### {title}\n\n{grid(columns, rows)}\n\n[Nguồn · {source}](../results/{source})"
 
 
 def short(value: str) -> str:
