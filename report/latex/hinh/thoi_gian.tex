@@ -5,16 +5,16 @@
   \addplot[roundc,line width=1.1pt,mark=square*,mark size=1.3pt] table[x=n,y=#1] {latex/data/thoi_gian_sinq128.dat};}
 \begin{tikzpicture}
 \begin{groupplot}[group style={group size=3 by 1},height=52mm]
-\nextgroupplot[width=59mm,title={(a) Thời gian (ms)},xmode=log,xmin=3000,xmax=2.4e7,xtick={1e4,1e5,1e6,1e7},xlabel={Số weight $N$},ymode=log,ymin=0.03,ymax=40000,ytick={0.1,1,10,100,1000,10000},
+\nextgroupplot[width=57mm,title={(a) Thời gian (ms)},xmode=log,xmin=3000,xmax=2.4e7,xtick={1e4,1e5,1e6,1e7},xlabel={Số weight $N$},ymode=log,ymin=0.03,ymax=40000,ytick={0.1,1,10,100,1000,10000},
   legend to name=chugiaitg,legend columns=5,legend style={draw=none,font=\small,/tikz/every even column/.append style={column sep=3mm}}]
   \bonphuongan{ms}
   \addplot[ink,dashed,line width=0.8pt,domain=4096:16777216,samples=2] {x*2.2e-5};
   \legend{MinMax,Group128,Group128Asym,SINQ128,slope 1}
-\nextgroupplot[xshift=-1mm,width=59mm,title={(b) Thời gian mỗi weight (ns)},xmode=log,xmin=3000,xmax=2.4e7,xtick={1e4,1e5,1e6,1e7},xlabel={Số weight $N$},ymode=log,ymin=8,ymax=2000,ytick={10,100,1000},yticklabels={10,100,1000}]
+\nextgroupplot[xshift=-1mm,width=57mm,title={(b) Thời gian mỗi weight (ns)},xmode=log,xmin=3000,xmax=2.4e7,xtick={1e4,1e5,1e6,1e7},xlabel={Số weight $N$},ymode=log,ymin=8,ymax=2000,ytick={10,100,1000},yticklabels={10,100,1000}]
   \fill[ink,opacity=0.07] (axis cs:440540,8) rectangle (axis cs:2.4e7,2000);
   \node[muted,font=\footnotesize,anchor=south east] at (axis cs:2.2e7,8.5) {vượt L3};
   \bonphuongan{ns}
-\nextgroupplot[xshift=13mm,width=49mm,title={(c) Slope khi vượt L3},xmin=0.8,xmax=1.5,xtick={0.8,1,1.2,1.4},xticklabels={{0,8},1,{1,2},{1,4}},xlabel={Slope log–log},
+\nextgroupplot[xshift=16mm,width=49mm,title={(c) Slope khi vượt L3},xmin=0.8,xmax=1.5,xtick={0.8,1,1.2,1.4},xticklabels={{0,8},1,{1,2},{1,4}},xlabel={Slope log–log},
   ymin=-0.6,ymax=4.6,y dir=reverse,ytick={0,...,4},yticklabels={MinMax,Group128,Group128Asym,SINQ128,chỉ chép mảng}]
   \draw[ink,dashed,line width=0.8pt] (axis cs:1,-0.6) -- (axis cs:1,4.6);
   \addplot[only marks,mark=*,mark size=2pt,ink,error bars/.cd,x dir=both,x explicit,error bar style={line width=0.9pt}] table[x=slope,y expr=\thisrow{y}-0.1,x error plus=plus,x error minus=minus] {latex/data/slope_chinh.dat};
