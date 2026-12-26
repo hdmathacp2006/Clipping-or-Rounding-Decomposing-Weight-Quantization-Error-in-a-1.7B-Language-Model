@@ -9,6 +9,8 @@ muc,so,nguon,cong_thuc
 0,"0,1%",matrix/a3-sinq-20261224/full/format_comparison.csv | model_weight_bytes | method=sinq128_int4 ;; matrix/a3-sinq-20261224/full/format_comparison.csv | model_weight_bytes | method=group128_asym_int4,100*(a/b-1)
 1.1,"1,41",a3/source_harm.csv | n | run_id=e2-sinq & variant=group128_p100_int4_full,a/1e9
 1.4,50%,config.yaml | a3.sinq_criteria.s5_round_share |,100*a
+1.4,"14,50",a3/e1_e3_verdicts.csv | measured@2 | prediction=D-E3-INT4,a
+1.4,"15,66",a3/e1_e3_verdicts.csv | measured@1 | prediction=D-E3-INT4,a
 2.3,"5,71",a3/worked_example_rows.csv | step | method=minmax & row=1,a
 2.4,"0,25",tv3/report_run/decode_cost.csv | bits_per_weight | method=group128_quant ;; config.yaml | a3.decision_bits |,a-b
 2.4,"1,29",a3/worked_example_rows.csv | step | method=group128_quant & row=1,a
