@@ -70,34 +70,6 @@ class TorchOps:
 
         return codes.to(dtype=torch.float64) * float(scale)
 
-    def abs_histogram(
-        self,
-        values: Any,
-        bins: int,
-        chunk_elements: int = 1_048_576,
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """Histogram của ``|values|``, cộng dồn từng khúc để không tràn VRAM."""
-        import torch
-
-        flat = values.detach().to(dtype=torch.float64).reshape(-1)
-        n = int(flat.numel())
-        if n == 0:
-            return np.zeros(bins, dtype=np.float64), np.linspace(0.0, 1.0, bins + 1)
-        max_abs = float(torch.abs(flat).max().item())
-        if max_abs <= 0.0:
-            counts = np.zeros(bins, dtype=np.float64)
-            counts[0] = float(n)
-            return counts, np.linspace(0.0, 1.0, bins + 1)
-        edges = np.linspace(0.0, max_abs, bins + 1, dtype=np.float64)
-        counts = np.zeros(bins, dtype=np.float64)
-        scale = bins / max_abs
-        for start in range(0, n, chunk_elements):
-            chunk = torch.abs(flat[start : start + chunk_elements])
-            idx = torch.clamp((chunk * scale).to(torch.int64), 0, bins - 1)
-            bc = torch.bincount(idx, minlength=bins).cpu().numpy().astype(np.float64)
-            counts += bc
-        return counts, edges
-
     def chunk_error_sums(
         self,
         original: Any,

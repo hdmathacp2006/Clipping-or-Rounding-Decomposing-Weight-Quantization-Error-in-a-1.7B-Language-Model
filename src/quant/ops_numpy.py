@@ -65,29 +65,6 @@ class NumpyOps:
         """Giá trị FP64 khôi phục từ mã đối xứng."""
         return np.asarray(codes, dtype=np.float64) * float(scale)
 
-    def abs_histogram(
-        self,
-        values: Any,
-        bins: int,
-        chunk_elements: int = 1_048_576,
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """Histogram của ``|values|``, cộng dồn từng khúc để không tốn RAM."""
-        arr = np.asarray(values, dtype=np.float64).ravel()
-        if arr.size == 0:
-            return np.zeros(bins, dtype=np.float64), np.linspace(0.0, 1.0, bins + 1)
-        max_abs = float(np.max(np.abs(arr)))
-        if max_abs <= 0.0:
-            counts = np.zeros(bins, dtype=np.float64)
-            counts[0] = float(arr.size)
-            return counts, np.linspace(0.0, 1.0, bins + 1)
-        edges = np.linspace(0.0, max_abs, bins + 1, dtype=np.float64)
-        counts = np.zeros(bins, dtype=np.float64)
-        for start in range(0, arr.size, chunk_elements):
-            chunk = np.abs(arr[start : start + chunk_elements])
-            h, _ = np.histogram(chunk, bins=edges)
-            counts += h.astype(np.float64)
-        return counts, edges
-
     def chunk_error_sums(
         self,
         original: Any,

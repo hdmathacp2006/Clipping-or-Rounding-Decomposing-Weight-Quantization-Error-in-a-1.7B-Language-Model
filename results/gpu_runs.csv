@@ -29,8 +29,6 @@ holdout_gpu/holdout-20261214/full/holdout.json,holdout-20261214,false,NVIDIA A10
 holdout_gpu/holdout-20261214/pilot/holdout.json,holdout-20261214,true,NVIDIA A100-SXM4-80GB,23.275167872
 int4_kernel/nop-20261225/full/int4_kernel.json,nop-20261225,false,NVIDIA A100-SXM4-80GB,527.384371647
 int4_kernel/nop-20261225/pilot/int4_kernel.json,nop-20261225,true,NVIDIA A100-SXM4-80GB,114.887320861
-lambda_pair/tv3-20261206-160353/full-lambda1.json,tv3-20261206-160353,false,NVIDIA A100-SXM4-80GB,263.395063023
-lambda_pair/tv3-20261206-160353/full-lambda5.json,tv3-20261206-160353,false,NVIDIA A100-SXM4-80GB,257.242834076
 matrix/a3-sinq-20261224/full/matrix.json,a3-sinq-20261224,false,NVIDIA A100-SXM4-80GB,1572.6224458
 mechanism/layers-sinq/full/layers.json,layers-sinq,false,NVIDIA A100 80GB PCIe,291.302752774
 mechanism/p999-20261224/full/curve.json,p999-20261224,false,NVIDIA A100 80GB PCIe,1293.1334827

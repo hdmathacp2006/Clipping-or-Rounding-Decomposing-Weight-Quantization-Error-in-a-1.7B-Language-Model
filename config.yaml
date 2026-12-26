@@ -12,7 +12,6 @@ owners:
   group128_asym: ThanhVien2
   sinq128: ThanhVien3
   group128_quant: ThanhVien4
-  clip_weighted_hist: ThanhVien3
   fp32_reference: ThanhVien1
   float16_storage: ThanhVien1
   bfloat16_storage: ThanhVien1
@@ -108,7 +107,6 @@ analysis:
   matmul_block_elements: 262144  # blockwise INT4 decode: ~1 MiB of FP32 weights per block
   confidence: 0.95
   bootstrap_samples: 2000
-  archived_run: qwen1p7b-b2
   large_n_minimum: 262144
   coverage_trials: 1000
   coverage_sizes:
@@ -162,7 +160,6 @@ paths:
   blocks_holdout: data/blocks_holdout
   tiles: data/tiles
   tiles_holdout: data/tiles_holdout
-  history: data/lich_su
 fixture_study:
   bits:
   - 4
@@ -207,8 +204,6 @@ a3:
   sinq_criteria: {s1_tiles: 19, s2_matrices: 118, s4_nll: 0.005, s5_percentiles: [0.99, 0.999], s5_round_share: 0.5, s6_ratios: [1, 100]}
   # real groups forced to a given off-centre d: where does the zero-point of Group128Asym stop paying back?
   switch_sweep: {off_centre: [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.1, 0.15, 0.2], groups: 1024}
-  # week-8 predictions (report/du_doan.md): lambda grid of the protocol and its saved GPU pair
-  week8: {lambdas: [0.5, 1, 2, 5, 10], bins: 128, outlier_multiplier: 10, lambda_snapshot: lambda_pair/tv3-20261206-160353}
   # probe inputs x ~ N(0, I) for the signal-correlation study of each error source
   signal_probes: {seed: 29, count: 64, group_percentile: 0.9975}
 blocks:
@@ -336,12 +331,12 @@ limits:
   thresholds: thresholds/han-che-20261225/full
 # Refutation bounds of H1-H9, written in report/du_doan_han_che.md before the runs
 limits_criteria: {h2_lost_share: 0.5, h5_mean: [-0.13, -0.07], h6_grids: 7, h7_sd: [0.003, 0.015], h8_lowest: 0.9999, h9_gap: 0.02}
-# Held-out set for the E4-E17 predictions (report/du_doan_E4_E17.md): 32 rows from floor((H - 32) / 2)
+# Held-out set for the E5-E14 predictions (report/du_doan_E5_E14.md): 32 rows from floor((H - 32) / 2)
 blocks_holdout:
   layers: [3, 15, 24]
   rows: 32
   anchor: middle
-# E4-E17 of report/du_doan_E4_E17.md: protocol parameters and the falsification thresholds written there.
+# E5-E14 of report/du_doan_E5_E14.md: protocol parameters and the falsification thresholds written there.
 holdout:
   blocks: blocks_holdout
   tie_tolerance: 1.0e-10

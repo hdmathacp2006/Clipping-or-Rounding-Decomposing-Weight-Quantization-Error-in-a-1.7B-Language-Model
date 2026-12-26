@@ -25,12 +25,12 @@ EXCLUDED_SUFFIXES = {".pyc", ".pyo", ".tmp", ".part", ".zip", ".log"}
 # ghi chú nội bộ và tệp nháp, không thuộc cấu trúc ở mục 4
 EXCLUDED_FILES = {"danh_gia_do_an.md", "danh_gia_lai_do_an.md", "BAN_GIAO_PHIEN.md", "phieu_goi_y_du_doan.md",
                   "tong_quat.md", "tong_quat.pdf", "VIEC_CAN_SUA_DIEM_10.md"}
-# phần dự đoán E4–E17: thiếu tệp nào thì không đóng gói
+# phần dự đoán E5–E14: thiếu tệp nào thì không đóng gói
 REQUIRED = ("data/blocks_holdout/blocks_bf16.npy", "data/blocks_holdout/parent.json", "data/blocks_holdout/LICENSE",
             "data/tiles/blocks_bf16.npy", "data/tiles_holdout/blocks_bf16.npy",
-            "data/lich_su/phan_quyet_cu.csv", "data/tai_ve.json", "scripts/download_assets.py", "scripts/run_multi_gpu.py", "src/quant/tv3_sinq.py", "src/reporting/latex.py", "src/experiments/holdout.py", "src/gpu/gpu_holdout.py", "src/pipeline/registry.py",
+            "data/tai_ve.json", "scripts/download_assets.py", "scripts/run_multi_gpu.py", "src/quant/tv3_sinq.py", "src/reporting/latex.py", "src/experiments/holdout.py", "src/gpu/gpu_holdout.py", "src/pipeline/registry.py",
             "src/predictions/limits.py", "src/predictions/deployment.py", "src/predictions/four_methods.py", "tests/test_holdout.py", "tests/test_injected_errors.py",
-            "report/du_doan.md", "report/du_doan_bo_sung.md", "report/du_doan_E4_E17.md", "report/giao_thuc_P999.md", "report/du_doan_sinq.md", "report/du_doan_han_che.md", "report/du_doan_kernel_do_nhay.md", "report/du_doan_bon_phuong_an.md", "report/bao_cao.tex", "report/Nhom01_BaoCao.pdf", "report/nguon_so.csv", "report/phan_cong.md", "scripts/run_all.py", "config.yaml", "results/ket_qua.csv")
+            "report/du_doan.md", "report/du_doan_bo_sung.md", "report/du_doan_E5_E14.md", "report/giao_thuc_P999.md", "report/du_doan_sinq.md", "report/du_doan_han_che.md", "report/du_doan_kernel_do_nhay.md", "report/du_doan_bon_phuong_an.md", "report/bao_cao.tex", "report/Nhom01_BaoCao.pdf", "report/nguon_so.csv", "report/phan_cong.md", "scripts/run_all.py", "config.yaml", "results/ket_qua.csv")
 
 
 def verify_snapshots(root: Path) -> int:

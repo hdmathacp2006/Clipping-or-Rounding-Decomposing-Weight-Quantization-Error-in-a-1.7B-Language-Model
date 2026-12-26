@@ -89,7 +89,7 @@ def test_packaging_rejects_crlf_converted_snapshot(tmp_path):
 
 
 def test_archive_keeps_holdout_files_and_drops_scratch(tmp_path):
-    """The zip has the section-4 root, the E4-E17 code and data, and no venv, cache, log or scratch file."""
+    """The zip has the section-4 root, the E5-E14 code and data, and no venv, cache, log or scratch file."""
     import sys
     import zipfile
 
@@ -152,7 +152,6 @@ def test_result_csv_has_required_fields_and_benchmarks():
         assert reader.fieldnames == ["phuong_an", "bai_toan", "kich_co", "sai_so", "thoi_gian_s", "bo_nho_byte", "ghi_chu"]
         rows = list(reader)
     assert any(row["bai_toan"] == "CPU benchmark/quantize" for row in rows)
-    assert not any("bin_edge" in row["phuong_an"] for row in rows)
     # One naming scheme, an owner on every row, and an explicit meaning for sai_so.
     label = re.compile(r"^[a-z0-9_]+(/INT(4|8))?(/[a-z0-9_]+)?$")
     note = re.compile(r"^ThanhVien[1-4]; metric=(weight_mse|logits_l2|delta_nll|delta_ppl|none)(;|$)")
@@ -163,7 +162,7 @@ def test_result_csv_has_required_fields_and_benchmarks():
 
 def test_owner_mapping_is_explicit():
     cfg = Config.load(ROOT / "config.yaml")
-    assert cfg.owner_for("clip_weighted_hist_int4") == "ThanhVien3"
+    assert cfg.owner_for("sinq128_int4") == "ThanhVien3"
     with pytest.raises(KeyError):
         cfg.owner_for("minmax_unrecognized")
 

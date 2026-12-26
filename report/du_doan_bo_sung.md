@@ -2,6 +2,8 @@
 
 **Dự đoán do sub-agent AI (Claude) viết ngày 2026-12-07, trước khi chạy E1–E3, không xem kết quả của dự án. Không phải dự đoán của thành viên nhóm.**
 
+Ngày 26/12/2026 tệp này bỏ hai hàng D-E2-INT4 và D-E2-INT8, vì chúng nói về một phương án nhóm không còn dùng, và một lần nhắc tên phương án ấy ở hàng đầu bảng. Bản gốc và phán quyết cũ ở commit `a4a9573`, lý do ở [README](../README.md), mục 6.1. Các mục còn lại giữ nguyên lời dự đoán và mức bác bỏ.
+
 ## 1. Nguồn thông tin đã dùng
 
 - Đã đọc: `config.yaml`; `src/quantize.py`; `src/strategies.py`; `src/ops.py` (dòng 269–368: `quantize_groupwise_sym`, `quantize_groupwise_asym`, bản NumPy). Đã grep `src/ops.py` để tìm `percentile|quantile|zero_point`.
@@ -28,7 +30,7 @@ pt = per-tensor; g = Group128 đối xứng; ga = Group128Asym. "p*" là điểm
 
 | Mã | Phát biểu | Dự đoán | KTC 80% | Cơ chế | Bác bỏ (Sai) khi | Kết quả | Đúng/Sai |
 |---|---|---|---|---|---|---|---|
-| D-E1a-INT4-pt | p* per-tensor INT4 | 99,5 | [99,0; 99,9] | ACIQ-Laplace cho ≈99,2. Đuôi nặng đẩy p* lên. | p* < 99,0 (nằm ở biên dưới của lưới), hoặc p* > 99,9 | | |
+| D-E1a-INT4-pt | p* per-tensor INT4 | 99,5 | [99,0; 99,9] | Lý thuyết Laplace ở mục 2 cho ≈99,2. Đuôi nặng đẩy p* lên. | p* < 99,0 (nằm ở biên dưới của lưới), hoặc p* > 99,9 | | |
 | D-E1a-INT8-pt | p* per-tensor INT8 | 99,99 | [99,95; 99,999] | Δ rất nhỏ nên chỉ cắt ngoại lai hiếm. p=100 tệ vì max per-tensor quá xa. | p* = 100, hoặc p* < 99,95 | | |
 | D-E1a-INT4-g | p* Group128 INT4 | 99,6 | [99,2; 99,9] | Max nhóm ≈5,4b, trong khi T tối ưu ≈4,8–5b. Vì vậy hạ nhẹ ngưỡng xuống dưới max có lợi. | p* = 100, hoặc p* < 99,2 | | |
 | D-E1a-INT8-g | p* Group128 INT8 | 100 | [99,9; 100] | Cắt phần tử lớn nhất tốn hơn lượng sai số làm tròn tiết kiệm được khi Δ = T/127. | p* < 99,9 | | |
@@ -44,8 +46,6 @@ pt = per-tensor; g = Group128 đối xứng; ga = Group128Asym. "p*" là điểm
 | D-E1c-2 | Tensor có p* cao nhất (pt, cả INT4 và INT8) | down_proj | down_proj nằm trong top-2 | down_proj có độ nhọn (kurtosis) lớn nhất và chứa trọng số khổng lồ gắn với massive activations. Mỗi giá trị bị cắt tốn nhiều MSE, nên ngưỡng tối ưu nằm sâu trong đuôi. | down_proj không nằm trong top-2 ở cả INT4 lẫn INT8 | | |
 | D-E1c-3 | Tensor có p* thấp nhất (pt) | gate_proj hoặc up_proj | gate/up/v_proj | Phân phối gần Gauss nhất, đuôi nhẹ. | p* thấp nhất thuộc q/k/o/down | | |
 | D-E1c-4 | Độ trải p* giữa tensor, lưới nhóm | ≤ 0,3 điểm phần trăm | [0; 0,5] | Mỗi nhóm 128 tự chuẩn hóa thang đo, nên hình dạng đuôi trong nhóm gần như nhau. | > 0,5 điểm phần trăm | | |
-| D-E2-INT4 | k_clip/k_round, ACIQ INT4 | 8 | [2; 50] | Sai số cắt rơi vào trọng số biên độ lớn, vốn quan trọng (LLM.int8, AWQ). Sai số này có hệ thống (co về 0, tương quan theo kênh). Ngược lại, sai số làm tròn gần như nhiễu độc lập và triệt tiêu trong tích vô hướng. | Tỉ lệ ≤ 1 | | |
-| D-E2-INT8 | k_clip/k_round, ACIQ INT8 | 15 | [3; 100] | Chỉ cắt khoảng 0,005% phần tử, nhưng đúng những ngoại lai nặng ký nhất. | Tỉ lệ ≤ 1, hoặc tỉ lệ < giá trị INT4 / 3 | | |
 | D-E2-MM | MinMax: "chỉ cắt" | ΔNLL ≈ 0 và MSE_clip = 0, nên k_clip không xác định. "Chỉ làm tròn" trùng MinMax đầy đủ. | – | T = max, nên không phần tử nào bị cắt. | ΔNLL của "chỉ cắt" ≠ 0 vượt nhiễu số học | | |
 | D-E3-INT4 | PPL G128@P99,75 so với @P100, INT4 | P99,75 thấp hơn ≈ 0,5% (tương đối) | [−1,0%; +2,5%] (dương = P99,75 tốt hơn) | Ngưỡng hạ ≈ 0,32b (≈ 6% so với max), giảm MSE làm tròn ≈ 12%. Chi phí cắt chỉ ≈ 0,0016b² trên mỗi phần tử. Ích lợi bị bù một phần vì k_clip > 1. | P99,75 có PPL cao hơn P100 | | |
 | D-E3-INT4-ci | Chênh lệch INT4 vượt KTC bootstrap ghép cặp 95% | Có (xác suất ≈ 60%) | – | Khác biệt ghép cặp trên cùng token có phương sai thấp. | KTC 95% chứa 0 | | |

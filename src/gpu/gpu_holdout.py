@@ -1,4 +1,4 @@
-"""Phần GPU của ``report/du_doan_E4_E17.md``: E5 và E13, đo trong một lượt.
+"""Phần GPU của ``report/du_doan_E5_E14.md``: E5 và E13, đo trong một lượt.
 
 E5: Group128 INT4 ở P99,75 và P99,9, chấm FP32, chỉ cắt, chỉ làm tròn (cùng bước, lưới không cắt) và cắt rồi làm tròn;
 ``k(p) = (ΔNLL_c / MSE_c) / (ΔNLL_r / MSE_r)``. E13: ở P99,9 và P100, chạy song song một bản FP32 nên mọi vị trí đều vào

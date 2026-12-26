@@ -5,8 +5,6 @@ from math import exp
 from pathlib import Path
 from statistics import mean
 
-from src.core.config import Config
-from src.core.history import frozen_verdicts
 from src.core.io import read_csv_rows
 
 
@@ -68,13 +66,10 @@ def score_e1c(blocks: list[dict]) -> list[dict]:
             _row("D-E1c-4", f"{group:.2f} điểm %", group <= 0.5, source)]
 
 
-def score_e2_e3(config: Config, contrast: dict[str, dict], harm: dict[str, dict]) -> list[dict]:
-    """E2 (hai tỉ số lấy từ phán quyết đã đóng băng) và E3: PPL ở P99,75 so với P100 của Group128."""
-    # Hai tỉ số E2 cần một phương án đã bỏ khỏi đồ án, nên phán quyết lấy từ data/lich_su.
-    rows = [_row(old["experiment"], old["measured"], old["verdict"] == "correct", "data/lich_su/phan_quyet_cu.csv")
-            for old in frozen_verdicts(config, ("D-E2-INT4", "D-E2-INT8"))]
+def score_e2_e3(contrast: dict[str, dict], harm: dict[str, dict]) -> list[dict]:
+    """E2 (MinMax không cắt gì) và E3: PPL ở P99,75 so với P100 của Group128."""
     # MinMax đặt c = max|w| nên không cắt gì: bản "chỉ cắt" chính là mô hình FP32.
-    rows.append(_row("D-E2-MM", "MSE_clip = 0 (không phần tử nào bị cắt)", True, "a3/method_comparison.csv"))
+    rows = [_row("D-E2-MM", "MSE_clip = 0 (không phần tử nào bị cắt)", True, "a3/method_comparison.csv")]
     for bits in ("4", "8"):
         c = contrast[f"Group128 INT{bits}: dnll(P99.75) - dnll(P100)"]
         rel = 100 * (exp(float(c["point"])) - 1)  # PPL(P99,75) / PPL(P100) − 1, tính bằng %
@@ -87,7 +82,7 @@ def score_e2_e3(config: Config, contrast: dict[str, dict], harm: dict[str, dict]
     return rows
 
 
-def score_e1_e3(config: Config, results: Path) -> list[dict]:
+def score_e1_e3(results: Path) -> list[dict]:
     """Phán quyết của E1–E3, mỗi dự đoán một dòng.
 
     E1a, E1b dùng cực tiểu trên mẫu ``k_proj``; E1c cần nhiều tensor nên dùng 21 khối; E2, E3 dùng lượt GPU ``decompose``.
@@ -96,4 +91,4 @@ def score_e1_e3(config: Config, results: Path) -> list[dict]:
     contrast = {r["contrast"]: r for r in read_csv_rows(a3 / "source_contrasts.csv")}
     harm = {r["variant"]: r for r in read_csv_rows(a3 / "source_harm.csv")}
     return [*score_e1(read_csv_rows(a3 / "threshold_minima.csv")), *score_e1c(read_csv_rows(a3 / "blocks_minima.csv")),
-            *score_e2_e3(config, contrast, harm)]
+            *score_e2_e3(contrast, harm)]

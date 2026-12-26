@@ -15,8 +15,6 @@ D-E1c-1,1.00 điểm %,Đúng,a3/blocks_minima.csv
 D-E1c-2,"down_proj trong top-2: INT4 có, INT8 không",Đúng,a3/blocks_minima.csv
 D-E1c-3,thấp nhất INT4: v_proj,Đúng,a3/blocks_minima.csv
 D-E1c-4,0.95 điểm %,Sai,a3/blocks_minima.csv
-D-E2-INT4,k_clip/k_round = 16.86,Đúng,data/lich_su/phan_quyet_cu.csv
-D-E2-INT8,k_clip/k_round = 11.09,Đúng,data/lich_su/phan_quyet_cu.csv
 D-E2-MM,MSE_clip = 0 (không phần tử nào bị cắt),Đúng,a3/method_comparison.csv
 D-E3-INT4,"PPL P99,75 15.66 so với P100 14.50 (+8.0%)",Sai,a3/source_harm.csv
 D-E3-INT4-ci,CI 95% ΔNLL [0.0723; 0.0822],Đúng,a3/source_contrasts.csv

@@ -1,6 +1,6 @@
 """PPL của mọi cấu hình là bao nhiêu? Phát lại các lượt GPU đã lưu, sau khi kiểm SHA-256.
 
-Đầu vào: ``data/saved_runs/matrix`` và lượt gốc ``analysis.archived_run``.
+Đầu vào: ``data/saved_runs/matrix``.
 Đầu ra: ``results/matrix/<lượt>/<bước>/*.csv``, ``results/gpu_runs.csv``.
 Phụ trách: TV1.
 Chạy riêng: ``python scripts/run_all.py --config config.yaml --only gpu_matrix``
@@ -12,7 +12,6 @@ from typing import Any, Iterator
 import numpy as np
 
 from src.core.config import Config
-from src.core.history import only_current
 from src.core.io import read_json, save_table, verify_inventory
 from src.quant.strategies import STRATEGY_NAMES
 from src.reporting.labels import method_label, result_row
@@ -25,17 +24,6 @@ class ResultReporter:
     def __init__(self, config: Config) -> None:
         """Giữ cấu hình đã kiểm tra."""
         self.config = config
-
-    def collect_archived(self) -> Iterator[dict[str, Any]]:
-        """Các dòng ``ket_qua.csv`` của lượt gốc trên Qwen3-1.7B-Base."""
-        directory = self.config.path("snapshots") / self.config["analysis"]["archived_run"] / "snapshot"
-        manifest = read_json(directory / "manifest.json")
-        verify_inventory(directory, manifest["files"])
-        for method, result in only_current(self.config, read_json(directory / "eval_summary.json")).items():
-            yield result_row(self.config, method_label(method), "WikiText-2/archived/qwen1p7b-b2",
-                             result["total_tokens"], "logits_l2", result["logits_l2"], result["elapsed_s"],
-                             result.get("variant_bytes", ""),
-                             f"PPL={result['ppl']}; elapsed evaluation seconds; saved variant bytes")
 
     def _emit_eval_table(self, run: dict[str, Any], stage: str, subdir: str) -> Iterator[dict[str, Any]]:
         """Ghi ``format_comparison.csv`` của một lượt và trả các dòng ``ket_qua.csv``."""
@@ -148,6 +136,6 @@ def gpu_runs(config: Config) -> list[dict]:
 def run(config: Config) -> dict[str, list[dict]]:
     """Ghi ``results/matrix/<lượt>/`` và ``results/gpu_runs.csv``; trả các dòng của ``ket_qua.csv``."""
     reporter = ResultReporter(config)
-    rows = [*reporter.collect_archived(), *reporter.collect_matrix()]
+    rows = list(reporter.collect_matrix())
     save_table(config.path("results") / "gpu_runs.csv", gpu_runs(config))
     return {"rows": rows}

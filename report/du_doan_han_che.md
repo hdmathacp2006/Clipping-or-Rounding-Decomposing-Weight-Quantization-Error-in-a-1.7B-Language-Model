@@ -1,10 +1,12 @@
-# Dự đoán cho bốn thí nghiệm về hạn chế (H1–H12)
+# Dự đoán cho ba thí nghiệm về hạn chế (H1–H9)
 
-**Ai viết, lúc nào.** Tệp này do công cụ AI (Claude) viết ngày 25/12/2026 theo yêu cầu của nhóm và được commit **trước** mọi lượt chạy GPU của bốn thí nghiệm, kể cả lượt chạy thử. Chưa thành viên nào nhận các dự đoán này là của mình.
+**Ai viết, lúc nào.** Tệp này do công cụ AI (Claude) viết ngày 25/12/2026 theo yêu cầu của nhóm và được commit **trước** mọi lượt chạy GPU của các thí nghiệm, kể cả lượt chạy thử. Chưa thành viên nào nhận các dự đoán này là của mình.
 
-**Đã biết gì khi viết.** Kết quả INT4 trên Qwen3-1.7B-Base và WikiText-2 test: ΔNLL so với FP32 là 0,2247 (Group128), 0,2006 (Group128Asym), 0,1015 (SINQ128). Sai số đầu ra của SINQ128 thấp hơn Asym ở đa số ma trận. Đổi bước cả lưới thêm 0,5–2% từng làm ΔNLL của Group128 lệch cỡ 0,01–0,02. Nhóm P99,5; P99,9; P99,95 của Group128 đều tệ hơn P100 trên tập test. Vì vậy H5, H6 và H8 không hoàn toàn mù; H1–H4 và H9–H12 đo những thứ chưa từng đo.
+**Đã biết gì khi viết.** Kết quả INT4 trên Qwen3-1.7B-Base và WikiText-2 test: ΔNLL so với FP32 là 0,2247 (Group128), 0,2006 (Group128Asym), 0,1015 (SINQ128). Sai số đầu ra của SINQ128 thấp hơn Asym ở đa số ma trận. Đổi bước cả lưới thêm 0,5–2% từng làm ΔNLL của Group128 lệch cỡ 0,01–0,02. Nhóm P99,5; P99,9; P99,95 của Group128 đều tệ hơn P100 trên tập test. Vì vậy H5, H6 và H8 không hoàn toàn mù; H1–H4 và H9 đo những thứ chưa từng đo.
 
 **Luật chấm.** Mỗi dự đoán có một ngưỡng bác bỏ. ΔNLL tính trên mỗi token, CI 95% bốc lại tài liệu như báo cáo. Các ngưỡng nằm ở `limits_criteria` trong `config.yaml`. Dự đoán sai được giữ nguyên và báo cáo.
+
+Ngày 26/12/2026 tệp này bỏ ba dự đoán H10–H12, vì chúng cần mô hình và văn bản khác. Bản gốc và phán quyết cũ ở commit `5128568`, lý do ở [README](../README.md), mục 6.1. Các mục còn lại giữ nguyên lời dự đoán và mức bác bỏ.
 
 ## Vì sao SINQ128 có sai số đầu ra thấp hơn (`output_split`)
 
@@ -28,14 +30,7 @@ Năm ngưỡng P99,5; P99,9; P99,95; P99,99; P100, chấm trên 8 bài đầu c�
 - **H8.** Cả ba phương án đều chọn P99,99 hoặc P100. Bác bỏ nếu có phương án chọn P99,95 trở xuống.
 - **H9.** Trên tập test, P99,99 và P100 lệch nhau dưới 0,02 ΔNLL ở cả ba phương án, tức nằm trong mức dao động của lưới; còn P99,95 tệ hơn P100 ở cả Asym và SINQ128.
 
-## Mô hình khác và văn bản khác (`generalize`)
-
-- **H10.** Trên SmolLM2-1.7B, thứ tự ΔNLL ở INT4 vẫn là SINQ128 < Group128Asym < Group128 < MinMax.
-- **H11.** Trên C4 tiếng Anh, thứ tự đó cũng giữ nguyên.
-- **H12.** Ở cả hai bối cảnh, Group128 tại P99,5 và P99,9 tệ hơn P100, CI 95% của hiệu nằm trên 0.
-
 ## Kết quả nào sẽ làm đổi kết luận của báo cáo
 
 - H5 sai: không được nói SINQ128 tốt nhất ở INT4 nữa. H6 sai: chỉ được nói Asym và Group128 ngang nhau trên mô hình.
 - H8 sai: khuyến nghị "P100 khi có mô hình" phải sửa theo phương án bị sai.
-- H10 hoặc H11 sai: mọi câu về thứ hạng phải ghi rõ chỉ đúng với Qwen3-1.7B-Base trên WikiText-2.

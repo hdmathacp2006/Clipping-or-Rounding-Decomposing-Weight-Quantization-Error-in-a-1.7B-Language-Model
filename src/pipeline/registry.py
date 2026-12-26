@@ -53,7 +53,7 @@ EXPERIMENTS: tuple[Experiment, ...] = (
     Experiment("worked_example", "Cùng một ma trận 4×4, bốn phương án cho ra số nào?", "src.experiments.worked_example", "TV3", 1),
     Experiment("sinq_reversal", "Khi nào SINQ128 thua Group128Asym?", "src.experiments.sinq_reversal", "TV3", 25,
                to_rows=lambda c, o: rows.balance_rows(c, o["summary"])),
-    Experiment("holdout", "Dự đoán E4–E14 trên khối giữ lại đúng hay sai?", "src.experiments.holdout", "TV1", 11),
+    Experiment("holdout", "Dự đoán E5–E14 trên khối giữ lại đúng hay sai?", "src.experiments.holdout", "TV1", 11),
     Experiment("complexity", "Thời gian và bộ nhớ tăng theo N với bậc nào?", "src.experiments.complexity", "TV3", 127,
                to_rows=lambda c, o: rows.complexity_rows(c, o["summary"])),
     Experiment("coverage", "CI 95% bootstrap phủ giá trị đúng bao nhiêu phần trăm?", "src.experiments.coverage", "TV3", 3),

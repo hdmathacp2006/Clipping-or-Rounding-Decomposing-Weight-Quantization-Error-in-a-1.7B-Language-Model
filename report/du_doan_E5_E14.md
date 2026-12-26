@@ -1,18 +1,18 @@
-# Dự đoán E4–E17 trên tập khối giữ lại
+# Dự đoán E5–E14 trên tập khối giữ lại
 
 > **Đây không phải dự đoán nộp tuần 8.** Dự đoán của mốc tuần 8 là [du_doan.md](du_doan.md) (commit `e2e68de`, 07/12/2026) và không sửa từ đó. Dự đoán E1–E3 ở [du_doan_bo_sung.md](du_doan_bo_sung.md).
 >
-> **Thời điểm ghi: chưa chứng thực được.** E4–E17 viết sau khi đã có kết quả trên 21 khối của báo cáo chính và ma trận GPU đầu tiên. Lần commit đầu tiên của chúng là `6819ee5` (21/12/2026), sau khi đo. Bằng chứng duy nhất cho việc viết trước khi đo là giờ sửa tệp trên máy: 10:52 ngày 14/12/2026, sớm hơn tệp khối giữ lại (11:08) và các lượt GPU của E5, E13. Đây là bằng chứng yếu.
+> **Thời điểm ghi: chưa chứng thực được.** E5–E14 viết sau khi đã có kết quả trên 21 khối của báo cáo chính và ma trận GPU đầu tiên. Lần commit đầu tiên của chúng là `6819ee5` (21/12/2026), sau khi đo. Bằng chứng duy nhất cho việc viết trước khi đo là giờ sửa tệp trên máy: 10:52 ngày 14/12/2026, sớm hơn tệp khối giữ lại (11:08) và các lượt GPU của E5, E13. Đây là bằng chứng yếu.
 >
 > **Vị trí.** Từ 21/12 đến 24/12/2026 phần này nằm nối vào `du_doan.md`; ngày 24/12/2026 tách ra tệp riêng để tệp tuần 8 giữ nguyên. Nội dung dự đoán bên dưới không đổi.
+>
+> Ngày 26/12/2026 tệp này bỏ bốn mục E4, E15, E16 và E17, vì chúng so với một phương án nhóm không còn dùng. Bản gốc và phán quyết cũ ở commit `a4a9573`, lý do ở [README](../README.md), mục 6.1. Các mục còn lại giữ nguyên lời dự đoán và mức bác bỏ. Tên cũ của tệp: `du_doan_E4_E17.md`.
 
-**Bảng quyết định dùng để chấm E4.** Mục E4 nhắc tới "commit ghi đầu tệp", nhưng tệp không ghi commit nào. Khi chấm, nhóm dùng `results/a3/decision_table.csv` có SHA-256 `2cf5a32d…c548c63a`, mã băm này được ghi trong cột `decision_table_sha256` của `results/a3/holdout/holdout_verdicts.csv`.
-
-Câu hỏi của đề A3 là: khi tính MSE trọng số, sai số do cắt biên hay do làm tròn lớn hơn ở điểm cực tiểu? Và khi đưa lên mô hình, một đơn vị MSE từ hai nguồn này có làm NLL/token tăng bằng nhau không? E8 và E14 trả lời câu đầu trên tập khối mới. E5 xem tác hại tương đối của hai nguồn có ổn định khi đổi ngưỡng không. E4, E9, E15, E16 và E17 đoán phương án nào thắng khi đuôi phân phối, độ lệch của nhóm hoặc mật độ ngoại lai thay đổi. Phần B (E6, E7, E10–E13) kiểm cơ chế, công cụ đo và chi phí; các mục này không so sánh trực tiếp bốn phương án.
+Câu hỏi của đề A3 là: khi tính MSE trọng số, sai số do cắt biên hay do làm tròn lớn hơn ở điểm cực tiểu? Và khi đưa lên mô hình, một đơn vị MSE từ hai nguồn này có làm NLL/token tăng bằng nhau không? E8 và E14 trả lời câu đầu trên tập khối mới. E5 xem tác hại tương đối của hai nguồn có ổn định khi đổi ngưỡng không. E9 đoán lợi thế của Group128Asym khi độ lệch của nhóm thay đổi. Phần B (E6, E7, E10–E13) kiểm cơ chế, công cụ đo và chi phí; các mục này không so sánh trực tiếp bốn phương án.
 
 ## Điều kiện chung
 
-- Bốn phương án: MinMax (TV1), ACIQ-Laplace (TV2), Group128Asym (TV3), Group128 đối xứng (TV4).
+- Phương án được đo: MinMax, Group128Asym và Group128 đối xứng.
 - Giữ nguyên mô hình Qwen3-1.7B-Base, WikiText-2 và revision. Khi so trên GPU, mọi nhánh dùng cùng 62 tài liệu, cùng token và mask, cùng GPU, cùng dtype và cùng ngưỡng dừng. FP32 là đối chứng. Khi so trên CPU, các nhánh dùng cùng trọng số, cùng số bit, cùng quy ước cắt và làm tròn.
 - Tập kiểm tra mới gồm 21 khối, lấy từ lớp 3, 15, 24 và 7 phép chiếu mỗi lớp. Với tensor có H hàng, lấy 32 hàng liên tiếp bắt đầu từ hàng có chỉ số `⌊(H − 32)/2⌋` (đếm từ 0). Mỗi nhóm G dừng ở biên hàng. Fixture cũ thì lấy lớp 0, 13, 27 và chọn hàng quanh trọng số lớn nhất. Manifest của tập mới phải chốt trước khi đo.
 - Lưới phân vị (16 điểm, chốt trước): 90; 95; 98; 98,5; 99; 99,25; 99,5; 99,75; 99,9; 99,925; 99,95; 99,975; 99,99; 99,995; 99,999; 100. Đây là hợp của `quantization.percentiles` và `a3.refinement_percentiles` trong `config.yaml`. Phân vị tính bằng `np.quantile` nội suy tuyến tính.
@@ -22,14 +22,6 @@ Câu hỏi của đề A3 là: khi tính MSE trọng số, sai số do cắt bi�
 - Dung sai đồng hạng: nếu hai MSE chênh nhau không quá `10^-10` lần MSE lớn hơn thì coi là bằng nhau.
 
 # Phần A · Phương án nào thắng, và nguồn sai số nào chi phối
-
-## E4 · Bảng quyết định trên khối chưa dùng · TV4, TV2
-
-**Dự đoán.** Ở INT4, `G = 128`, bảng quyết định chọn đúng ít nhất 2/3 số khối mà nó đưa ra được phương án. Trong nhánh `max|w|/σ ≥ 8`, Asym có MSE thấp nhất trong bốn phương án ở hơn một nửa số khối.
-
-**Vì sao.** Một ngoại lai lớn làm bước lượng tử của MinMax to lên trên cả khối. Chia nhóm thì ảnh hưởng đó chỉ nằm trong nhóm chứa nó. Với nhóm có đuôi lệch một phía, biên bất đối xứng dùng được nhiều mức mã hơn trong vùng trọng số thật sự có mặt.
-
-**Coi là sai khi.** Tỷ lệ chọn đúng dưới 2/3, hoặc trong nhánh `max|w|/σ ≥ 8` Asym thắng không quá một nửa số khối. Khi chấm, dùng đúng `results/a3/decision_table.csv` ở commit ghi đầu tệp, và báo riêng số khối nằm ngoài miền của bảng. Nhánh nào có dưới ba khối thì ghi là chưa đủ mẫu. Nếu đồng hạng, bảng được tính là đúng khi phương án nó chọn nằm trong nhóm đồng hạng. Báo thêm kết quả khi tính cả 0,0625 bit/trọng số của zero-point: Asym có còn nằm trên biên Pareto (MSE, bit/trọng số) hay không.
 
 ## E8 · Nguồn sai số tại cực tiểu và độ nhạy ngưỡng · TV1
 
@@ -54,30 +46,6 @@ Câu hỏi của đề A3 là: khi tính MSE trọng số, sai số do cắt bi�
 **Vì sao.** Hai phân vị mới chủ yếu chỉnh biên quanh vài thống kê thứ tự lớn nhất. Ở INT8, lợi ích của việc thu nhỏ bước vốn đã nhỏ, nên cực tiểu có thể nằm sát P100. Ở INT4, muốn giảm bước đủ để bù sai số cắt thì thường phải lùi ngưỡng xa hơn nhiều.
 
 **Coi là sai khi.** INT8 đổi dưới ba khối, hoặc INT4 đổi trên hai khối. So lưới trước và sau trên cùng khối, giữ nguyên cách nội suy, cách chuẩn hóa và dung sai đồng hạng. Báo riêng số khối còn chọn P100 ở mỗi lưới.
-
-## E15 · MinMax so với ACIQ theo số bit · TV1
-
-**Dự đoán.** Ở per-tensor INT8, MinMax có MSE trọng số thấp hơn ACIQ-Laplace trên ít nhất 11/21 khối mới. Ở per-tensor INT4 thì ngược lại: ACIQ thấp hơn MinMax trên ít nhất 19/21 khối.
-
-**Vì sao.** ACIQ đặt ngưỡng theo phân phối Laplace khớp từ `b = mean|w|`, khoảng `4,8b` ở INT4 và `9,9b` ở INT8. Ở INT4 bước của MinMax là `max|w|/7`, rất thô khi `max|w|/σ` lớn, nên cắt bớt đuôi là có lợi. Ở INT8 bước của MinMax đã nhỏ, `max|w|/127`. Trong khi đó, trọng số thật có đuôi nặng hơn Laplace, nên ngưỡng `9,9b` cắt vào những phần tử có biên độ lớn. Mỗi phần tử như vậy tốn `(|w| − T)²`, lớn hơn phần MSE làm tròn tiết kiệm được.
-
-**Coi là sai khi.** INT8: MinMax thắng dưới 11/21 khối. INT4: ACIQ thắng dưới 19/21 khối. Báo kèm `max|w|/σ` và tỷ lệ phần tử bị cắt của ACIQ ở từng khối.
-
-## E16 · Lợi thế của ACIQ tăng theo độ nặng của đuôi · TV2
-
-**Dự đoán.** Ở per-tensor INT4 trên 21 khối mới, hệ số tương quan Spearman giữa `max|w|/σ` và `MSE_MinMax/MSE_ACIQ` ít nhất là 0,5.
-
-**Vì sao.** MSE làm tròn của MinMax tỷ lệ với `max|w|²`. Ngưỡng của ACIQ chỉ phụ thuộc vào `mean|w|`, gần như không đổi khi riêng phần đuôi dài ra. Vì vậy tỷ số tăng gần theo `(max|w|/σ)²`, cho tới khi phần bị ACIQ cắt bắt đầu đáng kể.
-
-**Coi là sai khi.** Spearman dưới 0,5, hoặc CI bootstrap 95% theo khối (2.000 mẫu, seed 23) có cận dưới không vượt 0.
-
-## E17 · Thí nghiệm nghịch: ACIQ thua MinMax khi ngoại lai dày · TV2, TV1
-
-**Dự đoán.** Lấy từng khối mới ở per-tensor INT4. Tiêm ngoại lai biên độ `32σ`, dấu ngẫu nhiên, ở các vị trí lấy từ một hoán vị chung, với mật độ `f` trong lưới `a3.reversal_fractions`. Ở `f = 1/1024`, ACIQ vẫn thắng MinMax trên ít nhất 16/21 khối. Ở `f = 1/256`, MinMax thắng ACIQ trên ít nhất 16/21 khối. Phương án vốn tốt hơn ở INT4 (ACIQ, xem E15) sẽ thua.
-
-**Vì sao.** Với `n` phần tử và `k = f·n` ngoại lai biên độ `A`, ACIQ cắt gần hết các ngoại lai nên tổng sai số khoảng `k·A²`. MinMax không cắt, nhưng bước là `A/7`, nên tổng sai số làm tròn khoảng `n·(A/7)²/12 = n·A²/588`. ACIQ thua khi `f` vượt cỡ `1/588 ≈ 0,0017`. Mức `1/1024` nằm dưới ngưỡng này, còn `1/256` nằm trên.
-
-**Coi là sai khi.** Một trong hai số đếm dưới 16/21. Báo mật độ `f` nhỏ nhất mà MinMax thắng ở từng khối, kèm CI bootstrap ghép cặp theo seed (30 seed, 23 đến 52) cho hiệu MSE ở hai mức `f`.
 
 ## E5 · Tác hại tương đối theo ngưỡng của Group128 INT4 · TV4
 

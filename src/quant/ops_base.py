@@ -51,15 +51,6 @@ class ArrayOps(Protocol):
         """Giá trị FP64 khôi phục từ mã nguyên: ``code * scale``."""
         ...
 
-    def abs_histogram(
-        self,
-        values: Any,
-        bins: int,
-        chunk_elements: int = 1_048_576,
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """Histogram của ``|values|`` trên ``[0, max|x|]``: số đếm và biên các ô."""
-        ...
-
     def chunk_error_sums(
         self,
         original: Any,

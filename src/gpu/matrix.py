@@ -60,7 +60,7 @@ class WeightSweeper:
         bits_list: tuple[int, ...],
         chunk_elements: int = 1_048_576,
     ) -> None:
-        """Giữ các phương án, các số bit và cỡ khúc khi dựng histogram."""
+        """Giữ các phương án, các số bit và cỡ khúc."""
         self.strategies = strategies
         self.bits_list = bits_list
         self.chunk_elements = int(chunk_elements)

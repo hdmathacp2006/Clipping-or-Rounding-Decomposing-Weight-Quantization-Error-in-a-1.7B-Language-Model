@@ -1,20 +1,19 @@
-"""Các dự đoán E4–E14 viết trước có đúng trên khối giữ lại (tầng 3, 15, 24, hàng ở giữa) không?
+"""Các dự đoán E5–E14 viết trước có đúng trên khối giữ lại (tầng 3, 15, 24, hàng ở giữa) không?
 
-Đầu vào: ``data/blocks_holdout``; lượt GPU ``data/saved_runs/holdout_gpu`` cho E5 và E13; ``data/lich_su`` cho E4, E15–E17.
+Đầu vào: ``data/blocks_holdout``; lượt GPU ``data/saved_runs/holdout_gpu`` cho E5 và E13.
 Đầu ra: ``results/a3/holdout/*.csv`` và ``e8_threshold_curves.png``.
 Phụ trách: TV1.
 Chạy riêng: ``python scripts/run_all.py --config config.yaml --only holdout``
 
-Luật chấm ghi trong ``report/du_doan_E4_E17.md`` trước khi đo: lưới 16 điểm, hai MSE lệch không quá ``tie_tolerance`` là hòa và lấy phân
+Luật chấm ghi trong ``report/du_doan_E5_E14.md`` trước khi đo: lưới 16 điểm, hai MSE lệch không quá ``tie_tolerance`` là hòa và lấy phân
 vị lớn hơn, seed cố định. Mỗi phần trả các dòng chi tiết và một dòng phán quyết (``correct``, ``wrong``, ``untested``). E11 và E12 là
-phép đo thời gian nên nằm ở ``cache_timing.py``; E4, E15–E17 nói về một phương án đã bỏ nên chỉ đọc lại phán quyết cũ.
+phép đo thời gian nên nằm ở ``cache_timing.py``.
 """
 from __future__ import annotations
 
 import numpy as np
 
 from src.core.config import Config
-from src.core.history import frozen_verdicts
 from src.core.io import aligned, read_json, save_tables, verify_inventory
 from src.core.scoring import best_percentile, verdict
 from src.experiments.block_data import load_blocks
@@ -248,7 +247,7 @@ class Holdout:
 
 
 def run_holdout(config: Config) -> dict[str, list[dict]]:
-    """Bảng chi tiết của E6–E10, E14 và ``holdout_verdicts`` (mọi dự đoán E4–E17)."""
+    """Bảng chi tiết của E6–E10, E14 và ``holdout_verdicts`` (mọi dự đoán trừ E11, E12)."""
     study = Holdout(config)
     tables, verdicts = {}, []
     for name, method in (("e8_round_share", study.e8_round_share), ("e9_skew", study.e9_skew), ("e14_extra_points", study.e14_extra_points),
@@ -259,9 +258,7 @@ def run_holdout(config: Config) -> dict[str, list[dict]]:
     detail, gpu_verdicts = gpu_tables(config)
     tables.update(detail)
     verdicts += gpu_verdicts or study.e5_e13_pending()
-    order = ["E4", "E8", "E9", "E14", "E15", "E16", "E17", "E5", "E6", "E7", "E10", "E13"]
-    # E4, E15, E16, E17 nói về phương án đã bỏ: đọc phán quyết lưu trữ kèm commit.
-    verdicts += frozen_verdicts(config, ("E4", "E15", "E16", "E17"))
+    order = ["E8", "E9", "E14", "E5", "E6", "E7", "E10", "E13"]
     tables["holdout_verdicts"] = aligned(sorted(verdicts, key=lambda r: order.index(r["experiment"])))
     tables["holdout_sweep"] = study.curves()
     return tables
@@ -284,7 +281,7 @@ def run(config: Config) -> dict[str, list[dict]]:
     folder = config.path("results") / "a3" / "holdout"
     tables = run_holdout(config)
     blocks = load_blocks(config, config["holdout"]["blocks"])
-    # du_doan_E4_E17.md chia cho mean(w²), còn curve_bands chia cho bình phương của scale được đưa vào.
+    # du_doan_E5_E14.md chia cho mean(w²), còn curve_bands chia cho bình phương của scale được đưa vào.
     scale = {meta["tensor"]: float(np.sqrt(np.mean(values**2))) for meta, values in blocks}
     tables["holdout_bands"] = list(curve_bands(tables["holdout_sweep"], scale))
     tables["holdout_minima"] = holdout_minima(config, blocks, tables["holdout_sweep"])

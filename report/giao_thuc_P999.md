@@ -36,7 +36,7 @@ Ngoài ΔNLL: sai số đầu ra của từng lớp với đầu vào thật, `�
 
 CI: bootstrap ghép cặp theo tài liệu, 2.000 mẫu, seed 23, 95%. Nếu P1–P4 đều sai thì báo cáo ghi "chưa giải thích được" cùng số đo.
 
-Mã: [threshold_mechanism.py](../src/threshold_mechanism.py). Chạy: `modal run scripts/run_modal.py::mechanism --run-id <id> --stage full`.
+Mã: [threshold_mechanism.py](../src/gpu/threshold_mechanism.py). Chạy: `modal run scripts/run_modal.py::mechanism --run-id <id> --stage full`.
 
 ## Lượt định vị (viết sau khi đã xem P1–P7)
 

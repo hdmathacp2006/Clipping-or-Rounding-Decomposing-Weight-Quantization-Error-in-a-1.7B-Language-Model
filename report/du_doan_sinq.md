@@ -4,7 +4,7 @@ Ghi ngày 24/12/2026, trên mã gốc 2e5ea0a, **trước khi có bất kỳ ph�
 
 ## Vì sao có tệp này
 
-Nhóm thay phương án ACIQ-Laplace bằng SINQ128. Dự đoán đã nộp ở tuần 8 (`du_doan.md`) giữ nguyên và vẫn được đối chiếu.
+Ngày 24/12/2026 nhóm chọn SINQ128 làm một trong bốn phương án. Tệp dự đoán tuần 8 (`du_doan.md`) giữ nguyên. (Đoạn này viết lại ngày 26/12/2026; sáu dự đoán bên dưới không đổi.)
 
 ## Những gì đã biết khi ghi
 

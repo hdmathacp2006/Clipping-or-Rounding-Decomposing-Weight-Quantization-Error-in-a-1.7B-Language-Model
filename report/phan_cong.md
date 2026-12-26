@@ -18,6 +18,6 @@
 
 `ThanhVien1`–`ThanhVien4` trong cột `ghi_chu` của [ket_qua.csv](../results/ket_qua.csv) là TV1–TV4. Duyệt chéo: TV3 duyệt TV1, TV4 duyệt TV2, TV1 duyệt TV3, TV2 duyệt TV4.
 
-**Đổi phương án ngày 24/12/2026.** SINQ128 thay cho ACIQ-Laplace. Quang Nhật nhận Group128Asym, trước do Phước Hùng phụ trách; Phước Hùng nhận SINQ128. Tệp dự đoán cũ giữ nguyên tên người đã ghi; phán quyết cũ ở [data/lich_su](../data/lich_su/README.md).
+**Người phụ trách Group128Asym.** Trước ngày 24/12/2026 là Phước Hùng, nay là Quang Nhật; Phước Hùng nhận SINQ128. Vì vậy các tệp dự đoán cũ ghi Group128Asym dưới tên TV3.
 
-**Người ghi dự đoán.** Tuần 8: mỗi người một dự đoán về phương án của mình ([du_doan.md](du_doan.md)). E4–E17 ([tệp dự đoán](du_doan_E4_E17.md), [phán quyết](../results/a3/holdout/holdout_verdicts.csv)): TV1 ghi E7, E8, E15, E13 và E11 (cùng TV3), E17 (cùng TV2); TV2 ghi E6, E14, E16, E17, E4 (cùng TV4); TV3 ghi E9, E10, E11, E12 (cùng TV4), E13 (cùng TV1); TV4 ghi E4, E5, E12. Các bộ còn lại do công cụ AI viết, giao như bảng trên.
+**Người ghi dự đoán.** Tuần 8: TV1, TV3 và TV4 mỗi người một dự đoán về phương án mình phụ trách lúc đó ([du_doan.md](du_doan.md)). E5–E14 ([tệp dự đoán](du_doan_E5_E14.md), [phán quyết](../results/a3/holdout/holdout_verdicts.csv)): TV1 ghi E7, E8, E11 và E13 (cùng TV3); TV2 ghi E6, E14; TV3 ghi E9, E10, E11 và E13 (cùng TV1), E12 (cùng TV4); TV4 ghi E5, E12 (cùng TV3). Các bộ còn lại do công cụ AI viết, giao như bảng trên.

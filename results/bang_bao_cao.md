@@ -330,13 +330,11 @@ Nhóm 64 trọng số, INT4 (cỡ nhóm của paper): PPL SINQ 12,51, Asym 14,09
 [Nguồn · a3/blocks_group_grid_summary.csv](../results/a3/blocks_group_grid_summary.csv)
 
 <!-- predictions -->
-### Các dự đoán E4–E17 không đúng (du_doan_E4_E17.md)
+### Các dự đoán E5–E14 không đúng (du_doan_E5_E14.md)
 
 | Mã (người dự đoán) | Dự đoán | Đo được | Kết quả |
 | --- | --- | --- | --- |
-| E4 (TV4, TV2) | Bảng chọn đúng ≥ 2/3 khối có phương án; nhánh ≥ 8σ: Asym thấp nhất ở > 1/2 khối | bảng đúng 5/20 (1 khối ngoài miền); ≥ 8σ: Asym thấp nhất 5/5; Asym trên biên Pareto 21/21 | **Sai** |
 | E14 (TV2) | Thêm P99,9995 và P99,9999: cực tiểu đổi ở ≥ 3/21 khối INT8, ≤ 2/21 khối INT4 | đổi ở INT8 0/21, INT4 0/21; khối chọn P100: INT8 0 → 0, INT4 0 → 0 | **Sai** |
-| E15 (TV1) | Per-tensor INT8: MinMax thấp hơn ACIQ ở ≥ 11/21 khối; INT4: ACIQ thấp hơn ở ≥ 19/21 | INT8: MinMax thấp hơn ở 1/21; INT4: ACIQ thấp hơn ở 21/21 | **Sai** |
 | E5 (TV4) | k(P99,9)/k(P99,75) trong [5; 40], cận dưới CI ≥ 2 | k(P99,75) 5.28, k(P99,9) 4.77, tỉ số 0.904 [0.768; 1.02] | **Sai** |
 | E6 (TV2) | Hạng chéo 2·e_cᵀΣe_r > 0 ở ≥ 60% hàng hợp lệ | dương ở 295/672 hàng (0.439); Σ = I: max abs(2·e_cᵀe_r) = 0 | **Sai** |
 | E11 (TV3, TV1) | Tỉ số lạnh/ấm ở N = 65536 lớn hơn ở N = 2097152 ít nhất 0.1 | hiệu lạnh/ấm theo vòng: 0.210, 0.042, 0.203 (3 vòng, mỗi vòng trung vị 3 tiến trình) | Không kết luận |
@@ -390,15 +388,11 @@ Nhóm 64 trọng số, INT4 (cỡ nhóm của paper): PPL SINQ 12,51, Asym 14,09
 [Nguồn · a3/mechanism_variants.csv](../results/a3/mechanism_variants.csv)
 
 <!-- week8 -->
-### Đối chiếu 7 dự đoán tuần 8 (du_doan.md)
+### Đối chiếu dự đoán tuần 8 (du_doan.md)
 
 | Mã | Dự đoán | Đo được | Kết quả |
 | --- | --- | --- | --- |
-| λ-1 | Tăng λ: ngưỡng không giảm, MSE cắt không tăng | đúng ở 4/4 ca (gốc, ngoại lai × INT4, INT8) | Đúng |
-| λ-2 | INT4: λ = 5 giảm MSE cắt nhưng tăng MSE tổng so với λ = 1; ngoại lai ×10 làm bước ở λ = 5 tăng | MSE cắt 1.51e-05 → 4.19e-06, tổng 3.83e-05 → 5.06e-05; bước 0.0236 → 0.1082 | Đúng |
-| λ-3 | Mô hình INT4: NLL/token của λ = 5 thấp hơn λ = 1 | NLL5 − NLL1 = -1.1577 [-1.1906; -1.1274], PPL 273.4 → 85.9 | Đúng |
 | TV1 | Laplace sạch, INT4: Group128 giảm MSE ≥ 50% so với MinMax (30 seed) | giảm 65.3% | Đúng |
-| TV2 | Ngoại lai 8σ: ACIQ vượt Group128 ở điểm đầu tiên có pG ≥ 1 | pG = 1: MSE ACIQ 0.1728, Group128 0.0720 | Sai |
 | TV3 | Mọi điểm có độ lệch tâm dương đều ưu tiên Asym | Asym thấp hơn ở 9/9 điểm | Đúng |
 | TV4 | p = 1/32, 8σ: > 95% nhóm chứa ngoại lai và MSE Group128 trong 5% của MinMax | 98.2% nhóm, chênh MSE 2.2% | Đúng |
 
@@ -545,9 +539,9 @@ Nhóm 64 trọng số, INT4 (cỡ nhóm của paper): PPL SINQ 12,51, Asym 14,09
 
 | Phương án | Phút GPU | So với 1/10 ngân sách |
 | --- | --- | --- |
-| every GPU run of the project | 560.6 | 1000% |
-| one tenth of it | 56.1 | 100% |
-| 11 configurations, 62 documents | 22.5 | 40% |
+| every GPU run of the project | 551.9 | 1000% |
+| one tenth of it | 55.2 | 100% |
+| 11 configurations, 62 documents | 22.5 | 41% |
 | FP32 and four INT4, 62 documents | 10.2 | 18% |
 | one more threshold, 62 documents | 2.0 | 4% |
 

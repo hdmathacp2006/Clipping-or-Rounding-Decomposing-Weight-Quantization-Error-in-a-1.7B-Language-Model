@@ -1,13 +1,4 @@
 phuong_an,bai_toan,kich_co,sai_so,thoi_gian_s,bo_nho_byte,ghi_chu
-bfloat16,WikiText-2/archived/qwen1p7b-b2,298876,0,118.435778868,2818594896,ThanhVien1; metric=logits_l2; PPL=11.579419803644045; elapsed evaluation seconds; saved variant bytes
-clip_weighted_hist/INT4,WikiText-2/archived/qwen1p7b-b2,298876,70003.7802443,117.882441865,704691696,ThanhVien3; metric=logits_l2; PPL=85.90237918740283; elapsed evaluation seconds; saved variant bytes
-clip_weighted_hist/INT8,WikiText-2/archived/qwen1p7b-b2,298876,17617.9522886,118.531248225,1409335432,ThanhVien3; metric=logits_l2; PPL=12.113033934418356; elapsed evaluation seconds; saved variant bytes
-float16,WikiText-2/archived/qwen1p7b-b2,298876,0.224860842486,118.385850599,2818594696,ThanhVien1; metric=logits_l2; PPL=11.57942044725142; elapsed evaluation seconds; saved variant bytes
-fp32_reference,WikiText-2/archived/qwen1p7b-b2,298876,0,118.835733991,,ThanhVien1; metric=logits_l2; PPL=11.579419803644045; elapsed evaluation seconds; saved variant bytes
-group128_quant/INT4,WikiText-2/archived/qwen1p7b-b2,298876,26805.9461604,118.582756286,748751240,ThanhVien4; metric=logits_l2; PPL=14.497238535372059; elapsed evaluation seconds; saved variant bytes
-group128_quant/INT8,WikiText-2/archived/qwen1p7b-b2,298876,2341.81351143,118.737096174,1453394840,ThanhVien4; metric=logits_l2; PPL=11.628835524070325; elapsed evaluation seconds; saved variant bytes
-minmax/INT4,WikiText-2/archived/qwen1p7b-b2,298876,218556.947515,117.658309421,704689664,ThanhVien1; metric=logits_l2; PPL=16250839.000047158; elapsed evaluation seconds; saved variant bytes
-minmax/INT8,WikiText-2/archived/qwen1p7b-b2,298876,11667.6210171,118.126907353,1409333672,ThanhVien1; metric=logits_l2; PPL=12.35162112024364; elapsed evaluation seconds; saved variant bytes
 bfloat16,WikiText-2/matrix/a3-sinq-20261224/full,298876,0,0.517144234,4063581558,ThanhVien1; metric=logits_l2; PPL=11.579419803644045; sampled logits L2; median forward seconds
 float16,WikiText-2/matrix/a3-sinq-20261224/full,298876,0.244397166969,0.515535451,4063581241,ThanhVien1; metric=logits_l2; PPL=11.579419971077947; sampled logits L2; median forward seconds
 fp32_reference,WikiText-2/matrix/a3-sinq-20261224/full,298876,0,0.513103758,6882415323,ThanhVien1; metric=logits_l2; PPL=11.579419803644045; sampled logits L2; median forward seconds

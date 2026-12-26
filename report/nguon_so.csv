@@ -277,14 +277,8 @@ muc,so,nguon,cong_thuc
 8.1,"3,6%",a3/mechanism_verdicts.csv | measured$1 | prediction=Q1,a
 8.1,"2,6",a3/four_sources.csv | ratio | method=group128_asym & bits=4,a
 8.1,"0,0032",a3/four_thresholds.csv | gap | method=sinq128 & bits=4 & percentile=0.999,-a
-8.1,"0,1728",a3/week8_verdicts.csv | measured@1 | prediction=TV2,a
-8.1,"0,0720",a3/week8_verdicts.csv | measured@2 | prediction=TV2,a
-8.1,11/21,a3/holdout/holdout_verdicts.csv | prediction$2 | experiment=E15,a
-8.1,1/21,a3/holdout/holdout_verdicts.csv | measured$2 | experiment=E15,a
 8.1,3/21,config.yaml | holdout.criteria.e14.int8_min_changed | ,a
 8.1,0/21,a3/holdout/holdout_verdicts.csv | measured$2 | experiment=E14,a
-8.1,2/3,a3/holdout/holdout_verdicts.csv | prediction$1 | experiment=E4,a
-8.1,5/20,a3/holdout/holdout_verdicts.csv | measured$1 | experiment=E4,a
 8.1,"0,5",config.yaml | a3.e1c_spread_points | ,a
 8.1,"0,95",a3/e1_e3_verdicts.csv | measured$1 | prediction=D-E1c-4,a
 8.1,60%,config.yaml | holdout.criteria.e6_share | ,100*a
@@ -306,4 +300,4 @@ muc,so,nguon,cong_thuc
 A,"0,7",config.yaml | quantization.sinq.step_min |,a
 A,"−0,3",config.yaml | quantization.sinq.log_min |,a
 A,"1,02",config.yaml | grids.step_span.1 |,a
-A,"560,6",gpu_runs.csv | gpu_function_seconds | ,sum(a)/60
+A,"551,9",gpu_runs.csv | gpu_function_seconds | ,sum(a)/60

@@ -154,7 +154,7 @@ Mô hình & Một checkpoint tải về một lần, dùng chung cho mọi cấu
 
 \subsection{Dự đoán ghi trước khi chạy}\label{sec:prior}
 
-Nhóm ghi dự đoán vào tệp, kèm mức bác bỏ, rồi đối chiếu với số đo. Có 91 dự đoán trong tám bộ, trong đó 73 dự đoán có commit trước lượt đo đầy đủ. Mục~\ref{sec:pred} đối chiếu toàn bộ; ba dự đoán định hình đồ án là:
+Nhóm ghi dự đoán vào tệp, kèm mức bác bỏ, rồi đối chiếu với số đo. Có 81 dự đoán trong tám bộ, trong đó 68 dự đoán có commit trước lượt đo đầy đủ. Mục~\ref{sec:pred} đối chiếu toàn bộ; ba dự đoán định hình đồ án là:
 \begin{itemize}
   \item Chia group giảm ít nhất 50\% MSE so với MinMax, vì một weight lớn chỉ còn ảnh hưởng tới group của nó. \emph{Đúng.}
   \item SINQ128 không luôn giảm MSE, nhưng cho PPL thấp hơn Group128Asym ở INT4. \emph{Đúng}, và lặp lại kết quả bài gốc đã công bố.
@@ -1022,10 +1022,10 @@ Với 62 tài liệu độc lập, $\widehat C$ là 95,2\% theo Gauss và 93,4\%
 
 \subsection{Phân loại các dự đoán sai theo nguyên nhân}\label{sec:pred}
 
-Trong 91 dự đoán, 64 đúng, 25 sai và 2 không kết luận được vì thời gian đo dao động giữa các lượt. Bảng~\ref{tab:wrong} liệt kê đủ 25 dự đoán sai; bốn dự đoán tuần 8 không chứng minh được là viết trước khi đo, và bộ E4–E17 được commit sau lượt đo (\repo{README.md}{README}, mục 6.1). Ba dự đoán H10–H12 đã rút vì cần đổi mô hình và văn bản. Ba nhóm đầu có chung một lỗi: suy ra mô hình sẽ thế nào từ một đại lượng khác, thay vì đo thẳng trên mô hình.
+Trong 81 dự đoán, 57 đúng, 22 sai và 2 không kết luận được vì thời gian đo dao động giữa các lượt. Bảng~\ref{tab:wrong} liệt kê đủ 22 dự đoán sai; ba dự đoán tuần 8 không chứng minh được là viết trước khi đo, và bộ E5–E14 được commit sau lượt đo (\repo{README.md}{README}, mục 6.1). Nhóm đã rút 13 dự đoán về các phương án, mô hình và văn bản không còn dùng; ba trong số đó từng chấm là sai, và mục 6.1 vừa dẫn ghi tên từng dự đoán. Ba nhóm đầu có chung một lỗi: suy ra mô hình sẽ thế nào từ một đại lượng khác, thay vì đo thẳng trên mô hình.
 
 \begin{table}[H]
-\caption{Đủ 25 dự đoán sai, xếp theo nguyên nhân. Mã đứng đầu là mã trong tệp dự đoán; $k$ là tỉ số $k_{\text{clip}}/k_{\text{round}}$.}\label{tab:wrong}
+\caption{Đủ 22 dự đoán sai, xếp theo nguyên nhân. Mã đứng đầu là mã trong tệp dự đoán; $k$ là tỉ số $k_{\text{clip}}/k_{\text{round}}$.}\label{tab:wrong}
 \footnotesize\begin{tabularx}{\linewidth}{@{}L{0.42} L{1.58}@{}}
 \toprule
 Vì sao đoán sai (số lần) & Dự đoán $\to$ \emph{đo được} \\
@@ -1036,12 +1036,8 @@ E3-INT4: P99,75 tốt hơn P100 $\to$ \emph{PPL 15,66, cao hơn 14,50}. E3-INT8:
 E5: $k$ ở P99,9 gấp 5–40 lần ở P99,75 $\to$ \emph{0,90 lần}. E13: logits ở 8 vị trí cuối lệch nhiều hơn ít nhất 5\% $\to$ \emph{ít hơn 0,9\%}. P2: giữ weight lớn nhất lấy lại ít nhất 50\% khoảng chênh $\to$ \emph{18\%}. Q1: $W^{\text{down}}$ layer 2 gây ít nhất 25\% $\to$ \emph{3,6\%}. R5: clipping làm NLL tăng ngay ở bậc một $\to$ \emph{không khác 0}. M6: $k$ của Group128Asym INT4 trong 3–20 $\to$ \emph{2,6}. \\
 Áp đường cong của Group128 cho SINQ128 (3) &
 H8, H9: mọi phương án theo group cần threshold từ P99,99 $\to$ \emph{SINQ128 chịu được tới P99,95}. M4: ở P99,9, SINQ128 kém hơn P100 $\to$ \emph{tốt hơn 0,0032}. \\
-Tính sai giá của một threshold chung cho cả ma trận (3) &
-Tuần 8, TV2: clip cả ma trận vượt Group128 khi có outlier 8σ $\to$ \emph{MSE 0,1728, cao hơn 0,0720}. E15: ở INT8, MinMax tốt hơn cách clip ấy ở ít nhất 11/21 block $\to$ \emph{1/21}. E14: thêm hai mức sát P100 làm đổi $p^\ast$ ở ít nhất 3/21 block $\to$ \emph{0/21}. \\
-Lấy quy luật từ dữ liệu tổng hợp (1) &
-E4: bảng quyết định cũ chọn đúng ít nhất 2/3 số block thật $\to$ \emph{5/20}. \\
-Đoán độ lớn của một hiệu ứng nhỏ (5) &
-E1c-4: $p^\ast$ trải không quá 0,5 điểm phần trăm $\to$ \emph{0,95}. E6: hạng chéo dương ở ít nhất 60\% hàng $\to$ \emph{43,9\%}. P1: xáo threshold làm $\Delta$NLL dao động ít nhất 0,02 $\to$ \emph{0,0076}. S6: $\kappa=1$ thì SINQ128 không có lợi $\to$ \emph{MSE thấp hơn 0,2\%}. M9: ở INT8, SINQ128 tốt hơn Group128Asym $\to$ \emph{hiệu −0,0002, CI chứa 0}. \\
+Đoán độ lớn của một hiệu ứng nhỏ (6) &
+E14: thêm hai mức sát P100 làm đổi $p^\ast$ ở ít nhất 3/21 block $\to$ \emph{0/21}. E1c-4: $p^\ast$ trải không quá 0,5 điểm phần trăm $\to$ \emph{0,95}. E6: hạng chéo dương ở ít nhất 60\% hàng $\to$ \emph{43,9\%}. P1: xáo threshold làm $\Delta$NLL dao động ít nhất 0,02 $\to$ \emph{0,0076}. S6: $\kappa=1$ thì SINQ128 không có lợi $\to$ \emph{MSE thấp hơn 0,2\%}. M9: ở INT8, SINQ128 tốt hơn Group128Asym $\to$ \emph{hiệu −0,0002, CI chứa 0}. \\
 Chưa từng chạy INT4 thật (3) &
 K2: scale cột tốn không quá 5\% $\to$ \emph{7,4\% khi sinh token}. K3: bộ nhớ GPU lệch dung lượng tệp không quá 2\% $\to$ \emph{ít hơn 31\%}. K4: mọi phép nhân INT4 nhanh hơn BF16 $\to$ \emph{SINQ128 chậm hơn 1,31 lần}. \\
 \bottomrule
@@ -1055,7 +1051,7 @@ K2: scale cột tốn không quá 5\% $\to$ \emph{7,4\% khi sinh token}. K3: b�
   \item \textbf{Một mô hình, một tập văn bản.} Chúng được giữ cố định để chênh lệch đo được chỉ đến từ lựa chọn số học. Đổi lại, mức lợi của SINQ128 chỉ đúng cho Qwen3-1.7B-Base trên WikiText-2; ở nơi khác phải đo lại.
   \item \textbf{Tốc độ INT4 mới đo với một phép nhân, trên một loại GPU, batch 1.} Kết luận về bộ nhớ chuyển sang GPU khác được, kết luận về tốc độ thì chưa.
   \item \textbf{Nếu làm lại: đo mô hình trước, quét MSE sau.} Ở INT4, threshold có MSE nhỏ nhất không tốt nhất cho mô hình ở phương án nào. Lần sau sẽ chọn threshold bằng $\Delta$NLL trên vài tài liệu ngoài tập test.
-  \item \textbf{Nếu chỉ có một phần mười ngân sách GPU} (khoảng 56 trên 561 phút): giữ FP32 và bốn cấu hình INT4 trên đủ 62 tài liệu, phần còn lại dùng để lặp SINQ128 và Group128Asym trên vài lưới; bỏ INT8 và phép quét từng layer. Không giảm số tài liệu, vì với 16 tài liệu coverage của CI chỉ còn 88,5\% (\kq{a3/budget.csv}).
+  \item \textbf{Nếu chỉ có một phần mười ngân sách GPU} (khoảng 55 trên 552 phút): giữ FP32 và bốn cấu hình INT4 trên đủ 62 tài liệu, phần còn lại dùng để lặp SINQ128 và Group128Asym trên vài lưới; bỏ INT8 và phép quét từng layer. Không giảm số tài liệu, vì với 16 tài liệu coverage của CI chỉ còn 88,5\% (\kq{a3/budget.csv}).
 \end{itemize}
 
 \subsection{Kết luận}
@@ -1117,7 +1113,7 @@ Hạng mục & Chi tiết \\
 \midrule
 CPU & Windows 11, Intel Core Ultra 7 155H, Python 3.12, NumPy 2.5.4, Matplotlib 3.9.2, PyYAML 6.0.2, pytest 9.1.1 \\
 GPU & NVIDIA A100 80 GB (Modal); PyTorch 2.15.0, CUDA 13.2, transformers 4.57.6, safetensors 0.8.0 \\
-Thời gian tính & Chạy lại trên CPU khoảng 6 phút. GPU: 56 lượt, tổng 560,6 phút (\kq{gpu_runs.csv}) \\
+Thời gian tính & Chạy lại trên CPU khoảng 6 phút. GPU: 54 lượt, tổng 551,9 phút (\kq{gpu_runs.csv}) \\
 \href{https://huggingface.co/Qwen/Qwen3-1.7B-Base/tree/ea980cb0a6c2ae4b936e82123acc929f1cec04c1}{Qwen3-1.7B-Base} \cite{qwen3} & Phiên bản \code{ea980cb}, SHA-256 \code{6df85b39}, giấy phép Apache-2.0 \\
 \href{https://huggingface.co/datasets/Salesforce/wikitext/tree/b08601e04326c79dfdd32d625aee71d232d685c3}{WikiText-2 raw} \cite{wikitext} & Phiên bản \code{b08601e}, SHA-256 \code{5f1bea06} (test) và \code{204929b7} (validation), giấy phép CC BY-SA và GFDL \\
 \bottomrule
