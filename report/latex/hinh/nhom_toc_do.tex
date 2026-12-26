@@ -1,7 +1,7 @@
 \begin{tikzpicture}
 \begin{groupplot}[group style={group size=2 by 1,horizontal sep=36mm},height=56mm]
 \nextgroupplot[width=74mm,title={(a) MSE theo bộ nhớ khi đổi group size $G$},ymode=log,xmin=3.8,xmax=9.5,ymin=1.4e-5,ymax=6e-2,xtick={4,5,6,7,8,9},
-  xlabel={Bit cho mỗi weight},ylabel={MSE$/\sigma^2$},
+  xlabel={Bit cho mỗi weight},ylabel={$\frac{\mathrm{MSE}}{\sigma^2}$},
   legend style={draw=none,fill=none,font=\footnotesize,at={(0.98,0.98)},anchor=north east,cells={anchor=west}}]
   \addplot[muted,dashed,line width=0.8pt,domain=4.0625:9,samples=2] {0.0257787751703*4^(4.0625-x)};
   \addplot[yellowc,line width=1.1pt,mark=diamond*,mark size=2pt] table[x=bpw,y=mse] {latex/data/nhom_4_sym.dat};

@@ -2,12 +2,15 @@
 \usepackage[a4paper,margin=23mm,top=19mm,bottom=20mm,footskip=9mm]{geometry}
 \usepackage{amsmath}
 \usepackage{amsthm}
-\usepackage{fontspec}
-\usepackage{unicode-math}
-\setmainfont{LibertinusSerif}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
-\setsansfont{LibertinusSans}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic]
-\setmonofont{LibertinusMono-Regular.otf}[Scale=0.88]
-\setmathfont{LibertinusMath-Regular.otf}
+\usepackage{fix-cm}
+\usepackage{amssymb}
+\usepackage{mathptmx}
+\providecommand{\symbf}[1]{\pmb{#1}}
+\usepackage[no-math]{fontspec}
+\setmainfont{Latin Modern Roman}
+% Giữ bảng chữ đôi AMS và chữ hoa viết tay Computer Modern.
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\SetMathAlphabet{\mathcal}{bold}{OMS}{cmsy}{b}{n}
 \usepackage{graphicx}
 \usepackage{icomma}                       % dấu phẩy thập phân trong công thức
 \usepackage{microtype}
@@ -48,7 +51,7 @@
 \setlength{\parskip}{4pt plus 1pt}
 
 \usepackage[most]{tcolorbox}
-\newtcolorbox{ketquachinh}[1][]{enhanced,colback=white,colframe=linkc,boxrule=0.7pt,arc=1mm,
+\newtcolorbox{ketquachinh}[1][]{enhanced,colback=white,colframe=linkc,boxrule=0.7pt,sharp corners,
   title={KẾT QUẢ CHÍNH CỦA ĐỒ ÁN},fonttitle=\bfseries\small,coltitle=white,
   left=2.5mm,right=2.5mm,top=1.5mm,bottom=1mm,middle=1.5mm,segmentation hidden,before skip=5pt,after skip=7pt,#1}
 
@@ -71,7 +74,12 @@
 \newcommand{\code}[1]{\texttt{#1}}
 % Thân bảng sinh từ results/ bởi scripts/render_report.py; không gõ số vào đó.
 \newcommand{\bang}[1]{\csname @@input\endcsname latex/bang/#1.tex }
-\newcommand{\hinh}[1]{\includegraphics{latex/hinh/#1.pdf}}
+\newsavebox{\khunghinh}
+\newcommand{\hinh}[1]{%
+  \sbox{\khunghinh}{\includegraphics{latex/hinh/#1.pdf}}%
+  \ifdim\wd\khunghinh>\linewidth
+    \resizebox{\linewidth}{!}{\usebox{\khunghinh}}%
+  \else\usebox{\khunghinh}\fi}
 % Phần mô tả một phương án: \y{Ý tưởng}
 \newcommand{\y}[1]{\textbf{#1}\enspace}
 % Định nghĩa, mệnh đề, chứng minh
@@ -90,7 +98,7 @@
 \newcommand{\phulucmuc}[1]{\par\refstepcounter{phulucmuc}\vspace{7pt plus 2pt}{\large\bfseries\thephulucmuc\hspace{0.7em}#1\par}\nopagebreak\vspace{2pt}}
 \newcounter{thuattoan}
 \newenvironment{thuattoan}[4]{\refstepcounter{thuattoan}\label{#1}%
-  \begin{tcolorbox}[enhanced,colback=black!2,colframe=ink,boxrule=0.5pt,arc=0.6mm,left=2.5mm,right=2.5mm,top=1mm,bottom=1mm,
+  \begin{tcolorbox}[enhanced,colback=black!2,colframe=ink,boxrule=0.5pt,sharp corners,left=2.5mm,right=2.5mm,top=1mm,bottom=1mm,
     title={Thuật toán \thethuattoan. #2},fonttitle=\bfseries\small,coltitle=white,before skip=6pt,after skip=7pt]\small
   \textbf{Đầu vào:} #3\par\textbf{Đầu ra:} #4\par\vspace{1pt}\begin{enumerate}[label=\arabic*:,leftmargin=1.9em,itemsep=0.5pt,topsep=1pt]}%
   {\end{enumerate}\end{tcolorbox}}
@@ -98,3 +106,27 @@
 \setlist[buoc]{label=\textit{Bước \arabic*.},leftmargin=*,itemsep=1pt,topsep=1pt,parsep=0pt}
 \newlist{mota}{description}{1}
 \setlist[mota]{labelwidth=22mm,labelsep=1mm,leftmargin=23mm,font=\rmfamily\bfseries,itemsep=0pt,topsep=1pt,parsep=0pt}
+
+\AtBeginDocument{%
+  \everymath\expandafter{\the\everymath\displaystyle}%
+  \everydisplay\expandafter{\the\everydisplay\displaystyle}%
+}
+
+% Giữ ký tự Unicode trong nguồn khi dùng bảng mã toán cổ điển.
+\catcode"03C3=\active
+\protected\defσ{\ensuremath{\sigma}}
+\mathcode"2212="2200
+
+% Đường kẻ liền mạch ở các giao điểm của bảng.
+\setlength{\arrayrulewidth}{0.4pt}
+\setlength{\tabcolsep}{5.4pt}
+\renewcommand{\arraystretch}{1.24}
+\newcommand{\dinhdangbang}{%
+  \linespread{1}\selectfont\setlength{\parskip}{0pt}%
+  \let\toprule\hline\let\midrule\hline\let\bottomrule\hline
+  \let\addlinespace\hline}
+\AtBeginEnvironment{table}{\dinhdangbang}
+\AtBeginEnvironment{titlepage}{\dinhdangbang}
+\AtBeginEnvironment{tabular}{\dinhdangbang}
+\AtBeginEnvironment{tabular*}{\dinhdangbang}
+\AtBeginEnvironment{tabularx}{\dinhdangbang}
