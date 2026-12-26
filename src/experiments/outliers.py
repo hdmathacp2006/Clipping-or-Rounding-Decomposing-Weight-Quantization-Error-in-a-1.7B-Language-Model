@@ -64,11 +64,13 @@ def outlier_density(config: Config) -> tuple[list[dict], list[dict]]:
             point, low, high = interval(
                 first - minmax, np.ones(first.size), analysis, np.random.default_rng(analysis["bootstrap_seed"])
             )
+            # tỉ số hai MSE trung bình, bốc lại seed theo cặp: CI này mới so được với mức hòa vốn
+            ratio, ratio_low, ratio_high = interval(first, minmax, analysis, np.random.default_rng(analysis["bootstrap_seed"]))
             summaries.append(dict(severity=severity, p=p, group_size=size, p_times_group=p * size,
                                   groups_hit=np.mean([r["groups_hit"] for r in runs]), seeds=len(runs),
                                   method=method, method_mse=first.mean(), minmax_mse=minmax.mean(),
                                   delta_vs_minmax=point, ci_low=low, ci_high=high,
-                                  saved_share=1 - first.mean() / minmax.mean(),
+                                  saved_share=1 - ratio, saved_low=1 - ratio_high, saved_high=1 - ratio_low,
                                   # thêm b bit thì MSE giảm 4^-b: đó là mức mà scale (và zero-point) phải bù
                                   break_even_share=1 - 4 ** (-(32 if method == "group128_quant" else 40) / size)))
     return samples, summaries

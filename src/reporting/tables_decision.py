@@ -49,9 +49,10 @@ class Evidence:
 
 
 def outlier_rows(e: Evidence) -> list[tuple]:
-    """Hai dòng về mật độ ngoại lai: Group128 hay MinMax."""
-    pays = {k: float(r["saved_share"]) > float(r["break_even_share"]) for k, r in e.density.items() if k > 0}
-    sparse, dense = e.density[max(k for k in pays if pays[k])], e.density[min(k for k in pays if not pays[k])]
+    """Hai dòng về mật độ ngoại lai: Group128 hay MinMax. Mật độ có CI chứa mức hòa vốn thì không thuộc dòng nào."""
+    clear = lambda r, bound, sign: sign * (float(r[bound]) - float(r["break_even_share"])) > 0
+    sparse = e.density[max(k for k, r in e.density.items() if clear(r, "saved_low", 1))]
+    dense = e.density[min(k for k, r in e.density.items() if clear(r, "saved_high", -1))]
     return [
         (f'INT4, tối đa {vn(100 * float(sparse["groups_hit"]), ".0f")}% nhóm có trọng số 8σ', "Group128",
          f'MSE giảm {vn(100 * float(sparse["saved_share"]), ".0f")}% so với MinMax, cao hơn mức hòa vốn '

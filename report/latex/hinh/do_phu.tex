@@ -1,0 +1,14 @@
+\begin{tikzpicture}
+\begin{axis}[width=74mm,height=47mm,xmode=log,xmin=7,xmax=130,ymin=57,ymax=100,xtick={8,16,32,62},xticklabels={8,16,32,62},xminorticks=false,
+  ytick={60,70,80,90,95},xlabel={Số tài liệu $M$},ylabel={Coverage $\widehat C$ (\%)},
+  legend style={draw=none,fill=none,font=\footnotesize,at={(0.02,0.03)},anchor=south west,cells={anchor=west}}]
+  \draw[ink,dashed,line width=0.8pt] (axis cs:7,95) -- (axis cs:130,95);
+  \addplot[clipc,line width=1.1pt,mark=*,mark size=1.9pt,error bars/.cd,y dir=both,y explicit] table[x=m,y=c,y error plus=plus,y error minus=minus] {latex/data/do_phu_gaussian.dat};
+  \addplot[aquac,line width=1.1pt,mark=triangle*,mark size=2.2pt,error bars/.cd,y dir=both,y explicit] table[x=m,y=c,y error plus=plus,y error minus=minus] {latex/data/do_phu_independent.dat};
+  \addplot[only marks,roundc,mark=square*,mark size=1.9pt,error bars/.cd,y dir=both,y explicit] table[x=m,y=c,y error plus=plus,y error minus=minus] {latex/data/do_phu_clustered.dat};
+  \addplot[only marks,ink,mark=o,mark size=2.6pt,line width=0.8pt] table[x=m,y=c] {latex/data/do_phu_ly_thuyet.dat};
+  \legend{Gauss,Plasmode,Plasmode theo cụm,lý thuyết theo cụm}
+  \node[ink,font=\footnotesize,anchor=west] at (axis cs:67,82.5) {$m=2$};
+  \node[ink,font=\footnotesize,anchor=west] at (axis cs:67,65.4) {$m=4$};
+\end{axis}
+\end{tikzpicture}

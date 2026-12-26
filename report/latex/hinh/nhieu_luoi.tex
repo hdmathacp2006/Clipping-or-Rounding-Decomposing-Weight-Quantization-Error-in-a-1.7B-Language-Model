@@ -1,0 +1,18 @@
+\newcommand{\baluoi}[1]{%
+  \addplot[only marks,mark=*,mark size=1.9pt,muted,fill opacity=0.45,draw opacity=0] table[x=dnll,y=y] {latex/data/luoi_#1_lap.dat};
+  \addplot[only marks,mark=|,mark size=5pt,line width=1.4pt,ink] table[x=dnll,y=y] {latex/data/luoi_#1_tb.dat};
+  \addplot[draw=none,forget plot,nodes near coords,point meta=explicit symbolic,every node near coord/.style={font=\footnotesize,ink,fill=white,inner sep=0.8pt,anchor=south,yshift=5.5pt}]
+    table[x=dnll,y=y,meta=label] {latex/data/luoi_#1_tb.dat};
+  \addplot[only marks,mark=diamond*,mark size=3pt,linkc] table[x=dnll,y=y] {latex/data/luoi_#1_goc.dat};}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=9mm},height=40mm,ymin=-0.8,ymax=2.5,y dir=reverse,ytick={0,1,2},xlabel={$\Delta$NLL/token}]
+\nextgroupplot[width=80mm,title={INT4},yticklabels={Group128,Group128Asym,SINQ128},xmin=0.07,xmax=0.266,xtick={0.1,0.15,0.2,0.25},xticklabels={{0,10},{0,15},{0,20},{0,25}},
+  legend to name=chugiailuoi,legend columns=3,legend style={draw=none,font=\small,/tikz/every even column/.append style={column sep=4mm}}]
+  \baluoi{4}
+  \legend{8 lưới lặp,trung bình 8 lưới,lưới gốc}
+\nextgroupplot[width=80mm,title={INT8},yticklabels={},xmin=-0.0015,xmax=0.0052,xtick={0,0.002,0.004},xticklabels={0,{0,002},{0,004}},scaled x ticks=false]
+  \draw[muted,line width=0.8pt] (axis cs:0,-0.8) -- (axis cs:0,2.5);
+  \baluoi{8}
+\end{groupplot}
+\node[anchor=south] at ([yshift=5mm]$(group c1r1.north)!0.5!(group c2r1.north)$) {\pgfplotslegendfromname{chugiailuoi}};
+\end{tikzpicture}

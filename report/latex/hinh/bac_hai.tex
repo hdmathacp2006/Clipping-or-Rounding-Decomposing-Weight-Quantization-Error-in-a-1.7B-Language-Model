@@ -1,0 +1,13 @@
+\newcommand{\diem}[3]{\addplot[only marks,mark=#2,mark size=#3,#1,error bars/.cd,y dir=both,y explicit,error bar style={line width=0.8pt}]}
+\begin{tikzpicture}
+\begin{axis}[width=72mm,height=58mm,xmin=0.07,xmax=0.35,ymin=0.07,ymax=0.41,xtick={0.1,0.2,0.3},xticklabels={{0,1},{0,2},{0,3}},
+  ytick={0.1,0.2,0.3,0.4},yticklabels={{0,1},{0,2},{0,3},{0,4}},xlabel={$\Delta$NLL đo được},ylabel={$\Delta$NLL dự báo},
+  legend style={draw=none,fill=none,font=\footnotesize,at={(0.99,0.03)},anchor=south east,cells={anchor=west}}]
+  \addplot[ink,dashed,line width=0.8pt,domain=0.07:0.35,samples=2,forget plot] {x};
+  \diem{yellowc}{diamond*}{2.8pt} table[x=measured,y=predicted,y error plus=plus,y error minus=minus] {latex/data/bac_hai_group128_quant.dat};
+  \diem{aquac}{triangle*}{2.6pt} table[x=measured,y=predicted,y error plus=plus,y error minus=minus] {latex/data/bac_hai_group128_asym.dat};
+  \diem{roundc}{square*}{1.9pt} table[x=measured,y=predicted,y error plus=plus,y error minus=minus] {latex/data/bac_hai_sinq128.dat};
+  \legend{Group128,Group128Asym,SINQ128}
+  \node[muted,font=\footnotesize,rotate=36,anchor=south] at (axis cs:0.225,0.222) {dự báo = đo};
+\end{axis}
+\end{tikzpicture}

@@ -1,0 +1,12 @@
+\begin{tikzpicture}
+\begin{axis}[width=80mm,height=66mm,xmin=-0.52,xmax=0.06,ymin=-0.6,ymax=7.6,y dir=reverse,ytick={0,...,7},
+  yticklabels={Cả 196,$W^{V}$,$W^{Q}$,$W^{\text{up}}$,$W^{\text{down}}$,$W^{K}$,$W^{O}$,$W^{\text{gate}}$},
+  xtick={-0.4,-0.2,0},xticklabels={{−0,4},{−0,2},0},xlabel={Mức đổi sai số đầu ra (median)},
+  legend style={draw=none,font=\footnotesize,at={(0.45,1.02)},anchor=south,/tikz/every even column/.append style={column sep=2mm}},legend columns=3]
+  \draw[ink,line width=0.8pt] (axis cs:0,-0.6) -- (axis cs:0,7.6);
+  \addplot[only marks,mark=*,mark size=2.4pt,clipc] table[x=place,y=y] {latex/data/phep_chieu.dat};
+  \addplot[only marks,mark=square*,mark size=1.9pt,roundc] table[x=size,y=y] {latex/data/phep_chieu.dat};
+  \addplot[only marks,mark=x,mark size=2.4pt,line width=0.9pt,ink] table[x=correlation,y=y] {latex/data/phep_chieu.dat};
+  \legend{vị trí,độ lớn,tương quan}
+\end{axis}
+\end{tikzpicture}

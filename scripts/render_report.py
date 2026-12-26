@@ -17,13 +17,14 @@ from src.reporting.latex import generated_files  # noqa: E402
 
 REPORT = ROOT / "report"
 SUBMISSION_PDF = REPORT / "Nhom01_BaoCao.pdf"
-FIGURES = ("co_che", "bon_phuong_an", "vi_du_sinq", "duong_di", "nguong", "dau_ra", "mo_hinh_theo_nguong", "thoi_gian", "nghich")
+FIGURES = ("co_che", "bon_phuong_an", "vi_du_sinq", "duong_di", "nguong", "dau_ra", "phep_chieu", "tach_nguon",
+           "mo_hinh_theo_nguong", "bac_hai", "nhieu_luoi", "thoi_gian", "nhom_toc_do", "nghich", "do_phu")
 
 
 def compile_tex(engine: str, job: str, source: str, build: Path, timeout: int = 280) -> Path:
-    """Biên dịch hai lượt trong thư mục tạm, để ``report/`` không có tệp phụ."""
+    """Biên dịch hai lượt (báo cáo: ba lượt) trong thư mục tạm, để ``report/`` không có tệp phụ."""
     command = [engine, "-interaction=nonstopmode", "-halt-on-error", f"-output-directory={build}", f"-jobname={job}", source]
-    for _ in range(2):
+    for _ in range(3 if job == "bao_cao" else 2):  # mục lục đẩy số trang, nên báo cáo cần lượt thứ ba
         run = subprocess.run(command, cwd=REPORT, capture_output=True, stdin=subprocess.DEVNULL, timeout=timeout)
         if run.returncode:
             log = run.stdout.decode("utf-8", "replace").splitlines()

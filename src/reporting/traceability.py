@@ -36,6 +36,7 @@ def spearman(a: np.ndarray, b: np.ndarray) -> float:
 
 
 FUNCTIONS["spearman"] = spearman
+FUNCTIONS["erf"] = np.vectorize(math.erf)
 
 
 def report_text(tex: str) -> str:

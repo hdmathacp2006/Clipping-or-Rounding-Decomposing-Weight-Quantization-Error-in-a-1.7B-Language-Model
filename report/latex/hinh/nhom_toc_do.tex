@@ -1,0 +1,27 @@
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=36mm},height=56mm]
+\nextgroupplot[width=74mm,title={(a) MSE theo bộ nhớ khi đổi group size $G$},ymode=log,xmin=3.8,xmax=9.5,ymin=1.4e-5,ymax=6e-2,xtick={4,5,6,7,8,9},
+  xlabel={Bit cho mỗi weight},ylabel={MSE$/\sigma^2$},
+  legend style={draw=none,fill=none,font=\footnotesize,at={(0.98,0.98)},anchor=north east,cells={anchor=west}}]
+  \addplot[muted,dashed,line width=0.8pt,domain=4.0625:9,samples=2] {0.0257787751703*4^(4.0625-x)};
+  \addplot[yellowc,line width=1.1pt,mark=diamond*,mark size=2pt] table[x=bpw,y=mse] {latex/data/nhom_4_sym.dat};
+  \addplot[aquac,line width=1.1pt,mark=triangle*,mark size=1.9pt] table[x=bpw,y=mse] {latex/data/nhom_4_asym.dat};
+  \addplot[yellowc,line width=1.1pt,mark=diamond*,mark size=2pt] table[x=bpw,y=mse] {latex/data/nhom_8_sym.dat};
+  \addplot[aquac,line width=1.1pt,mark=triangle*,mark size=1.9pt] table[x=bpw,y=mse] {latex/data/nhom_8_asym.dat};
+  \legend{thêm bit cho mã,Group128,Group128Asym}
+  \node[ink,font=\footnotesize,anchor=west] at (axis cs:3.95,4.5e-3) {INT4};
+  \node[ink,font=\footnotesize,anchor=east] at (axis cs:8.2,2.4e-5) {INT8};
+\nextgroupplot[width=66mm,title={(b) Thời gian cả mô hình, chia cho BF16},xmin=0.8,xmax=2.02,ymin=-0.6,ymax=6.6,y dir=reverse,ytick={0,...,6},
+  yticklabels={FP32,FP16,BF16,INT8 Group128,INT4 Group128,INT4 Group128Asym,INT4 SINQ128},xtick={1,1.5,2},xticklabels={1,{1,5},2},xlabel={Thấp nhất–cao nhất qua các lượt},
+  legend style={draw=none,fill=none,font=\footnotesize,at={(0.98,0.66)},anchor=east,cells={anchor=west}}]
+  \draw[ink,line width=0.8pt] (axis cs:1,-0.6) -- (axis cs:1,6.6);
+  \addlegendimage{clipc,line width=2.4pt}\addlegendimage{roundc,line width=2.4pt}
+  \addplot[only marks,mark=none,clipc,error bars/.cd,x dir=plus,x explicit,error bar style={line width=2.4pt},error mark=none]
+    table[x=low,y expr=\thisrow{y}-0.15,x error expr=\thisrow{high}-\thisrow{low}] {latex/data/toc_do_decode.dat};
+  \addplot[only marks,mark=none,roundc,error bars/.cd,x dir=plus,x explicit,error bar style={line width=2.4pt},error mark=none]
+    table[x=low,y expr=\thisrow{y}+0.17,x error expr=\thisrow{high}-\thisrow{low}] {latex/data/toc_do_prefill.dat};
+  \addplot[only marks,mark=*,mark size=1.7pt,clipc] table[x=high,y expr=\thisrow{y}-0.15] {latex/data/toc_do_decode.dat};
+  \addplot[only marks,mark=*,mark size=1.7pt,roundc] table[x=high,y expr=\thisrow{y}+0.17] {latex/data/toc_do_prefill.dat};
+  \legend{sinh token,đọc prompt}
+\end{groupplot}
+\end{tikzpicture}

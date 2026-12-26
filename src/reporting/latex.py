@@ -9,7 +9,8 @@ from pathlib import Path
 
 from src.core.io import read_csv_rows
 from src.experiments.timing_replay import TIMING_REPORT
-from src.reporting import latex_four_methods
+from src.reporting import latex_charts, latex_four_methods
+from src.reporting.latex_charts import data_file as _data
 from src.reporting.latex_format import METHODS, SPACE, interval, lines, number, percentile, power
 from src.reporting.table_format import model_folder
 
@@ -54,35 +55,22 @@ def model(results: Path) -> list:
     return rows
 
 
-PROJECTION_SYMBOLS = {"q_proj": "$W^{Q}$", "k_proj": "$W^{K}$", "v_proj": "$W^{V}$", "o_proj": "$W^{O}$",
-                      "gate_proj": r"$W^{\text{gate}}$", "up_proj": r"$W^{\text{up}}$", "down_proj": r"$W^{\text{down}}$"}
-
-
-def projections(results: Path) -> list:
-    """Bảng ba phần của mức đổi sai số đầu ra, theo từng phép chiếu."""
-    rows: list = []
-    data = [r for r in read_csv_rows(results / "a3/limits_split_summary.csv") if r["method"] == "sinq128"]
-    for r in sorted(data, key=lambda r: (r["projection"] != "all", float(r["median_output_ratio"]))):
-        name = "Cả 196 ma trận" if r["projection"] == "all" else PROJECTION_SYMBOLS[r["projection"]]
-        rows.append((name, number(r["median_output_ratio"], ".3f"), f'{r["output_lower"]}/{r["tensors"]}',
-                     *(number(r[f"median_d_{part}"], ".3f") for part in ("size", "place", "correlation"))))
-        rows += [SPACE] * (r["projection"] == "all")
-    return rows
-
-
 def complexity(results: Path) -> list:
-    """Bảng độ dốc thời gian và hằng số bộ nhớ."""
+    """Bảng độ dốc của thời gian và của đỉnh bộ nhớ tạm, kèm hằng số bộ nhớ."""
     large, orders = results / "tv3/large", {("select", "sinq128"): "$O(KN)$", ("quantize", "sinq128"): "$O(KN)$"}
-    slopes, steps = ({(r["phase"], r["method"]): r for r in read_csv_rows(large / name)} for name in ("beyond_l3_slopes.csv", "cache_steps.csv"))
+    slopes = {(r["phase"], r["method"]): r for r in read_csv_rows(large / "beyond_l3_slopes.csv")}
     memory = {(r["phase"], r["method"]): r for r in read_csv_rows(results / TIMING_REPORT / "memory_constant.csv")}
+    growth = {(r["phase"], r["method"]): r["slope"] for r in read_csv_rows(large / "complexity_slopes.csv")
+              if (r["metric"], r["minimum"]) == ("peak_traced_bytes", "262144")}
     rows: list = []
     for phase, name in (("select", "Chọn tham số"), ("quantize", "Quantization")):
         rows += [SPACE] * bool(rows)
         for method in METHODS:
-            s, step, m = slopes[phase, method], steps[phase, method], memory[phase, method]
+            s, m = slopes[phase, method], memory[phase, method]
             rows.append((name if method == "minmax" else "", METHODS[method], orders.get((phase, method), "$O(N)$"),
-                         f'{number(s["slope"], ".2f")} {interval(s, ("ci_low", "ci_high"), ".2f")}', number(m["theory_bytes_per_weight"], ".2f"),
-                         number(m["measured_bytes_per_weight"], ".2f"), number(step["ns_inside_l2"], ".3g"), number(step["ns_beyond_l3"], ".3g")))
+                         f'{number(s["slope"], ".2f")} {interval(s, ("ci_low", "ci_high"), ".2f")}',
+                         "$O(N)$", number(growth[phase, method], ".3f"),
+                         number(m["theory_bytes_per_weight"], ".2f"), number(m["measured_bytes_per_weight"], ".2f")))
     return rows
 
 
@@ -93,21 +81,8 @@ def sensitivity(results: Path) -> list:
     for r in sorted((r for r in read_csv_rows(results / "a3/sensitivity_variants.csv") if r["source"] == "full"), key=lambda r: float(r["measured"])):
         method, level = r["label"].split("_p")
         rows.append((f"{names[method]}, {percentile(float(level) / 100)}", number(r["first"], ".4f"), number(r["second"], ".4f"),
-                     f'{number(r["predicted"], ".4f")} {interval(r, ("predicted_low", "predicted_high"), ".4f")}', number(r["measured"], ".4f"),
-                     number(float(r["predicted"]) / float(r["measured"]), ".2f")))
+                     number(r["predicted"], ".4f"), number(r["measured"], ".4f")))
     return rows
-
-
-def tradeoff(results: Path) -> list:
-    """Bảng được và mất: cỡ lưu, chi phí giải mã và ΔNLL của từng phương án."""
-    decode = {r["method"]: r for r in read_csv_rows(results / TIMING_REPORT / "decode_cost.csv")}
-    steps = {r["method"]: r for r in read_csv_rows(results / "tv3/large/cache_steps.csv") if r["phase"] == "quantize"}
-    folder = model_folder(results)
-    size = {r["method"]: float(r["model_weight_bytes"]) for r in read_csv_rows(folder / "format_comparison.csv")}
-    harm = {r["second"]: r for r in read_csv_rows(folder / "paired_ci.csv") if r["first"] == "fp32_reference"}
-    return [(name, number(decode[m]["bits_per_weight"], ".2f") if m in decode else "4,00", number(size[f"{m}_int4"] / 1e9, ".3f"),
-             number(steps[m]["ns_beyond_l3"], ".3g"), number(decode[m]["time_over_symmetric"], ".2f") + "×" if m in decode else "—",
-             number(harm[f"{m}_int4"]["delta_nll_per_token"], ".4f" if m != "minmax" else ".1f")) for m, name in METHODS.items()]
 
 
 def comparisons(results: Path) -> list:
@@ -124,19 +99,6 @@ def comparisons(results: Path) -> list:
         r = pairs[first, second]
         digits = ".4f" if abs(float(r["delta_nll_per_token"])) < 1 else ".2f"
         rows.append((name, f'{number(r["delta_nll_per_token"], digits)} {interval(r, ("ci_low", "ci_high"), digits)}'))
-    return rows
-
-
-def coverage(results: Path) -> list:
-    """Bảng độ phủ của CI."""
-    data = {(r["scenario"], r["documents"], r["cluster_size"]): r for r in read_csv_rows(results / "tv3/coverage.csv")}
-    chosen = [r for r in data.values() if (r["documents"] == "62" or (r["documents"] == "16" and r["scenario"] != "gaussian"))]
-    names = {"gaussian": "Dữ liệu Gauss"}
-    rows = []
-    for r in chosen:
-        cluster = f'cụm {r["cluster_size"]}' if r["cluster_size"] != "1" else "độc lập"
-        rows.append((f'{names.get(r["scenario"], "Plasmode")}, {cluster}', r["documents"], number(100 * float(r["coverage"]), ".1f") + r"\% "
-                     f'[{number(100 * float(r["wilson_low"]), ".1f")}; {number(100 * float(r["wilson_high"]), ".1f")}]'))
     return rows
 
 
@@ -157,48 +119,10 @@ def example_cells(results: Path) -> list:
             for r in read_csv_rows(results / "a3/worked_example.csv") if r["method"] in ("group128_asym", "sinq128")]
 
 
-# Phụ lục: bộ dự đoán -> (các tệp phán quyết, thời điểm commit so với lượt đo; bằng chứng ở README mục 6.1)
-PREDICTION_SETS = {
-    "Tuần 8": (("a3/week8_verdicts",), "3 trước, 4 không chứng minh được"),
-    "E1–E3": (("a3/e1_e3_verdicts",), "Trước"),
-    "E4–E17": (("a3/holdout/holdout_verdicts", "tv3/report_run/timing_verdicts"), "Sau lượt đo"),
-    "P1–P7, Q1–Q4": (("a3/mechanism_verdicts",), "Trước lượt đầy đủ, sau lượt thử"),
-    "S1–S6": (("a3/sinq_verdicts",), "Trước"),
-    "H1–H9": (("a3/limits_verdicts",), "Trước"),
-    "K1–K4, R1–R6": (("a3/deployment_verdicts",), "Trước"),
-    "M1–M12": (("a3/four_methods_verdicts",), "Trước")}
-STORAGE = {"float32": "FP32", "float16": "FP16", "bfloat16": "BF16", "int8_group": "INT8, Group128", "int4_group": "INT4, Group128"}
-
-
-def cpu_matmul(results: Path) -> list:
-    """Bảng thời gian một phép nhân trên CPU, gồm cả khôi phục weight về FP32."""
-    rows = [r for r in read_csv_rows(results / "tv3/report_run/matmul_cost.csv") if r["out_features"] == "6144" and r["format"] in STORAGE]
-    return [(STORAGE[r["format"]], number(float(r["stored_bytes"]) / 1e6, ".1f"), f'{1e3 * float(r["median_seconds"]):,.1f}'.translate(str.maketrans(",.", ".,")),
-             number(r["time_over_float32"], ".1f"), power(r["relative_output_error"], 1)) for r in rows]
-
-
-def predictions(results: Path) -> list:
-    """Phụ lục: số dự đoán đúng, sai, không kết luận được của từng bộ."""
-    rows, total = [], [0, 0, 0]
-    for name, (files, written) in PREDICTION_SETS.items():
-        verdicts = [r["verdict"].lower() for f in files for r in read_csv_rows(results / f"{f}.csv")]
-        count = [sum(v in names for v in verdicts) for names in (("đúng", "correct"), ("sai", "wrong"), ("unstable", "not_measured"))]
-        if sum(count) != len(verdicts):
-            raise ValueError(f"Unknown verdict in {files}")
-        total = [a + b for a, b in zip(total, count)]
-        rows.append((name, written, str(len(verdicts)), *map(str, count)))
-    return [*rows, r"\midrule", (r"\textbf{Tổng}", "", str(sum(total)), *map(str, total))]
-
-
-TABLES = {"nhan_cpu": cpu_matmul, "du_doan": predictions, "vi_du": example, "vi_du_o": example_cells,
-          "nguong": optimum, "mo_hinh": model, "phep_chieu": projections, "do_phuc_tap": complexity,
-          "do_nhay": sensitivity, "tong_hop": tradeoff, "so_theo_cap": comparisons, "coverage": coverage,
+TABLES = {"vi_du": example, "vi_du_o": example_cells,
+          "nguong": optimum, "mo_hinh": model, "do_phuc_tap": complexity,
+          "do_nhay": sensitivity, "so_theo_cap": comparisons,
           **latex_four_methods.TABLES}
-
-
-def _data(header: tuple[str, ...], rows) -> str:
-    """Tệp dữ liệu cách nhau bằng khoảng trắng cho pgfplots."""
-    return "\n".join([" ".join(header), *(" ".join(str(v) for v in row) for row in rows)]) + "\n"
 
 
 def _position(share_kept: str) -> float:
@@ -245,4 +169,4 @@ def figure_data(results: Path) -> dict[str, str]:
 def generated_files(results: Path) -> dict[str, str]:
     """``{đường dẫn dưới report/latex: nội dung}`` của mọi bảng và tệp dữ liệu."""
     return {**{f"bang/{name}.tex": lines(build(results)) for name, build in TABLES.items()},
-            **{f"data/{name}.dat": text for name, text in figure_data(results).items()}}
+            **{f"data/{name}.dat": text for name, text in {**figure_data(results), **latex_charts.chart_data(results)}.items()}}

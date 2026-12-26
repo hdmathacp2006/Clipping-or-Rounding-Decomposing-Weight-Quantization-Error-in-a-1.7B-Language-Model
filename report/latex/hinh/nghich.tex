@@ -1,25 +1,31 @@
 \begin{tikzpicture}
-\begin{groupplot}[group style={group size=3 by 1,horizontal sep=15mm},width=0.325\linewidth,height=44mm,title style={align=center}]
-\nextgroupplot[title={(a) Độ lệch chuẩn cột chênh $\kappa$ lần},xmode=log,xmin=0.85,xmax=120,ymin=-75,ymax=10,xtick={1,2,5,10,30,100},
-  xticklabels={1,2,5,10,30,100},ytick={-60,-40,-20,0},xlabel={$\kappa$},ylabel={MSE so với Asym (\%)},
+\begin{groupplot}[group style={group size=4 by 1,horizontal sep=12.5mm},width=0.262\linewidth,height=42mm,title style={align=center}]
+\nextgroupplot[title={(a) Độ lệch chuẩn cột\\chênh $\kappa$ lần},xmode=log,xminorticks=false,xmin=0.85,xmax=120,ymin=-75,ymax=10,xtick={1,10,100},
+  xticklabels={1,10,100},ytick={-60,-40,-20,0},xlabel={$\kappa$},ylabel={MSE đổi (\%)},
   legend to name=chugiaing,legend columns=2,legend style={draw=none,font=\small,/tikz/every even column/.append style={column sep=4mm}}]
   \draw[muted,line width=0.8pt] (axis cs:0.85,0) -- (axis cs:120,0);
   \addplot[clipc,line width=1.1pt,mark=*,mark size=1.9pt] table[x=x,y=y] {latex/data/nghich_cot.dat};
   \addplot[ink,dashed,line width=0.9pt] table[x=x,y=rho] {latex/data/nghich_cot.dat};
   \legend{Đo được,Công thức dự báo}
-\nextgroupplot[title={(b) Đỉnh nằm ở cột $\sigma$ nhỏ},xmin=-0.3,xmax=4.3,ymin=-40,ymax=160,xtick={0,...,4},xticklabels={0,4,8,16,32},
-  ytick={0,50,100,150},xlabel={Độ cao của đỉnh (số lần $\sigma$)}]
+\nextgroupplot[title={(b) Đỉnh nằm ở\\cột $\sigma$ nhỏ},xmin=-0.3,xmax=4.3,ymin=-40,ymax=172,xtick={0,...,4},xticklabels={0,4,8,16,32},
+  ytick={0,50,100,150},xlabel={Độ cao của đỉnh ($\sigma$)}]
   \draw[muted,line width=0.8pt] (axis cs:-0.3,0) -- (axis cs:4.3,0);
   \addplot[clipc,line width=1.1pt,mark=*,mark size=1.9pt] table[x=x,y=y] {latex/data/nghich_dinh.dat};
   \addplot[ink,dashed,line width=0.9pt] table[x=x,y=rho] {latex/data/nghich_dinh.dat};
-  \node[ink,font=\footnotesize,anchor=south] at (axis cs:2,133) {SINQ128 thua};
-\nextgroupplot[title={(c) INT8, ép độ lệch tâm $d$},xmin=-0.008,xmax=0.208,ymin=0.55,ymax=1.1,xtick={0,0.04,0.1,0.2},xticklabels={0,{0,04},{0,1},{0,2}},
-  ytick={0.6,0.8,1},yticklabels={{0,6},{0,8},1},xlabel={$d$},ylabel={MSE Asym / Group128}]
+  \node[ink,font=\footnotesize,anchor=south] at (axis cs:2,138) {SINQ128 kém hơn};
+\nextgroupplot[title={(c) INT8, ép\\độ lệch tâm $d$},xmin=-0.008,xmax=0.208,ymin=0.55,ymax=1.1,xtick={0,0.1,0.2},xticklabels={0,{0,1},{0,2}},
+  ytick={0.6,0.8,1},yticklabels={{0,6},{0,8},1},xlabel={$d$},ylabel={Tỉ số MSE}]
   \draw[muted,line width=0.8pt] (axis cs:-0.008,0.917) -- (axis cs:0.208,0.917);
   \addplot[clipc,only marks,mark=*,mark size=1.9pt,error bars/.cd,y dir=both,y explicit,error bar style={clipc,line width=0.9pt}]
     table[x=d,y=ratio,y error plus=plus,y error minus=minus] {latex/data/nghich_d.dat};
   \addplot[ink,dashed,line width=0.9pt] table[x=d,y=predicted] {latex/data/nghich_d.dat};
-  \node[muted,font=\footnotesize,anchor=south east] at (axis cs:0.208,0.92) {không đáng thêm bit};
+  \node[muted,font=\footnotesize,anchor=south east] at (axis cs:0.208,0.92) {hòa vốn};
+\nextgroupplot[title={(d) INT4, tăng số group\\có outlier 8$\sigma$},xmin=-3,xmax=103,ymin=-4,ymax=78,xtick={0,50,100},ytick={0,20,40,60},
+  xlabel={Group có outlier (\%)},ylabel={MSE giảm (\%)}]
+  \addplot[muted,line width=0.8pt] table[x=groups,y=even] {latex/data/nghich_outlier.dat};
+  \addplot[clipc,line width=1.1pt,mark=*,mark size=1.9pt,error bars/.cd,y dir=both,y explicit,error bar style={clipc,line width=0.9pt}]
+    table[x=groups,y=saved,y error plus=plus,y error minus=minus] {latex/data/nghich_outlier.dat};
+  \node[muted,font=\footnotesize,anchor=north west] at (axis cs:-3,28) {hòa vốn};
 \end{groupplot}
-\node[anchor=south] at ([yshift=6mm]group c2r1.north) {\pgfplotslegendfromname{chugiaing}};
+\node[anchor=south] at ([yshift=10mm]$(group c2r1.north)!0.5!(group c3r1.north)$) {\pgfplotslegendfromname{chugiaing}};
 \end{tikzpicture}

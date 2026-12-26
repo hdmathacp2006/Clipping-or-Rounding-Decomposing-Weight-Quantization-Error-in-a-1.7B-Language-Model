@@ -181,7 +181,7 @@
 | Đặc tính đo được | Chọn | Bằng chứng | Giá phải trả |
 | --- | --- | --- | --- |
 | INT4, tối đa 39% nhóm có trọng số 8σ | Group128 | MSE giảm 46% so với MinMax, cao hơn mức hòa vốn 29% (tổng hợp); 196/196 tensor Qwen: MinMax/Group128 ≥ 3,9 lần | +0,25 bit/trọng số |
-| INT4, từ 63% nhóm có trọng số 8σ | MinMax | Group128 chỉ còn giảm 28% MSE, không bù được 0,25 bit (tổng hợp) | Mất phần lợi nếu ngoại lai thưa đi |
+| INT4, từ 87% nhóm có trọng số 8σ | MinMax | Group128 chỉ còn giảm 10% MSE, không bù được 0,25 bit (tổng hợp) | Mất phần lợi nếu ngoại lai thưa đi |
 | INT8, độ lệch tâm d ≥ 0,04 | Group128Asym | 196/196 tensor: MSE Asym/đối xứng 0,76–0,84; điểm đổi đo được: 1/21 khối ở d = 0,04, 21/21 ở d = 0,05 | +0,0625 bit/trọng số; giải lượng tử INT4 chậm 1,32 lần Group128 [1,21; 1,85] |
 | INT8, d < 0,04 | Group128 | Khối thật ép d = 0: Asym/đối xứng 1,04, đáng thêm bit ở 0/21 khối | Mất phần lợi của Asym nếu đo sai d |
 | INT4, mục tiêu là chất lượng mô hình, có dữ liệu chạy thử để đo sai số đầu ra | SINQ128 | PPL 12,82 so với 14,15 của Asym, ΔNLL −0,099 [−0,106; −0,092]; sai số đầu ra thấp hơn ở 192/196 ma trận | Thêm một scale mỗi cột; giải lượng tử INT4 chậm 1,44 lần Group128 [1,27; 1,59] |
