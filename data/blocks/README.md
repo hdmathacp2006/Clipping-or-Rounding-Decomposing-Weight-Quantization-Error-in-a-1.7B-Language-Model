@@ -9,6 +9,6 @@
 
 **Cách trích lại.** Tải checkpoint bằng `python scripts/download_assets.py`, rồi chạy `python scripts/extract_blocks.py`. Mã đọc trực tiếp header safetensors, không cần PyTorch.
 
-**Kiểm toàn vẹn.** `src/blocks.py` so SHA-256 của `blocks_bf16.npy` với `parent.json` và so revision với `config.yaml` mỗi lần đọc.
+**Kiểm toàn vẹn.** `src/experiments/block_data.py` so SHA-256 của `blocks_bf16.npy` với `parent.json` và so revision với `config.yaml` mỗi lần đọc.
 
 **Giới hạn.** Khối thiên về đuôi, vì luôn chứa hàng có max abs(w). Ngưỡng per-tensor trên khối được tính từ phân vị của chính khối, không phải của cả tensor.

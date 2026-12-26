@@ -12,7 +12,7 @@
 
 **Xem nhanh:** [Báo cáo PDF](report/Nhom01_BaoCao.pdf) · [Kết quả chính](#6-kết-quả-chính) · [Bảng `ket_qua.csv`](results/ket_qua.csv) · [Sổ tay chạy lại](Nhom01_DoAn.ipynb) · [Phân công](report/phan_cong.md)
 
-**Chạy lại trong khoảng 3–7 phút, không cần GPU, không cần mạng:**
+**Chạy lại trong khoảng 3–8 phút, không cần GPU, không cần mạng:**
 
 ```
 pip install -r requirements.txt
@@ -73,7 +73,7 @@ python scripts/run_all.py --config config.yaml --only blocks,k_rule
 
 Lệnh thứ nhất sinh lại toàn bộ `results/` từ đầu: quét ngưỡng trên fixture, thí nghiệm nghịch, chấm các tệp dự đoán (mục 6.1), benchmark độ phức tạp và giải lượng tử, phát lại các snapshot GPU đã kiểm SHA-256, [bảng bảy cột](results/ket_qua.csv) và [bảng số cho báo cáo](results/bang_bao_cao.md). Không truy cập mạng; mọi đường dẫn tính từ thư mục gốc. Mọi tham số và hạt giống nằm trong [config.yaml](config.yaml). Đổi một dòng `seed` ở đầu tệp là đổi mọi nguồn ngẫu nhiên của phần CPU (các khóa `*_seed` khác được dời theo khi nạp, xem `apply_master_seed` trong [src/core/config.py](src/core/config.py)); chỉ bốn hoán vị `shuffle_seeds` cố định vì thuộc về lượt GPU đã lưu. Đã chạy thử với `seed` 20261224 và 7: mọi phán quyết trên các tệp dự đoán (trừ hai phép bấm giờ E11, E12) và mọi bên thắng trong bảng quyết định giữ nguyên. Các kiểm thử đối chiếu số trong báo cáo tự bỏ qua khi `seed` khác `report_seed`, vì báo cáo ghi số của bản nộp.
 
-Sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy cùng quy trình rồi trình bày kết quả; hàm tính toán vẫn nằm trong `src/`. Cài `pip install -r requirements-notebook.txt`, rồi mở bằng `jupyter lab` và chọn *Run All*, hoặc chạy `python -m nbconvert --to notebook --execute Nhom01_DoAn.ipynb`. Đã đo trên môi trường cài sạch (Python 3.12): 3,3 phút ngày 24/12/2026; 5,3–9,4 phút ngày 25/12/2026, tùy RAM còn trống. Bản báo cáo nộp: [report/Nhom01_BaoCao.pdf](report/Nhom01_BaoCao.pdf).
+Sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy cùng quy trình rồi trình bày kết quả; hàm tính toán vẫn nằm trong `src/`. Cài `pip install -r requirements-notebook.txt`, rồi mở bằng `jupyter lab` và chọn *Run All*, hoặc chạy `python -m nbconvert --to notebook --execute Nhom01_DoAn.ipynb`. Đã đo trên môi trường cài sạch (Python 3.12): 3,3 phút ngày 24/12/2026; 5,3–9,4 phút ngày 25/12/2026 và 3,4 phút ngày 26/12/2026, tùy RAM còn trống. Bản báo cáo nộp: [report/Nhom01_BaoCao.pdf](report/Nhom01_BaoCao.pdf).
 
 ### Chạy với seed hoặc dữ liệu khác
 
@@ -105,8 +105,8 @@ tiles:
 
 | Lệnh | Thời gian | Máy |
 | --- | --- | --- |
-| `run_all.py` (27 thí nghiệm, bản nộp, 25/12/2026) | 177–401 s qua bốn lượt, tùy máy bận hay rảnh | Windows 11, Intel Core Ultra 7 155H, Python 3.12 |
-| `Nhom01_DoAn.ipynb`, gồm cả một lượt `run_all.py` | 339–486 s | cùng máy |
+| `run_all.py` (27 thí nghiệm, 25–26/12/2026) | 177–435 s qua sáu lượt, tùy máy bận hay rảnh | Windows 11, Intel Core Ultra 7 155H, Python 3.12 |
+| `Nhom01_DoAn.ipynb`, gồm cả một lượt `run_all.py` | 204–486 s | cùng máy |
 | `pytest -q` | 17–48 s; 283 kiểm thử qua, 33 bỏ qua vì cần PyTorch | cùng máy |
 
 Máy còn dưới 1 GB RAM trống thì chậm hơn nhiều: lượt chậm nhất từng gặp là 1.284 s.
@@ -144,7 +144,7 @@ Measure-Command { .\.venv\Scripts\python.exe scripts/bench_large.py --config con
 | Hình trong `results/` | matplotlib 3.9.2 |
 | Báo cáo và hình trong báo cáo | XeLaTeX, pgfplots |
 
-Phiên bản GPU được ghi trong snapshot và ghim trong [requirements-gpu.txt](requirements-gpu.txt). Phần nhóm tự viết: phân rã sai số, cân bằng hàng–cột của SINQ, codec INT4, bootstrap ghép cặp, benchmark và hồi quy log–log.
+Phiên bản GPU được ghi trong snapshot và ghim trong [requirements-gpu.txt](requirements-gpu.txt). Phần không lấy từ thư viện, cài trong `src/`: phân rã sai số, cân bằng hàng–cột của SINQ, codec INT4, bootstrap ghép cặp, benchmark và hồi quy log–log.
 
 ### Sơ đồ mã trong `src/`
 
@@ -261,25 +261,6 @@ Phiên bản GPU được ghi trong snapshot và ghim trong [requirements-gpu.tx
 | 5 | [reporting/traceability.py](src/reporting/traceability.py) | Dò nguồn của mọi con số gõ trong báo cáo về đúng ô trong `results/`. |
 | 6 | [pipeline/registry.py](src/pipeline/registry.py) | Danh sách mọi thí nghiệm của `run_all.py`, theo đúng thứ tự chạy. |
 | 6 | [pipeline/runner.py](src/pipeline/runner.py) | Chạy tất cả hoặc vài thí nghiệm, rồi ghép `results/ket_qua.csv`. |
-
-</details>
-
-<details>
-<summary>Tệp cũ nay ở đâu (đổi ngày 25/12/2026)</summary>
-
-| Trước | Nay |
-| --- | --- |
-| `src/ops.py` | `src/quant/ops_base.py`, `ops_numpy.py`, `ops_torch.py`, `ops.py` |
-| `src/complexity.py` | `src/experiments/complexity.py`, `complexity_plots.py`, `copy_control.py`, `cache_timing.py`, `decode_cost.py`, `timing_replay.py` |
-| `src/block_studies.py` | `src/experiments/blocks.py`, `group_size.py`, `k_rule.py`, `rounding_bounds.py`, `signal.py`, `switch_point.py`, `curve_bands.py` |
-| `src/sinq_studies.py` | `src/experiments/tiles.py`, `sinq_balance.py`, `sinq_reversal.py` |
-| `src/sweep.py`, `controlled_studies.py`, `blocks.py` | `src/experiments/fixture.py`, `outliers.py`, `block_data.py` |
-| `src/report_tables.py` | `src/reporting/report_tables.py` và các tệp `tables_*.py` |
-| `src/reporting.py`, `report_latex.py`, `model_comparisons.py` | `src/reporting/snapshots.py`, `latex.py`, `paired.py` |
-| `src/*_predictions.py`, `mechanism_analysis.py`, `sinq_model.py` | `src/predictions/week8.py`, `early.py`, `mechanism.py`, `sinq.py`, `score_all.py` |
-| `src/tv1_minmax.py` … `tv4_group128.py`, `quantize.py`, `strategies.py`, `strategy.py` | cùng tên, trong `src/quant/` |
-| `src/config.py`, `io.py`, `scoring.py`, `uncertainty.py`, `synthetic.py` | cùng tên, trong `src/core/` |
-| `src/matrix.py`, `decompose.py`, `evaluator.py`, `checkpoint.py`, `gpu_holdout.py`, `threshold_mechanism.py` | cùng tên, trong `src/gpu/` |
 
 </details>
 
@@ -451,7 +432,7 @@ E11 và E12 là phép bấm giờ mất khoảng 2 phút, nên nằm trong `scri
 
 - [Báo cáo PDF](report/Nhom01_BaoCao.pdf), [nguồn LaTeX](report/bao_cao.tex), [dự đoán tuần 8](report/du_doan.md), [nguồn từng số trong báo cáo](report/nguon_so.csv), [phân công](report/phan_cong.md).
 - Tệp trong `data/saved_runs/` giữ nguyên byte để kiểm SHA-256 (`.gitattributes` tắt chuyển dòng). [Nguồn và giấy phép dữ liệu](data/SOURCE_AND_LICENSE.md).
-- Đóng gói: `python scripts/package_submission.py` kiểm lại mọi manifest SHA-256, chạy `pytest -q`, rồi tạo `01_A3.zip` cạnh thư mục repo với gốc `doan-A3-01/`. Tệp nén bỏ `.venv/`, `__pycache__/`, `.pytest_cache/`, `data/assets/`, `data/runs/`, mọi `*.log` và tệp nháp ở gốc; nếu thiếu tệp của E5–E14 (`data/blocks_holdout/`, `src/experiments/holdout.py`, `src/gpu/gpu_holdout.py`, kiểm thử) hoặc vượt 100 MB thì dừng.
+- Đóng gói: `python scripts/package_submission.py` kiểm lại mọi manifest SHA-256, chạy `pytest -q`, rồi tạo `01_A3.zip` cạnh thư mục repo với gốc `doan-A3-01/`. Tệp nén bỏ `.venv/`, `__pycache__/`, `.pytest_cache/`, `data/assets/`, `data/runs/`, mọi `*.log` và thư mục ẩn; nếu thiếu tệp của E5–E14 (`data/blocks_holdout/`, `src/experiments/holdout.py`, `src/gpu/gpu_holdout.py`, kiểm thử) hoặc vượt 100 MB thì dừng.
 - Render lại báo cáo (tách khỏi phần tái lập CPU, cần XeLaTeX của TeX Live hoặc MiKTeX): `python scripts/render_report.py` sinh thân bảng và dữ liệu hình từ `results/` vào [report/latex/](report/latex/dinh_dang.tex), vẽ các hình (PDF cho báo cáo, PNG cho README này nếu máy có `pdftocairo`), rồi biên dịch `report/Nhom01_BaoCao.pdf`. Thêm `--data-only` để chỉ sinh bảng và dữ liệu, `--keep-figures` để dùng lại hình cũ.
 
 ### Chạy lại ma trận GPU trên Modal

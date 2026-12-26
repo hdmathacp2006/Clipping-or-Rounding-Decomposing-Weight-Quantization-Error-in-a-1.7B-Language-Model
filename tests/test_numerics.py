@@ -136,9 +136,8 @@ def test_groupwise_edge_cases_and_synthetic_generator() -> None:
     with pytest.raises(ValueError, match="Unsupported bit-width"):
         quantize_groupwise_asym(np.ones(4), bits=3, group_size=4)
 
-    a = SyntheticGenerator.laplace_with_outliers(seed=23, size=256, fraction=0.05, severity=8.0)
-    b = SyntheticGenerator.laplace_with_outliers(seed=23, size=256, fraction=0.05, severity=8.0)
-    assert np.array_equal(a, b)
+    a, b, other = (SyntheticGenerator.laplace_sample(seed, 256) for seed in (23, 23, 24))
+    assert all(np.array_equal(x, y) for x, y in zip(a, b)) and not np.array_equal(a[0], other[0])
 
 
 def test_complexity_benchmark_dispatches_group128_asym_quantize(monkeypatch: pytest.MonkeyPatch) -> None:

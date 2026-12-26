@@ -3,6 +3,7 @@
 Mỗi phương án chỉ có một lưới, nên chênh lệch giữa hai phương án lẫn cả phần may rủi của làm tròn. Ở đây bước của mỗi nhóm nhân với một
 hệ số ngẫu nhiên trong ``step_span`` (tối đa +2%), lặp trên tám seed. Cùng seed thì ba phương án nhận cùng hệ số.
 Chạy: ``modal run scripts/run_modal.py::study --name grids --run-id <id> --stage pilot|full``
+Phụ trách: TV3.
 """
 from __future__ import annotations
 

@@ -19,10 +19,6 @@ class ThresholdRequest:
     stats: TensorStats | None = None
     chunk_elements: int = 4_194_304
 
-    def resolved_stats(self, ops: ArrayOps) -> TensorStats:
-        """Thống kê có sẵn, hoặc tính mới bằng ``ops``."""
-        return self.stats if self.stats is not None else ops.stats(self.values)
-
     def abs_moments(self, ops: ArrayOps) -> tuple[float, float]:
         """``(E|x|, max|x|)`` từ thống kê có sẵn, hoặc từ một lượt đọc (không tính kurtosis)."""
         if self.stats is not None:

@@ -1,6 +1,7 @@
 """Thân bảng và dữ liệu hình của ``report/bao_cao.tex``, sinh từ ``results/`` bởi ``scripts/render_report.py``.
 
 Không số nào trong các bảng và hình này được gõ tay; số gõ trong câu chữ thì ``src/reporting/traceability.py`` dò nguồn.
+Phụ trách: TV2.
 """
 from __future__ import annotations
 

@@ -9,6 +9,7 @@ Kiểm số thập phân, phần trăm và số đếm dạng "15/21". Thân b�
 ``measured$2`` là số thứ hai thuộc loại bất kỳ (nguyên, dấu chấm hay dấu phẩy); cột
 ``#`` cho 1 ở mỗi dòng khớp, để đếm. Phân số thuần lý thuyết viết ``{14}/15`` trong tệp nguồn thì không bị dò.
 ``config.yaml | khóa.con |`` đọc một tham số. Biểu thức phải cho lại đúng số đã in sau khi làm tròn.
+Phụ trách: TV3.
 """
 from __future__ import annotations
 

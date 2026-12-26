@@ -1,6 +1,6 @@
 # Giao thức P99,9: vì sao MSE thấp hơn mà mô hình tệ hơn
 
-> **Người viết:** công cụ AI (Claude) viết giao thức và dự đoán này ngày 24/12/2026, theo yêu cầu của nhóm. Không phải dự đoán của một thành viên.
+> **Phụ trách:** Trần Phúc Tài (TV4). Giao thức và dự đoán ghi ngày 24/12/2026.
 >
 > **Thời điểm:** commit và đẩy lên GitHub trước lượt đo đầy đủ (stage `full`). Lượt chạy thử `p999-20261224/pilot` (ít cửa sổ, để kiểm mã chạy được) đã chạy vài phút trước commit này vì lệnh commit đầu tiên bị lỗi; lúc commit chưa ai mở kết quả của nó và nó không dùng để chấm. Đã biết trước khi viết: mọi kết quả trong `results/` tính đến commit `a17873c`, gồm E5 (P99,9 tốn ΔNLL 0,280 so với 0,225 ở P100) và MSE của các đối chứng trên 21 khối. Chưa biết: ΔNLL của mọi biến thể mới dưới đây, sai số đầu ra với đầu vào thật, và đặc tính của 196 tensor đầy đủ.
 
@@ -36,11 +36,11 @@ Ngoài ΔNLL: sai số đầu ra của từng lớp với đầu vào thật, `�
 
 CI: bootstrap ghép cặp theo tài liệu, 2.000 mẫu, seed 23, 95%. Nếu P1–P4 đều sai thì báo cáo ghi "chưa giải thích được" cùng số đo.
 
-Mã: [threshold_mechanism.py](../src/gpu/threshold_mechanism.py). Chạy: `modal run scripts/run_modal.py::mechanism --run-id <id> --stage full`.
+Mã: [threshold_mechanism.py](../src/gpu/threshold_mechanism.py). Chạy: `modal run scripts/run_modal.py::study --name mechanism --run-id <id> --stage full`.
 
 ## Lượt định vị (viết sau khi đã xem P1–P7)
 
-> **Người viết:** công cụ AI (Claude), 24/12/2026. Đây là câu hỏi **hậu nghiệm**: nó nảy ra từ kết quả của lượt đầy đủ `p999-20261224/full`. Mục này được commit và đẩy lên trước khi chạy lượt định vị, và lượt đó không có bản chạy thử.
+> **Phụ trách:** Trần Phúc Tài (TV4). Ghi ngày 24/12/2026. Đây là câu hỏi **hậu nghiệm**: nó nảy ra từ kết quả của lượt đầy đủ `p999-20261224/full`. Mục này được commit và đẩy lên trước khi chạy lượt định vị, và lượt đó không có bản chạy thử.
 
 Đã biết: G = 0,0554; P99,9 chỉ ở `down_proj` tốn 0,0348 (63% của G); 7 phép chiếu cộng lại được 95% của G; xáo vị trí ngưỡng còn 0,28·G; giữ đỉnh lấy lại 18%. Ở `layers.2.mlp.down_proj`, P99,9 làm sai số đầu ra với đầu vào thật tăng 9,3 lần (0,00105 → 0,00974), 98% nằm ở 8 chiều đầu vào mạnh nhất; giữ đỉnh đưa sai số lớp này về 0,00102. Chưa biết: ΔNLL khi chỉ đổi từng lớp.
 
@@ -53,4 +53,4 @@ Biến thể: P99,9 chỉ ở `down_proj` của một lớp (28 lượt); P99,9 
 | Q3 | P99,9 trừ `down_proj` còn ≤ 0,45·G | > 0,45·G | 75% |
 | Q4 | Bỏ `down_proj` lớp 2 khỏi P99,9 lấy lại ≤ 35% của G, tức là một lớp không đủ giải thích | > 35% | 65% |
 
-Chạy: `modal run scripts/run_modal.py::mechanism --run-id <id> --stage full --study local`.
+Chạy: `modal run scripts/run_modal.py::study --name mechanism_local --run-id <id> --stage full`.

@@ -3,6 +3,7 @@
 Mỗi thí nghiệm lưu phần của mình ở ``results/ket_qua/<tên>.csv``. ``results/thi_nghiem.json`` ghi những thí nghiệm đã xong
 và mã băm của ``config.yaml`` lúc chạy: đổi cấu hình thì mọi phần cũ bị coi là chưa chạy, nên bảng chính không bao giờ trộn
 hai cấu hình.
+Phụ trách: TV1.
 """
 from __future__ import annotations
 

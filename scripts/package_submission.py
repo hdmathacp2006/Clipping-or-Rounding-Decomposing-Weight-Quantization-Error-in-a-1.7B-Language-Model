@@ -20,11 +20,8 @@ from src.core.io import verify_inventory  # noqa: E402
 
 ARCHIVE_ROOT = "doan-A3-01"
 ARCHIVE_NAME = "01_A3.zip"  # MaNhom_MaDeTai.zip, theo mục 3.1 của đề
-EXCLUDED_DIRS = {".venv", "__pycache__", ".git", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".claude"}
+EXCLUDED_DIRS = {"__pycache__"}  # và mọi thư mục ẩn: .git, .venv, bộ đệm
 EXCLUDED_SUFFIXES = {".pyc", ".pyo", ".tmp", ".part", ".zip", ".log"}
-# ghi chú nội bộ và tệp nháp, không thuộc cấu trúc ở mục 4
-EXCLUDED_FILES = {"danh_gia_do_an.md", "danh_gia_lai_do_an.md", "BAN_GIAO_PHIEN.md", "phieu_goi_y_du_doan.md",
-                  "tong_quat.md", "tong_quat.pdf", "VIEC_CAN_SUA_DIEM_10.md"}
 # phần dự đoán E5–E14: thiếu tệp nào thì không đóng gói
 REQUIRED = ("data/blocks_holdout/blocks_bf16.npy", "data/blocks_holdout/parent.json", "data/blocks_holdout/LICENSE",
             "data/tiles/blocks_bf16.npy", "data/tiles_holdout/blocks_bf16.npy",
@@ -49,10 +46,9 @@ def build_archive(root: Path, output_zip: Path) -> tuple[int, int]:
     paths = [
         path for path in sorted(root.rglob("*"))
         if path.is_file()
-        and not (EXCLUDED_DIRS & set(path.relative_to(root).parts))
+        and not any(part in EXCLUDED_DIRS or part.startswith(".") for part in path.relative_to(root).parts[:-1])
         and path.relative_to(root).parts[:2] not in {("data", "assets"), ("data", "runs")}
         and path.suffix not in EXCLUDED_SUFFIXES
-        and path.relative_to(root).as_posix() not in EXCLUDED_FILES
         and path.resolve() != output_zip.resolve()
     ]
     missing = sorted(set(REQUIRED) - {path.relative_to(root).as_posix() for path in paths})

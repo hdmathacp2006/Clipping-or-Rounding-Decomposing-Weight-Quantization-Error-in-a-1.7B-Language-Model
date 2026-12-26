@@ -4,6 +4,7 @@ Bậc O(K N) có hai biến; ``complexity`` chỉ quét N. Ở đây N giữ ngu
 chạy đủ K vòng: mảnh nào dừng sớm thì chỉ giữ nguyên scale, không bớt việc.
 
 Dùng bởi ``scripts/save_timing_run.py --controls``; ``run_all.py`` phát lại kết quả đã lưu.
+Phụ trách: TV3.
 """
 from __future__ import annotations
 

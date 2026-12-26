@@ -1,4 +1,7 @@
-"""Phương án của ThanhVien4 (Phúc Tài): Group128, mỗi nhóm 128 trọng số một scale đối xứng."""
+"""Phương án của ThanhVien4 (Phúc Tài): Group128, mỗi nhóm 128 trọng số một scale đối xứng.
+
+Phụ trách: TV4.
+"""
 from __future__ import annotations
 
 from src.quant.ops import ops_for

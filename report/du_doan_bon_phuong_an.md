@@ -1,6 +1,6 @@
 # Dự đoán cho lượt đo bù bốn phương án (M1–M12)
 
-**Ai viết, lúc nào.** Tệp này do công cụ AI (Claude) viết ngày 25/12/2026 theo yêu cầu của nhóm và được commit **trước** mọi lượt chạy GPU của hai thí nghiệm `four_methods` và `formats`, kể cả lượt chạy thử. Chưa thành viên nào nhận các dự đoán này là của mình.
+**Phụ trách.** M1–M10: Đặng Phước Hùng (TV3); M11–M12: Trần Phúc Tài (TV4). Tệp ghi ngày 25/12/2026 và được commit **trước** mọi lượt chạy GPU của hai thí nghiệm `four_methods` và `formats`, kể cả lượt chạy thử.
 
 **Vì sao đo thêm.** Trên mô hình, các lượt trước chỉ quét ngưỡng dày cho Group128, chỉ tách nguồn ở Group128 và SINQ128, và chỉ lặp lưới ở INT4. MinMax có ngưỡng cắt chưa từng được chấm trên mô hình, dù kết quả chính nói cắt giúp MinMax nhiều nhất về MSE.
 

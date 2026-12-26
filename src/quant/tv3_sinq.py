@@ -15,6 +15,7 @@ nhóm, không thuộc SINQ.
 Không làm theo: từ 19/02/2026 mã của tác giả (``kurtosis_threshold`` trong ``sinq/optimize.py``, bài báo không nhắc) bỏ qua bước cân
 bằng khi kurtosis E[(x - mean)^4]/var² của cả ma trận vượt 5 (Gauss là 3). Ở đây ma trận nào cũng được cân bằng; thí nghiệm
 ``gpu_output_split`` đo thử riêng luật đó trên mô hình.
+Phụ trách: TV3.
 """
 from __future__ import annotations
 

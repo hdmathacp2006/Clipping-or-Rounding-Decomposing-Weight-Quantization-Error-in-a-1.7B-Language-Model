@@ -1,4 +1,7 @@
-"""Phương án của ThanhVien1 (Phi Hùng): MinMax, một ngưỡng cho cả ma trận."""
+"""Phương án của ThanhVien1 (Phi Hùng): MinMax, một ngưỡng cho cả ma trận.
+
+Phụ trách: TV1.
+"""
 from __future__ import annotations
 
 from src.quant.ops import ops_for

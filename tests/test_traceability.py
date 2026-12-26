@@ -1,7 +1,7 @@
 """Every number typed in report/bao_cao.tex must follow from the cells named in report/nguon_so.csv.
 
 Table bodies and figure data are generated from the CSVs instead; the last test compares them with ``results/``.
-See src/traceability.py for the source format.
+See src/reporting/traceability.py for the source format.
 """
 import csv
 import re

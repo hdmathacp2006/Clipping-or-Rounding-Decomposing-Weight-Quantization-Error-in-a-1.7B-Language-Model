@@ -1,4 +1,7 @@
-"""Ghi các bảng và dữ liệu hình của báo cáo từ ``results/``, rồi biên dịch ``report/bao_cao.tex`` bằng XeLaTeX."""
+"""Ghi các bảng và dữ liệu hình của báo cáo từ ``results/``, rồi biên dịch ``report/bao_cao.tex`` bằng XeLaTeX.
+
+Phụ trách: TV2.
+"""
 from __future__ import annotations
 
 import argparse

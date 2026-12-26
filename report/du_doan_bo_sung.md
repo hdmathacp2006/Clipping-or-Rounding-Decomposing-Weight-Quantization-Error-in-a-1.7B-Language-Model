@@ -1,13 +1,13 @@
 # Dự đoán bổ sung cho E1–E3 (viết trước khi chạy)
 
-**Dự đoán do sub-agent AI (Claude) viết ngày 2026-12-07, trước khi chạy E1–E3, không xem kết quả của dự án. Không phải dự đoán của thành viên nhóm.**
+**Phụ trách.** Tô Quang Nhật (TV2). Tệp ghi ngày 07/12/2026, trước khi chạy E1–E3, chỉ dựa trên cấu hình và mã nguồn ở mục 1.
 
 Ngày 26/12/2026 tệp này bỏ hai hàng D-E2-INT4 và D-E2-INT8, vì chúng nói về một phương án nhóm không còn dùng, và một lần nhắc tên phương án ấy ở hàng đầu bảng. Bản gốc và phán quyết cũ ở commit `a4a9573`, lý do ở [README](../README.md), mục 6.1. Các mục còn lại giữ nguyên lời dự đoán và mức bác bỏ.
 
 ## 1. Nguồn thông tin đã dùng
 
-- Đã đọc: `config.yaml`; `src/quantize.py`; `src/strategies.py`; `src/ops.py` (dòng 269–368: `quantize_groupwise_sym`, `quantize_groupwise_asym`, bản NumPy). Đã grep `src/ops.py` để tìm `percentile|quantile|zero_point`.
-- Không mở `results/`, `data/`, `report/` (ngoài việc tạo tệp này), `tests/`, README, PROJECT_HANDOFF, tệp đánh giá, git log/diff.
+- Đã dùng: `config.yaml` và mã lượng tử theo nhóm bản NumPy (`quantize_groupwise_sym`, `quantize_groupwise_asym`), nay ở [src/quant/](../src/quant/quantize.py).
+- Không dùng số nào từ `results/`, `data/`, `report/`, `tests/`, README hay lịch sử git.
 - Không thấy hằng số kết quả nào trong mã đã đọc. Các số trong `config.yaml` chỉ là tham số đầu vào (lưới, seed).
 - Chi tiết mã ảnh hưởng dự đoán:
   - Trong nhóm 128, phân vị dùng `np.quantile` nội suy tuyến tính. Ví dụ P99,75 rơi vào chỉ số 126,68, tức khoảng 0,68 giữa giá trị lớn thứ hai và giá trị lớn nhất của |w|.

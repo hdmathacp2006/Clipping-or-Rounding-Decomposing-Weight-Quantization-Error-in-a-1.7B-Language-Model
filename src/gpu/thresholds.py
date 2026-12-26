@@ -3,6 +3,7 @@
 Năm ngưỡng của mỗi phương án theo nhóm được chấm trên tám bài đầu của WikiText-2 validation (phần ``choose``); ngưỡng thắng và các ngưỡng
 gần nó được chấm lại trên cả tập test (phần ``confirm``). Tập test không tham gia chọn.
 Chạy: ``modal run scripts/run_modal.py::study --name thresholds --run-id <id> --stage pilot|full``
+Phụ trách: TV4.
 """
 from __future__ import annotations
 

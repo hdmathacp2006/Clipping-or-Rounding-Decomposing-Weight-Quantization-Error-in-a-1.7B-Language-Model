@@ -1,6 +1,7 @@
 """SINQ128 trên mô hình: sai số đầu ra của 196 ma trận với đầu vào thật, và phán quyết S1–S6.
 
 Luật chấm theo ``report/du_doan_sinq.md``, viết trước lượt GPU mà nó chấm. Chưa có bản lưu thì S2–S4 là ``untested``.
+Phụ trách: TV3.
 """
 from __future__ import annotations
 

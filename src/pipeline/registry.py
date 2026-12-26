@@ -3,6 +3,7 @@
 Mỗi thí nghiệm trả lời một câu hỏi, có một hàm ``run(config)`` tự ghi CSV và hình vào ``results/``. Muốn thêm thí nghiệm:
 viết mô-đun trong ``src/experiments`` rồi thêm một mục vào ``EXPERIMENTS``. Thứ tự các dòng của ``ket_qua.csv`` nằm ở
 ``ROW_ORDER``, tách khỏi thứ tự chạy.
+Phụ trách: TV1.
 """
 from __future__ import annotations
 

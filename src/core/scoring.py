@@ -1,4 +1,7 @@
-"""Luật chấm dùng chung cho mọi thí nghiệm: hòa, thắng, hạng và phán quyết."""
+"""Luật chấm dùng chung cho mọi thí nghiệm: hòa, thắng, hạng và phán quyết.
+
+Phụ trách: TV3.
+"""
 from __future__ import annotations
 
 import numpy as np

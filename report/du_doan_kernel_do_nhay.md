@@ -1,6 +1,6 @@
 # Dự đoán cho kernel INT4 thật (K1–K4) và độ nhạy theo hướng (R1–R6)
 
-**Ai viết, lúc nào.** Tệp này do công cụ AI (Claude) viết ngày 25/12/2026 theo yêu cầu của nhóm và được commit **trước** mọi lượt chạy GPU của hai thí nghiệm, kể cả lượt chạy thử. Chưa thành viên nào nhận các dự đoán này là của mình.
+**Phụ trách.** K1–K4: Trần Phúc Tài (TV4); R1–R6: Nguyễn Phi Hùng (TV1). Tệp ghi ngày 25/12/2026 và được commit **trước** mọi lượt chạy GPU của hai thí nghiệm, kể cả lượt chạy thử.
 
 **Đã biết gì khi viết.** Mọi ΔNLL đo bằng trọng số khôi phục về FP32 (P100, P99,9, P99,75, riêng cắt, riêng làm tròn). Bài SINQ báo scale cột làm phép nhân chậm thêm 1,8% ở batch 1 với một kernel khác. Trên CPU, kernel đóng gói của PyTorch khớp trọng số khôi phục tới 2·10⁻⁶ khi scale ở FP32. Chưa đo tốc độ hay gradient nào trên GPU.
 

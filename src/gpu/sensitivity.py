@@ -10,6 +10,7 @@ ma trận và mỗi loại sai số. Cộng ``s`` của 196 ma trận trước k
 
 ``δ`` được tách thành phần cắt và phần làm tròn nên hai nguồn so được với nhau.
 Chạy: ``modal run scripts/run_modal.py::study --name sensitivity --run-id <id> --stage pilot|full``
+Phụ trách: TV1.
 """
 from __future__ import annotations
 

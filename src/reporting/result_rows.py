@@ -1,4 +1,7 @@
-"""Các dòng của ``results/ket_qua.csv``: mỗi hàm đổi kết quả của một thí nghiệm thành dòng 7 cột."""
+"""Các dòng của ``results/ket_qua.csv``: mỗi hàm đổi kết quả của một thí nghiệm thành dòng 7 cột.
+
+Phụ trách: TV1.
+"""
 from __future__ import annotations
 
 import numpy as np

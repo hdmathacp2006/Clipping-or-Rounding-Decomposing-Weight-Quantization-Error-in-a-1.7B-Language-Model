@@ -9,6 +9,7 @@ So với chạy trên một GPU, chỉ bỏ những việc không làm đổi k�
 * logits FP32 nằm trong bộ nhớ GPU, KL tính tại chỗ bằng FP64.
 
 Chạy: ``python scripts/run_multi_gpu.py --run-id <id> --stage pilot|full``
+Phụ trách: TV2.
 """
 from __future__ import annotations
 

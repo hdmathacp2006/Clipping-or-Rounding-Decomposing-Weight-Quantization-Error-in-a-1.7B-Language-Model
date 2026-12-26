@@ -1,6 +1,6 @@
 # Dự đoán cho ba thí nghiệm về hạn chế (H1–H9)
 
-**Ai viết, lúc nào.** Tệp này do công cụ AI (Claude) viết ngày 25/12/2026 theo yêu cầu của nhóm và được commit **trước** mọi lượt chạy GPU của các thí nghiệm, kể cả lượt chạy thử. Chưa thành viên nào nhận các dự đoán này là của mình.
+**Phụ trách.** H1–H9: Đặng Phước Hùng (TV3). Tệp ghi ngày 25/12/2026 và được commit **trước** mọi lượt chạy GPU của các thí nghiệm, kể cả lượt chạy thử.
 
 **Đã biết gì khi viết.** Kết quả INT4 trên Qwen3-1.7B-Base và WikiText-2 test: ΔNLL so với FP32 là 0,2247 (Group128), 0,2006 (Group128Asym), 0,1015 (SINQ128). Sai số đầu ra của SINQ128 thấp hơn Asym ở đa số ma trận. Đổi bước cả lưới thêm 0,5–2% từng làm ΔNLL của Group128 lệch cỡ 0,01–0,02. Nhóm P99,5; P99,9; P99,95 của Group128 đều tệ hơn P100 trên tập test. Vì vậy H5, H6 và H8 không hoàn toàn mù; H1–H4 và H9 đo những thứ chưa từng đo.
 

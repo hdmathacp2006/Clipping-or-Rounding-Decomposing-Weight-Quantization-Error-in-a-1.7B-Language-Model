@@ -103,7 +103,7 @@ def test_archive_keeps_holdout_files_and_drops_scratch(tmp_path):
     assert {f"{ARCHIVE_ROOT}/{path}" for path in REQUIRED} <= set(names)
     banned = (".venv/", "__pycache__/", ".pytest_cache/", "data/assets/", "data/runs/")
     assert [n for n in names if any(b in n for b in banned) or n.endswith(".log")] == []
-    assert not {f"{ARCHIVE_ROOT}/tong_quat.md", f"{ARCHIVE_ROOT}/tong_quat.pdf"} & set(names)
+    assert [n for n in names if any(part.startswith(".") for part in n.split("/")[:-1])] == []
 
 
 def test_report_has_the_eight_required_sections_in_order():

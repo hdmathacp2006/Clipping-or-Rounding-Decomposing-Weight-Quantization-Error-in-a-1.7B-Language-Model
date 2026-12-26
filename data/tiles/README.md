@@ -6,6 +6,6 @@
 
 **Vì sao không dùng [data/blocks](../blocks/README.md).** SINQ128 cần độ lệch chuẩn của cột trên mọi hàng. Trên 32 hàng, độ lệch chuẩn đó dao động ngẫu nhiên và cân bằng sẽ khớp theo nhiễu.
 
-**Kiểm tra.** `parent.json` ghi SHA-256 của `blocks_bf16.npy`, của checkpoint và của từng ma trận; `src/blocks.py` kiểm mỗi lần đọc.
+**Kiểm tra.** `parent.json` ghi SHA-256 của `blocks_bf16.npy`, của checkpoint và của từng ma trận; `src/experiments/block_data.py` kiểm mỗi lần đọc.
 
 **Cách trích lại.** `python scripts/extract_blocks.py --set tiles` (cần `data/assets/model/model.safetensors`), hoặc `modal run scripts/run_modal.py::tiles` (CPU).

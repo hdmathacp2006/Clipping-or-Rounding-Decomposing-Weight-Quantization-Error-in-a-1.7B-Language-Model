@@ -1,4 +1,7 @@
-"""Phương án của ThanhVien2 (Quang Nhật): Group128Asym, mỗi nhóm 128 trọng số một scale và một zero-point."""
+"""Phương án của ThanhVien2 (Quang Nhật): Group128Asym, mỗi nhóm 128 trọng số một scale và một zero-point.
+
+Phụ trách: TV2.
+"""
 from __future__ import annotations
 
 from typing import Any

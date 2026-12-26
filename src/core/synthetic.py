@@ -1,6 +1,8 @@
 """Dữ liệu tổng hợp có seed, dùng chung cho các thí nghiệm CPU."""
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 
@@ -13,21 +15,10 @@ class SyntheticGenerator:
         return np.random.default_rng(seed).normal(size=size)
 
     @staticmethod
-    def laplace_with_outliers(
-        seed: int,
-        size: int,
-        fraction: float,
-        severity: float,
-    ) -> np.ndarray:
-        """Mẫu Laplace(0, 1), trong đó tỉ lệ ``fraction`` phần tử bị thay bằng ngoại lai ``severity``·σ."""
+    def laplace_sample(seed: int, size: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Mẫu Laplace có phương sai 1, thứ tự chọn vị trí ngoại lai và dấu của ngoại lai."""
         rng = np.random.default_rng(seed)
-        base = rng.laplace(size=size)
-        order = rng.permutation(base.size)
-        count = round(base.size * fraction)
-        tensor = base.copy()
-        tail_indices = order[:count]
-        tensor[tail_indices] = np.where(base[tail_indices] < 0, -severity, severity) * base.std()
-        return tensor
+        return rng.laplace(0.0, 1 / math.sqrt(2), size), rng.permutation(size), rng.choice([-1, 1], size)
 
     @staticmethod
     def with_outlier_spike(values: np.ndarray, multiplier: float) -> dict[str, np.ndarray]:

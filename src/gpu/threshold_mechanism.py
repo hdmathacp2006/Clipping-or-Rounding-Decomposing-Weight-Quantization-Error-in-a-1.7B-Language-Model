@@ -11,6 +11,7 @@ Giao thức và dự đoán: ``report/giao_thuc_P999.md``, commit trước khi c
 
 Chạy: ``modal run scripts/run_modal.py::study --name mechanism --run-id <id> --stage pilot|full``; ``run_all.py`` phát lại
 ``data/saved_runs/mechanism/<id>/<stage>/``.
+Phụ trách: TV4.
 """
 from __future__ import annotations
 

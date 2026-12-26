@@ -1,6 +1,6 @@
 """Trên mẫu ``k_proj`` thật, ngưỡng nào cho MSE thấp nhất, và phần cắt hay phần làm tròn lớn hơn?
 
-Đầu vào: ``data/fixture`` (mẫu trọng số của một ma trận ``k_proj``, kiểm SHA-256).
+Đầu vào: ``data/tv3`` (mẫu trọng số của một ma trận ``k_proj``, kiểm SHA-256).
 Đầu ra: ``results/a3/percentile_sweep.csv``, ``threshold_minima.csv``, ``threshold_uncertainty.csv``, ``method_comparison.csv``,
 ``group_size_sweep.csv``, ``fixture_traits.csv`` và hai hình.
 Phụ trách: TV1.

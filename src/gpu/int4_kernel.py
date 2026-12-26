@@ -11,6 +11,7 @@ INT4 đóng gói (hai mã mỗi byte) và được nhân bằng hàm có sẵn c
 
 Kernel nhận ``s``, ``o``, ``x`` ở BF16, nên mốc so sánh công bằng là mô hình BF16.
 Chạy: ``modal run scripts/run_modal.py::study --name int4_kernel --run-id <id> --stage pilot|full``
+Phụ trách: TV4.
 """
 from __future__ import annotations
 

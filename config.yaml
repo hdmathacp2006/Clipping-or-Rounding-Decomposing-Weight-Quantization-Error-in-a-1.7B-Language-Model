@@ -199,7 +199,6 @@ a3:
   # share of the row extremes held by the top_columns columns of largest sigma (chance level 8/128)
   sinq_traits: {top_columns: 8}
   # refutation bounds written in report/du_doan_sinq.md before the runs
-  sinq_reported_overhead_percent: 1.8  # slowdown quoted from the SINQ paper, compared in report section 4.3; not measured here
   e1c_spread_points: 0.5  # refutation bound of D-E1c-4 (report/du_doan_bo_sung.md)
   sinq_criteria: {s1_tiles: 19, s2_matrices: 118, s4_nll: 0.005, s5_percentiles: [0.99, 0.999], s5_round_share: 0.5, s6_ratios: [1, 100]}
   # real groups forced to a given off-centre d: where does the zero-point of Group128Asym stop paying back?

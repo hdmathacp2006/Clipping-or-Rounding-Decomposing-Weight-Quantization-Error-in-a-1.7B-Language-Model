@@ -1,6 +1,7 @@
 """Chấm các dự đoán tuần 8 về MinMax, Group128Asym và Group128 (``report/du_doan.md``, commit e2e68de, 07/12/2026).
 
 Số đo lấy từ hai bảng CPU trên dữ liệu tổng hợp: ngoại lai theo mật độ và lưới lệch tâm.
+Phụ trách: TV1.
 """
 from __future__ import annotations
 

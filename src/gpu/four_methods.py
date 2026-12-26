@@ -4,6 +4,7 @@ Các lượt trước chỉ quét ngưỡng dày cho Group128, chỉ tách ngu�
 thiếu trên cùng Qwen3-1.7B-Base và cùng 62 tài liệu. Tên biến thể: ``<phương án>/int<bit>/<loại>@<phân vị>`` hoặc
 ``<phương án>/int<bit>/grid_<seed>@<phân vị>``.
 Chạy: ``modal run scripts/run_modal.py::study --name four_methods --run-id <id> --stage pilot|full``
+Phụ trách: TV3.
 """
 from __future__ import annotations
 

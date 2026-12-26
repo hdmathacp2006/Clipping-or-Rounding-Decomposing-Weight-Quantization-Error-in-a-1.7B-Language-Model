@@ -13,6 +13,7 @@ Phép tách này là của nhóm, không phải một bước trong bài SINQ. S
 
 ``kurtosis_gate`` thử luật thêm trong mã của tác giả (bài báo không có): ma trận có kurtosis > 5 thì không cân bằng.
 Chạy: ``modal run scripts/run_modal.py::study --name output_split --run-id <id> --stage pilot|full``
+Phụ trách: TV3.
 """
 from __future__ import annotations
 

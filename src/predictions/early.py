@@ -1,4 +1,7 @@
-"""Chấm các dự đoán E1–E3 (``report/du_doan_bo_sung.md``) bằng số đo đã có trong ``results/``."""
+"""Chấm các dự đoán E1–E3 (``report/du_doan_bo_sung.md``) bằng số đo đã có trong ``results/``.
+
+Phụ trách: TV2.
+"""
 from __future__ import annotations
 
 from math import exp

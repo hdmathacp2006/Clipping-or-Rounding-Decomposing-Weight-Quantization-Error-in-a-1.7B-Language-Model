@@ -7,11 +7,10 @@ Chạy riêng: ``python scripts/run_all.py --config config.yaml --only outliers`
 """
 from __future__ import annotations
 
-import math
-
 import numpy as np
 
 from src.core.config import Config
+from src.core.synthetic import SyntheticGenerator
 from src.core.uncertainty import interval
 from src.quant.quantize import bfloat16_bits, quantize_groupwise_asym, quantize_groupwise_numpy
 from src.quant.strategies import build_all_strategies
@@ -28,9 +27,7 @@ def outlier_density(config: Config) -> tuple[list[dict], list[dict]]:
     seeds = range(settings["regime_seed"], settings["regime_seed"] + settings["regime_repeats"])
     samples = []
     for seed in seeds:
-        rng = np.random.default_rng(seed)
-        clean = rng.laplace(0.0, 1 / math.sqrt(2), n)
-        order, signs = rng.permutation(n), rng.choice([-1, 1], n)
+        clean, order, signs = SyntheticGenerator.laplace_sample(seed, n)
         sigma = clean.std()
         for severity in settings["reversal_severities"]:
             for fraction in settings["reversal_fractions"]:

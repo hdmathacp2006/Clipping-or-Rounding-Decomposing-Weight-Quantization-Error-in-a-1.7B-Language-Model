@@ -1,4 +1,4 @@
-"""Checks of the P99.9 study (src/threshold_mechanism.py) on small arrays with known answers."""
+"""Checks of the P99.9 study (src/gpu/threshold_mechanism.py) on small arrays with known answers."""
 from __future__ import annotations
 
 from pathlib import Path

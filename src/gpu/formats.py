@@ -4,6 +4,7 @@ Năm mô hình chạy xen kẽ trong cùng một container: FP32, FP16, BF16, Gr
 (``src/gpu/int4_kernel.py``). PyTorch không có phép nhân INT8 theo nhóm trên CUDA, nên lớp INT8 giữ mã 8 bit trên GPU và khôi phục về
 BF16 ngay trước mỗi phép nhân; thời gian khôi phục vì vậy nằm trong số đo.
 Chạy: ``modal run scripts/run_modal.py::study --name formats --run-id <id> --stage pilot|full``
+Phụ trách: TV4.
 """
 from __future__ import annotations
 
