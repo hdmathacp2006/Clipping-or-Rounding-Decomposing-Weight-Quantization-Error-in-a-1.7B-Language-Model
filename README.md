@@ -294,6 +294,8 @@ Cùng checkpoint, 62 tài liệu WikiText-2 test (298.876 token), cùng GPU A100
 | INT4 Group128 | 14,497 | 0,2247 [0,2160; 0,2334] | 0,1444 | 0,519 | 1,99 |
 | INT4 MinMax | 1,6·10⁷ | 14,2 [14,1; 14,2] | 1,1777 | 0,517 | 1,95 |
 
+Tệp nào cũng gồm cả embedding, phần không quantize. Tệp FP16 và BF16 chứa embedding hai lần, vì phép đổi kiểu tách nó khỏi lớp đầu ra vốn dùng chung; lưu một lần thì còn 3,44 GB.
+
 Thời gian suy luận bằng nhau vì weight đã được khôi phục về FP32 trước khi nhân. Thời gian khi mỗi định dạng chạy thật ở mục *Chi phí* bên dưới.
 
 ### Nguồn nào lớn hơn về MSE?
@@ -359,8 +361,8 @@ SINQ128 thắng nhờ *chỗ đặt* sai số, không nhờ giảm MSE.
 
 | Khi nào | Chọn | Bằng chứng |
 | --- | --- | --- |
-| INT4, tới 39% nhóm có trọng số 8σ | Group128 thay cho MinMax | MSE giảm 46%, vượt mức hòa vốn 29% của 0,25 bit thêm (dữ liệu tổng hợp) |
-| INT4, từ 87% nhóm có trọng số 8σ | MinMax | Group128 chỉ còn giảm 10% MSE, không đủ bù (dữ liệu tổng hợp) |
+| INT4, dưới khoảng 63% nhóm có trọng số 8σ | Group128 thay cho MinMax | Ở 39% nhóm: MSE giảm 46%, vượt mức hòa vốn 29% của 0,25 bit thêm (dữ liệu tổng hợp) |
+| INT4, trên khoảng 63% nhóm có trọng số 8σ | MinMax | Ở 87% nhóm: Group128 chỉ còn giảm 10% MSE, không đủ bù (dữ liệu tổng hợp) |
 | INT4, đo được sai số đầu ra và SINQ128 thấp hơn | SINQ128, P100 | PPL 12,82 so với 14,15; sai số đầu ra thấp hơn ở 192/196 ma trận |
 | INT4, chỉ có trọng số, tỉ số dự báo ρ > 1 | Group128Asym, P100 | Đỉnh 8σ ở cột σ nhỏ làm MSE của SINQ128 cao hơn 131% (dữ liệu tổng hợp) |
 | INT4, buộc dùng một bước cho cả ma trận | MinMax, P99,9 | PPL 76,4 so với 1,6·10⁷ ở P100; vẫn hỏng nặng |

@@ -6,6 +6,7 @@ muc,so,nguon,cong_thuc
 0,"22,8",a3/four_sources.csv | ratio | method=minmax & bits=4,a
 0,"12,82",matrix/a3-sinq-20261224/full/format_comparison.csv | ppl | method=sinq128_int4,a
 0,"14,15",matrix/a3-sinq-20261224/full/format_comparison.csv | ppl | method=group128_asym_int4,a
+0,"0,1%",matrix/a3-sinq-20261224/full/format_comparison.csv | model_weight_bytes | method=sinq128_int4 ;; matrix/a3-sinq-20261224/full/format_comparison.csv | model_weight_bytes | method=group128_asym_int4,100*(a/b-1)
 1.1,"1,41",a3/source_harm.csv | n | run_id=e2-sinq & variant=group128_p100_int4_full,a/1e9
 1.4,50%,config.yaml | a3.sinq_criteria.s5_round_share |,100*a
 2.3,"5,71",a3/worked_example_rows.csv | step | method=minmax & row=1,a
@@ -33,6 +34,7 @@ muc,so,nguon,cong_thuc
 2.8,"−0,0014",a3/limits_scores.csv | gap_low | study=output_split & variant=kurtosis_gate,a
 2.8,"0,0029",a3/limits_scores.csv | gap_high | study=output_split & variant=kurtosis_gate,a
 3.1,"2,7·10⁻⁴",a3/identity_bound.csv | residual_over_bound | ,max(a)
+3.1,"2,2·10⁻⁷",a3/fp32_dequant_bound.csv | mse_relative_change | ,max(a)
 3.2,65%,a3/tiles_summary.csv | median_round_share | bits=4 & method=minmax,100*a
 3.2,90,a3/tiles_summary.csv | median_round_share | bits=4 & method=group128_quant,100*a
 3.2,94%,a3/tiles_summary.csv | median_round_share | bits=4 & method=sinq128,100*a
@@ -45,6 +47,7 @@ muc,so,nguon,cong_thuc
 3.2,"328,4",a3/tiles_sweep.csv | mse_round | bits=4 & granularity=group & percentile=1 ;; a3/tiles_sweep.csv | mse_round | bits=8 & granularity=group & percentile=1,median(a/b)
 3.2,"81,6%",a3/tiles_minima.csv | round_share | bits=4 & granularity=group,100*min(a)
 3.2,3/21,a3/tiles_minima.csv | round_share | bits=4 & granularity=tensor,sum(a<0.5)
+3.2,"80,3%",a3/holdout/e8_round_share.csv | round_share | ,100*min(a)
 3.3,"10,7%",matrix/a3-sinq-20261224/full/format_comparison.csv | ppl | method=sinq128_int4 ;; matrix/a3-sinq-20261224/full/format_comparison.csv | ppl | method=fp32_reference,100*(a/b-1)
 3.3,"22,2%",matrix/a3-sinq-20261224/full/format_comparison.csv | ppl | method=group128_asym_int4 ;; matrix/a3-sinq-20261224/full/format_comparison.csv | ppl | method=fp32_reference,100*(a/b-1)
 3.3,"25,2%",matrix/a3-sinq-20261224/full/format_comparison.csv | ppl | method=group128_quant_int4 ;; matrix/a3-sinq-20261224/full/format_comparison.csv | ppl | method=fp32_reference,100*(a/b-1)
@@ -52,6 +55,9 @@ muc,so,nguon,cong_thuc
 3.3,"15,9",a3/tensor_decision.csv | max_abs_over_sigma | bits=4,median(a)
 3.3,"2,3",a3/tensor_decision.csv | max_abs_over_sigma | bits=4,median(a)/7
 3.3,"76,4",a3/four_thresholds.csv | ppl | method=minmax & bits=4 & percentile=0.999,a
+3.3,"3,4",matrix/a3-sinq-20261224/full/format_comparison.csv | model_weight_bytes | method=fp32_reference ;; matrix/a3-sinq-20261224/full/format_comparison.csv | model_weight_bytes | method=sinq128_int4,a/b
+3.3,"3,5",matrix/a3-sinq-20261224/full/format_comparison.csv | model_weight_bytes | method=fp32_reference ;; matrix/a3-sinq-20261224/full/format_comparison.csv | model_weight_bytes | method=minmax_int4,a/b
+3.3,"3,44",a3/format_quality.csv | held_bytes | model=bf16,a/1e9
 3.4,"1,34·10⁻⁵",matrix/a3-sinq-20261224/full/format_comparison.csv | mse_round | method=sinq128_int4,a
 3.4,"1,35·10⁻⁵",matrix/a3-sinq-20261224/full/format_comparison.csv | mse_round | method=group128_asym_int4,a
 3.4,192/196,a3/sinq_output_summary.csv | output_lower | bits=4 & projection=all,a
@@ -115,8 +121,14 @@ muc,so,nguon,cong_thuc
 4.2,"0,93",tv3/large/beyond_l3_slopes.csv | slope | ,min(a)
 4.2,"1,27",tv3/large/beyond_l3_slopes.csv | slope | ,max(a)
 4.2,"1,29",tv3/report_run/copy_slopes.csv | slope | kind=fresh,a
+4.2,"0,51",tv3/server/copy_slopes.csv | slope | kind=fresh,a
+4.2,"0,76",tv3/server/complexity_slopes.csv | slope | phase=quantize & metric=seconds & minimum=262144,min(a)
+4.2,"0,78",tv3/server/complexity_slopes.csv | slope | method=minmax & phase=quantize & metric=seconds & minimum=262144,a
+4.2,"1,02",tv3/server/complexity_slopes.csv | slope | method=sinq128 & phase=quantize & metric=seconds & minimum=262144,a
+4.2,"1,02",tv3/large/beyond_l3_slopes.csv | slope | method=minmax & phase=select,a
 4.2,"1,11",tv3/repeats/repeat_summary.csv | slope | method=group128_asym,min(a)
 4.2,"1,15",tv3/repeats/repeat_summary.csv | slope | method=group128_asym,max(a)
+4.2,"3,2",tv3/large/complexity_summary.csv | ns_per_element | method=sinq128 & phase=quantize & size=4096 ;; tv3/large/complexity_summary.csv | ns_per_element | method=sinq128 & phase=quantize & size=16384,a/b
 4.2,"3,8",tv3/server/balance_slope.csv | ns_per_weight_fixed | ,a
 4.2,"4,2",tv3/server/balance_slope.csv | ns_per_weight_per_round | ,a
 4.2,"9,7",tv3/large/cache_steps.csv | ns_beyond_l3 | method=sinq128 & phase=quantize ;; tv3/large/cache_steps.csv | ns_beyond_l3 | method=group128_asym & phase=quantize,a/b
@@ -138,16 +150,18 @@ muc,so,nguon,cong_thuc
 4.4,"0,0010",a3/format_quality.csv | dnll | model=int8 ;; matrix/a3-sinq-20261224/full/paired_ci.csv | delta_nll_per_token | first=fp32_reference & second=group128_quant_int8,a-b
 4.4,"2,5",a3/kernel_quality.csv | held_bytes | model=bf16 ;; a3/kernel_quality.csv | held_bytes | model=group128_quant,a/b
 4.4,"1,7",a3/format_quality.csv | held_bytes | model=bf16 ;; a3/format_quality.csv | held_bytes | model=int8,a/b
+4.4,"0,0001",a3/format_quality.csv | dnll | model=fp16,a
+4.4,"0,0013",a3/format_quality.csv | dnll | model=bf16,a
 4.4,9,a3/format_repeats.csv | highest_ratio | task=decode & model=int4_group128_asym,100*(1-a)
 4.4,11%,a3/format_repeats.csv | lowest_ratio | task=decode & model=int4_group128_asym,100*(1-a)
 4.4,19,a3/format_repeats.csv | lowest_ratio | task=decode & model=int8_group128_quant,100*(a-1)
 4.4,25%,a3/format_repeats.csv | highest_ratio | task=decode & model=int8_group128_quant,100*(a-1)
 4.4,"2,2%",a3/kernel_speed.csv | over_asym | task=prefill & model=sinq128,100*(a-1)
 4.4,"7,4%",a3/kernel_speed.csv | over_asym | task=decode & model=sinq128,100*(a-1)
+4.4,"0,1%",a3/tiles_methods.csv | rows | ,100/min(a)
 4.4,"0,95",a3/format_repeats.csv | lowest_ratio | task=prefill & model=int4_group128_quant,a
 4.4,"1,59",a3/format_repeats.csv | highest_ratio | task=prefill & model=int4_group128_quant,a
-4.5,"0,25",tv3/report_run/decode_cost.csv | bits_per_weight | method=group128_quant ;; config.yaml | a3.decision_bits |,a-b
-4.5,"0,1%",matrix/a3-sinq-20261224/full/format_comparison.csv | model_weight_bytes | method=sinq128_int4 ;; matrix/a3-sinq-20261224/full/format_comparison.csv | model_weight_bytes | method=group128_asym_int4,100*(a/b-1)
+5.1,"0,25",tv3/report_run/decode_cost.csv | bits_per_weight | method=group128_quant ;; config.yaml | a3.decision_bits |,a-b
 5.1,"4,00",config.yaml | a3.decision_bits | ,a
 5.1,"74,8",tv3/large/cache_steps.csv | ns_beyond_l3 | method=minmax & phase=quantize,a
 5.1,"12,35",matrix/a3-sinq-20261224/full/format_comparison.csv | ppl | method=minmax_int8,a
@@ -159,7 +173,6 @@ muc,so,nguon,cong_thuc
 5.1,56%,a3/method_comparison.csv | mse_total | case=outlier & bits=4 & method=group128_quant ;; a3/method_comparison.csv | mse_total | case=original & bits=4 & method=group128_quant,100*(a/b-1)
 5.1,"0,67",a3/tensor_decision_summary.csv | min_asym_over_sym | bits=4,a
 5.1,"0,73",a3/tensor_decision_summary.csv | max_asym_over_sym | bits=4,a
-5.1,"0,25",tv3/report_run/decode_cost.csv | bits_per_weight | method=group128_quant ;; config.yaml | a3.decision_bits |,a-b
 5.1,196/196,a3/tensor_decision_summary.csv | asym_pays | bits=8,a
 5.1,"14,15",matrix/a3-sinq-20261224/full/format_comparison.csv | ppl | method=group128_asym_int4,a
 5.1,"14,50",matrix/a3-sinq-20261224/full/format_comparison.csv | ppl | method=group128_quant_int4,a
@@ -259,9 +272,14 @@ muc,so,nguon,cong_thuc
 7,"67,3%",config.yaml | analysis.coverage_cluster_sizes.1 |,100*erf(1.959964/sqrt(2*a))
 7,"81,6%",tv3/coverage.csv | coverage | scenario=clustered & cluster_size=2,100*a
 7,"63,4%",tv3/coverage.csv | coverage | scenario=clustered & cluster_size=4,100*a
+7,"88,5%",tv3/coverage.csv | coverage | documents=16 & cluster_size=1 & scenario=independent,100*a
 7,"−0,1134",a3/limits_grid_pairs.csv | mean | first=sinq128 & second=group128_asym,a
 7,"−0,1227",a3/limits_grid_pairs.csv | both_low | first=sinq128 & second=group128_asym,a
 7,"−0,1043",a3/limits_grid_pairs.csv | both_high | first=sinq128 & second=group128_asym,a
+7,"1,11",tv3/repeats/repeat_summary.csv | slope | method=group128_asym,min(a)
+7,"1,15",tv3/repeats/repeat_summary.csv | slope | method=group128_asym,max(a)
+7,"0,86",tv3/large/beyond_l3_slopes.csv | ci_low | method=group128_asym & phase=quantize,a
+7,"0,99",tv3/large/beyond_l3_slopes.csv | ci_high | method=group128_asym & phase=quantize,a
 8.1,"15,66",a3/e1_e3_verdicts.csv | measured@1 | prediction=D-E3-INT4,a
 8.1,"14,50",a3/e1_e3_verdicts.csv | measured@2 | prediction=D-E3-INT4,a
 8.1,"11,94",a3/e1_e3_verdicts.csv | measured@1 | prediction=D-E3-INT8,a
@@ -291,7 +309,6 @@ muc,so,nguon,cong_thuc
 8.1,2%,config.yaml | deployment_criteria.k3_gap | ,100*a
 8.1,31%,a3/kernel_quality.csv | held_over_file | model~128,100*min(1-a)
 8.1,"1,31",a3/kernel_speed.csv | over_bf16 | task=matmul_1 & model=sinq128,a
-8.2,"88,5%",tv3/coverage.csv | coverage | documents=16 & cluster_size=1 & scenario=independent,100*a
 8.3,"2,6",a3/four_sources.csv | ratio | method=group128_asym & bits=4,a
 8.3,"22,8",a3/four_sources.csv | ratio | method=minmax & bits=4,a
 8.3,"2,5",a3/kernel_quality.csv | held_bytes | model=bf16 ;; a3/kernel_quality.csv | held_bytes | model=group128_quant,a/b
