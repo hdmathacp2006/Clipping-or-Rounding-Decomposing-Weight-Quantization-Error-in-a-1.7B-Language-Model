@@ -14,12 +14,17 @@
 
 **Chạy lại trong khoảng 3–8 phút, không cần GPU, không cần mạng:**
 
-```
+```bash
 pip install -r requirements.txt
+```
+
+```bash
 python scripts/run_all.py --config config.yaml
 ```
 
 **Mục lục:** [1. Thành viên](#1-thành-viên-và-phương-án-phụ-trách) · [2. Cài](#2-cách-cài) · [3. Chạy](#3-cách-chạy) · [4. Thời gian chạy](#4-thời-gian-chạy-đã-đo) · [5. Thư viện](#5-thư-viện-và-phiên-bản-cho-phần-thuật-toán) · [Sơ đồ mã](#sơ-đồ-mã-trong-src) · [6. Kết quả](#6-kết-quả-chính) · [7. Hạn chế](#7-hạn-chế-đã-biết) · [8. Báo cáo, dữ liệu, GPU](#8-báo-cáo-dữ-liệu-và-nộp-bài)
+
+**Hướng dẫn riêng:** [Từng thí nghiệm](#chạy-từng-thí-nghiệm) · [Sổ tay Jupyter](#chạy-sổ-tay-jupyter) · [Seed hoặc dữ liệu khác](#chạy-với-seed-hoặc-dữ-liệu-khác) · [Kaggle](#chạy-trên-kaggle) · [Modal](#chạy-lại-ma-trận-gpu-trên-modal)
 
 ## 1. Thành viên và phương án phụ trách
 
@@ -38,31 +43,67 @@ Chi tiết phân công và mục báo cáo: [report/phan_cong.md](report/phan_co
 
 ## 2. Cách cài
 
-Chỉ cần Python 3.12 hoặc 3.13 và các gói trong `requirements.txt`. Từ thư mục gốc:
+Chỉ cần Python 3.12 hoặc 3.13 và các gói trong `requirements.txt`. Mọi lệnh trong README chạy từ thư mục gốc của repo.
 
-```
+```bash
 pip install -r requirements.txt
 ```
 
-Trên Windows, nên dùng môi trường ảo:
+Trên Windows nên dùng môi trường ảo. Tạo môi trường:
 
 ```powershell
 py -3.12 -m venv .venv
+```
+
+Cài gói vào môi trường đó:
+
+```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
+Khi dùng môi trường ảo, thay `python` ở đầu các lệnh bên dưới bằng `.\.venv\Scripts\python.exe`, và `pytest -q` bằng `.\.venv\Scripts\python.exe -m pytest -q`.
+
+| Tệp | Dùng khi |
+| --- | --- |
+| [requirements.txt](requirements.txt) | Chạy `run_all.py` và `pytest`; đủ để chấm bài |
+| [requirements-notebook.txt](requirements-notebook.txt) | Mở và chạy sổ tay |
+| [requirements-gpu.txt](requirements-gpu.txt) | Tải mô hình, chạy GPU, và chạy cả 33 kiểm thử cần PyTorch |
+
 ## 3. Cách chạy
 
-```
+### Chạy toàn bộ
+
+Sinh lại mọi kết quả; đây là lệnh dùng khi chấm bài:
+
+```bash
 python scripts/run_all.py --config config.yaml
+```
+
+Chạy kiểm thử:
+
+```bash
 pytest -q
 ```
 
-Chạy từng thí nghiệm nhỏ:
+Lệnh thứ nhất làm lại toàn bộ `results/` từ đầu: quét threshold trên fixture, thí nghiệm nghịch, chấm các tệp dự đoán (mục 6.1), benchmark độ phức tạp và khôi phục weight, phát lại các snapshot GPU đã kiểm SHA-256, [bảng bảy cột](results/ket_qua.csv) và [bảng số cho báo cáo](results/bang_bao_cao.md). Không truy cập mạng; mọi đường dẫn tính từ thư mục gốc. Mọi tham số và hạt giống nằm trong [config.yaml](config.yaml), kể cả mức đúng/sai của từng dự đoán.
 
-```
+### Chạy từng thí nghiệm
+
+Xem danh sách:
+
+```bash
 python scripts/run_all.py --config config.yaml --list
+```
+
+Chạy một thí nghiệm:
+
+```bash
 python scripts/run_all.py --config config.yaml --only threshold_choice
+```
+
+Chạy vài thí nghiệm, cách nhau bằng dấu phẩy:
+
+```bash
 python scripts/run_all.py --config config.yaml --only blocks,k_rule
 ```
 
@@ -70,11 +111,29 @@ python scripts/run_all.py --config config.yaml --only blocks,k_rule
 - `--only` tự chạy những thí nghiệm đứng trước mà còn thiếu kết quả, rồi ghép lại `ket_qua.csv`. Phần của từng thí nghiệm nằm ở `results/ket_qua/`, trạng thái ở [thi_nghiem.json](results/thi_nghiem.json).
 - Nhật ký của lượt chạy ở [nhat_ky_chay.txt](results/nhat_ky_chay.txt): giờ bắt đầu và kết thúc, phiên bản Python và thư viện, seed, SHA-256 của cấu hình, rồi mỗi thí nghiệm một dòng với người phụ trách và số giây. Dòng được ghi ngay khi thí nghiệm xong. Cấu hình đã dùng được chép vào [cau_hinh.yaml](results/cau_hinh.yaml).
 - Đổi `config.yaml` thì các phần cũ bị coi là hết hạn, nên không bao giờ trộn số của hai cấu hình.
-- Không có `--only` thì luôn làm lại từ đầu; đây là lệnh dùng khi chấm bài.
+- Không có `--only` thì luôn làm lại từ đầu.
 
-Lệnh thứ nhất sinh lại toàn bộ `results/` từ đầu: quét threshold trên fixture, thí nghiệm nghịch, chấm các tệp dự đoán (mục 6.1), benchmark độ phức tạp và khôi phục weight, phát lại các snapshot GPU đã kiểm SHA-256, [bảng bảy cột](results/ket_qua.csv) và [bảng số cho báo cáo](results/bang_bao_cao.md). Không truy cập mạng; mọi đường dẫn tính từ thư mục gốc. Mọi tham số và hạt giống nằm trong [config.yaml](config.yaml), kể cả mức đúng/sai của từng dự đoán. Đổi một dòng `seed` ở đầu tệp là đổi mọi nguồn ngẫu nhiên của phần CPU (các khóa `*_seed` khác được dời theo khi nạp, xem `apply_master_seed` trong [src/core/config.py](src/core/config.py)); chỉ bốn hoán vị `shuffle_seeds` cố định vì thuộc về lượt GPU đã lưu. Đã chạy thử với `seed` 2, 7 và 20261224: mọi phán quyết trên các tệp dự đoán (trừ hai phép bấm giờ E11, E12) và mọi bên thắng trong bảng quyết định giữ nguyên. Các kiểm thử đối chiếu số và câu kết luận trong báo cáo tự bỏ qua khi `seed` khác `report_seed`, vì báo cáo ghi số của bản nộp ([tests/conftest.py](tests/conftest.py)).
+### Chạy sổ tay Jupyter
 
-Sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) tính lại các kết quả chính bằng cách gọi thẳng hàm trong `src/`; mọi bảng dựng từ giá trị hàm vừa trả về, rồi được so với CSV trong `results/`. Cài `pip install -r requirements-notebook.txt`, mở bằng `jupyter lab` và chọn *Run All*, hoặc chạy `python -m nbconvert --to notebook --execute Nhom01_DoAn.ipynb`. Trên máy không có GPU, riêng phần mô hình tính PPL và CI từ NLL từng tài liệu của lượt A100 đã lưu. Bản báo cáo nộp: [report/Nhom01_BaoCao.pdf](report/Nhom01_BaoCao.pdf).
+Sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) tính lại các kết quả chính bằng cách gọi thẳng hàm trong `src/`; mọi bảng dựng từ giá trị hàm vừa trả về, rồi được so với CSV trong `results/`. Trên máy không có GPU, riêng phần mô hình tính PPL và CI từ NLL từng tài liệu của lượt A100 đã lưu.
+
+Cài gói:
+
+```bash
+pip install -r requirements-notebook.txt
+```
+
+Mở sổ tay rồi chọn *Run All*:
+
+```bash
+jupyter lab Nhom01_DoAn.ipynb
+```
+
+Hoặc chạy thẳng, kết quả ghi vào `Nhom01_DoAn.nbconvert.ipynb`:
+
+```bash
+python -m nbconvert --to notebook --execute Nhom01_DoAn.ipynb
+```
 
 ### Chạy với seed hoặc dữ liệu khác
 
@@ -91,7 +150,9 @@ tiles:
   layers: [3, 15, 24]
 ```
 
-Đây là các dòng cần sửa tại chỗ; những khóa khác trong cùng mục giữ nguyên. Sau đó chạy `run_all.py` và `pytest -q` như trên. Đã thử đúng cách này ngày 27/12/2026, từ thư mục không có `results/`: 29/29 thí nghiệm xong trong 663 s (máy đang chạy việc khác cùng lúc), `pytest` 330 qua, 43 bỏ qua, không lỗi. Kết luận chính không đổi: ở INT4, rounding chiếm 68% MSE của MinMax và 89–94% của ba phương án theo group; cả 81 phán quyết của các tệp dự đoán giữ nguyên.
+Đổi một dòng `seed` ở đầu tệp là đổi mọi nguồn ngẫu nhiên của phần CPU (các khóa `*_seed` khác được dời theo khi nạp, xem `apply_master_seed` trong [src/core/config.py](src/core/config.py)); chỉ bốn hoán vị `shuffle_seeds` cố định vì thuộc về lượt GPU đã lưu. Đã chạy thử với `seed` 2, 7 và 20261224: mọi phán quyết trên các tệp dự đoán (trừ hai phép bấm giờ E11, E12) và mọi bên thắng trong bảng quyết định giữ nguyên. Các kiểm thử đối chiếu số và câu kết luận trong báo cáo tự bỏ qua khi `seed` khác `report_seed`, vì báo cáo ghi số của bản nộp ([tests/conftest.py](tests/conftest.py)).
+
+Các dòng trong khối trên cần sửa tại chỗ; những khóa khác trong cùng mục giữ nguyên. Sau đó chạy `run_all.py` và `pytest -q` như trên. Đã thử đúng cách này ngày 27/12/2026, từ thư mục không có `results/`: 29/29 thí nghiệm xong trong 663 s (máy đang chạy việc khác cùng lúc), `pytest` 330 qua, 43 bỏ qua, không lỗi. Kết luận chính không đổi: ở INT4, rounding chiếm 68% MSE của MinMax và 89–94% của ba phương án theo group; cả 81 phán quyết của các tệp dự đoán giữ nguyên.
 
 - Để dùng layer bất kỳ, tải checkpoint bằng `python scripts/download_assets.py`, đổi `blocks.layers` và `tiles.layers`, rồi chạy `python scripts/extract_blocks.py --set blocks` và `--set tiles`. Hai lệnh sau ghi lại `data/blocks`, `data/tiles` cùng mã SHA-256 mới.
 - Nếu sửa thẳng tệp `.npy` mà không trích lại, phép kiểm toàn vẹn sẽ dừng chương trình với lỗi `Block fixture provenance mismatch`.
@@ -100,9 +161,25 @@ tiles:
 
 ### Chạy trên Kaggle
 
-Cùng sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy được trên Kaggle và ở đó đo cả phần mô hình từ checkpoint gốc: tải Qwen3-1.7B-Base và WikiText-2, quantize 196 ma trận bằng bốn phương án INT4, thêm hai biến thể chỉ clipping và chỉ rounding của Group128, rồi đo NLL ở FP32 trên hai GPU T4 ([src/gpu/live.py](src/gpu/live.py)). Tải tệp lên bằng *Create → Notebook → File → Import Notebook*, chọn *Accelerator: GPU T4 x2* và *Internet: On*, rồi *Run All*; sổ tay tự lấy mã từ nhánh `main` của kho này.
+Cùng sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy được trên Kaggle và ở đó đo cả phần mô hình từ checkpoint gốc: tải Qwen3-1.7B-Base và WikiText-2, quantize 196 ma trận bằng bốn phương án INT4, thêm hai biến thể chỉ clipping và chỉ rounding của Group128, rồi đo NLL ở FP32 trên hai GPU T4 ([src/gpu/live.py](src/gpu/live.py)). Các bước:
 
-Để chạy dưới 15 phút, sổ tay đo 8 tài liệu đầu của tập test (4 nếu chỉ có một GPU) và đặt PPL cạnh lượt A100 tính trên đúng các tài liệu đó. Đầu ra lưu sẵn trong sổ tay là của một lượt như vậy trên hai GPU T4 của Modal, từ thư mục trống: 5,7 phút, và PPL của cả năm cấu hình trùng với lượt A100. Muốn đo lại đủ 62 tài liệu, chạy `python scripts/download_assets.py` rồi `python scripts/run_multi_gpu.py --run-id kaggle-1 --stage full`; lệnh này lâu hơn 15 phút.
+1. Vào *Create → Notebook → File → Import Notebook* và chọn `Nhom01_DoAn.ipynb`.
+2. Chọn *Accelerator: GPU T4 x2* và *Internet: On*.
+3. Bấm *Run All*. Sổ tay tự lấy mã từ nhánh `main` của kho này.
+
+Để chạy dưới 15 phút, sổ tay đo 8 tài liệu đầu của tập test (4 nếu chỉ có một GPU) và đặt PPL cạnh lượt A100 tính trên đúng các tài liệu đó. Đầu ra lưu sẵn trong sổ tay là của một lượt như vậy trên hai GPU T4 của Modal, từ thư mục trống: 5,7 phút, và PPL của cả năm cấu hình trùng với lượt A100.
+
+Muốn đo lại đủ 62 tài liệu trên các GPU của máy, cần các gói trong `requirements-gpu.txt`; việc này lâu hơn 15 phút. Tải mô hình và văn bản:
+
+```bash
+python scripts/download_assets.py
+```
+
+Rồi đo:
+
+```bash
+python scripts/run_multi_gpu.py --run-id kaggle-1 --stage full
+```
 
 ## 4. Thời gian chạy đã đo
 
@@ -117,9 +194,14 @@ Máy còn dưới 1 GB RAM trống thì chậm hơn nhiều: lượt chậm nh�
 
 `run_all.py` in thời gian tích lũy sau mỗi pha. Trần 15 phút chỉ giữ được khi máy còn RAM trống: đóng ứng dụng khác trước khi chạy. Benchmark chiếm phần lớn thời gian: mỗi cỡ chạy trong một tiến trình riêng, cỡ lớn nhất dùng khoảng 1 GiB RAM. Nếu cần rút ngắn, giảm `analysis.complexity_repeats` hoặc bỏ cỡ lớn trong `analysis.complexity_sizes`, và ghi lại thay đổi khi so sánh kết quả.
 
+<details>
+<summary>Cột và tệp nào thay đổi giữa hai lần chạy, và báo cáo lấy số thời gian từ đâu</summary>
+
 Khi so hai lần chạy, bỏ qua cột `thoi_gian_s` và `bo_nho_byte` của `ket_qua.csv`. Các tệp benchmark (`results/tv3/complexity_*.csv`, `beyond_l3_slopes.csv`, `dequant_*.csv`), `matmul_cost.csv`, hai phần `complexity.csv`, `decode.csv` trong `results/ket_qua/` và các hình vẽ từ chúng đo thời gian/bộ nhớ nên thay đổi giữa các lần chạy. Nhật ký `nhat_ky_chay.txt` ghi giờ và số giây nên cũng khác. Mọi tệp còn lại là tất định.
 
 Vì vậy mọi số bấm giờ trong báo cáo lấy từ một lượt đo cố định, [data/saved_runs/timing/timing-20261224-sinq/](data/saved_runs/timing/timing-20261224-sinq/manifest.json) (`analysis.timing_snapshot`). `run_all.py` kiểm SHA-256 rồi phát lại lượt này vào [results/tv3/report_run/](results/tv3/report_run/matmul_cost.csv) và `results/tv3/large/`; số đo của chính lần chạy hiện tại nằm ngay trong `results/tv3/`. Nếu hệ điều hành không báo cỡ L2/L3, `cache_levels.csv` để trống hai cột `cache_bytes` và `crossing_n`, các phép đo khác vẫn chạy.
+
+</details>
 
 `pytest -q` với đúng các gói trong `requirements.txt` bỏ qua 33 kiểm thử của mã GPU, vì chúng cần PyTorch. Muốn chạy đủ thì cài thêm `pip install -r requirements-gpu.txt`; các kiểm thử đó vẫn chạy trên CPU.
 
@@ -405,6 +487,9 @@ Mười ba dự đoán đã được rút khỏi các bộ này:
 | [du_doan_bon_phuong_an.md](report/du_doan_bon_phuong_an.md) | M1–M12: cả bốn phương án ở cùng threshold, cùng phép tách nguồn, cùng lưới; năm định dạng chạy thật | Có, commit `9097267` trước cả lượt chạy thử | [four_methods_verdicts.csv](results/a3/four_methods_verdicts.csv): đúng 8, sai M4, M6, M8, M9 |
 | [giao_thuc_P999.md](report/giao_thuc_P999.md) | P1–P7 và Q1–Q4 về P99,9 | Có, trước lượt đầy đủ; lượt chạy thử chạy trước commit vài phút (ghi trong tệp) | [mechanism_verdicts.csv](results/a3/mechanism_verdicts.csv): đúng 7/11 |
 
+<details>
+<summary>Chi tiết E5–E14: nội dung, người phụ trách và tệp kết quả</summary>
+
 E5–E14 đo trên [data/blocks_holdout/](data/blocks_holdout/README.md): 21 block từ layer 3, 15, 24, lấy 32 hàng giữa của ma trận. Mã: [src/experiments/holdout.py](src/experiments/holdout.py) (CPU) và [src/gpu/gpu_holdout.py](src/gpu/gpu_holdout.py) (GPU).
 
 | Dự đoán | Nội dung | Phụ trách | Chạy ở đâu | Kết quả |
@@ -422,6 +507,8 @@ E5–E14 đo trên [data/blocks_holdout/](data/blocks_holdout/README.md): 21 blo
 
 E11 và E12 là phép bấm giờ mất khoảng 2 phút, nên nằm trong `scripts/save_timing_run.py`; `run_all.py` phát lại lượt đã lưu. Mỗi phép lặp 3 vòng và chỉ nhận đúng/sai khi cả 3 vòng cùng kết luận. Luật này được thêm sau khi thấy hai lần chạy bất đồng, không ghi trong tệp dự đoán. Cả hai đổi phán quyết giữa bảy lượt đã lưu nên coi là không kết luận được ([timing_verdicts_all_runs.csv](results/tv3/report_run/timing_verdicts_all_runs.csv)).
 
+</details>
+
 ## 7. Hạn chế đã biết
 
 - Ở INT8 chưa phân được SINQ128 với Group128Asym: hiệu ΔNLL trên 8 lưới là −0,0002 [−0,0011; 0,0006], CI chứa 0.
@@ -435,8 +522,22 @@ E11 và E12 là phép bấm giờ mất khoảng 2 phút, nên nằm trong `scri
 
 - [Báo cáo PDF](report/Nhom01_BaoCao.pdf), [nguồn LaTeX](report/bao_cao.tex), [dự đoán tuần 8](report/du_doan.md), nguồn từng số trong báo cáo ([số thập phân, phần trăm, số đếm](report/nguon_so.csv); [số nguyên](report/nguon_so_nguyen.csv)), [phân công](report/phan_cong.md).
 - Tệp trong `data/saved_runs/` giữ nguyên byte để kiểm SHA-256 (`.gitattributes` tắt chuyển dòng). [Nguồn và giấy phép dữ liệu](data/SOURCE_AND_LICENSE.md).
-- Đóng gói: `python scripts/package_submission.py` kiểm lại mọi manifest SHA-256, chạy `pytest -q`, rồi tạo `01_A3.zip` cạnh thư mục repo với gốc `doan-A3-01/`. Tệp nén bỏ `.venv/`, `__pycache__/`, `.pytest_cache/`, `data/assets/`, `data/runs/`, mọi `*.log` và thư mục ẩn; nếu thiếu tệp của E5–E14 (`data/blocks_holdout/`, `src/experiments/holdout.py`, `src/gpu/gpu_holdout.py`, kiểm thử) hoặc vượt 100 MB thì dừng.
-- Render lại báo cáo (tách khỏi phần tái lập CPU, cần XeLaTeX của TeX Live hoặc MiKTeX): `python scripts/render_report.py` sinh thân bảng và dữ liệu hình từ `results/` vào [report/latex/](report/latex/dinh_dang.tex), vẽ các hình (PDF cho báo cáo, PNG cho README này nếu máy có `pdftocairo`), rồi biên dịch `report/Nhom01_BaoCao.pdf`. Thêm `--data-only` để chỉ sinh bảng và dữ liệu, `--keep-figures` để dùng lại hình cũ.
+
+### Đóng gói bài nộp
+
+```bash
+python scripts/package_submission.py
+```
+
+Lệnh này kiểm lại mọi manifest SHA-256, chạy `pytest -q`, rồi tạo `01_A3.zip` cạnh thư mục repo với gốc `doan-A3-01/`. Tệp nén bỏ `.venv/`, `__pycache__/`, `.pytest_cache/`, `data/assets/`, `data/runs/`, mọi `*.log` và thư mục ẩn; nếu thiếu tệp của E5–E14 (`data/blocks_holdout/`, `src/experiments/holdout.py`, `src/gpu/gpu_holdout.py`, kiểm thử) hoặc vượt 100 MB thì dừng.
+
+### Dựng lại báo cáo PDF
+
+```bash
+python scripts/render_report.py
+```
+
+Phần này tách khỏi phần tái lập CPU và cần XeLaTeX của TeX Live hoặc MiKTeX. Lệnh sinh thân bảng và dữ liệu hình từ `results/` vào [report/latex/](report/latex/dinh_dang.tex), vẽ các hình (PDF cho báo cáo, PNG cho README này nếu máy có `pdftocairo`), rồi biên dịch `report/Nhom01_BaoCao.pdf`. Thêm `--data-only` để chỉ sinh bảng và dữ liệu, `--keep-figures` để dùng lại hình cũ.
 
 ### Chạy lại ma trận GPU trên Modal
 
@@ -488,6 +589,32 @@ Kết quả ghi vào `data/saved_runs/`; `run_all.py` đọc cả lượt `matri
 | `int4_kernel` | INT4 chạy thật trên GPU: có giữ PPL, có nhanh hơn, có gọn hơn không |
 | `sensitivity` | Sai số nằm theo hướng nào thì NLL nhạy: gradient và ma trận Fisher |
 
-Các block liền kề trong `data/blocks/` được trích một lần từ checkpoint đã ghim ([nguồn và cách trích](data/blocks/README.md)). Mô hình và văn bản gốc không nộp kèm: `python scripts/download_assets.py` tải Qwen3-1.7B-Base và WikiText-2 (khoảng 3,4 GB) rồi so số byte và SHA-256 với [data/tai_ve.json](data/tai_ve.json). Thêm `--extra` để tải WikiText-2 validation (chỉ dùng để chọn threshold), `--verify-only` để chỉ kiểm tệp đã có. Phần tải cần `huggingface_hub` trong `requirements-gpu.txt`; `run_all.py` không cần các tệp này. Trích lại: `python scripts/extract_blocks.py --checkpoint data/assets/model/model.safetensors`. Tập block giữ lại cho E5–E14 trích từ cùng checkpoint: `python scripts/extract_blocks.py --set blocks_holdout` ([cách chọn hàng](data/blocks_holdout/README.md)). Tile đủ hàng: `--set tiles` và `--set tiles_holdout` ([cách chọn cột](data/tiles/README.md)).
-
 Ma trận dùng cùng checkpoint, tài liệu và window cho FP32, FP16, BF16 và bốn phương án ở INT4/INT8; mỗi lượt ghi GPU, phiên bản gói, kích thước tệp và thời gian khôi phục. Lô chấm là 64 window, riêng ba phần lưới INT8 của Group128, Group128Asym và SINQ128 là 256; mỗi phần tự dừng nếu NLL FP32 của một tài liệu lệch lượt đã lưu quá 10⁻⁶ (đo được: 1,1·10⁻⁸). Thử lại phần thiếu của một lượt bị ngắt bằng `--only <phần>,<phần>`.
+
+### Tải mô hình và trích lại weight
+
+Các block liền kề trong `data/blocks/` được trích một lần từ checkpoint đã ghim ([nguồn và cách trích](data/blocks/README.md)). Mô hình và văn bản gốc không nộp kèm; `run_all.py` không cần các tệp này. Cài gói để tải:
+
+```bash
+pip install -r requirements-gpu.txt
+```
+
+Tải Qwen3-1.7B-Base và WikiText-2 (khoảng 3,4 GB), rồi so số byte và SHA-256 với [data/tai_ve.json](data/tai_ve.json):
+
+```bash
+python scripts/download_assets.py
+```
+
+Thêm `--extra` để tải WikiText-2 validation (chỉ dùng để chọn threshold), `--verify-only` để chỉ kiểm tệp đã có. Trích lại các block:
+
+```bash
+python scripts/extract_blocks.py --checkpoint data/assets/model/model.safetensors
+```
+
+Các bộ khác trích từ cùng checkpoint, chọn bằng `--set`:
+
+| `--set` | Bộ weight |
+| --- | --- |
+| `blocks` (mặc định) | Block chính, layer 0, 13, 27 |
+| `blocks_holdout` | Block giữ lại cho E5–E14 ([cách chọn hàng](data/blocks_holdout/README.md)) |
+| `tiles`, `tiles_holdout` | Tile đủ hàng ([cách chọn cột](data/tiles/README.md)) |
