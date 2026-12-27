@@ -56,17 +56,21 @@ def test_crossing_interpolates_and_reports_a_missing_switch():
     assert np.isnan(crossing(groups, saved, 0.05)) and np.isnan(crossing(groups, saved, 0.9))
 
 
-def test_saved_controls_support_the_sentences_of_section_6():
-    rows = [r for r in _rows("reversal_controls.csv")]
+def test_saved_controls_isolate_the_column_scale():
+    """Holds for any seed: without the column scale nothing changes, with it alone the whole change comes back."""
+    alone = {r["scales"]: r["relative_change"] for r in _rows("reversal_controls.csv") if r["placement"] == "narrow" and r["height"] == 8}
+    assert alone["row_only"] == 0 and alone["col_only"] == pytest.approx(alone["both"], rel=1e-9)
+
+
+def test_saved_controls_support_the_sentences_of_section_6(submitted_run):
+    rows = _rows("reversal_controls.csv")
     narrow = {r["height"]: r["winner"] for r in rows if (r["placement"], r["scales"]) == ("narrow", "both")}
     assert {h for h, winner in narrow.items() if winner == "group128_asym"} == {3, 4, 8, 16, 24}
     assert {h for h, winner in narrow.items() if winner == "sinq128"} == {0, 1, 2, 32}
     assert all(r["winner"] == "sinq128" for r in rows if r["placement"] == "wide")
-    alone = {r["scales"]: r["relative_change"] for r in rows if r["placement"] == "narrow" and r["height"] == 8}
-    assert alone["row_only"] == 0 and alone["col_only"] == pytest.approx(alone["both"], rel=1e-9)
 
 
-def test_saved_switching_points_are_ordered_and_bracketed():
+def test_saved_switching_points_are_ordered_and_bracketed(submitted_run):
     even = [r["groups_at_break_even"] for r in _rows("outlier_break_even.csv")]
     assert even == sorted(even) and all(r["ci_low"] < r["groups_at_break_even"] < r["ci_high"] for r in _rows("outlier_break_even.csv"))
     assert max(r["groups_hit"] for r in _rows("tiles_outlier_groups.csv")) < 0.1 * even[0]

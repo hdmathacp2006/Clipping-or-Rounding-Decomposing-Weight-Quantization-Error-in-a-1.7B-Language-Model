@@ -1,0 +1,394 @@
+# The one seed of the CPU pipeline. Every other *seed key below names a separate random stream and is shifted by
+# seed - report_seed when this file is loaded (src/core/config.py), so changing this line redraws all of them.
+seed: 24110053
+# Seed of the submitted results; the report's prose numbers are checked against results/ only for this seed.
+report_seed: 24110053
+# SHA-256 of the weight sets quoted by the report; with other data the report tests skip themselves
+report_data:
+  blocks: 5916cd01cda82c3d414e791aa6ba93ff14455e57c2812f77f41a1cef578c5db8
+  tiles: 0082f89fdbe6de2b5779dbaebf8b75f955e69c20da415e0ace0a13d9f9b01076
+owners:
+  minmax: ThanhVien1
+  group128_asym: ThanhVien2
+  sinq128: ThanhVien3
+  group128_quant: ThanhVien4
+  fp32_reference: ThanhVien1
+  float16_storage: ThanhVien1
+  bfloat16_storage: ThanhVien1
+  int4_group: ThanhVien4
+  int8_group: ThanhVien4
+  float16: ThanhVien1
+  bfloat16: ThanhVien1
+model:
+  repo: Qwen/Qwen3-1.7B-Base
+  revision: ea980cb0a6c2ae4b936e82123acc929f1cec04c1
+  layers: 28
+  projections:
+    self_attn:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    mlp:
+    - gate_proj
+    - up_proj
+    - down_proj
+dataset:
+  repo: Salesforce/wikitext
+  revision: b08601e04326c79dfdd32d625aee71d232d685c3
+  file: wikitext-2-raw-v1/test-00000-of-00001.parquet
+  article_heading: ^\s*=\s*[^=]+?\s*=\s*$
+quantization:
+  bits:
+  - 4
+  - 8
+  percentiles:
+  - 0.9
+  - 0.95
+  - 0.98
+  - 0.99
+  - 0.995
+  - 0.999
+  - 0.9995
+  - 0.9999
+  - 1.0
+  group_size: 128
+  # Algorithm 1 of SINQ (arXiv 2509.22944v4); values not printed in the paper are those of the authors' code
+  sinq: {rounds: 16, step_min: 0.7, step_max: 2.0, log_min: -0.3, log_max: 10.0, std_min: 0.001, std_max: 1000.0,
+         target_eps: 1.0e-6}
+  chunk_elements: 4194304
+evaluation:
+  batch_size: 128
+  context: 256
+  stride: 128
+  attention: sdpa
+  warmup: 2
+  timing_repeats: 3
+  timing_windows: 8
+  logits_positions_per_window: 1
+  include_fp16_storage: true
+  include_bfloat16_storage: true
+  repeat_fp32_reference: true
+  pilot_articles: 2
+  pilot_windows: 4
+analysis:
+  repeats: 5
+  complexity_sizes:
+  - 4096
+  - 16384
+  - 65536
+  - 131072
+  - 262144
+  - 524288
+  - 1048576
+  - 2097152
+  - 4194304
+  # 8M and 16M weights: scripts/bench_large.py (kept out of run_all.py to stay well under 15 minutes)
+  complexity_sizes_large:
+  - 8388608
+  - 16777216
+  complexity_repeats: 5
+  # memory-only control of the beyond-L3 slopes and INT4 decode cost (scripts/save_timing_run.py --controls)
+  copy_arrays: 6
+  copy_minimum: 524288
+  decode_size: 12582912
+  decode_repeats: 15
+  decode_columns: 2048  # column scales of the SINQ128 format
+  complexity_warmup: 1
+  # time of the SINQ balancing step against its number of rounds K, at fixed N (scripts/save_timing_run.py --controls)
+  balance_cost: {tiles_shape: [8, 2048, 128], rounds: [1, 2, 4, 8, 16], repeats: 7}
+  slope_bootstrap_samples: 1000
+  matmul_shapes:
+  - [2048, 2048]
+  - [6144, 2048]
+  matmul_tokens: 16
+  matmul_x_seed: 413  # input X of the matmul benchmark, independent of the weight seed
+  matmul_weight_scale: 0.02  # std of the synthetic matmul weight
+  matmul_block_elements: 262144  # blockwise INT4 decode: ~1 MiB of FP32 weights per block
+  confidence: 0.95
+  bootstrap_samples: 2000
+  large_n_minimum: 262144
+  coverage_trials: 1000
+  coverage_sizes:
+  - 8
+  - 16
+  - 32
+  - 62
+  coverage_cluster_sizes: [2, 4]
+  coverage_bootstrap_samples: 1000
+  # real per-document NLL differences used by the plasmode coverage check
+  coverage_snapshot: matrix/a3-sinq-20261224/full
+  coverage_pair: [fp32_reference, group128_quant_int4]
+  coverage_delta_nll: 0.1
+  coverage_paired_halfwidth: 0.2
+  # CPU timing run quoted by the report; run_all.py replays it into results/tv3/report_run and results/tv3/large
+  timing_snapshot: timing/timing-20261224-sinq
+  controls_snapshot: timing/controls-20261224-sinq  # memory-copy control and INT4 decode cost
+  server_snapshot: timing/may-chu-20261225  # the same --controls measurement on a cloud server, plus time against the SINQ rounds K
+  repeat_snapshot: timing/lap-20261225  # three more passes of the quantization phase beyond L3, same laptop as timing_snapshot
+  repeat_minimum: 524288  # smallest N of those passes
+  selection_snapshot: timing/chon-20261227  # three passes of the parameter-selection phase, at P100 and at selection_percentile
+  selection_percentile: 0.999  # threshold percentile of that second measurement, as used by MinMax INT4
+  copy_model_fit_sizes: 4  # ns/weight = a + k * copy time: fitted on this many smallest N beyond L3, checked on the larger ones
+  timing_reruns: timing/reruns-20261224  # E11/E12 of three later run_all.py runs
+  l3_fallback_bytes: 33554432  # E11 cache flush size when the OS reports no L3 (32 MiB)
+  token_block_size: 32
+  bootstrap_seed: 23
+# Next GPU decompose run (scripts/run_modal.py study --name decompose): clipping and rounding of two group methods applied apart,
+# the unclipped references, and the INT4 pair at the group size used by the SINQ paper.
+decompose_run:
+  bits: [4, 8]
+  specs:
+    - {label: minmax, method: minmax}
+    - {label: group128_p100, method: group}
+    - {label: group128_p9975, method: group, percentile: 0.9975, kinds: [full, clip_only, round_only]}
+    - {label: sinq128_p9975, method: sinq, percentile: 0.9975, kinds: [full, clip_only, round_only]}
+    - {label: group64_asym, method: group_asym, group: 64, bits: [4]}
+    - {label: sinq64, method: sinq, group: 64, bits: [4]}
+  logits_positions_per_window: 1
+modal:
+  gpu: A100-80GB
+  cpu: 8
+  memory_mib: 65536
+  timeout_s: 86400
+  assets_volume: a3-qwen1p7b-assets
+  runs_volume: a3-qwen1p7b-runs
+paths:
+  assets: data/assets
+  runs: data/runs
+  snapshots: data/saved_runs
+  results: results
+  fixture: data/tv3
+  blocks: data/blocks
+  blocks_holdout: data/blocks_holdout
+  tiles: data/tiles
+  tiles_holdout: data/tiles_holdout
+fixture_study:
+  bits:
+  - 4
+  - 8
+  bins: 128
+  percentiles:
+  - 90
+  - 95
+  - 97
+  - 99
+  - 99.5
+  - 99.9
+  - 100
+  outlier_multiplier: 10
+
+a3:
+  refinement_percentiles: [0.985, 0.9925, 0.9975, 0.99925, 0.99975, 0.99995, 0.99999]
+  group_sizes: [32, 64, 128, 256, 512]
+  regime_seed: 23
+  regime_repeats: 30
+  reversal_fractions: [0, 0.0009765625, 0.001953125, 0.00390625, 0.0078125, 0.015625, 0.03125]
+  reversal_severities: [4, 8]
+  reversal_group_sizes: [32, 64, 128]
+  center_shifts: [0, 0.0625, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1]
+  regime_size: 8192
+  decision_bits: 4
+  # k = k_clip/k_round measured on the model (source_contrasts.csv) -> threshold rule on the 21 blocks
+  k_rule:
+    sources: {group128_p9975: group}
+  # percentiles of the four-method threshold curves on the full-height tiles: dense [low, high, step] per bit width
+  tile_grid: {coarse: [0.9, 0.95, 0.98, 0.99, 0.995, 0.999, 0.9995], dense: {4: [0.98, 1.0, 0.0005], 8: [0.9999, 1.0, 0.00001]}, workers: 8}
+  # counter-experiment of SINQ128 (report/du_doan_sinq.md, S6): column-scale ratio, then isolated outliers of A sigma
+  sinq_reversal: {shape: [1024, 128], first_seed: 23, seeds: 30, column_ratios: [1, 2, 5, 10, 30, 100],
+                  outliers: 8, amplitudes: [8, 16, 32, 64, 128],
+                  # added after S6 was scored: one spike per row, outside the wide_columns of large sigma
+                  wide_columns: 64, wide_scale: 4, spike_amplitudes: [0, 4, 8, 16, 32]}
+  # controls of the two counter-experiments, added after their results were known: spike height and placement, scales switched off,
+  # input energy t_j^power on the real tiles, and the break-even share of groups for taller outliers
+  reversal_controls: {heights: [0, 1, 2, 3, 4, 8, 16, 24, 32], swap_height: 8, input_powers: [-4, -2, -1, 0, 1, 2, 4],
+                      severities: [8, 12, 16, 24], outlier_counts: [32, 48, 64, 80, 96, 128]}
+  # share of the row extremes held by the top_columns columns of largest sigma (chance level 8/128)
+  sinq_traits: {top_columns: 8}
+  # refutation bounds of the predictions, copied from the files written before the runs:
+  # week 8 (report/du_doan.md)
+  week8_criteria: {tv1_drop: 0.5, tv4_groups_hit: 0.95, tv4_gap: 0.05}
+  # E1-E3 (report/du_doan_bo_sung.md): optimal percentile, rounding share of the MSE, spread over the blocks in points of %, PPL change in %
+  e1_e3_criteria:
+    percentile: {tensor_int4: [0.990, 0.999], tensor_int8: [0.9995, 0.99999], group_int4: [0.992, 0.999], group_int8: [0.999, 1.0],
+                 group_asym_int4: [0.993, 1.0], group_asym_int8: [0.999, 1.0]}
+    round_share: {tensor_int4: [0.55, 0.85], tensor_int8: [0.70, 0.97], group_int4: [0.80, 1.0], group_int8: [0.98, 1.0],
+                  group_asym_int4: [0.80, 1.0], group_asym_int8: [0.95, 1.0]}
+    tensor_spread_points: 0.2
+    group_spread_points: 0.5
+    int8_ppl_percent: 0.1
+  # S1-S6 (report/du_doan_sinq.md)
+  sinq_criteria: {s1_tiles: 19, s2_matrices: 118, s4_nll: 0.005, s5_percentiles: [0.99, 0.999], s5_round_share: 0.5, s6_ratios: [1, 100]}
+  # real groups forced to a given off-centre d: where does the zero-point of Group128Asym stop paying back?
+  switch_sweep: {off_centre: [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.1, 0.15, 0.2], groups: 1024}
+  # probe inputs x ~ N(0, I) for the signal-correlation study of each error source
+  signal_probes: {seed: 29, count: 64, group_percentile: 0.9975}
+blocks:
+  layers: [0, 13, 27]
+  rows: 32
+# Full-height column tiles, N rows x 128 neighbouring columns: SINQ needs the standard deviation of whole columns.
+# tiles: the tile holding max|w|; tiles_holdout: the tile of the middle columns, scored by predictions S1-S6
+tiles:
+  layers: [0, 13, 27]
+  columns: 128
+tiles_holdout:
+  layers: [3, 15, 24]
+  columns: 128
+  anchor: middle
+# Why P99.9 hurts more than P100 (src/gpu/threshold_mechanism.py); protocol and predictions in report/giao_thuc_P999.md
+mechanism:
+  snapshot: mechanism/p999-20261224/full
+  local_snapshot: mechanism/p999-local-20261224/full  # one down_proj layer at a time
+  layer_snapshot: mechanism/layers-sinq/full  # output error of every matrix, SINQ128 included (S2)
+  bits: 4
+  percentile: 0.999
+  step_factors: [0.98, 0.99, 0.995, 1.005, 1.01, 1.02]
+  shuffle_seeds: [501, 502, 503, 504]
+  projections: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  curve_percentiles: [0.99, 0.995, 0.9975, 0.9995]
+  split_percentiles: [0.99, 0.995]
+  local_projection: down_proj  # follow-up: the projection holding most of the gap, one layer at a time
+  local_suspect: 2
+  local_parts: 4
+  top_dims: 8
+  batch_size: 64
+  # refutation bounds of P1-P7 and Q1-Q4, as shares of the gap G unless the name says otherwise
+  criteria: {p1_sd: 0.02, p2_recovered: 0.5, p2_shuffled: 0.5, p3_share: 0.5, p7_matrices: 190,
+             q1_share: 0.25, q2_deviation: 0.25, q3_rest: 0.45, q4_recovered: 0.35}
+# Four GPU studies on the limits of the first results; predictions in report/du_doan_han_che.md, written before the runs.
+# Extra assets are downloaded once by `modal run scripts/run_modal.py::prepare`.
+extra_assets:
+  wikitext_validation: {repo: Salesforce/wikitext, revision: b08601e04326c79dfdd32d625aee71d232d685c3,
+                        file: wikitext-2-raw-v1/validation-00000-of-00001.parquet}
+# Why SINQ128 has a lower output error: size, place and correlation of the weight error, then two controls on the model.
+output_split:
+  bits: 4
+  permutation_seeds: [601, 602, 603]  # drawn on the GPU, part of the saved run: not shifted by the master seed
+  kurtosis_threshold: 5.0  # rule of the authors' code (E[(x - mean)^4] / var^2), not in the paper
+# One quantization grid per method is one draw of the rounding: repeat every comparison on eight grids.
+grids:
+  bits: 4
+  step_span: [1.0, 1.02]  # each group's step is multiplied by an independent uniform factor
+  grid_seeds: [701, 702, 703, 704, 705, 706, 707, 708]
+# Choose the threshold on eight validation articles, confirm on the whole test set.
+thresholds:
+  bits: 4
+  documents: 8
+  percentiles: [0.995, 0.999, 0.9995, 0.9999, 1.0]
+  confirm: {group128_quant: [0.9999, 1.0], group128_asym: [0.9995, 0.9999, 1.0], sinq128: [0.9995, 0.9999, 1.0]}
+# All four methods at the same thresholds, with the same source split and the same eight grids (report/du_doan_bon_phuong_an.md).
+# Only the cells that no earlier run has; 0.9895 and 0.9999x are the weight-MSE optima of results/a3/tiles_summary.csv.
+four_methods:
+  batch_size: 256  # used for the three grouped INT8 grid parts; the other five used 64 (each snapshot keeps its own config)
+  fp32_reference: data/saved_runs/four_methods/bu-20261225/full/grids_minmax_int8.json  # a new part stops unless its FP32 matches this
+  parts:
+    minmax_int4: [{method: minmax, bits: 4, percentiles: [0.98, 0.9895, 0.99, 0.995, 0.9975, 0.999, 0.9995, 0.9999]},
+                  {method: minmax, bits: 4, percentiles: [0.9975], kinds: [clip_only, round_only]}]
+    asym_int4: [{method: group128_asym, bits: 4, percentiles: [0.99, 0.995, 0.9975, 0.999]},
+                {method: group128_asym, bits: 4, percentiles: [0.9975], kinds: [clip_only, round_only]},
+                {method: sinq128, bits: 4, percentiles: [0.99, 0.995, 0.999]}]
+    int8: [{method: minmax, bits: 8, percentiles: [0.9975], kinds: [full, clip_only, round_only]},
+           {method: group128_asym, bits: 8, percentiles: [0.9975], kinds: [full, clip_only, round_only]},
+           {method: minmax, bits: 8, percentiles: [0.99998]},
+           {method: group128_quant, bits: 8, percentiles: [0.99997]},
+           {method: group128_asym, bits: 8, percentiles: [0.99998]},
+           {method: sinq128, bits: 8, percentiles: [0.99998]}]
+    grids_minmax_int4: [{method: minmax, bits: 4, percentiles: [0.9895], grids: true}]
+    grids_minmax_int8: [{method: minmax, bits: 8, percentiles: [1.0], grids: true}]
+    grids_group128_int8: [{method: group128_quant, bits: 8, percentiles: [1.0], grids: true}]
+    grids_asym_int8: [{method: group128_asym, bits: 8, percentiles: [1.0], grids: true}]
+    grids_sinq_int8: [{method: sinq128, bits: 8, percentiles: [1.0], grids: true}]
+# Runs replayed by gpu_four_methods; the earlier ones already hold some of its cells
+four_methods_runs:
+  four_methods: four_methods/bu-20261225/full
+  formats: formats/bu-20261225/full
+  grids_int4: grids/han-che-20261225/full
+  timing: [formats/bu-20261225/full, formats/bu-20261225/pilot, int4_kernel/nop-20261225/full, int4_kernel/nop-20261225/pilot]
+  earlier:
+    matrix: matrix/a3-sinq-20261224/full/matrix
+    decompose: decompose/e2-sinq/full/decompose
+    curve: mechanism/p999-20261224/full/curve
+    shuffle: mechanism/p999-20261224/full/shuffle
+    confirm: thresholds/han-che-20261225/full/confirm
+# Refutation bounds of M1-M12, written in report/du_doan_bon_phuong_an.md before the runs
+four_methods_criteria: {m1_dnll: 3.0, m3_lowest: 0.99, m6_ratio: [3, 20], m7_gap: 0.002, m8_gain: 0.20, m11_ppl: 0.02, m11_dnll: 0.01}
+# Checks of the confidence intervals themselves, added after the results were known: coverage of every pair of the report table, order of the
+# documents, and the grid as a second source of variation
+interval_checks:
+  pairs:
+  - [sinq128_int4, group128_asym_int4]
+  - [group128_quant_int4, group128_asym_int4]
+  - [minmax_int4, group128_quant_int4]
+  - [sinq128_int8, group128_asym_int8]
+  - [group128_quant_int8, group128_asym_int8]
+  - [sinq128_int8, fp32_reference]
+  block_lengths: [2, 4, 8]
+  permutations: 5000
+# Real packed INT4 on the GPU: torch._weight_int4pack_mm, against the same model in BF16.
+int4_kernel:
+  inner_k_tiles: 8  # packing layout of the CUDA kernel
+  windows: 8
+  decode_tokens: 64
+  warmup: 1
+  rounds: 5  # the models take turns inside every round
+  bench_tensor: model.layers.0.mlp.up_proj  # 6144 x 2048
+  bench_tokens: [1, 256]
+  bench_calls: 200
+  seed: 811
+# Error along the directions the NLL is sensitive to: <grad, delta> and 1/2 <delta, F delta>
+sensitivity:
+  bits: 4
+  batch_size: 8
+  label_seed: 821  # labels drawn from the model, on the GPU only: part of the saved run
+  variants:
+    - {label: group128_p100, method: group, percentile: 1.0}
+    - {label: group128_p99.9, method: group, percentile: 0.999}
+    - {label: group128_p99.75, method: group, percentile: 0.9975}
+    - {label: asym128_p100, method: group_asym, percentile: 1.0}
+    - {label: sinq128_p100, method: sinq, percentile: 1.0}
+    - {label: sinq128_p99.75, method: sinq, percentile: 0.9975}
+# Saved runs of the two studies above, and the refutation bounds written in report/du_doan_kernel_do_nhay.md before them
+deployment:
+  int4_kernel: int4_kernel/nop-20261225/full
+  sensitivity: sensitivity/nop-20261225/full
+deployment_criteria: {k1_gap: 0.01, k2_overhead: 0.05, k3_gap: 0.02, k4_gain: 0.10, r3_ratio: 2.0, r4_layer: 27, r6_range: [0.5, 2.0]}
+# How many documents does it take to pick the clipping threshold? (replay of the saved Group128 INT4 curve)
+threshold_choice: {seed: 23, draws: 4000, documents: [1, 2, 4, 8, 16]}
+# With a tenth of the GPU budget: what is lost by scoring fewer documents?
+budget: {seed: 29, draws: 4000, documents: [4, 8, 16, 32]}
+# Saved runs of the three studies above
+limits:
+  output_split: output_split/han-che-20261225/full
+  grids: grids/han-che-20261225/full
+  thresholds: thresholds/han-che-20261225/full
+# Refutation bounds of H1-H9, written in report/du_doan_han_che.md before the runs
+limits_criteria: {h2_lost_share: 0.5, h5_mean: [-0.13, -0.07], h6_grids: 7, h7_sd: [0.003, 0.015], h8_lowest: 0.9999, h9_gap: 0.02}
+# Held-out set for the E5-E14 predictions (report/du_doan_E5_E14.md): 32 rows from floor((H - 32) / 2)
+blocks_holdout:
+  layers: [3, 15, 24]
+  rows: 32
+  anchor: middle
+# E5-E14 of report/du_doan_E5_E14.md: protocol parameters and the falsification thresholds written there.
+holdout:
+  blocks: blocks_holdout
+  tie_tolerance: 1.0e-10
+  extra_percentiles: [0.999995, 0.999999]
+  e6: {percentile: 0.999, boost: 4}
+  e7: {seed: 104, samples_per_format: 2048, log2_scale: [-20, 8], ulps: 8}
+  e9_bits: 8
+  e10: {seed: 410, simulations: 1000, bootstrap: 1000, clusters: 20, copies: 3, pair: [group128_quant_int4, group128_asym_int4]}
+  e11: {seed: 411, bits: 4, processes: 3, pairs: 15, sizes: [65536, 2097152], flush_multiple: 4}
+  e12: {seed: 412, weight_std: 0.02, shape: [6144, 2048], tokens: [1, 128], blas_threads: 1, repeats: 5}
+  timing_rounds: 3  # E11/E12 verdict counts only if all rounds agree (added after two runs disagreed); scripts/save_timing_run.py
+  # E5 + E13 on the GPU (scripts/run_modal.py study --name holdout): lockstep FP32 copy, so batches are smaller
+  gpu: {bits: 4, k_percentiles: [0.9975, 0.999], l2_percentiles: [0.999, 1.0], logits_positions: 8, batch_size: 32}
+  criteria:
+    e8: {round_share: 0.70, round_blocks: 14, gain: 0.03, gain_blocks: 11}
+    e9_gap: 0.10
+    e14: {int8_min_changed: 3, int4_max_changed: 2}
+    e6_share: 0.60
+    e10_gap: 0.10
+    e11_gap: 0.10
+    e12: {t1_share: 0.80, drop: 0.30}
+    e5: {ratio: [5, 40], ci_low: 2}
+    e13: {ratio_8_over_all: 1.05}

@@ -8,23 +8,16 @@ import re
 from pathlib import Path
 
 import pytest
-import yaml
 
-from src.core.io import read_json
 from src.reporting.latex import generated_files
-from src.reporting.traceability import HEADING, problems, prose_numbers, report_text
+from src.reporting.traceability import HEADING, problems, prose_numbers, report_text, whole_number_problems
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = report_text((ROOT / "report/bao_cao.tex").read_text(encoding="utf-8"))
 
 
 @pytest.fixture(scope="module")
-def registry() -> list[dict]:
-    config = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))
-    if config["seed"] != config["report_seed"]:
-        pytest.skip("the report quotes the submitted seed; other seeds change seed-dependent numbers")
-    if any(read_json(ROOT / config["paths"][name] / "parent.json")["blocks_npy_sha256"] != sha for name, sha in config["report_data"].items()):
-        pytest.skip("the report quotes the submitted weight sets; other data change its numbers")
+def registry(submitted_run) -> list[dict]:
     with (ROOT / "report/nguon_so.csv").open(encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))
 
@@ -67,6 +60,23 @@ def test_changing_any_single_prose_number_is_caught(registry):
 def test_number_without_a_registered_source_is_caught(registry):
     extra = REPORT.replace("## 4. ", "PPL là 4,2424, tăng 42% ở 17/21 tile.\n\n## 4. ", 1)
     assert problems(ROOT, extra, registry) == [f"§3.8 {number}: no source" for number in ("17/21", "4,2424", "42%")]
+
+
+def test_every_measured_whole_number_follows_from_its_named_source(submitted_run):
+    """report/nguon_so_nguyen.csv: a wrong value, a missing row and an outdated phrase are all reported."""
+    with (ROOT / "report/nguon_so_nguyen.csv").open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) > 40 and whole_number_problems(ROOT, REPORT, rows) == []
+    for row in rows:
+        wrong = dict(row, cong_thuc=f"({row['cong_thuc']})+1")
+        assert any("gives" in p for p in whole_number_problems(ROOT, REPORT, [wrong])), row
+    body = REPORT.replace("## 4. ", "Phép đo lặp 4.321 lần.\n\n## 4. ", 1)
+    assert whole_number_problems(ROOT, body, rows) == ["4.321: no source"]
+
+
+def test_results_keep_the_configuration_that_made_them():
+    """Parameters quoted by the report are read from the copy that run_all.py leaves in results/."""
+    assert (ROOT / "results/cau_hinh.yaml").read_text(encoding="utf-8") == (ROOT / "config.yaml").read_text(encoding="utf-8")
 
 
 def test_generated_tables_and_figure_data_match_results(registry):

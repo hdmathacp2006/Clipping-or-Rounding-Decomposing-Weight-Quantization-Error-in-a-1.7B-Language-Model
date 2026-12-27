@@ -62,12 +62,10 @@ def test_devices_share_the_variants_and_keep_their_order(monkeypatch, devices):
             live.measure(CONFIG, Path("."), jobs, 1, devices, 1)
 
 
-def test_effect_rows_match_the_report_table():
+def test_effect_rows_match_the_report_table(submitted_run):
     """Trên đủ 62 tài liệu, ΔNLL và CI trùng ``four_thresholds.csv`` mà báo cáo trích."""
     from src.core.io import read_numbers
 
-    if CONFIG["seed"] != CONFIG["report_seed"]:
-        pytest.skip("results of another seed")
     saved = merged_scores(CONFIG)
     names = [live.REFERENCE, *live.live_jobs(CONFIG, 4, (), 1.0)]
     expected = {r["method"]: r for r in read_numbers(ROOT / "results/a3/four_thresholds.csv") if r["bits"] == 4 and r["percentile"] == 1}

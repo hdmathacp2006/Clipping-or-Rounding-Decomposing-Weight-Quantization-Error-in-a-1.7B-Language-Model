@@ -1,5 +1,5 @@
 % Báo cáo đồ án A3, nhóm 01.  Dựng PDF:  python scripts/render_report.py
-% Thân bảng (latex/bang) và dữ liệu hình (latex/data) sinh từ results/; mỗi số gõ tay có một dòng trong nguon_so.csv.
+% Thân bảng (latex/bang) và dữ liệu hình (latex/data) sinh từ results/; mỗi số gõ tay có một dòng trong nguon_so.csv hoặc nguon_so_nguyen.csv.
 \documentclass[fontsize=10pt,a4paper]{scrartcl}
 \input{latex/dinh_dang}
 % Tên bốn thành viên trên trang bìa.
@@ -1184,6 +1184,6 @@ Thời gian tính & Chạy lại trên CPU khoảng 6 phút. GPU: 54 lượt, t�
 \nguon{\repo{requirements.txt}{requirements.txt} · \repo{requirements-gpu.txt}{requirements-gpu.txt} · \repo{data/tai_ve.json}{tai\_ve.json} · \repo{data/SOURCE_AND_LICENSE.md}{SOURCE\_AND\_LICENSE.md}}
 \end{table}
 
-Mọi tham số nằm trong \repo{config.yaml}{config.yaml}. Sau \code{pip install -r requirements.txt}, lệnh \code{python scripts/run\_all.py -{}-config config.yaml} sinh lại \code{results/} mà không cần GPU. Lệnh \code{pytest -q} chạy kiểm thử, gồm việc đối chiếu mỗi con số trong lời văn với nguồn ở \repo{report/nguon_so.csv}{nguon\_so.csv}. Cách đo lại trên GPU: \repo{README.md}{README}, mục 8.
+Tham số nằm trong \repo{config.yaml}{config.yaml}. Sau \code{pip install -r requirements.txt}, lệnh \code{python scripts/run\_all.py -{}-config config.yaml} sinh lại \code{results/}, kèm \repo{results/nhat_ky_chay.txt}{nhật ký}, không cần GPU. Lệnh \code{pytest -q} đối chiếu con số trong lời văn với nguồn (\repo{report/nguon_so.csv}{nguon\_so.csv}, \repo{report/nguon_so_nguyen.csv}{nguon\_so\_nguyen.csv}). Đo lại trên GPU: \repo{README.md}{README}, mục 8.
 
 \end{document}

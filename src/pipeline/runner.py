@@ -2,16 +2,19 @@
 
 Mỗi thí nghiệm lưu phần của mình ở ``results/ket_qua/<tên>.csv``. ``results/thi_nghiem.json`` ghi những thí nghiệm đã xong
 và mã băm của ``config.yaml`` lúc chạy: đổi cấu hình thì mọi phần cũ bị coi là chưa chạy, nên bảng chính không bao giờ trộn
-hai cấu hình.
+hai cấu hình. ``results/nhat_ky_chay.txt`` là nhật ký của lượt chạy, ``results/cau_hinh.yaml`` là bản sao cấu hình đã dùng.
 Phụ trách: TV1.
 """
 from __future__ import annotations
 
+import platform
+from datetime import datetime
+from importlib.metadata import version
 from pathlib import Path
 from time import perf_counter
 
 from src.core.config import Config
-from src.core.io import read_csv_rows, read_json, save_table, write_json
+from src.core.io import atomic_write_text, read_csv_rows, read_json, save_table, write_json
 from src.pipeline.registry import ROW_ORDER, by_name, with_needs
 
 
@@ -45,6 +48,27 @@ def assemble(config: Config, done: set[str]) -> bool:
     return True
 
 
+def open_log(config: Config, plan: list[str], fresh: bool) -> Path:
+    """Chép cấu hình vào ``results/`` và ghi đầu nhật ký; chạy lẻ (``fresh`` sai) thì ghi nối vào nhật ký cũ."""
+    results = config.path("results")
+    log = results / "nhat_ky_chay.txt"
+    atomic_write_text(results / "cau_hinh.yaml", config.text)
+    packages = ", ".join(f"{name} {version(name)}" for name in ("numpy", "matplotlib", "PyYAML"))
+    head = [f"Bắt đầu {datetime.now():%Y-%m-%d %H:%M:%S}: {'chạy toàn bộ' if fresh else 'chạy lẻ'}, {len(plan)} thí nghiệm",
+            f"Python {platform.python_version()} trên {platform.system()} {platform.machine()}; {packages}",
+            f"Seed {config['seed']}; SHA-256 của cấu hình {config.fingerprint}",
+            f"{'thí nghiệm':<18} {'phụ trách':<9} {'dòng':>5} {'giây':>7}"]
+    before = "" if fresh or not log.exists() else log.read_text(encoding="utf-8") + "\n"
+    atomic_write_text(log, before + "\n".join(head) + "\n")
+    return log
+
+
+def note(log: Path, line: str) -> None:
+    """Thêm một dòng vào nhật ký ngay khi có, nên lượt chạy dở vẫn cho biết đã dừng ở đâu."""
+    with log.open("a", encoding="utf-8", newline="\n") as handle:
+        handle.write(line + "\n")
+
+
 def run(config: Config, only: list[str] | None = None) -> None:
     """Chạy mọi thí nghiệm từ đầu, hoặc chỉ ``only`` cùng những thí nghiệm chúng cần mà chưa có kết quả."""
     known, done = by_name(), finished(config) if only else set()
@@ -52,7 +76,7 @@ def run(config: Config, only: list[str] | None = None) -> None:
     extra = [name for name in plan if only and name not in only]
     if extra:
         print(f"Chạy thêm vì chưa có kết quả với cấu hình này: {', '.join(extra)}", flush=True)
-    start = perf_counter()
+    start, log = perf_counter(), open_log(config, plan, fresh=not only)
     done -= set(plan)
     for number, name in enumerate(plan, start=1):
         print(f"[{number}/{len(plan)}] {name}: {known[name].question}", flush=True)
@@ -62,8 +86,11 @@ def run(config: Config, only: list[str] | None = None) -> None:
             save_table(config.path("results") / "ket_qua" / f"{name}.csv", rows)
         done.add(name)
         mark(config, done)
+        note(log, f"{name:<18} {known[name].owner:<9} {len(rows or []):>5} {perf_counter() - begun:>7.1f}")
         print(f"      xong sau {perf_counter() - begun:.1f} s, tổng {perf_counter() - start:.1f} s", flush=True)
-    assemble(config, done)
+    complete = assemble(config, done)
+    note(log, f"Kết thúc {datetime.now():%Y-%m-%d %H:%M:%S}, tổng {perf_counter() - start:.1f} s; "
+              f"ket_qua.csv {'đã ghép lại' if complete else 'giữ nguyên'}")
 
 
 def listing() -> str:

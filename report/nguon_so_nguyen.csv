@@ -1,0 +1,51 @@
+so,cum,nguon,cong_thuc
+196,cả 196 ma trận,a3/sinq_output_summary.csv | tensors | projection=all & bits=4,a
+298.876,298.876 token,matrix/a3-sinq-20261224/full/paired_ci.csv | tokens |,max(a)
+62,62 tài liệu,matrix/a3-sinq-20261224/full/paired_ci.csv | documents |,max(a)
+8.192,fixture 8.192 weight,a3/identity_bound.csv | n | source=fixture,max(a)
+21,21 tile của checkpoint,a3/tiles_minima.csv | # | bits=4 & granularity=tensor,size(a)
+128,128 weight liền nhau,cau_hinh.yaml | quantization.group_size |,a
+255,255 / 15 mức,cau_hinh.yaml | quantization.bits.1 |,2**a-1
+127,127 / 7,cau_hinh.yaml | quantization.bits.1 |,2**(a-1)-1
+256,256 / 16 mức,cau_hinh.yaml | quantization.bits.1 |,2**a
+256,window 256,cau_hinh.yaml | evaluation.context |,a
+128,stride 128,cau_hinh.yaml | evaluation.stride |,a
+65504,65504,,(2-2**-10)*2**15
+2.208,2.208 lần đo,a3/identity_bound.csv | # |,size(a)
+5.124,5.124 lần đo,a3/tiles_identity_bound.csv | measurements |,sum(a)
+126,cả 126 lần kiểm,a3/fp32_dequant_bound.csv | # | granularity=tensor ;; a3/fp32_dequant_bound.csv | # | granularity=group ;; a3/fp32_dequant_bound.csv | # | granularity=group_asym,size(a)+size(b)+size(c)
+42,cả 42 lần kiểm,a3/fp32_dequant_bound.csv | # | granularity=sinq,size(a)
+17,17 lượt GPU,gpu_runs.csv | fp32_gap | documents=62,size(a)
+100,100(1-p),,100
+329,329 lần,cau_hinh.yaml | quantization.bits.1 | ;; cau_hinh.yaml | quantization.bits.0 |,((2**(a-1)-1)/(2**(b-1)-1))**2
+53,53 ma trận,a3/sinq_output_summary.csv | output_lower_while_mse_higher | projection=all & bits=4,a
+4.096,4.096 đến 16.777.216,tv3/large/complexity_summary.csv | size |,min(a)
+16.777.216,16.777.216 weight,tv3/large/complexity_summary.csv | size |,max(a)
+11,11 kích thước,tv3/large/complexity_summary.csv | # | method=minmax & phase=quantize,size(a)
+576,576 ns/weight,tv3/large/complexity_summary.csv | ns_per_element | method=sinq128 & phase=quantize & size=4096,a
+16.384,N=16.384,cau_hinh.yaml | analysis.complexity_sizes.1 |,a
+512,từ 512 về 32,a3/blocks_group_grid_summary.csv | group_size |,max(a)
+6144,6144×2048,cau_hinh.yaml | analysis.matmul_shapes.1.0 |,a
+2048,6144×2048,cau_hinh.yaml | analysis.matmul_shapes.1.1 |,a
+11,khoảng 11 lần,a3/format_repeats.csv | median_seconds | task=matmul_256 & model=int4_group128_quant ;; a3/format_repeats.csv | median_seconds | task=matmul_256 & model=bf16,a/b
+1024,1024×128,cau_hinh.yaml | a3.sinq_reversal.shape.0 |,a
+30,30 seed,cau_hinh.yaml | a3.sinq_reversal.seeds |,a
+327,327 ở P99,a3/four_thresholds.csv | ppl | method=minmax & bits=4 & percentile=0.99,a
+61,[61; 63],a3/outlier_break_even.csv | ci_low | severity=8,100*a
+63,[61; 63],a3/outlier_break_even.csv | ci_high | severity=8,100*a
+2000,B=2000,cau_hinh.yaml | analysis.bootstrap_samples |,a
+2.000,2.000 giá trị,cau_hinh.yaml | analysis.bootstrap_samples |,a
+29.597,29.597 nat,matrix/a3-sinq-20261224/full/paired_ci.csv | delta_nll_per_token | first=group128_asym_int4 & second=sinq128_int4 ;; matrix/a3-sinq-20261224/full/paired_ci.csv | tokens |,a*max(b)
+1000,S=1000,cau_hinh.yaml | analysis.coverage_trials |,a
+1.000,1.000 bộ,cau_hinh.yaml | analysis.coverage_trials |,a
+1.000,1.000 lượt (Plasmode),cau_hinh.yaml | analysis.coverage_bootstrap_samples |,a
+5.000,hoán vị 5.000 lượt,cau_hinh.yaml | interval_checks.permutations |,a
+701,seed 701–708,cau_hinh.yaml | grids.grid_seeds.0 |,a
+24110053,24110053,cau_hinh.yaml | seed |,a
+81,81 dự đoán,a3/week8_verdicts.csv | # | ;; a3/e1_e3_verdicts.csv | # | ;; a3/holdout/holdout_verdicts.csv | # | ;; a3/mechanism_verdicts.csv | # | ;; a3/limits_verdicts.csv | # | ;; a3/sinq_verdicts.csv | # | ;; a3/deployment_verdicts.csv | # | ;; a3/four_methods_verdicts.csv | # | ;; tv3/report_run/timing_verdicts.csv | # |,size(a)+size(b)+size(c)+size(d)+size(e)+size(f)+size(g)+size(h)+size(i)
+57,57 đúng,a3/week8_verdicts.csv | # | verdict=Đúng ;; a3/e1_e3_verdicts.csv | # | verdict=Đúng ;; a3/holdout/holdout_verdicts.csv | # | verdict=correct ;; a3/mechanism_verdicts.csv | # | verdict=Đúng ;; a3/limits_verdicts.csv | # | verdict=correct ;; a3/sinq_verdicts.csv | # | verdict=correct ;; a3/deployment_verdicts.csv | # | verdict=correct ;; a3/four_methods_verdicts.csv | # | verdict=correct ;; tv3/report_run/timing_verdicts.csv | # | verdict=correct,size(a)+size(b)+size(c)+size(d)+size(e)+size(f)+size(g)+size(h)+size(i)
+22,22 sai,a3/week8_verdicts.csv | # | verdict=Sai ;; a3/e1_e3_verdicts.csv | # | verdict=Sai ;; a3/holdout/holdout_verdicts.csv | # | verdict=wrong ;; a3/mechanism_verdicts.csv | # | verdict=Sai ;; a3/limits_verdicts.csv | # | verdict=wrong ;; a3/sinq_verdicts.csv | # | verdict=wrong ;; a3/deployment_verdicts.csv | # | verdict=wrong ;; a3/four_methods_verdicts.csv | # | verdict=wrong ;; tv3/report_run/timing_verdicts.csv | # | verdict=wrong,size(a)+size(b)+size(c)+size(d)+size(e)+size(f)+size(g)+size(h)+size(i)
+2,2 không kết luận,a3/week8_verdicts.csv | # | verdict=unstable ;; a3/e1_e3_verdicts.csv | # | verdict=unstable ;; a3/holdout/holdout_verdicts.csv | # | verdict=unstable ;; a3/mechanism_verdicts.csv | # | verdict=unstable ;; a3/limits_verdicts.csv | # | verdict=unstable ;; a3/sinq_verdicts.csv | # | verdict=unstable ;; a3/deployment_verdicts.csv | # | verdict=unstable ;; a3/four_methods_verdicts.csv | # | verdict=unstable ;; tv3/report_run/timing_verdicts.csv | # | verdict=unstable,size(a)+size(b)+size(c)+size(d)+size(e)+size(f)+size(g)+size(h)+size(i)
+552,552 phút,a3/budget.csv | minutes | share_of_tenth=10,a
+55,khoảng 55 trên,a3/budget.csv | minutes | share_of_tenth=10,a/10
+54,54 lượt,gpu_runs.csv | # |,size(a)

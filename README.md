@@ -68,10 +68,11 @@ python scripts/run_all.py --config config.yaml --only blocks,k_rule
 
 - `--list` in tên, người phụ trách, thời gian và câu hỏi của từng thí nghiệm. Docstring đầu mỗi tệp ghi đầu vào, đầu ra và lệnh chạy riêng.
 - `--only` tự chạy những thí nghiệm đứng trước mà còn thiếu kết quả, rồi ghép lại `ket_qua.csv`. Phần của từng thí nghiệm nằm ở `results/ket_qua/`, trạng thái ở [thi_nghiem.json](results/thi_nghiem.json).
+- Nhật ký của lượt chạy ở [nhat_ky_chay.txt](results/nhat_ky_chay.txt): giờ bắt đầu và kết thúc, phiên bản Python và thư viện, seed, SHA-256 của cấu hình, rồi mỗi thí nghiệm một dòng với người phụ trách và số giây. Dòng được ghi ngay khi thí nghiệm xong. Cấu hình đã dùng được chép vào [cau_hinh.yaml](results/cau_hinh.yaml).
 - Đổi `config.yaml` thì các phần cũ bị coi là hết hạn, nên không bao giờ trộn số của hai cấu hình.
 - Không có `--only` thì luôn làm lại từ đầu; đây là lệnh dùng khi chấm bài.
 
-Lệnh thứ nhất sinh lại toàn bộ `results/` từ đầu: quét threshold trên fixture, thí nghiệm nghịch, chấm các tệp dự đoán (mục 6.1), benchmark độ phức tạp và khôi phục weight, phát lại các snapshot GPU đã kiểm SHA-256, [bảng bảy cột](results/ket_qua.csv) và [bảng số cho báo cáo](results/bang_bao_cao.md). Không truy cập mạng; mọi đường dẫn tính từ thư mục gốc. Mọi tham số và hạt giống nằm trong [config.yaml](config.yaml). Đổi một dòng `seed` ở đầu tệp là đổi mọi nguồn ngẫu nhiên của phần CPU (các khóa `*_seed` khác được dời theo khi nạp, xem `apply_master_seed` trong [src/core/config.py](src/core/config.py)); chỉ bốn hoán vị `shuffle_seeds` cố định vì thuộc về lượt GPU đã lưu. Đã chạy thử với `seed` 20261224 và 7: mọi phán quyết trên các tệp dự đoán (trừ hai phép bấm giờ E11, E12) và mọi bên thắng trong bảng quyết định giữ nguyên. Các kiểm thử đối chiếu số trong báo cáo tự bỏ qua khi `seed` khác `report_seed`, vì báo cáo ghi số của bản nộp.
+Lệnh thứ nhất sinh lại toàn bộ `results/` từ đầu: quét threshold trên fixture, thí nghiệm nghịch, chấm các tệp dự đoán (mục 6.1), benchmark độ phức tạp và khôi phục weight, phát lại các snapshot GPU đã kiểm SHA-256, [bảng bảy cột](results/ket_qua.csv) và [bảng số cho báo cáo](results/bang_bao_cao.md). Không truy cập mạng; mọi đường dẫn tính từ thư mục gốc. Mọi tham số và hạt giống nằm trong [config.yaml](config.yaml), kể cả mức đúng/sai của từng dự đoán. Đổi một dòng `seed` ở đầu tệp là đổi mọi nguồn ngẫu nhiên của phần CPU (các khóa `*_seed` khác được dời theo khi nạp, xem `apply_master_seed` trong [src/core/config.py](src/core/config.py)); chỉ bốn hoán vị `shuffle_seeds` cố định vì thuộc về lượt GPU đã lưu. Đã chạy thử với `seed` 20261224 và 7: mọi phán quyết trên các tệp dự đoán (trừ hai phép bấm giờ E11, E12) và mọi bên thắng trong bảng quyết định giữ nguyên. Các kiểm thử đối chiếu số và câu kết luận trong báo cáo tự bỏ qua khi `seed` khác `report_seed`, vì báo cáo ghi số của bản nộp ([tests/conftest.py](tests/conftest.py)).
 
 Sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) tính lại các kết quả chính bằng cách gọi thẳng hàm trong `src/`; mọi bảng dựng từ giá trị hàm vừa trả về, rồi được so với CSV trong `results/`. Cài `pip install -r requirements-notebook.txt`, mở bằng `jupyter lab` và chọn *Run All*, hoặc chạy `python -m nbconvert --to notebook --execute Nhom01_DoAn.ipynb`. Trên máy không có GPU, riêng phần mô hình tính PPL và CI từ NLL từng tài liệu của lượt A100 đã lưu. Bản báo cáo nộp: [report/Nhom01_BaoCao.pdf](report/Nhom01_BaoCao.pdf).
 
@@ -90,7 +91,7 @@ tiles:
   layers: [3, 15, 24]
 ```
 
-Đây là các dòng cần sửa tại chỗ; những khóa khác trong cùng mục giữ nguyên. Sau đó chạy `run_all.py` và `pytest -q` như trên. Đã thử đúng cách này với dữ liệu mới: 27/27 thí nghiệm xong trong 193 s, `pytest` 279 qua, 37 bỏ qua. Kết luận chính không đổi: ở INT4, rounding chiếm 68% MSE của MinMax và 89–94% của ba phương án theo group.
+Đây là các dòng cần sửa tại chỗ; những khóa khác trong cùng mục giữ nguyên. Sau đó chạy `run_all.py` và `pytest -q` như trên. Đã thử đúng cách này ngày 27/12/2026, từ thư mục không có `results/`: 29/29 thí nghiệm xong trong 663 s (máy đang chạy việc khác cùng lúc), `pytest` 328 qua, 43 bỏ qua, không lỗi. Kết luận chính không đổi: ở INT4, rounding chiếm 68% MSE của MinMax và 89–94% của ba phương án theo group; cả 81 phán quyết của các tệp dự đoán giữ nguyên.
 
 - Để dùng layer bất kỳ, tải checkpoint bằng `python scripts/download_assets.py`, đổi `blocks.layers` và `tiles.layers`, rồi chạy `python scripts/extract_blocks.py --set blocks` và `--set tiles`. Hai lệnh sau ghi lại `data/blocks`, `data/tiles` cùng mã SHA-256 mới.
 - Nếu sửa thẳng tệp `.npy` mà không trích lại, phép kiểm toàn vẹn sẽ dừng chương trình với lỗi `Block fixture provenance mismatch`.
@@ -107,16 +108,16 @@ Cùng sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy được trên Kagg
 
 | Lệnh | Thời gian | Máy |
 | --- | --- | --- |
-| `run_all.py` (29 thí nghiệm) | 380–389 s ở hai lượt 27/12/2026; 177–435 s qua các lượt trước, khi có 27–28 thí nghiệm. Tùy máy bận hay rảnh | Windows 11, Intel Core Ultra 7 155H, Python 3.12 |
+| `run_all.py` (29 thí nghiệm) | 379–414 s ở bốn lượt 27/12/2026; 177–435 s qua các lượt trước, khi có 27–28 thí nghiệm. Tùy máy bận hay rảnh | Windows 11, Intel Core Ultra 7 155H, Python 3.12 |
 | `Nhom01_DoAn.ipynb`, không GPU | 1,4–2,1 phút qua bốn lượt (26/12/2026) | cùng máy |
 | `Nhom01_DoAn.ipynb`, hai GPU T4 | 5,7 phút, gồm tải checkpoint và đo mô hình (27/12/2026) | máy chủ Modal, 2 nhân CPU |
-| `pytest -q` | 17–65 s; 331 kiểm thử qua, 33 bỏ qua vì cần PyTorch | cùng máy |
+| `pytest -q` | 17–65 s; 340 kiểm thử qua, 33 bỏ qua vì cần PyTorch | cùng máy |
 
 Máy còn dưới 1 GB RAM trống thì chậm hơn nhiều: lượt chậm nhất từng gặp là 1.284 s.
 
 `run_all.py` in thời gian tích lũy sau mỗi pha. Trần 15 phút chỉ giữ được khi máy còn RAM trống: đóng ứng dụng khác trước khi chạy. Benchmark chiếm phần lớn thời gian: mỗi cỡ chạy trong một tiến trình riêng, cỡ lớn nhất dùng khoảng 1 GiB RAM. Nếu cần rút ngắn, giảm `analysis.complexity_repeats` hoặc bỏ cỡ lớn trong `analysis.complexity_sizes`, và ghi lại thay đổi khi so sánh kết quả.
 
-Khi so hai lần chạy, bỏ qua cột `thoi_gian_s` và `bo_nho_byte` của `ket_qua.csv`. Các tệp benchmark (`results/tv3/complexity_*.csv`, `beyond_l3_slopes.csv`, `dequant_*.csv`), `matmul_cost.csv`, hai phần `complexity.csv`, `decode.csv` trong `results/ket_qua/` và các hình vẽ từ chúng đo thời gian/bộ nhớ nên thay đổi giữa các lần chạy; mọi tệp còn lại là tất định.
+Khi so hai lần chạy, bỏ qua cột `thoi_gian_s` và `bo_nho_byte` của `ket_qua.csv`. Các tệp benchmark (`results/tv3/complexity_*.csv`, `beyond_l3_slopes.csv`, `dequant_*.csv`), `matmul_cost.csv`, hai phần `complexity.csv`, `decode.csv` trong `results/ket_qua/` và các hình vẽ từ chúng đo thời gian/bộ nhớ nên thay đổi giữa các lần chạy. Nhật ký `nhat_ky_chay.txt` ghi giờ và số giây nên cũng khác. Mọi tệp còn lại là tất định.
 
 Vì vậy mọi số bấm giờ trong báo cáo lấy từ một lượt đo cố định, [data/saved_runs/timing/timing-20261224-sinq/](data/saved_runs/timing/timing-20261224-sinq/manifest.json) (`analysis.timing_snapshot`). `run_all.py` kiểm SHA-256 rồi phát lại lượt này vào [results/tv3/report_run/](results/tv3/report_run/matmul_cost.csv) và `results/tv3/large/`; số đo của chính lần chạy hiện tại nằm ngay trong `results/tv3/`. Nếu hệ điều hành không báo cỡ L2/L3, `cache_levels.csv` để trống hai cột `cache_bytes` và `crossing_n`, các phép đo khác vẫn chạy.
 
@@ -380,6 +381,7 @@ Hình trên là thí nghiệm nghịch, trong đó từng đặc tính của d�
 
 1. Mỗi bảng và hình trong báo cáo có dòng *Nguồn* trỏ tới tệp CSV trong `results/`.
 2. Mỗi con số trong lời văn có một dòng ở [report/nguon_so.csv](report/nguon_so.csv): mục, số in ra, tệp, cột, điều kiện lọc và phép đổi đơn vị. [tests/test_traceability.py](tests/test_traceability.py) tính lại từng dòng và báo lỗi nếu lệch.
+   Số nguyên có danh sách riêng ở [report/nguon_so_nguyen.csv](report/nguon_so_nguyen.csv): mọi số từ ba chữ số trở lên, và các số đo ngắn hơn. Tham số như group size hay số lượt bootstrap đọc từ [results/cau_hinh.yaml](results/cau_hinh.yaml).
 3. Mỗi dòng của [ket_qua.csv](results/ket_qua.csv) ghi người phụ trách và thước đo ở cột `ghi_chu`.
 4. Số đo trên GPU đọc từ bản lưu trong `data/saved_runs/`; `run_all.py` kiểm SHA-256 trước khi dùng.
 
@@ -431,7 +433,7 @@ E11 và E12 là phép bấm giờ mất khoảng 2 phút, nên nằm trong `scri
 
 ## 8. Báo cáo, dữ liệu và nộp bài
 
-- [Báo cáo PDF](report/Nhom01_BaoCao.pdf), [nguồn LaTeX](report/bao_cao.tex), [dự đoán tuần 8](report/du_doan.md), [nguồn từng số trong báo cáo](report/nguon_so.csv), [phân công](report/phan_cong.md).
+- [Báo cáo PDF](report/Nhom01_BaoCao.pdf), [nguồn LaTeX](report/bao_cao.tex), [dự đoán tuần 8](report/du_doan.md), nguồn từng số trong báo cáo ([số thập phân, phần trăm, số đếm](report/nguon_so.csv); [số nguyên](report/nguon_so_nguyen.csv)), [phân công](report/phan_cong.md).
 - Tệp trong `data/saved_runs/` giữ nguyên byte để kiểm SHA-256 (`.gitattributes` tắt chuyển dòng). [Nguồn và giấy phép dữ liệu](data/SOURCE_AND_LICENSE.md).
 - Đóng gói: `python scripts/package_submission.py` kiểm lại mọi manifest SHA-256, chạy `pytest -q`, rồi tạo `01_A3.zip` cạnh thư mục repo với gốc `doan-A3-01/`. Tệp nén bỏ `.venv/`, `__pycache__/`, `.pytest_cache/`, `data/assets/`, `data/runs/`, mọi `*.log` và thư mục ẩn; nếu thiếu tệp của E5–E14 (`data/blocks_holdout/`, `src/experiments/holdout.py`, `src/gpu/gpu_holdout.py`, kiểm thử) hoặc vượt 100 MB thì dừng.
 - Render lại báo cáo (tách khỏi phần tái lập CPU, cần XeLaTeX của TeX Live hoặc MiKTeX): `python scripts/render_report.py` sinh thân bảng và dữ liệu hình từ `results/` vào [report/latex/](report/latex/dinh_dang.tex), vẽ các hình (PDF cho báo cáo, PNG cho README này nếu máy có `pdftocairo`), rồi biên dịch `report/Nhom01_BaoCao.pdf`. Thêm `--data-only` để chỉ sinh bảng và dữ liệu, `--keep-figures` để dùng lại hình cũ.

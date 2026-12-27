@@ -164,7 +164,7 @@ def shuffle_check(variants: list[dict]) -> list[dict]:
 
 def score_predictions(config: Config, variants: list[dict], layers: list[dict], decision: list[dict]) -> list[dict]:
     """Phán quyết P1–P7 của ``report/giao_thuc_P999.md``."""
-    v = {r["variant"]: r for r in variants}
+    v, limit = {r["variant"]: r for r in variants}, config["mechanism"]["criteria"]
     layer = {r["variant"]: r for r in layers}
     gap = v["p99.9_full"]["gap_to_p100"]
     shuffled = np.array([r["gap_to_p100"] for r in variants if r["kind"] == "shuffled"])
@@ -182,16 +182,17 @@ def score_predictions(config: Config, variants: list[dict], layers: list[dict], 
     asym = sum(r["asym_over_sym"] < min(1, r["minmax_over_group"]) for r in decision if r["bits"] == 4)
     out, ref = layer["p99.9_full"]["mean_output_error"], layer["p100_full"]["mean_output_error"]
     rows = [
-        ("P1", "Độ lệch chuẩn ΔNLL của 4 lượt xáo ≥ 0,02", f"{shuffled.std(ddof=1):.4f}", shuffled.std(ddof=1) >= 0.02),
+        ("P1", "Độ lệch chuẩn ΔNLL của 4 lượt xáo ≥ 0,02", f"{shuffled.std(ddof=1):.4f}", shuffled.std(ddof=1) >= limit["p1_sd"]),
         ("P2", "Giữ đỉnh lấy lại ≥ 50% G; xáo tệ hơn P100 ≥ 0,5·G",
          f"giữ đỉnh lấy lại {100 * recovered:.0f}%; xáo trung bình {shuffled.mean() / gap:.2f}·G",
-         recovered >= 0.5 and shuffled.mean() >= 0.5 * gap),
-        ("P3", "Một phép chiếu chiếm ≥ 50% G", f"lớn nhất: {largest} {100 * projections[largest]:.0f}%", projections[largest] >= 0.5),
+         recovered >= limit["p2_recovered"] and shuffled.mean() >= limit["p2_shuffled"] * gap),
+        ("P3", "Một phép chiếu chiếm ≥ 50% G", f"lớn nhất: {largest} {100 * projections[largest]:.0f}%",
+         projections[largest] >= limit["p3_share"]),
         ("P4", "Sai số đầu ra trung bình 196 lớp ở P99,9 cao hơn P100", f"{out:.5f} so với {ref:.5f}", out > ref),
         ("P5", "ΔNLL thấp nhất ở P100 trong 6 ngưỡng", f"thấp nhất ở {lowest.removesuffix('_full').upper()}", lowest == "p100_full"),
         ("P6", "Spearman(sai số đầu ra, ΔNLL) > Spearman(MSE, ΔNLL)", f"{rho_out:.3f} so với {rho_mse:.3f} trên {len(common)} biến thể",
          rho_out > rho_mse),
-        ("P7", "Asym có MSE INT4 thấp nhất ở ≥ 190/196 tensor", f"{asym}/196", asym >= 190)]
+        ("P7", "Asym có MSE INT4 thấp nhất ở ≥ 190/196 tensor", f"{asym}/196", asym >= limit["p7_matrices"])]
     return [dict(prediction=c, statement=s, measured=m, verdict="Đúng" if ok else "Sai") for c, s, m, ok in rows]
 
 
@@ -226,7 +227,7 @@ def predictor_ranks(config: Config, runs: dict[str, dict], variants: list[dict],
 
 def score_local(config: Config, variants: list[dict]) -> list[dict]:
     """Q1-Q4 of report/giao_thuc_P999.md, section "Lượt định vị"."""
-    m = config["mechanism"]
+    m, limit = config["mechanism"], config["mechanism"]["criteria"]
     name, suspect = m["local_projection"], m["local_suspect"]
     v = {r["variant"]: r["gap_to_p100"] for r in variants}
     gap, whole = v["p99.9_full"], v[f"p99.9_only_{name}"]
@@ -236,10 +237,10 @@ def score_local(config: Config, variants: list[dict]) -> list[dict]:
     top = max(alone, key=alone.get)
     rows = [
         ("Q1", f"Riêng {name} lớp {suspect} gây ≥ 25% khoảng chênh của {name}",
-         f"{share:.1%} (lớn nhất: lớp {top}, {alone[top] / whole:.1%})", share >= 0.25),
-        ("Q2", f"Tổng 28 khoảng chênh một lớp nằm trong ±25% của {name}", f"{total:.2f} lần", abs(total - 1) <= 0.25),
-        ("Q3", f"P99,9 trừ {name} còn ≤ 0,45·G", f"{without:.2f}·G", without <= 0.45),
-        ("Q4", f"Bỏ {name} lớp {suspect} lấy lại ≤ 35% G", f"{recovered:.1%}", recovered <= 0.35)]
+         f"{share:.1%} (lớn nhất: lớp {top}, {alone[top] / whole:.1%})", share >= limit["q1_share"]),
+        ("Q2", f"Tổng 28 khoảng chênh một lớp nằm trong ±25% của {name}", f"{total:.2f} lần", abs(total - 1) <= limit["q2_deviation"]),
+        ("Q3", f"P99,9 trừ {name} còn ≤ 0,45·G", f"{without:.2f}·G", without <= limit["q3_rest"]),
+        ("Q4", f"Bỏ {name} lớp {suspect} lấy lại ≤ 35% G", f"{recovered:.1%}", recovered <= limit["q4_recovered"])]
     return [dict(prediction=c, statement=s, measured=t, verdict="Đúng" if ok else "Sai") for c, s, t, ok in rows]
 
 

@@ -72,7 +72,13 @@ def test_repeated_documents_lower_the_coverage():
     assert alone / 300 > 0.88 > 0.75 > repeated / 300
 
 
-def test_saved_tables_support_section_7():
+def test_saved_wide_intervals_cover_more_than_the_plain_ones():
+    """Holds for any seed: the interval with grid variation contains the plain one, so its coverage cannot be lower."""
+    for r in _rows("a3/two_sources.csv"):
+        assert r["wide_low"] <= r["both_low"] <= r["both_high"] <= r["wide_high"] and r["both_coverage"] <= r["wide_coverage"]
+
+
+def test_saved_tables_support_section_7(submitted_run):
     two = {(r["bits"], r["first"], r["second"]): r for r in _rows("a3/two_sources.csv")}
     assert all(r["both_coverage"] < 0.95 < r["wide_coverage"] for r in two.values())
     for kind in ("both", "wide"):
@@ -85,7 +91,7 @@ def test_saved_tables_support_section_7():
     assert min(r["p_value"] for r in _rows("tv3/document_order.csv")) > 0.05
 
 
-def test_saved_source_ratios_are_above_one_only_in_int4():
+def test_saved_source_ratios_are_above_one_only_in_int4(submitted_run):
     rows = _rows("a3/source_ratio_grids.csv")
     assert all(r["ratio_low"] > 1 for r in rows if r["bits"] == 4)
     assert all(r["ratio_low"] in ("", None) or np.isnan(r["ratio_low"]) or r["ratio_low"] < 1 < r["ratio_high"] for r in rows if r["bits"] == 8)

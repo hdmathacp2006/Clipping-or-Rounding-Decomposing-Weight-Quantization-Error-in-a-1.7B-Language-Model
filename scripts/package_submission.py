@@ -27,7 +27,7 @@ REQUIRED = ("Nhom01_DoAn.ipynb", "data/blocks_holdout/blocks_bf16.npy", "data/bl
             "data/tiles/blocks_bf16.npy", "data/tiles_holdout/blocks_bf16.npy",
             "data/tai_ve.json", "scripts/download_assets.py", "scripts/run_multi_gpu.py", "src/quant/tv3_sinq.py", "src/reporting/latex.py", "src/experiments/holdout.py", "src/gpu/gpu_holdout.py", "src/pipeline/registry.py",
             "src/predictions/limits.py", "src/predictions/deployment.py", "src/predictions/four_methods.py", "tests/test_holdout.py", "tests/test_injected_errors.py",
-            "report/du_doan.md", "report/du_doan_bo_sung.md", "report/du_doan_E5_E14.md", "report/giao_thuc_P999.md", "report/du_doan_sinq.md", "report/du_doan_han_che.md", "report/du_doan_kernel_do_nhay.md", "report/du_doan_bon_phuong_an.md", "report/bao_cao.tex", "report/Nhom01_BaoCao.pdf", "report/nguon_so.csv", "report/phan_cong.md", "scripts/run_all.py", "config.yaml", "results/ket_qua.csv")
+            "report/du_doan.md", "report/du_doan_bo_sung.md", "report/du_doan_E5_E14.md", "report/giao_thuc_P999.md", "report/du_doan_sinq.md", "report/du_doan_han_che.md", "report/du_doan_kernel_do_nhay.md", "report/du_doan_bon_phuong_an.md", "report/bao_cao.tex", "report/Nhom01_BaoCao.pdf", "report/nguon_so.csv", "report/nguon_so_nguyen.csv", "report/phan_cong.md", "scripts/run_all.py", "config.yaml", "results/ket_qua.csv", "results/cau_hinh.yaml", "results/nhat_ky_chay.txt")
 
 
 def verify_snapshots(root: Path) -> int:

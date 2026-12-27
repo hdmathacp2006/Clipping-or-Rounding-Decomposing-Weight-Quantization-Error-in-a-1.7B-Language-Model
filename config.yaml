@@ -205,8 +205,19 @@ a3:
                       severities: [8, 12, 16, 24], outlier_counts: [32, 48, 64, 80, 96, 128]}
   # share of the row extremes held by the top_columns columns of largest sigma (chance level 8/128)
   sinq_traits: {top_columns: 8}
-  # refutation bounds written in report/du_doan_sinq.md before the runs
-  e1c_spread_points: 0.5  # refutation bound of D-E1c-4 (report/du_doan_bo_sung.md)
+  # refutation bounds of the predictions, copied from the files written before the runs:
+  # week 8 (report/du_doan.md)
+  week8_criteria: {tv1_drop: 0.5, tv4_groups_hit: 0.95, tv4_gap: 0.05}
+  # E1-E3 (report/du_doan_bo_sung.md): optimal percentile, rounding share of the MSE, spread over the blocks in points of %, PPL change in %
+  e1_e3_criteria:
+    percentile: {tensor_int4: [0.990, 0.999], tensor_int8: [0.9995, 0.99999], group_int4: [0.992, 0.999], group_int8: [0.999, 1.0],
+                 group_asym_int4: [0.993, 1.0], group_asym_int8: [0.999, 1.0]}
+    round_share: {tensor_int4: [0.55, 0.85], tensor_int8: [0.70, 0.97], group_int4: [0.80, 1.0], group_int8: [0.98, 1.0],
+                  group_asym_int4: [0.80, 1.0], group_asym_int8: [0.95, 1.0]}
+    tensor_spread_points: 0.2
+    group_spread_points: 0.5
+    int8_ppl_percent: 0.1
+  # S1-S6 (report/du_doan_sinq.md)
   sinq_criteria: {s1_tiles: 19, s2_matrices: 118, s4_nll: 0.005, s5_percentiles: [0.99, 0.999], s5_round_share: 0.5, s6_ratios: [1, 100]}
   # real groups forced to a given off-centre d: where does the zero-point of Group128Asym stop paying back?
   switch_sweep: {off_centre: [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.1, 0.15, 0.2], groups: 1024}
@@ -241,6 +252,9 @@ mechanism:
   local_parts: 4
   top_dims: 8
   batch_size: 64
+  # refutation bounds of P1-P7 and Q1-Q4, as shares of the gap G unless the name says otherwise
+  criteria: {p1_sd: 0.02, p2_recovered: 0.5, p2_shuffled: 0.5, p3_share: 0.5, p7_matrices: 190,
+             q1_share: 0.25, q2_deviation: 0.25, q3_rest: 0.45, q4_recovered: 0.35}
 # Four GPU studies on the limits of the first results; predictions in report/du_doan_han_che.md, written before the runs.
 # Extra assets are downloaded once by `modal run scripts/run_modal.py::prepare`.
 extra_assets:

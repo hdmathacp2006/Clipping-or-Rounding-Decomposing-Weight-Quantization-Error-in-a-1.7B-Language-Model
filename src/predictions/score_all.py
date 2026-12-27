@@ -17,7 +17,8 @@ from src.predictions.week8 import score_week8
 
 def run(config: Config) -> dict[str, list[dict]]:
     """Ghi phán quyết của dự đoán tuần 8, E1–E3 và S1–S6."""
-    results = config.path("results")
-    save_tables(results / "a3", {"e1_e3_verdicts": score_e1_e3(results), "week8_verdicts": score_week8(results)})
+    results, a3 = config.path("results"), config["a3"]
+    save_tables(results / "a3", {"e1_e3_verdicts": score_e1_e3(a3["e1_e3_criteria"], results),
+                                 "week8_verdicts": score_week8(a3["week8_criteria"], results)})
     score_sinq(config)
     return {}

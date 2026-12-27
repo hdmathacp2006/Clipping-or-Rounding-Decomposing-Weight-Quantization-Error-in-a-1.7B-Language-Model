@@ -1,0 +1,34 @@
+Bắt đầu 2026-12-27 22:41:30: chạy toàn bộ, 29 thí nghiệm
+Python 3.12.5 trên Windows AMD64; numpy 2.5.4, matplotlib 3.9.2, PyYAML 6.0.2
+Seed 24110053; SHA-256 của cấu hình 8f0df356768d8a09ace605230b438e9e63ae4eee9837becc94cd19ec4cfc59d3
+thí nghiệm         phụ trách  dòng    giây
+fixture            TV1          12     5.7
+outliers           TV4           0     2.0
+blocks             TV4         222     9.7
+rounding_bounds    TV1           0     4.9
+group_size         TV4           0     1.3
+signal             TV2           0     1.5
+switch_point       TV2           0     1.9
+tiles              TV3         412    62.0
+sinq_balance       TV3         336    20.1
+worked_example     TV3           0     0.2
+sinq_reversal      TV3          32    11.2
+reversal_controls  TV3           0    21.2
+holdout            TV1           0    22.7
+complexity         TV3          72   179.9
+coverage           TV3           0     3.3
+decode             TV4          50    13.4
+timing             TV3           6     0.2
+gpu_matrix         TV1          11     0.5
+gpu_sources        TV2          20     0.0
+gpu_mechanism      TV4          58     0.2
+threshold_choice   TV4           0     0.1
+gpu_limits         TV3          59     0.2
+gpu_deployment     TV4           3     0.2
+gpu_four_methods   TV3         105     0.7
+interval_checks    TV3           0    14.9
+budget             TV1           0     0.1
+k_rule             TV2           0     0.1
+predictions        TV1           0     0.2
+report_tables      TV1           0     0.3
+Kết thúc 2026-12-27 22:47:49, tổng 378.8 s; ket_qua.csv đã ghép lại

@@ -1,6 +1,6 @@
 """Dò nguồn của mọi con số gõ trong báo cáo về đúng ô trong ``results/``.
 
-Kiểm số thập phân, phần trăm và số đếm dạng "15/21". Thân bảng dưới ``report/latex/bang`` sinh từ CSV nên được
+Kiểm số thập phân, phần trăm, số đếm dạng "15/21" và số nguyên. Thân bảng dưới ``report/latex/bang`` sinh từ CSV nên được
 ``tests/test_traceability.py`` so trực tiếp.
 
 ``report/nguon_so.csv`` có một dòng cho mỗi số ở mỗi mục: ``muc`` (số mục), ``so`` (chữ in ra), ``nguon`` (các ô
@@ -8,7 +8,10 @@ Kiểm số thập phân, phần trăm và số đếm dạng "15/21". Thân b�
 ``cột>giá trị``, ``cột<giá trị`` hoặc ``cột~chữ`` (có chứa), nối bằng ``&``. Cột ``measured@2`` là số thập phân thứ hai trong ô chữ,
 ``measured$2`` là số thứ hai thuộc loại bất kỳ (nguyên, dấu chấm hay dấu phẩy); cột
 ``#`` cho 1 ở mỗi dòng khớp, để đếm. Phân số thuần lý thuyết viết ``{14}/15`` trong tệp nguồn thì không bị dò.
-``config.yaml | khóa.con |`` đọc một tham số. Biểu thức phải cho lại đúng số đã in sau khi làm tròn.
+``cau_hinh.yaml | khóa.con |`` đọc một tham số từ bản sao cấu hình mà ``run_all.py`` để trong ``results/``. Biểu thức phải cho lại đúng số đã in sau khi làm tròn.
+
+``report/nguon_so_nguyen.csv`` làm việc đó cho số nguyên: ``so``, ``cum`` (cụm chữ chứa số ấy trong báo cáo), ``nguon`` và ``cong_thuc``. Mọi số
+nguyên từ ba chữ số trở lên phải có dòng; số ngắn hơn có dòng khi nó là số đo. ``nguon`` trống nghĩa là hằng số theo định nghĩa.
 Phụ trách: TV3.
 """
 from __future__ import annotations
@@ -20,8 +23,10 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
+import yaml
 
 
+WHOLE = re.compile(r"(?<![\w.,/^{–−-])(\d{1,3}(?:\.\d{3})+|\d{3,})(?![\w/}%]|[.,]\d)")
 SUPERSCRIPT = str.maketrans("⁻⁰¹²³⁴⁵⁶⁷⁸⁹", "-0123456789")
 HEADING = re.compile(r"#{2,3} (\d+(?:\.\d+)?|[A-Z](?:\.\d+)?(?= ))")  # "## 3. Tên", "### 3.2 Tên", "### B Tên", "### B.1 Tên"
 NUMBER = re.compile(r"(?<![\w.,/])(−?\d+(?:\.\d{3})*,\d+)(?:\s*·\s*10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)|e([−-]\d+))?(%?)"
@@ -46,7 +51,8 @@ def report_text(tex: str) -> str:
     Phụ lục ``\phuluc{A}{Tên}`` thành ``### A Tên``, mục con ``\phulucmuc{Tên}`` thành ``### A.1 Tên``. Bỏ chú thích, tham chiếu, tên tệp, mô tả cột và lệnh chèn bảng sinh tự động; liên kết giữ dạng ``[nhãn](đích)``;
     ``$2,7\cdot10^{-4}$`` thành ``2,7·10⁻⁴``.
     """
-    body = re.sub(r"(?<!\\)%.*", "", tex.split(r"\begin{document}")[-1])
+    body = re.sub(r"(?<!\\)%.*", "", tex.split(r"\begin{document}")[-1].split(r"\begin{thebibliography}")[0]
+                  + tex.partition(r"\end{thebibliography}")[2])
     body = re.sub(r"\\repo\{([^}]*)\}\{([^}]*)\}", r"[\2](\1)", body)
     body = re.sub(r"\\kq\{([^}]*)\}", r"[csv](results/\1)", body)
     body = re.sub(r"\\(?:label|ref|eqref|cite|bang|hinh|vspace\*?|hspace\*?|setlength\{[^}]*\})\{[^}]*\}", "", body)
@@ -112,6 +118,12 @@ def _table(path: str) -> tuple[dict, ...]:
         return tuple(csv.DictReader(handle))
 
 
+@lru_cache(maxsize=None)
+def _settings(path: str) -> dict:
+    """Bản sao cấu hình trong ``results/``, nhớ lại để không đọc nhiều lần."""
+    return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+
+
 def _same(cell: str, wanted: str) -> bool:
     """Một ô có bằng giá trị mong muốn không; số so theo giá trị, chữ so nguyên văn."""
     try:
@@ -135,10 +147,8 @@ def _matches(row: dict, condition: str) -> bool:
 def cells(root: Path, source: str) -> np.ndarray:
     """Các ô số mà một tham chiếu ``tệp | cột | điều kiện`` chỉ tới."""
     path, column, condition = (part.strip() for part in source.split("|"))
-    if path == "config.yaml":
-        import yaml
-
-        value = yaml.safe_load((root / path).read_text(encoding="utf-8"))
+    if path == "cau_hinh.yaml":
+        value = _settings(str(root / "results" / path))
         for key in column.split("."):
             value = value[int(key)] if isinstance(value, list) or key not in value else value[key]
         return np.atleast_1d(np.asarray(value, dtype=float))
@@ -158,7 +168,7 @@ def cells(root: Path, source: str) -> np.ndarray:
 
 def evaluate(root: Path, sources: str, formula: str) -> float:
     """Giá trị của biểu thức sau khi thay a, b, c bằng các ô nguồn."""
-    names = {chr(97 + i): cells(root, s) for i, s in enumerate(sources.split(" ;; "))}
+    names = {chr(97 + i): cells(root, s) for i, s in enumerate(sources.split(" ;; ")) if s}
     value = np.asarray(eval(formula, {"__builtins__": {}}, {**FUNCTIONS, **names}))  # biểu thức nằm trong repo này
     if value.size != 1:
         raise ValueError(f"{sources}: formula {formula!r} gives {value.size} values, expected one")
@@ -184,4 +194,19 @@ def problems(root: Path, markdown: str, registry: list[dict]) -> list[str]:
             if abs(shown - value) > half * (1 + 1e-6):
                 found.append(f"§{section} {text}: {row['nguon']} [{row['cong_thuc']}] gives {measured:.6g}")
     found += [f"§{section} {text}: listed but not in the report" for section, text in rows if (section, text) not in used]
+    return sorted(set(found))
+
+
+def whole_number_problems(root: Path, markdown: str, registry: list[dict]) -> list[str]:
+    """Số nguyên chưa khai báo nguồn, nguồn cho giá trị khác, và cụm chữ không còn trong báo cáo. Bỏ qua phần trước mục 1."""
+    body = markdown[markdown.index("## 1. "):]
+    known = {row["so"] for row in registry}
+    text = "\n".join(line for line in body.splitlines() if not line.startswith("#"))
+    found = [f"{number}: no source" for number in WHOLE.findall(text) if number not in known]
+    for row in registry:
+        if row["so"] not in row["cum"] or row["cum"] not in text:
+            found.append(f"{row['so']}: {row['cum']!r} is not in the report")
+        value = abs(evaluate(root, row["nguon"], row["cong_thuc"]))
+        if round(value) != int(row["so"].replace(".", "")):
+            found.append(f"{row['so']}: {row['nguon']} [{row['cong_thuc']}] gives {value:.6g}")
     return sorted(set(found))

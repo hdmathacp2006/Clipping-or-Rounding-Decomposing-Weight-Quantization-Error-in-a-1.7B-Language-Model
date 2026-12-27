@@ -113,3 +113,21 @@ def test_registry_with_needs_resolves_dag_and_listing_includes_all_experiments()
 
     table = listing()
     assert all(e.name in table and e.owner in table for e in EXPERIMENTS)
+
+
+def test_run_log_keeps_the_configuration_and_each_step(tmp_path):
+    """results/ holds the log and the configuration of the last run; a partial run is appended to the log."""
+    from src.core.config import Config
+    from src.pipeline.runner import note, open_log
+
+    source = Path(__file__).resolve().parents[1] / "config.yaml"
+    (tmp_path / "khac.yaml").write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+    config = Config.load(tmp_path / "khac.yaml")
+    note(open_log(config, ["a", "b"], fresh=True), "a TV1")
+    note(open_log(config, ["b"], fresh=False), "b TV2")
+    text = (tmp_path / "results/nhat_ky_chay.txt").read_text(encoding="utf-8")
+    assert text.count("Bắt đầu") == 2 and text.index("a TV1") < text.index("chạy lẻ") < text.index("b TV2")
+    assert config.fingerprint in text and f"Seed {config['seed']}" in text and str(tmp_path) not in text
+    assert (tmp_path / "results/cau_hinh.yaml").read_text(encoding="utf-8") == source.read_text(encoding="utf-8")
+    note(open_log(config, ["a"], fresh=True), "a TV1")
+    assert (tmp_path / "results/nhat_ky_chay.txt").read_text(encoding="utf-8").count("Bắt đầu") == 1

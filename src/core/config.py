@@ -74,22 +74,25 @@ class Config:
     """Cấu hình thí nghiệm, không sửa được sau khi đọc.
 
     ``root``: thư mục chứa ``config.yaml``. ``data``: nội dung đã kiểm tra. ``fingerprint``: SHA-256 của ``data``.
+    ``text``: nguyên văn tệp đã đọc, để ``run_all.py`` chép vào ``results/``.
     """
 
     root: Path
     data: dict[str, Any]
     fingerprint: str
+    text: str = ""
 
     @classmethod
     def load(cls, path: str | Path) -> Config:
         """Đọc, kiểm tra và băm tệp cấu hình ở ``path``."""
         resolved = Path(path).resolve()
-        raw = yaml.safe_load(resolved.read_text(encoding="utf-8"))
+        text = resolved.read_text(encoding="utf-8")
+        raw = yaml.safe_load(text)
         if not isinstance(raw, dict):
             raise ValueError(f"Config file {resolved} must contain a YAML mapping.")
         validate_schema(raw)
         apply_master_seed(raw)
-        return cls(root=resolved.parent, data=raw, fingerprint=compute_fingerprint(raw))
+        return cls(root=resolved.parent, data=raw, fingerprint=compute_fingerprint(raw), text=text)
 
     def __getitem__(self, key: str) -> Any:
         """Một mục cấp cao nhất của cấu hình, ví dụ ``config["quantization"]``."""
