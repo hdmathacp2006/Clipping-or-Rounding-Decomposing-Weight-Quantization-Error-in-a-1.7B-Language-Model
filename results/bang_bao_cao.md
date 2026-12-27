@@ -265,9 +265,11 @@ Nhóm 64 trọng số, INT4 (cỡ nhóm của paper): PPL SINQ 12,51, Asym 14,09
 | --- | --- | --- | --- | --- |
 | Đồng nhất SSE, fixture | 192 | γ_(n+10)·(SSE + SSE_c + SSE_r + 2√(SSE_c·SSE_r)) | 0.00027 | 0 |
 | Đồng nhất SSE, blocks | 2016 | γ_(n+10)·(SSE + SSE_c + SSE_r + 2√(SSE_c·SSE_r)) | 3.3e-05 | 0 |
-| Khôi phục FP32 so với FP64, 21 khối | 126 | (2u₃₂ + u₃₂²)·abs(ŵ) | 0.93 | 0 (ΔMSE tương đối ≤ 2e-07) |
+| Đồng nhất SSE, 21 mảnh, đủ bốn phương án | 5124 | như trên; SINQ128 thêm 4u·√MSE·(rms(W) + √MSE) | 4.5e-05 | 0 |
+| Khôi phục FP32 so với FP64, ba phương án không có scale cột, 21 khối | 126 | (2u₃₂ + u₃₂²)·abs(ŵ) | 0.93 | 0 (ΔMSE tương đối ≤ 2e-07) |
+| Khôi phục FP32 so với FP64, SINQ128, 21 mảnh | 42 | ((1 + u₃₂)⁴ − 1)·abs(ŵ) | 0.88 | 0 (ΔMSE tương đối ≤ 7e-08) |
 
-[Nguồn · a3/identity_bound.csv](../results/a3/identity_bound.csv) · [fp32_dequant_bound.csv](../results/a3/fp32_dequant_bound.csv)
+[Nguồn · a3/identity_bound.csv](../results/a3/identity_bound.csv) · [tiles_identity_bound.csv](../results/a3/tiles_identity_bound.csv) · [fp32_dequant_bound.csv](../results/a3/fp32_dequant_bound.csv)
 
 <!-- memory -->
 ### Hằng số bộ nhớ c (byte/trọng số): lý thuyết và đo tracemalloc; mốc bộ đệm

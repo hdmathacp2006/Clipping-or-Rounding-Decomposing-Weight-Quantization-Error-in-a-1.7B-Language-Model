@@ -11,11 +11,12 @@ import dataclasses
 import numpy as np
 import pytest
 
-from src.experiments.rounding_bounds import U32, fp32_dequant_bounds, identity_bound
+from src.experiments.rounding_bounds import U32, fp32_dequant_bounds, identity_bound, rescaling_term, sinq_dequant_bounds
 from src.core.config import Config
 from src.gpu.decompose import analyze_sources
 from src.core.io import read_json, sha256_file, verify_inventory, write_json
 from src.quant.quantize import ErrorBreakdown, quantize_groupwise_numpy, quantize_tensor
+from src.quant.tv3_sinq import quantize_sinq
 
 GROUP = 128
 
@@ -32,6 +33,9 @@ def breakdown_and_round_errors(granularity: str) -> tuple[ErrorBreakdown, np.nda
         threshold = float(np.quantile(np.abs(values), 0.99))  # 1% clipped, so every SSE term is non-zero
         result = quantize_tensor(values, bits=4, threshold=threshold)
         clipped = np.clip(values, -threshold, threshold)
+    elif granularity == "sinq":
+        result = quantize_sinq(values, 4, GROUP).result
+        clipped = values  # P100: only the range ends can move, by rounding the zero-point
     else:
         result, _ = quantize_groupwise_numpy(values, 4, GROUP)  # P100 per group: nothing clipped
         clipped = values
@@ -41,10 +45,10 @@ def breakdown_and_round_errors(granularity: str) -> tuple[ErrorBreakdown, np.nda
 def identity_holds(breakdown: ErrorBreakdown) -> bool:
     """The check used for the report: SSE identity residual within its float64 bound."""
     row = breakdown.to_row()
-    return row["identity_residual"] <= identity_bound(row)
+    return row["identity_residual"] <= identity_bound(row) + rescaling_term(row, float(np.sqrt(np.mean(laplace() ** 2))))
 
 
-@pytest.mark.parametrize("granularity", ("tensor", "group"))
+@pytest.mark.parametrize("granularity", ("tensor", "group", "sinq"))
 @pytest.mark.parametrize("corruption", ("round_sum_times_1_plus_1e-9", "drop_one_round_term"))
 def test_identity_bound_flags_corrupted_round_sum(granularity: str, corruption: str) -> None:
     """mse_total = mse_clip + mse_round + mse_cross must break when sum_round is wrong."""
@@ -80,6 +84,28 @@ def test_fp32_dequant_bound_flags_one_perturbed_weight(tmp_path) -> None:
         r32[target] = np.nextafter(r32[target], np.float32(np.inf))
     flagged = np.flatnonzero(np.abs(r32.astype(np.float64) - r64) > bound)
     assert flagged.tolist() == [target]
+
+
+def test_sinq_dequant_bound_flags_one_perturbed_column_scale(monkeypatch, tmp_path) -> None:
+    """SINQ128 stores one more scale per column: clean data stay within (1 + u32)^4 - 1, one column scale off by 8 ULP does not."""
+    import src.experiments.rounding_bounds as module
+
+    settings = {"rounds": 16}
+    config = Config(tmp_path, {"quantization": {"group_size": GROUP, "bits": [4, 8], "sinq": settings}}, "test")
+    tiles = [({"tensor": "laplace", "rows": 64}, laplace())]
+    clean = list(sinq_dequant_bounds(config, tiles))
+    assert [r["granularity"] for r in clean] == ["sinq", "sinq"] and all(r["violations"] == 0 for r in clean)
+    assert all(0.5 < r["max_diff_over_bound"] <= 1 for r in clean)  # the bound is tight, not a formality
+
+    def shifted(*args, **kwargs):
+        """The stored scale of column 3 no longer matches the one used for the MSE."""
+        out = quantize_sinq(*args, **kwargs)
+        columns = out.col_scales.copy()
+        columns[3] *= 1 + 16 * U32
+        return dataclasses.replace(out, col_scales=columns)
+
+    monkeypatch.setattr(module, "quantize_sinq", shifted)
+    assert all(0 < r["violations"] <= 64 for r in sinq_dequant_bounds(config, tiles))
 
 
 def write_decompose_snapshot(root, ref_docs: list[dict], q_docs: list[dict]):

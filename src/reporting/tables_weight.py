@@ -149,12 +149,20 @@ def bounds_table(results: Path) -> str:
         subset = [r for r in identity if r["source"] == source]
         rows.append((f"Đồng nhất SSE, {source}", len(subset), "γ_(n+10)·(SSE + SSE_c + SSE_r + 2√(SSE_c·SSE_r))",
                      f'{max(float(r["residual_over_bound"]) for r in subset):.2g}', "0"))
-    rows.append(("Khôi phục FP32 so với FP64, 21 khối", len(fp32), "(2u₃₂ + u₃₂²)·abs(ŵ)",
-                 f'{max(float(r["max_diff_over_bound"]) for r in fp32):.2g}',
-                 f'{sum(int(r["violations"]) for r in fp32)} (ΔMSE tương đối ≤ '
-                 f'{max(float(r["mse_relative_change"]) for r in fp32):.1g})'))
+    tiles = read_csv_rows(results / "a3/tiles_identity_bound.csv")
+    rows.append(("Đồng nhất SSE, 21 mảnh, đủ bốn phương án", sum(int(r["measurements"]) for r in tiles),
+                 "như trên; SINQ128 thêm 4u·√MSE·(rms(W) + √MSE)",
+                 f'{max(float(r["max_residual_over_bound"]) for r in tiles):.2g}', str(sum(int(r["violations"]) for r in tiles))))
+    for label, bound, subset in (
+            ("ba phương án không có scale cột, 21 khối", "(2u₃₂ + u₃₂²)·abs(ŵ)", [r for r in fp32 if r["granularity"] != "sinq"]),
+            ("SINQ128, 21 mảnh", "((1 + u₃₂)⁴ − 1)·abs(ŵ)", [r for r in fp32 if r["granularity"] == "sinq"])):
+        rows.append((f"Khôi phục FP32 so với FP64, {label}", len(subset), bound,
+                     f'{max(float(r["max_diff_over_bound"]) for r in subset):.2g}',
+                     f'{sum(int(r["violations"]) for r in subset)} (ΔMSE tương đối ≤ '
+                     f'{max(float(r["mse_relative_change"]) for r in subset):.1g})'))
     return table("Cận sai số làm tròn của chính phép đo", "a3/identity_bound.csv",
                  ("Kiểm tra", "Số hàng", "Cận", "max (sai lệch / cận)", "Vi phạm"), rows) + (
+        " · [tiles_identity_bound.csv](../results/a3/tiles_identity_bound.csv)"
         " · [fp32_dequant_bound.csv](../results/a3/fp32_dequant_bound.csv)")
 
 

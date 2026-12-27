@@ -36,7 +36,10 @@ muc,so,nguon,cong_thuc
 2.8,"−0,0014",a3/limits_scores.csv | gap_low | study=output_split & variant=kurtosis_gate,a
 2.8,"0,0029",a3/limits_scores.csv | gap_high | study=output_split & variant=kurtosis_gate,a
 3.1,"2,7·10⁻⁴",a3/identity_bound.csv | residual_over_bound | ,max(a)
+3.1,"0,0023",a3/tiles_identity_bound.csv | max_extra_share | ,max(a)
+3.1,"4,5·10⁻⁵",a3/tiles_identity_bound.csv | max_residual_over_bound | ,max(a)
 3.1,"2,2·10⁻⁷",a3/fp32_dequant_bound.csv | mse_relative_change | ,max(a)
+3.1,"1,1·10⁻⁸",gpu_runs.csv | fp32_gap | documents=62,max(a)
 3.2,65%,a3/tiles_summary.csv | median_round_share | bits=4 & method=minmax,100*a
 3.2,90,a3/tiles_summary.csv | median_round_share | bits=4 & method=group128_quant,100*a
 3.2,94%,a3/tiles_summary.csv | median_round_share | bits=4 & method=sinq128,100*a

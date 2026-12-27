@@ -37,6 +37,24 @@ def test_fp32_restore_stays_within_two_unit_roundoffs():
     assert max(float(r["max_diff_over_bound"]) for r in rows) <= 1.0
 
 
+def test_main_result_and_sinq_are_inside_the_same_bounds():
+    """Every tile measurement of all four methods, and the SINQ128 restore, are checked against their rounding bound."""
+    rows = _rows("tiles_identity_bound.csv")
+    assert {(r["granularity"], r["bits"]) for r in rows} == {(g, b) for g in ("tensor", "group", "group_asym", "sinq") for b in "48"}
+    assert sum(int(r["measurements"]) for r in rows) == len(_rows("tiles_sweep.csv"))
+    assert all(int(r["violations"]) == 0 and float(r["max_residual_over_bound"]) <= 1 for r in rows)
+    restored = _rows("fp32_dequant_bound.csv")
+    assert sum(r["granularity"] == "sinq" for r in restored) == 42 and len(restored) == 168
+
+
+def test_every_full_gpu_run_scored_the_same_documents_with_the_same_fp32_reference():
+    """Same 62 documents and 298,876 tokens; FP32 agrees across runs, GPUs and batch sizes to about float32 precision."""
+    with (ROOT / "results" / "gpu_runs.csv").open(encoding="utf-8", newline="") as handle:
+        rows = [r for r in csv.DictReader(handle) if r["documents"] == "62"]
+    assert len(rows) >= 17 and {r["tokens"] for r in rows} == {"298876"}
+    assert all(r["fp32_gap"] != "" and float(r["fp32_gap"]) < 2**-24 for r in rows)
+
+
 def _mutation_case():
     rng = np.random.default_rng(5)
     values = rng.laplace(size=4096)

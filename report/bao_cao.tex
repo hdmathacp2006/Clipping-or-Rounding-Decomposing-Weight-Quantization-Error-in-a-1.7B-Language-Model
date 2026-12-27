@@ -452,9 +452,13 @@ Cho $w_j, \overline{w}_j, \widehat{w}_j$ là các số FP64 và $u=2^{-53}$. N�
 \begin{proof}
 Vì $w_j-\widehat{w}_j=(w_j-\overline{w}_j)+(\overline{w}_j-\widehat{w}_j)$, phần dư bằng 0 khi tính chính xác; $D$ chỉ gồm sai số làm tròn. Mỗi phép tính nhân kết quả đúng với một thừa số $1+\delta$, $|\delta|\le u$. Một số hạng của mỗi tổng nhận nhiều nhất 3 thừa số khi tạo tích hai hiệu, $N-1$ khi cộng dồn, 1 khi chia cho $N$ và 3 khi ghép bốn tổng, tức $N+6$ thừa số. Tích của $k$ thừa số như vậy bằng $1+\theta$ với $|\theta|\le\gamma_k$ \cite[Bổ đề 3.1]{higham}. Mỗi tổng do đó lệch không quá $\gamma_{N+6}$ lần tổng trị tuyệt đối các số hạng của nó. Với ba MSE, tổng này là chính MSE đó; với hạng chéo, bất đẳng thức Cauchy–Schwarz cho $\frac2N\sum_j|e_{c,j}e_{r,j}|\le2\sqrt{\text{MSE}_{\text{clip}}\,\text{MSE}_{\text{round}}}$. Cộng bốn cận được~\eqref{eq:residual}.
 \end{proof}
-Khi kiểm, nhóm dùng $\gamma_{N+10}$ để bù cho việc vế phải được tính từ các MSE đã làm tròn. Trong 2.208 lần đo, $D$ lớn nhất chỉ bằng $2,7\cdot10^{-4}$ lần cận này (\kq{a3/identity_bound.csv}).
+Khi kiểm, nhóm dùng $\gamma_{N+10}$ để bù cho việc vế phải được tính từ các MSE đã làm tròn. Trong 2.208 lần đo trên fixture và trên các khối 32 hàng, $D$ lớn nhất chỉ bằng $2,7\cdot10^{-4}$ lần cận này (\kq{a3/identity_bound.csv}).
 
-MSE của weight được tính bằng FP64, còn mô hình chạy với $\widehat{w}$ khôi phục ở FP32. Phép đổi step size sang FP32 và phép nhân ở~\eqref{eq:quant} mỗi việc làm tròn một lần, nên với $u_{32}=2^{-24}$, $\widehat{w}$ lệch tương đối không quá $2u_{32}+u_{32}^2$. Với ba phương án không có $t_j$, cả 126 lần kiểm trên weight thật đều nằm trong cận này, và MSE chỉ đổi tương đối nhiều nhất $2,2\cdot10^{-7}$ (\kq{a3/fp32_dequant_bound.csv}), nên không ảnh hưởng tới so sánh nào.
+Phép kiểm được lặp lại trên cả 5.124 lần đo của kết quả chính (Mục~\ref{sec:main}), gồm bốn phương án. Với SINQ128, hai sai số được tính trên thang của $\widetilde W$ rồi nhân với $r_it_j$, nên $W$ bị làm tròn thêm một lần khi chia và $\widehat W$ một lần khi nhân lại. Cận vì vậy cộng thêm $4u\sqrt{\text{MSE}}\,\bigl(\lVert W\rVert_F/\sqrt N+\sqrt{\text{MSE}}\bigr)$, nhiều nhất bằng 0,0023 lần cận~\eqref{eq:residual}. Không lần đo nào vượt cận; $D$ lớn nhất bằng $4,5\cdot10^{-5}$ lần cận (\kq{a3/tiles_identity_bound.csv}).
+
+MSE của weight được tính bằng FP64, còn mô hình chạy với $\widehat{w}$ khôi phục ở FP32. Phép đổi step size sang FP32 và phép nhân ở~\eqref{eq:quant} mỗi việc làm tròn một lần, nên với $u_{32}=2^{-24}$, $\widehat{w}$ lệch tương đối không quá $2u_{32}+u_{32}^2$. Với ba phương án không có $t_j$, cả 126 lần kiểm trên weight thật đều nằm trong cận này. SINQ128 đổi thêm $t_j$ sang FP32 và nhân thêm một lần, nên cận là $(1+u_{32})^4-1\approx4u_{32}$; cả 42 lần kiểm, trên 21 tile ở INT4 và INT8, đều nằm trong cận. Ở cả bốn phương án, MSE chỉ đổi tương đối nhiều nhất $2,2\cdot10^{-7}$ (\kq{a3/fp32_dequant_bound.csv}), nên không ảnh hưởng tới so sánh nào.
+
+\textbf{Điều kiện đo chung.} Mọi cấu hình được chấm trên cùng 62 tài liệu với cùng cách cắt window, và mỗi cấu hình đọc tập đánh giá đúng một lượt; $\Delta$NLL luôn so với FP32 của chính lượt đó. Trên 17 lượt GPU có lưu NLL của đủ 62 tài liệu, NLL của FP32 ở từng tài liệu lệch nhau tương đối không quá $1,1\cdot10^{-8}$, dù lô chấm và loại A100 khác nhau (\kq{gpu_runs.csv}). Chỉ SINQ128 có vòng lặp; nó dừng theo cùng một luật ở mọi ma trận (Thuật toán~\ref{alg:sinq}), và thời gian lặp được tính vào chi phí ở Mục~\ref{sec:cost}.
 
 Một phép kiểm chỉ đáng tin nếu nó bác bỏ được dữ liệu sai, nên nhóm thử từng phép kiểm bằng cách chèn lỗi (fault injection). Với mỗi phép kiểm ở Bảng~\ref{tab:fault}, nhóm chạy trên dữ liệu tổng hợp đúng, chèn một sai lệch nhỏ rồi chạy lại. Cả bốn phép kiểm đều chấp nhận dữ liệu đúng và bác bỏ dữ liệu đã chèn lỗi.
 
@@ -654,7 +658,7 @@ Phương án & $|\mathcal P|$ & $\Delta$NLL & $p_{\text{MSE}}$ & $\Delta$NLL & $
 \nguon{\kq{a3/four_thresholds.csv}}
 \end{table}
 
-Ở INT4, cả bốn phương án có $\Delta$NLL nhỏ nhất khi clip ít hơn mức mà MSE chọn (Hình~\ref{fig:threshold}, Bảng~\ref{tab:model_threshold}). MSE nhỏ nhất ở P99 với MinMax và P99,5 với ba phương án theo group, còn $\Delta$NLL nhỏ nhất ở P99,9 trở lên. Lý do là hạ threshold đổi rounding error lấy clipping error, mà mỗi đơn vị MSE của clipping làm NLL tăng nhiều hơn (Mục~\ref{sec:harm}).
+Ở INT4, cả bốn phương án có $\Delta$NLL nhỏ nhất khi clip ít hơn mức mà MSE chọn (Hình~\ref{fig:threshold}, Bảng~\ref{tab:model_threshold}). MSE nhỏ nhất ở P99 với MinMax và P99,5 với ba phương án theo group, còn $\Delta$NLL nhỏ nhất ở P99,9 trở lên. Lý do là hạ threshold đổi rounding error lấy clipping error, mà mỗi đơn vị MSE của clipping làm NLL tăng nhiều hơn (Mục~\ref{sec:harm}). MinMax được đo thêm P98 và P98,95 vì threshold tối ưu theo MSE của nó thấp hơn (Bảng~\ref{tab:pstar}); nếu chỉ xét 7 mức chung, hai threshold tối ưu của nó không đổi.
 
 Trong bốn phương án, chỉ MinMax có lợi rõ rệt từ clipping. Từ P100 về P99,9, $\Delta$NLL của nó giảm từ 14,15 xuống 1,89, nhưng vẫn gấp 8,4 lần của Group128 không clip. Clipping vì vậy không thay được việc chia group. Với ba phương án theo group, mức tốt nhất chỉ hơn P100 nhiều nhất 0,0032, nhỏ hơn dao động do đổi lưới (SD 0,0043 của SINQ128, Mục~\ref{sec:conditions}). Chọn threshold trên 8 tài liệu validation thay cho tập test cũng cho kết luận ấy, với mức tốt nhất chỉ hơn P100 0,0026. Vì vậy P100 là lựa chọn an toàn cho ba phương án này.
 
@@ -1097,7 +1101,6 @@ K2: scale cột tốn không quá 5\% $\to$ \emph{7,4\% khi sinh token}. K3: b�
 \end{thebibliography}
 
 %======================================================================
-\clearpage
 \phuluc{A}{Thiết lập thí nghiệm và cách chạy lại}\label{app:thietlap}
 
 

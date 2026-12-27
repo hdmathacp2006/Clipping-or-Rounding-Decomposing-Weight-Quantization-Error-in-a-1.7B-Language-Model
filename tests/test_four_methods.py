@@ -25,6 +25,19 @@ def test_plan_fills_every_missing_cell():
     assert sum("/grid_" in name for name in names) == 5 * 8
 
 
+def test_int4_optima_do_not_need_the_two_extra_minmax_thresholds():
+    """MinMax được đo thêm P98 và P98,95; chỉ xét bảy mức chung của bốn phương án thì hai cực tiểu của nó vẫn ở chỗ cũ."""
+    rows = [r for r in read_numbers(ROOT / "results/a3/four_thresholds.csv") if r["bits"] == 4]
+    grid = {m: {r["percentile"] for r in rows if r["method"] == m} for m in {r["method"] for r in rows}}
+    shared = set.intersection(*grid.values())
+    assert len(shared) == 7 and grid["minmax"] - shared == {0.98, 0.9895}
+    assert all(g == shared for m, g in grid.items() if m != "minmax")
+    minmax = [r for r in rows if r["method"] == "minmax"]
+    for metric in ("mse", "dnll"):
+        everywhere = min(minmax, key=lambda r: r[metric])
+        assert everywhere == min((r for r in minmax if r["percentile"] in shared), key=lambda r: r[metric])
+
+
 def test_minmax_threshold_is_the_quantile_of_the_whole_matrix():
     """MinMax ở phân vị p: không trọng số nào vượt ngưỡng, và ngưỡng đúng là phân vị của |W|."""
     clipped = weight_job(CONFIG, "minmax", 4, "clip_only", 0.97)(0, "w", W)

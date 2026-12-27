@@ -116,9 +116,25 @@ class ResultReporter:
         return f"ResultReporter(root={self.config.root.name!r})"
 
 
+def _same_conditions(run: dict, reference: dict[int, dict]) -> dict:
+    """Số tài liệu, số token, và NLL FP32 từng tài liệu lệch lượt ma trận nhiều nhất bao nhiêu (tương đối).
+
+    Ba ô trống nếu bản lưu không có NLL từng tài liệu; ``fp32_gap`` trống nếu lượt đó đo tập tài liệu khác (chạy thử, tập validation).
+    """
+    score = (run.get("evaluation") or {}).get("fp32_reference") or {}
+    here = {d["doc_index"]: d for d in score.get("doc_stats", ())}
+    if not here:
+        return dict(documents="", tokens="", fp32_gap="")
+    same = here.keys() == reference.keys() and all(here[k]["tokens"] == d["tokens"] for k, d in reference.items())
+    gap = max(abs(here[k]["nll"] - d["nll"]) / d["nll"] for k, d in reference.items()) if same else ""
+    return dict(documents=len(here), tokens=sum(d["tokens"] for d in here.values()), fp32_gap=gap)
+
+
 def gpu_runs(config: Config) -> list[dict]:
-    """Số giây GPU và phần cứng của từng bản lưu, để thời gian trong báo cáo có nguồn."""
+    """Số giây GPU, phần cứng và điều kiện chấm của từng bản lưu, để thời gian và tính đồng nhất trong báo cáo có nguồn."""
     rows = []
+    matrix = read_json(next(iter(sorted(config.path("snapshots").glob("matrix/*/full/matrix.json")))))
+    reference = {d["doc_index"]: d for d in matrix["evaluation"]["fp32_reference"]["doc_stats"]}
     for manifest in sorted(config.path("snapshots").rglob("*manifest.json")):
         verify_inventory(manifest.parent, read_json(manifest)["files"])
         for name in read_json(manifest)["files"]:
@@ -129,7 +145,7 @@ def gpu_runs(config: Config) -> list[dict]:
             if seconds is not None:
                 rows.append(dict(snapshot=(manifest.parent / name).relative_to(config.path("snapshots")).as_posix(),
                                  run_id=run.get("run_id", ""), pilot=run.get("pilot", ""), gpu=run.get("gpu", ""),
-                                 gpu_function_seconds=seconds))
+                                 gpu_function_seconds=seconds, **_same_conditions(run, reference)))
     return rows
 
 

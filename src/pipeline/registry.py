@@ -43,7 +43,7 @@ EXPERIMENTS: tuple[Experiment, ...] = (
     Experiment("outliers", "Ngoại lai dày đến đâu thì chia nhóm hết lợi?", "src.experiments.outliers", "TV4", 8),
     Experiment("blocks", "Ngưỡng tối ưu trên 21 khối 32 hàng nằm ở đâu?", "src.experiments.blocks", "TV4", 35, ("fixture",),
                lambda c, o: rows.block_rows(c, "21 blocks", o["curves"], o["minima"])),
-    Experiment("rounding_bounds", "Khôi phục bằng FP32 lệch FP64 bao nhiêu, có vượt cận không?", "src.experiments.rounding_bounds", "TV1", 3),
+    Experiment("rounding_bounds", "Khôi phục bằng FP32 lệch FP64 bao nhiêu, có vượt cận không?", "src.experiments.rounding_bounds", "TV1", 13),
     Experiment("group_size", "Đổi cỡ nhóm G thì MSE và số bit đổi thế nào?", "src.experiments.group_size", "TV4", 5),
     Experiment("signal", "Sai số cắt có làm đầu ra co về 0 không?", "src.experiments.signal", "TV2", 4),
     Experiment("switch_point", "Độ lệch tâm d bao nhiêu thì zero-point đáng thêm bit?", "src.experiments.switch_point", "TV2", 8),

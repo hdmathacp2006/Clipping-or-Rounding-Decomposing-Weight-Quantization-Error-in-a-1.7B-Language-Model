@@ -1,7 +1,8 @@
 """Kết quả chính: MSE cắt, làm tròn và tổng của bốn phương án theo ngưỡng cắt, trên 21 mảnh đủ hàng của Qwen.
 
 Đầu vào: ``data/tiles`` (mảnh ``N x 128``: mọi hàng, 128 cột kề nhau, để SINQ cân bằng được cột).
-Đầu ra: ``results/a3/tiles_sweep.csv``, ``tiles_minima.csv``, ``tiles_summary.csv``, ``tiles_curve_bands.csv``, ``tiles_threshold_curves.png``.
+Đầu ra: ``results/a3/tiles_sweep.csv``, ``tiles_minima.csv``, ``tiles_summary.csv``, ``tiles_curve_bands.csv``, ``tiles_threshold_curves.png``;
+``tiles_identity_bound.csv`` kiểm từng phép đo với cận sai số làm tròn FP64.
 Phụ trách: TV3.
 Chạy riêng: ``python scripts/run_all.py --config config.yaml --only tiles``
 """
@@ -19,6 +20,7 @@ from src.quant.tv3_sinq import SinqSettings, balance, quantize_sinq, to_tiles
 from src.core.io import save_tables
 from src.experiments.block_data import load_blocks
 from src.experiments.curve_bands import curve_bands, plot_bands, sigmas
+from src.experiments.rounding_bounds import tile_identity
 
 
 GRANULARITY = {"tensor": "minmax", "group": "group128_quant", "group_asym": "group128_asym", "sinq": "sinq128"}
@@ -126,7 +128,8 @@ def run(config: Config) -> dict[str, list[dict]]:
     curves = threshold_curves(config, tiles)
     minima = tile_minima(curves)
     bands = list(curve_bands(curves, sigmas(tiles)))
+    rms = {meta["tensor"]: float(np.sqrt(np.mean(values**2))) for meta, values in tiles}
     save_tables(folder, {"tiles_sweep": curves, "tiles_minima": minima, "tiles_summary": minima_summary(config, minima),
-                         "tiles_curve_bands": bands})
+                         "tiles_curve_bands": bands, "tiles_identity_bound": tile_identity(curves, rms)})
     plot_bands(folder / "tiles_threshold_curves.png", bands, minima)
     return {"curves": curves, "minima": minima}

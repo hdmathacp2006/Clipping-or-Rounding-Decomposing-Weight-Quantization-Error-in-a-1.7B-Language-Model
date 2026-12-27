@@ -35,6 +35,12 @@ def test_hand_example_keeps_the_best_round_not_the_last():
     np.testing.assert_allclose(found.row.ravel(), [2, 2])
 
 
+def test_imbalance_uses_the_sample_standard_deviation():
+    """Four rows (±1, ∓1): row std √2 (n - 1 = 1), column std √(4/3) (n - 1 = 3), so I = √1.5; dividing by n would give 1."""
+    tile = np.array([[1.0, -1.0], [1.0, -1.0], [-1.0, 1.0], [-1.0, 1.0]])
+    assert imbalance(tile[None]).item() == pytest.approx(np.sqrt(1.5), rel=1e-15)
+
+
 def test_imbalance_properties():
     tiles = to_tiles(weights(), 128)
     before = imbalance(tiles)

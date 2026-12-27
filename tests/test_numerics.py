@@ -4,6 +4,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from src.quant.quantize import quantize_groupwise_asym
 from src.quant.strategy import ThresholdRequest
 
 
@@ -44,6 +45,16 @@ def test_asym_hand_case_zero_point_and_ties() -> None:
     result = quantize_groupwise_asym(values, 4, 4)[0]
     np.testing.assert_allclose(result.restored, [-6, 9, 0, 2], atol=1e-12)
     assert result.breakdown.mse_clip == pytest.approx(0.4**2 / 4, rel=1e-9)
+
+
+@pytest.mark.parametrize("sign, code_of_zero", ((1, 0), (-1, 15)))
+def test_asym_grid_contains_zero_when_a_group_has_one_sign(sign, code_of_zero) -> None:
+    """Weights in [1, 2]: the grid runs from 0 to 2 with step 2/15, not from 1 to 2, and nothing is clipped."""
+    values = sign * np.linspace(1.0, 2.0, 128)
+    result, scales, zero_points = quantize_groupwise_asym(values, 4, 128)
+    assert scales[0] == pytest.approx(2 / 15, rel=1e-15) and zero_points[0] == code_of_zero
+    assert result.breakdown.mse_clip == pytest.approx(0, abs=1e-30)
+    assert np.max(np.abs(values - result.restored)) <= scales[0] / 2 * (1 + 1e-12)
 
 
 def test_asym_percentile_splits_the_clipped_mass_between_both_tails() -> None:
@@ -198,9 +209,11 @@ def test_rounding_bounds_gamma_and_fp32_dequant_hand_case() -> None:
     from pathlib import Path
 
     from src.core.config import Config
-    from src.experiments.rounding_bounds import U64, fp32_dequant_bounds, gamma
+    from src.experiments.rounding_bounds import U32, U64, fp32_dequant_bounds, gamma
 
     assert gamma(10, U64) == pytest.approx(10 * U64 / (1.0 - 10 * U64), rel=1e-15)
+    assert gamma(2**50) == pytest.approx(1 / 7, rel=1e-15)  # n·u = 1/8, so the denominator counts
+    assert (U32, U64) == (np.finfo(np.float32).eps / 2, np.finfo(np.float64).eps / 2)  # a looser unit would hide errors
     cfg = Config.load(Path(__file__).resolve().parents[1] / "config.yaml")
     values = np.random.default_rng(17).laplace(scale=0.05, size=256)
     rows = list(fp32_dequant_bounds(cfg, [(dict(tensor="hand_test"), values)]))
