@@ -101,7 +101,7 @@ tiles:
 
 Cùng sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy được trên Kaggle và ở đó đo cả phần mô hình từ checkpoint gốc: tải Qwen3-1.7B-Base và WikiText-2, quantize 196 ma trận bằng bốn phương án INT4, thêm hai biến thể chỉ clipping và chỉ rounding của Group128, rồi đo NLL ở FP32 trên hai GPU T4 ([src/gpu/live.py](src/gpu/live.py)). Tải tệp lên bằng *Create → Notebook → File → Import Notebook*, chọn *Accelerator: GPU T4 x2* và *Internet: On*, rồi *Run All*; sổ tay tự lấy mã từ nhánh `main` của kho này.
 
-Để chạy dưới 15 phút, sổ tay đo 8 tài liệu đầu của tập test (4 nếu chỉ có một GPU) và đặt PPL cạnh lượt A100 tính trên đúng các tài liệu đó. Muốn đo lại đủ 62 tài liệu, chạy `python scripts/download_assets.py` rồi `python scripts/run_multi_gpu.py --run-id kaggle-1 --stage full`; lệnh này lâu hơn 15 phút.
+Để chạy dưới 15 phút, sổ tay đo 8 tài liệu đầu của tập test (4 nếu chỉ có một GPU) và đặt PPL cạnh lượt A100 tính trên đúng các tài liệu đó. Đầu ra lưu sẵn trong sổ tay là của một lượt như vậy trên hai GPU T4 của Modal, từ thư mục trống: 5,7 phút, và PPL của cả năm cấu hình trùng với lượt A100. Muốn đo lại đủ 62 tài liệu, chạy `python scripts/download_assets.py` rồi `python scripts/run_multi_gpu.py --run-id kaggle-1 --stage full`; lệnh này lâu hơn 15 phút.
 
 ## 4. Thời gian chạy đã đo
 
@@ -109,6 +109,7 @@ Cùng sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy được trên Kagg
 | --- | --- | --- |
 | `run_all.py` (27 thí nghiệm, 25–26/12/2026) | 177–435 s qua sáu lượt, tùy máy bận hay rảnh | Windows 11, Intel Core Ultra 7 155H, Python 3.12 |
 | `Nhom01_DoAn.ipynb`, không GPU | 1,4–2,1 phút qua bốn lượt (26/12/2026) | cùng máy |
+| `Nhom01_DoAn.ipynb`, hai GPU T4 | 5,7 phút, gồm tải checkpoint và đo mô hình (27/12/2026) | máy chủ Modal, 2 nhân CPU |
 | `pytest -q` | 17–65 s; 297 kiểm thử qua, 33 bỏ qua vì cần PyTorch | cùng máy |
 
 Máy còn dưới 1 GB RAM trống thì chậm hơn nhiều: lượt chậm nhất từng gặp là 1.284 s.
