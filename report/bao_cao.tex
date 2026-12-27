@@ -209,7 +209,7 @@ Với mọi weight, $e_c\,e_r=0$ và $|e_r|\le s/2$. Suy ra
 \end{equation}
 \end{menhde}
 \begin{proof}
-Nếu $c_{\min}\le w\le c_{\max}$ thì $\overline{w}=w$, nên $e_c=0$. Nếu $w$ nằm ngoài khoảng này thì $\overline{w}$ bằng $c_{\min}$ hoặc $c_{\max}$. Cả hai đều là bội nguyên của $s$, nên phép làm tròn không gây sai số và $e_r=0$. Cận $s/2$ là khoảng cách lớn nhất từ một điểm tới mức gần nhất. Khai triển $(e_c+e_r)^2$ với $e_ce_r=0$ được~\eqref{eq:decomp}.
+Nếu $c_{\min}\le w\le c_{\max}$ thì $\overline{w}=w$, nên $e_c=0$. Nếu $w$ nằm ngoài khoảng này thì $\overline{w}$ bằng $c_{\min}$ hoặc $c_{\max}$. Cả hai đều là bội nguyên của $s$, nên phép làm tròn không gây sai số và $e_r=0$. Trong mọi trường hợp, $\overline{w}\in[c_{\min};\,c_{\max}]$ và hai đầu khoảng này là hai mức của lưới, nên $\overline{w}$ nằm giữa hai mức liền nhau, cách nhau $s$; mức gần nhất vì vậy cách nó không quá $s/2$. Khai triển $(e_c+e_r)^2$ với $e_ce_r=0$ được~\eqref{eq:decomp}.
 \end{proof}
 
 Mệnh đề~\ref{prop:split} cho phép đo riêng hai nguồn mà không bỏ sót phần nào, và là cơ sở của mọi kết quả ở Mục~\ref{sec:acc}. Khi các weight trải trên nhiều mức của lưới, $e_r$ gần như phân bố đều trên $[-s/2;\,s/2]$, nên
@@ -368,7 +368,7 @@ Với $r=r^{(k^\ast)}$, $t=t^{(k^\ast)}$, Group128Asym được áp dụng cho t
 Trên thang của $W$, weight ở ô $(i, j)$ có step size hiệu dụng $r_i\tilde s_i t_j$, do đó $|e_r|\le\frac12\,r_i\tilde s_i t_j$. Đẳng thức~\eqref{eq:decomp} vẫn đúng.
 \end{menhde}
 \begin{proof}
-Gọi $\tilde e_c$, $\tilde e_r$ là hai sai số khi quantize $\widetilde W_{ij}$. Từ~\eqref{eq:balance} và~\eqref{eq:sinq}, $e_c=r_it_j\,\tilde e_c$ và $e_r=r_it_j\,\tilde e_r$. Theo Mệnh đề~\ref{prop:split}, $\tilde e_c\tilde e_r=0$ và $|\tilde e_r|\le\tilde s_i/2$. Nhân với $r_it_j$ được hai kết luận.
+Gọi $\tilde e_c$, $\tilde e_r$ là hai sai số khi quantize $\widetilde W_{ij}$. Vì $r_it_j>0$, clip và round $\widetilde W_{ij}$ trên lưới có step size $\tilde s_i$ rồi nhân với $r_it_j$ cũng là clip và round $W_{ij}$ trên lưới có step size $r_i\tilde s_it_j$. Từ~\eqref{eq:balance} và~\eqref{eq:sinq}, $e_c=r_it_j\,\tilde e_c$ và $e_r=r_it_j\,\tilde e_r$. Theo Mệnh đề~\ref{prop:split}, $\tilde e_c\tilde e_r=0$ và $|\tilde e_r|\le\tilde s_i/2$, nên $e_ce_r=(r_it_j)^2\,\tilde e_c\tilde e_r=0$ và $|e_r|\le\frac12\,r_i\tilde s_it_j$.
 \end{proof}
 
 \begin{figure}[H]
@@ -444,7 +444,7 @@ Mục này đi từ trái sang phải trên Hình~\ref{fig:path}: kiểm phép �
 Đẳng thức~\eqref{eq:decomp} đúng với số thực, còn trên máy mỗi phép tính đều bị làm tròn. Nhóm vì vậy tính riêng từng tổng, gồm cả hạng chéo $\text{MSE}_{\times}=\frac2N\sum_je_{c,j}e_{r,j}$, rồi kiểm phần dư $D=|\text{MSE}-\text{MSE}_{\text{clip}}-\text{MSE}_{\text{round}}-\text{MSE}_{\times}|$ có nằm trong mức mà phép làm tròn cho phép hay không.
 
 \begin{menhde}[Cận của phần dư]\label{prop:residual}
-Cho $w_j, \overline{w}_j, \widehat{w}_j$ là các số FP64 và $u=2^{-53}$. Nếu mọi phép tính sau đó dùng FP64 và không tràn số, phần dư tính được thỏa
+Cho $w_j, \overline{w}_j, \widehat{w}_j$ là các số FP64 và $u=2^{-53}$. Nếu mọi phép tính sau đó dùng FP64, không tràn trên và không tràn dưới, phần dư tính được thỏa
 \begin{equation}\label{eq:residual}
   D\le\gamma_{N+6}\Bigl(\text{MSE}+\text{MSE}_{\text{clip}}+\text{MSE}_{\text{round}}+2\sqrt{\text{MSE}_{\text{clip}}\,\text{MSE}_{\text{round}}}\Bigr),\qquad \gamma_k=\frac{ku}{1-ku}.
 \end{equation}
@@ -893,7 +893,7 @@ Gọi $f$ là tỉ lệ group có outlier 8σ. Group có outlier phải dùng $s
 \subsection{Zero-point có lợi khi group lệch tâm}\label{sec:zero}
 
 \begin{menhde}[Lợi ích của zero-point]\label{prop:zero}
-Với group $g$ có $\min w<0<\max w$, đặt $R_g=\max w-\min w$ và gọi $d_g$ là độ lệch tâm~\eqref{eq:offcentre}. Ở P100, giả sử rounding MSE theo~\eqref{eq:s12} và bỏ qua việc làm tròn $z_g$. Khi đó
+Giả sử mọi group $g$ đều có $\min w<0<\max w$. Đặt $R_g=\max w-\min w$ và gọi $d_g$ là độ lệch tâm~\eqref{eq:offcentre}. Ở P100, giả sử rounding MSE theo~\eqref{eq:s12} và bỏ qua việc làm tròn $z_g$. Khi đó
 \begin{equation}\label{eq:ratio}
   \frac{\text{MSE}_{\text{Asym}}}{\text{MSE}_{\text{Group128}}}\approx
   \lambda_b^2\,\frac{\sum_gR_g^2}{\sum_g(1+d_g)^2R_g^2},\qquad \lambda_b=\frac{2^b-2}{2^b-1}.
@@ -939,7 +939,7 @@ Theo~\eqref{eq:asym}, $s_i=R_i(W)/(2^b-1)$ và $\tilde s_i=R_i(\widetilde W)/(2^
   \text{MSE}_{\text{SINQ128}}\approx\frac1{nG}\sum_{i,j}\frac{(r_i\tilde s_it_j)^2}{12}=\frac1{12}\Bigl(\frac1n\sum_i(r_i\tilde s_i)^2\Bigr)\Bigl(\frac1G\sum_jt_j^2\Bigr),\qquad
   \text{MSE}_{\text{Asym}}\approx\frac1{12n}\sum_is_i^2.
 \]
-Lập tỉ số và thay $r_i\tilde s_i$, $s_i$ được~\eqref{eq:rho}. Với ý thứ hai, đặt $\tau_i=\max(t_{j_i^+}, t_{j_i^-})$. Hai cực trị của hàng $i$ sau khi chia cho $t_j$ vẫn nằm trong khoảng giá trị mới, nên $R_i(WD_t^{-1})\ge R_i(W)/\tau_i$. Do đó
+Lập tỉ số và thay $r_i\tilde s_i$, $s_i$ được~\eqref{eq:rho}. Với ý thứ hai, đặt $\tau_i=\max(t_{j_i^+}, t_{j_i^-})$. Gọi $m_i^+=\max(0, \max_jW_{ij})$ và $m_i^-=\max(0, -\min_jW_{ij})$, thì $R_i(W)=m_i^++m_i^-$. Khoảng giá trị của hàng $i$ trong $WD_t^{-1}$ chứa 0 và hai cực trị cũ đã chia cho $t_j$, nên $R_i(WD_t^{-1})\ge m_i^+/t_{j_i^+}+m_i^-/t_{j_i^-}\ge R_i(W)/\tau_i$. Theo giả thiết, $\tau_i^2\le\frac1G\sum_jt_j^2$ với mọi $i$. Do đó
 \[
   \rho\ge\Bigl(\frac1G\sum_jt_j^2\Bigr)\frac{\sum_iR_i(W)^2/\tau_i^2}{\sum_iR_i(W)^2}\ge1. \qedhere
 \]
