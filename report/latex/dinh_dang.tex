@@ -4,10 +4,23 @@
 \usepackage{amsthm}
 \usepackage{fontspec}
 \usepackage{unicode-math}
-\setmainfont{LibertinusSerif}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
-\setsansfont{LibertinusSans}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic]
-\setmonofont{LibertinusMono-Regular.otf}[Scale=0.88]
-\setmathfont{LibertinusMath-Regular.otf}
+% Kiểu chữ theo mẫu NeurIPS 2026: Times 10/11 pt, tiêu đề đậm 12 pt và 10 pt, công thức Computer Modern.
+% TeX Gyre Termes là bản Times có đủ dấu tiếng Việt, cùng gốc Nimbus Roman No9 L với mẫu.
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,Scale=0.92]
+\setmonofont{lmmono10-regular.otf}[Scale=0.92]
+\setmathfont{latinmodern-math.otf}
+\makeatletter
+\renewcommand{\normalsize}{\@setfontsize\normalsize{10}{11}%
+  \abovedisplayskip 7pt plus 2pt minus 4pt\belowdisplayskip\abovedisplayskip
+  \abovedisplayshortskip 0pt plus 3pt\belowdisplayshortskip 4pt plus 3pt minus 3pt}
+\renewcommand{\small}{\@setfontsize\small{9}{10}}
+\renewcommand{\footnotesize}{\@setfontsize\footnotesize{9}{10}}
+\renewcommand{\scriptsize}{\@setfontsize\scriptsize{7}{8}}
+\renewcommand{\large}{\@setfontsize\large{12}{14}}
+\renewcommand{\Large}{\@setfontsize\Large{14}{16}}
+\makeatother
+\normalsize
 \usepackage{graphicx}
 \usepackage{icomma}                       % dấu phẩy thập phân trong công thức
 \usepackage{microtype}
@@ -42,10 +55,11 @@
 \RedeclareSectionCommand[beforeskip=10pt plus 2pt,afterskip=4pt]{section}
 \RedeclareSectionCommand[beforeskip=7pt plus 2pt,afterskip=2pt]{subsection}
 \DeclareTOCStyleEntry[beforeskip=1.5pt plus 1pt]{tocline}{section}
-\setkomafont{section}{\rmfamily\bfseries\Large}
-\setkomafont{subsection}{\rmfamily\bfseries\large}
+\setkomafont{disposition}{\rmfamily\bfseries}
+\setkomafont{section}{\rmfamily\bfseries\large}
+\setkomafont{subsection}{\rmfamily\bfseries\normalsize}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{4pt plus 1pt}
+\setlength{\parskip}{5.5pt plus 1pt}
 
 \usepackage[most]{tcolorbox}
 \newtcolorbox{ketquachinh}[1][]{enhanced,colback=white,colframe=linkc,boxrule=0.7pt,sharp corners,
@@ -67,6 +81,8 @@
 \newcommand{\kq}[1]{\href{\repourl/results/#1}{\filename@parse{#1}\texttt{\detokenize\expandafter{\filename@base.csv}}}}
 \makeatother
 \newcommand{\nguon}[1]{\par\vspace{1.5pt}{\footnotesize\raggedright\color{muted}Nguồn: #1\par}}
+% Tóm tắt thụt 1/2 inch mỗi bên.
+\newenvironment{tomtat}{\begin{list}{}{\leftmargin=0.5in\rightmargin\leftmargin\topsep=2pt\parsep=5.5pt\listparindent=0pt\itemindent=0pt}\item\relax}{\end{list}}
 \newcommand{\term}[1]{\textbf{#1}}
 \newcommand{\code}[1]{\texttt{#1}}
 % Thân bảng sinh từ results/ bởi scripts/render_report.py; không gõ số vào đó.
@@ -83,6 +99,7 @@
 \newtheoremstyle{doan}{5pt plus 1pt}{5pt plus 1pt}{}{}{\bfseries}{.}{.5em}{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
 \theoremstyle{doan}\newtheorem{dinhnghia}{Định nghĩa}\newtheorem{menhde}{Mệnh đề}
 \renewcommand{\proofname}{Chứng minh}
+\renewcommand{\qedsymbol}{{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.5pt}\fbox{\rule{0pt}{5.5pt}\rule{5.5pt}{0pt}}}}
 % Phụ lục: \phuluc{A}{Tên} mở phụ lục mới, \phulucmuc{Tên} là mục A.1, A.2. Bảng, hình, công thức, mệnh đề đánh số lại trong từng
 % phụ lục (Bảng A.1, công thức (A.1)) theo ISO/IEC Directives, Part 2, mục 20.4. Hộp thuật toán: \begin{thuattoan}{nhãn}{tên}{đầu vào}{đầu ra}
 \newcounter{phuluc}\renewcommand{\thephuluc}{\Alph{phuluc}}
@@ -91,8 +108,8 @@
   \expandafter\def\csname the#1\endcsname{\thephuluc.\arabic{#1}}\expandafter\def\csname theH#1\endcsname{\thephuluc.\arabic{#1}}}
 \newcommand{\phuluc}[2]{\par\refstepcounter{phuluc}\addcontentsline{toc}{section}{Phụ lục #1.\enspace #2}%
   \danhsophuluc{table}\danhsophuluc{figure}\danhsophuluc{equation}\danhsophuluc{menhde}%
-  \vspace{10pt plus 2pt}{\Large\bfseries Phụ lục #1.\enspace #2\par}\nopagebreak\vspace{3pt}}
-\newcommand{\phulucmuc}[1]{\par\refstepcounter{phulucmuc}\vspace{7pt plus 2pt}{\large\bfseries\thephulucmuc\hspace{0.7em}#1\par}\nopagebreak\vspace{2pt}}
+  \vspace{10pt plus 2pt}{\large\bfseries Phụ lục #1.\enspace #2\par}\nopagebreak\vspace{3pt}}
+\newcommand{\phulucmuc}[1]{\par\refstepcounter{phulucmuc}\vspace{7pt plus 2pt}{\normalsize\bfseries\thephulucmuc\hspace{0.7em}#1\par}\nopagebreak\vspace{2pt}}
 \newcounter{thuattoan}
 \newenvironment{thuattoan}[4]{\refstepcounter{thuattoan}\label{#1}%
   \begin{tcolorbox}[enhanced,colback=black!2,colframe=ink,boxrule=0.5pt,sharp corners,left=2.5mm,right=2.5mm,top=1mm,bottom=1mm,

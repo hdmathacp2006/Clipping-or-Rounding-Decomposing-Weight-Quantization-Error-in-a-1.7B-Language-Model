@@ -1,6 +1,7 @@
 % Một hình thành một PDF:  xelatex -jobname=<tên> "\def\tenhinh{<tên>}\input{latex/hinh/khung}"  (chạy từ report/)
 \documentclass[10pt,a4paper]{scrartcl}
 \input{latex/dinh_dang}
+\makeatletter\renewcommand{\footnotesize}{\@setfontsize\footnotesize{8}{9.5}}\makeatother % chữ trong hình nhỏ hơn chữ bảng một cỡ
 \usepackage[active,tightpage]{preview}
 \begin{document}
 \begin{preview}\hbox{\input{latex/hinh/\tenhinh}\unskip}\end{preview}
