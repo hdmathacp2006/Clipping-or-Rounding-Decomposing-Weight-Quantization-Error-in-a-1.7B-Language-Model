@@ -295,6 +295,18 @@ four_methods_runs:
     confirm: thresholds/han-che-20261225/full/confirm
 # Refutation bounds of M1-M12, written in report/du_doan_bon_phuong_an.md before the runs
 four_methods_criteria: {m1_dnll: 3.0, m3_lowest: 0.99, m6_ratio: [3, 20], m7_gap: 0.002, m8_gain: 0.20, m11_ppl: 0.02, m11_dnll: 0.01}
+# Checks of the confidence intervals themselves, added after the results were known: coverage of every pair of the report table, order of the
+# documents, and the grid as a second source of variation
+interval_checks:
+  pairs:
+  - [sinq128_int4, group128_asym_int4]
+  - [group128_quant_int4, group128_asym_int4]
+  - [minmax_int4, group128_quant_int4]
+  - [sinq128_int8, group128_asym_int8]
+  - [group128_quant_int8, group128_asym_int8]
+  - [sinq128_int8, fp32_reference]
+  block_lengths: [2, 4, 8]
+  permutations: 5000
 # Real packed INT4 on the GPU: torch._weight_int4pack_mm, against the same model in BF16.
 int4_kernel:
   inner_k_tiles: 8  # packing layout of the CUDA kernel

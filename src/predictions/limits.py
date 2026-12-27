@@ -13,7 +13,7 @@ import numpy as np
 
 from src.core.config import Config
 from src.core.io import aligned, read_json, save_tables, verify_inventory
-from src.core.uncertainty import PairedDocuments, t_quantile
+from src.core.uncertainty import PairedDocuments, t_quantile, two_source_interval
 from src.predictions.limits_verdicts import score_limits
 
 PAIRS = (("sinq128", "group128_asym"), ("group128_asym", "group128_quant"), ("sinq128", "group128_quant"))
@@ -106,15 +106,12 @@ def _grid_pair(a: str, b: str, nll: dict[str, np.ndarray], tokens: np.ndarray, r
     count, alpha = len(each), (1 - analysis["confidence"]) / 2
     half = t_quantile(1 - alpha, count - 1) * each.std(ddof=1) / np.sqrt(count)
     rng = np.random.default_rng(analysis["bootstrap_seed"])
-    boot = []
-    for _ in range(analysis["bootstrap_samples"]):
-        grids, documents = rng.integers(count, size=count), rng.integers(tokens.size, size=tokens.size)
-        boot.append(difference[grids][:, documents].sum() / (count * tokens[documents].sum()))
-    low, high = np.quantile(boot, [alpha, 1 - alpha])
+    draws = [(rng.integers(count, size=count), rng.integers(tokens.size, size=tokens.size)) for _ in range(analysis["bootstrap_samples"])]
+    low, high = two_source_interval(difference, tokens, *(np.array(d) for d in zip(*draws)), analysis["confidence"])
     base = {r["method"]: r["dnll"] for r in rows if r["grid"] == "base"}
     one, two = (nll[m].sum(axis=1) for m in (a, b))
     return dict(first=a, second=b, grids=count, mean=float(each.mean()), sd=float(each.std(ddof=1)), t_low=float(each.mean() - half),
-                t_high=float(each.mean() + half), both_low=float(low), both_high=float(high), base=base[a] - base[b],
+                t_high=float(each.mean() + half), both_low=low, both_high=high, base=base[a] - base[b],
                 same_seed_lower=int((each < 0).sum()), cross_pairs=count**2, cross_lower=int((one[:, None] < two[None, :]).sum()))
 
 

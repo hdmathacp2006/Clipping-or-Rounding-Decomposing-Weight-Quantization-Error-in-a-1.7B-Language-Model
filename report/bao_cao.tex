@@ -618,7 +618,7 @@ Phương án & $\Delta\text{NLL}_{\text{clip}}$ & $\Delta\text{NLL}_{\text{round
 \end{minipage}\hfill
 \begin{minipage}[t]{0.43\linewidth}\vspace{0pt}
 \hinh{tach_nguon}
-\captionof{figure}{Tỉ số $k_{\text{clip}}/k_{\text{round}}$, kèm CI 95\%. Bên phải vạch 1: clipping ảnh hưởng nhiều hơn. Không vẽ MinMax INT8 vì $\Delta\text{NLL}_{\text{round}}$ của nó không khác 0.}\label{fig:harm}
+\captionof{figure}{Tỉ số $k_{\text{clip}}/k_{\text{round}}$, kèm CI 95\% theo tài liệu. Bên phải vạch 1: clipping ảnh hưởng nhiều hơn. Không vẽ MinMax INT8 vì $\Delta\text{NLL}_{\text{round}}$ của nó không khác 0.}\label{fig:harm}
 \end{minipage}
 \end{table}
 
@@ -626,7 +626,9 @@ Phương án & $\Delta\text{NLL}_{\text{clip}}$ & $\Delta\text{NLL}_{\text{round
 
 Vì vậy nguồn có MSE lớn hơn chưa chắc làm NLL tăng nhiều hơn. Với MinMax INT4 ở P99,75, rounding chiếm 89,5\% MSE, nhưng riêng clipping làm NLL tăng 1,12 còn riêng rounding chỉ 0,42. Ở ba phương án theo group, rounding MSE đủ lớn nên riêng rounding làm NLL tăng nhiều hơn.
 
-Ở INT8 không có quy luật chung, vì tỉ số của Group128Asym chỉ là 0,8 [0,7; 0,9]. Ảnh hưởng của hai nguồn lên mô hình cũng không cộng được với nhau: khi có cả hai, $\Delta$NLL INT4 của Group128 lớn hơn tổng hai lần đo riêng 0,014.
+Ở INT8, nhóm chưa kết luận được nguồn nào ảnh hưởng nhiều hơn. CI ở Hình~\ref{fig:harm} chỉ tính dao động do tài liệu, trong khi $\Delta\text{NLL}_{\text{round}}$ của ba phương án theo group chỉ là 0,0013–0,0040, gần bằng dao động khi đổi lưới (SD 0,0006–0,0011, Mục~\ref{sec:conditions}). Khi tính thêm nguồn này, CI của tỉ số là [0,6; 6,3] với Group128 và [0,6; 1,3] với Group128Asym, đều chứa 1; còn $\Delta\text{NLL}_{\text{round}}$ của SINQ128 không phân biệt được với 0. Ở INT4, cả bốn CI vẫn nằm trên 1, cận dưới thấp nhất là 2,3 (\kq{a3/source_ratio_grids.csv}). Đây là ước lượng gần đúng, vì SD được đo ở P100 (MinMax INT4: P98,95) chứ không ở P99,75.
+
+Ảnh hưởng của hai nguồn lên mô hình cũng không cộng được với nhau: khi có cả hai, $\Delta$NLL INT4 của Group128 lớn hơn tổng hai lần đo riêng 0,014.
 
 \subsection{Threshold tốt nhất cho MSE không tốt nhất cho mô hình}\label{sec:threshold}
 
@@ -740,7 +742,7 @@ Mỗi lưới chỉ là một mẫu của rounding error, nên một lần chạ
 
 Ở INT4, thứ hạng của cả bốn phương án giữ nguyên. So cùng seed, SINQ128 thấp hơn Group128Asym ở cả 8 lần, Group128Asym thấp hơn Group128 cũng ở cả 8 lần, và cả ba đều thấp hơn MinMax.
 
-Ở INT8, SINQ128 không còn hơn Group128Asym, vì hiệu trung bình của hai phương án chỉ là −0,0002 [−0,0011; 0,0006], CI chứa 0. SINQ128 vẫn đặt sai số vào chỗ mô hình ít nhạy hơn (Mục~\ref{sec:out}), nhưng ở 8 bit mức tăng NLL của cả hai nhỏ hơn dao động khi đổi lưới. Group128Asym vẫn thấp hơn Group128: −0,0023 [−0,0033; −0,0012].
+Ở INT8, SINQ128 không còn hơn Group128Asym, vì hiệu trung bình của hai phương án chỉ là −0,0002 [−0,0011; 0,0006], CI chứa 0. CI ở mục này tính cả dao động do lưới lẫn do tài liệu, theo~\eqref{eq:twoboot}. SINQ128 vẫn đặt sai số vào chỗ mô hình ít nhạy hơn (Mục~\ref{sec:out}), nhưng ở 8 bit mức tăng NLL của cả hai nhỏ hơn dao động khi đổi lưới. Group128Asym vẫn thấp hơn Group128: −0,0023 [−0,0033; −0,0012].
 
 Lưới gốc của Group128 nằm ngoài khoảng của 8 lưới lặp ở cả hai mức bit; ở INT4 nó thấp hơn trung bình 0,015. Nhóm chưa xác định được nguyên nhân, nên chỉ dùng 8 lưới lặp để xếp hạng ở mục này.
 
@@ -1015,36 +1017,54 @@ Hai cấu hình $A$, $B$ được chấm trên cùng $M=62$ tài liệu. Với t
 Đây là paired percentile bootstrap \cite{efron}. Ví dụ, với SINQ128 − Group128Asym ở INT4, $\sum_iD_i\approx-29.597$ nat và $\sum_in_i=298.876$ token, nên $\widehat{\delta}\approx−0,0990$; hai percentile của 2.000 giá trị $\widehat{\delta}^\ast_\beta$ là −0,1057 và −0,0921 (Bảng~\ref{tab:ci}).
 
 \begin{table}[H]
-\begin{minipage}[t]{0.53\linewidth}\vspace{0pt}\footnotesize
-\captionof{table}{$\widehat{\delta}$ và CI theo~\eqref{eq:delta},~\eqref{eq:boot}. Số âm: $A$ tốt hơn $B$.}\label{tab:ci}
-\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}|l|l|}
+\caption{Hiệu $\Delta$NLL/token và CI 95\%: trên lưới gốc, chỉ tính dao động do tài liệu, theo~\eqref{eq:boot}; và trung bình qua 8 lưới, tính cả dao động do lưới, theo~\eqref{eq:twoboot}. $\widehat C$: coverage mô phỏng của CI bên trái nó. Số âm: $A$ tốt hơn $B$. MinMax INT4 không được lặp ở P100.}\label{tab:ci}
+\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}|l|l|r|l|r|}
 \toprule
-So sánh $A-B$ & $\widehat{\delta}$ [CI 95\%] \\
+So sánh $A-B$ & Lưới gốc: $\widehat{\delta}$ [CI 95\%] & $\widehat C$ & Trung bình 8 lưới lặp [CI 95\%] & $\widehat C$ \\
 \midrule
 \bang{so_theo_cap}
 \bottomrule
 \end{tabular*}
-\nguon{\kq{matrix/a3-sinq-20261224/full/paired_ci.csv}}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.45\linewidth}\vspace{0pt}
-\hinh{do_phu}
-\captionof{figure}{$\widehat C$ theo~\eqref{eq:coverage}, $S=1000$, kèm CI 95\% Wilson. Đường đứt: mức danh nghĩa $1-\alpha$.}\label{fig:coverage}
-\nguon{\kq{tv3/coverage.csv}}
-\end{minipage}
+\nguon{\kq{matrix/a3-sinq-20261224/full/paired_ci.csv} · \kq{tv3/coverage_pairs.csv} · \kq{a3/two_sources.csv}}
 \end{table}
 
 CI 95\% đúng nghĩa phải chứa giá trị thật $\delta$ với tần suất $1-\alpha$ khi lặp lại thí nghiệm. Nhóm mô phỏng $S$ bộ dữ liệu có $\delta$ biết trước, dựng $\text{CI}^{(1)}, \dots, \text{CI}^{(S)}$ theo~\eqref{eq:boot} và tính
 \begin{equation}\label{eq:coverage}
   \widehat C=\frac1S\sum_{\nu=1}^{S}\mathbf 1\bigl\{\delta\in\text{CI}^{(\nu)}\bigr\}.
 \end{equation}
+
+\noindent\begin{minipage}[t]{0.51\linewidth}\vspace{0pt}
 \begin{itemize}
   \item \emph{Gauss:} $D_i=n_i(\delta+\xi_i)$ với $\xi_i$ chuẩn, kỳ vọng 0, độ lệch chuẩn 0,2, $\delta=0,1$ và $n_i$ đều trên $\{1, \dots, 32\}$.
   \item \emph{Plasmode:} coi 62 cặp thật của Group128 INT4 so với FP32 là tổng thể ($\delta=0,2247$); mỗi bộ lấy $M$ cặp có hoàn lại.
   \item \emph{Cụm $m$:} như trên, nhưng chỉ lấy $\lceil M/m\rceil$ cặp rồi lặp mỗi cặp $m$ lần, để mô phỏng tài liệu phụ thuộc nhau.
 \end{itemize}
-Với 62 tài liệu độc lập, $\widehat C$ là 95,2\% theo Gauss và 93,4\% [91,7; 94,8] theo Plasmode, tức CI hơi hẹp trên phân bố thật (Hình~\ref{fig:coverage}). Khi dữ liệu theo cụm, phương sai thật của $\widehat{\delta}$ lớn gấp $m$ lần phương sai mà bootstrap ước lượng, nên CI hẹp đi $\sqrt m$ lần. Theo xấp xỉ chuẩn, coverage khi đó là $2\Phi\bigl(\Phi^{-1}(1-\alpha/2)/\sqrt m\bigr)-1$, bằng 83,4\% với $m=2$ và 67,3\% với $m=4$, gần với 81,6\% và 63,4\% đo được.
+Với 62 tài liệu độc lập, $\widehat C$ là 95,2\% theo Gauss và 93,4\% [91,7; 94,8] theo Plasmode, tức CI hơi hẹp trên phân bố thật (Hình~\ref{fig:coverage}). Lặp lại Plasmode cho từng cặp ở Bảng~\ref{tab:ci} được 91,3–93,8\%; riêng SINQ128 − Group128Asym INT4 là 92,9\%.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\linewidth}\vspace{0pt}
+\hinh{do_phu}
+\captionof{figure}{$\widehat C$ theo~\eqref{eq:coverage}, $S=1000$, kèm CI 95\% Wilson. Đường đứt: mức danh nghĩa $1-\alpha$.}\label{fig:coverage}
+\nguon{\kq{tv3/coverage.csv}}
+\end{minipage}
+\par\medskip
 
-CI này không còn đáng tin trong ba trường hợp. Thứ nhất, khi có ít tài liệu: với $M=16$, coverage theo Plasmode chỉ còn 88,5\%. Thứ hai, khi các tài liệu phụ thuộc nhau: dù nới CI rộng gấp đôi, ứng với $m=4$, SINQ128 vẫn tốt hơn Group128Asym ở INT4, còn ở INT8 thì không. Thứ ba, khi chênh lệch nhỏ ngang dao động do lưới, vì CI theo tài liệu không tính nguồn này: khi bốc lại cả lưới lẫn tài liệu, ở INT4 hiệu SINQ128 − Group128Asym là −0,1134 [−0,1227; −0,1043], vẫn khác 0; ở INT8, CI theo tám lưới chứa 0 (Mục~\ref{sec:conditions}).
+Khi dữ liệu theo cụm, phương sai thật của $\widehat{\delta}$ lớn gấp $m$ lần phương sai mà bootstrap ước lượng, nên CI hẹp đi $\sqrt m$ lần. Theo xấp xỉ chuẩn, coverage khi đó là $2\Phi\bigl(\Phi^{-1}(1-\alpha/2)/\sqrt m\bigr)-1$, bằng 83,4\% với $m=2$ và 67,3\% với $m=4$, gần với 81,6\% và 63,4\% đo được.
+
+\textbf{Kiểm giả định độc lập.} Với mỗi cặp ở Bảng~\ref{tab:ci}, nhóm tính tương quan giữa phần dư $D_i-\widehat{\delta}n_i$ của hai tài liệu đứng liền nhau. Tương quan nằm từ −0,09 đến 0,04, và phép hoán vị thứ tự tài liệu cho $p\ge0,51$. Block bootstrap, lấy lại từng khối 2, 4 hoặc 8 tài liệu liền nhau, cho CI rộng bằng 0,81–1,04 lần CI~\eqref{eq:boot} (\kq{tv3/document_order.csv}). Nhóm vì vậy không thấy dấu hiệu phụ thuộc theo thứ tự. Phép kiểm này không phát hiện được hai bài cùng chủ đề nằm xa nhau.
+
+\textbf{CI theo cả lưới lẫn tài liệu.} Gọi $D_{g,i}$ là $D_i$ đo ở lưới lặp $g$, với $g=1, \dots, 8$ (Mục~\ref{sec:conditions}). Mỗi lượt bootstrap lấy lại 8 lưới $G_1, \dots, G_8$ và $M$ tài liệu $I_1, \dots, I_M$, đều có hoàn lại, rồi tính
+\begin{equation}\label{eq:twoboot}
+  \widehat{\delta}^{\ast\ast}_{\beta}=\frac{\frac18\sum_{g=1}^{8}\sum_{m=1}^{M}D_{G_g,I_m}}{\sum_{m=1}^{M}n_{I_m}}.
+\end{equation}
+CI vẫn là hai percentile như~\eqref{eq:boot}. Bảng~\ref{tab:ci} cho thấy không bỏ qua được dao động do lưới: ở INT4, CI trên lưới gốc của SINQ128 − Group128Asym không chứa trung bình 8 lưới. Với cặp này, sai số chuẩn do lưới và do tài liệu là 0,0034 và 0,0036 ở INT4; ở INT8, phần do lưới lớn hơn 2,1 lần.
+
+Vì chỉ có 8 lưới, CI~\eqref{eq:twoboot} hơi hẹp: coverage là 90,4–93,2\%. Nhóm dựng thêm một khoảng rộng hơn, cộng phương sai của hai nguồn và dùng phân vị Student với 7 bậc tự do:
+\begin{equation}\label{eq:wide}
+  \overline{\delta}\pm t_{7;\,1-\alpha/2}\sqrt{\text{SE}_{\text{lưới}}^2+\text{SE}_{\text{tài liệu}}^2},
+\end{equation}
+với $\overline{\delta}$ là trung bình 8 lưới. Coverage của khoảng này là 96,2–97,8\%. Mọi kết luận giữ nguyên: SINQ128 − Group128Asym là [−0,1252; −0,1016] ở INT4, vẫn khác 0, và [−0,0013; 0,0008] ở INT8, vẫn chứa 0.
+
+\textbf{Khi nào CI~\eqref{eq:boot} không còn đáng tin.} Thứ nhất, khi có ít tài liệu: với $M=16$, coverage theo Plasmode chỉ còn 88,5\%. Thứ hai, khi các tài liệu phụ thuộc nhau: dù nới CI rộng gấp đôi, ứng với $m=4$, SINQ128 vẫn tốt hơn Group128Asym ở INT4, còn ở INT8 thì không. Thứ ba, khi chênh lệch nhỏ ngang dao động do lưới. Có hai kết quả INT8 rơi vào trường hợp này: hiệu SINQ128 − Group128Asym khác 0 trên lưới gốc nhưng không khác 0 qua 8 lưới lặp, và tỉ số $k_{\text{clip}}/k_{\text{round}}$ ở Mục~\ref{sec:harm}.
 
 CI của các đại lượng khác cũng là percentile bootstrap, chỉ khác đơn vị được lấy lại. Với median $p^\ast$, đơn vị là tile; 21 tile chỉ thuộc ba layer, nên CI đó không đại diện cho cả 28 layer. Với slope, đơn vị là lần lặp trong một lượt đo, nên CI không gồm dao động giữa các lượt: ba lượt đo lại của Group128Asym (1,11–1,15) đều ngoài CI [0,86; 0,99] của lượt chính.
 
@@ -1055,7 +1075,7 @@ CI của các đại lượng khác cũng là percentile bootstrap, chỉ khác 
 
 Trong 81 dự đoán, 57 đúng, 22 sai và 2 không kết luận được vì thời gian đo dao động giữa các lượt. Bảng~\ref{tab:wrong} liệt kê đủ 22 dự đoán sai; ba dự đoán tuần 8 không chứng minh được là viết trước khi đo, và bộ E5–E14 được commit sau lượt đo (\repo{README.md}{README}, mục 6.1). Nhóm đã rút 13 dự đoán về các phương án, mô hình và văn bản không còn dùng (ba từng chấm là sai), ghi tên ở mục 6.1 vừa dẫn. Ba nhóm đầu có chung một lỗi: suy ra mô hình sẽ thế nào từ một đại lượng khác, thay vì đo thẳng trên mô hình.
 
-\begin{table}[!b]
+\begin{table}[!t]
 \caption{Đủ 22 dự đoán sai, xếp theo nguyên nhân. Mã đứng đầu là mã trong tệp dự đoán; $k$ là tỉ số $k_{\text{clip}}/k_{\text{round}}$.}\label{tab:wrong}
 \footnotesize\begin{tabularx}{\linewidth}{|L{0.42}|L{1.58}|}
 \toprule
@@ -1081,7 +1101,7 @@ K2: scale cột tốn không quá 5\% $\to$ \emph{7,4\% khi sinh token}, vì $t\
 \begin{itemize}
   \item Mô hình và tập văn bản được giữ cố định để chênh lệch đo được chỉ đến từ lựa chọn số học. Đổi lại, mức lợi của SINQ128 chỉ đúng cho Qwen3-1.7B-Base trên WikiText-2; ở nơi khác phải đo lại.
   \item Tốc độ INT4 mới đo với một phép nhân, trên một loại GPU, batch 1. Kết luận về bộ nhớ chuyển sang GPU khác được, kết luận về tốc độ thì chưa.
-  \item Ba điều chưa được kiểm chứng: 62 tài liệu có độc lập hay không; các hằng số khác của SINQ có tốt hơn giá trị trong mã gốc hay không; và vì sao lưới gốc của Group128 lệch khỏi 8 lưới lặp.
+  \item Ba điều chưa được kiểm chứng: các tài liệu cùng chủ đề có phụ thuộc nhau hay không, vì Mục~\ref{sec:unc} chỉ loại được phụ thuộc theo thứ tự; các hằng số khác của SINQ có tốt hơn giá trị trong mã gốc hay không; và vì sao lưới gốc của Group128 lệch khỏi 8 lưới lặp.
   \item Nếu làm lại, nhóm sẽ đo mô hình trước rồi mới quét MSE, và chọn threshold bằng $\Delta$NLL trên vài tài liệu ngoài tập test, vì ở INT4 threshold tốt nhất cho MSE không tốt nhất cho mô hình.
   \item Nếu chỉ có một phần mười ngân sách GPU (khoảng 55 trên 552 phút), nhóm sẽ giữ FP32 và bốn cấu hình INT4 trên đủ 62 tài liệu, dùng phần còn lại để lặp SINQ128 và Group128Asym trên vài lưới, và bỏ INT8 cùng phép quét từng layer. Số tài liệu không giảm, vì CI với 16 tài liệu không còn đáng tin (Mục~\ref{sec:unc}, \kq{a3/budget.csv}).
 \end{itemize}
@@ -1129,7 +1149,7 @@ Threshold, cấp weight & INT4: P90, P95 và 41 mức cách đều từ P98 đ�
 Threshold, cấp mô hình & INT4: P99, P99,5, P99,75, P99,9, P99,95, P99,99, P100; MinMax thêm P98 và P98,95. INT8: P99,75, percentile có MSE nhỏ nhất trên tile, P100 \\
 SINQ128 & $K=16$; mỗi vòng chia trong $[0,7;\;2]$; log của scale trong $[-0,3;\;10]$; $\sigma$ khi tính giới hạn trong $[10^{-3};\;10^{3}]$; $\tau$ cộng $10^{-6}$ \\
 Nhiều lưới (Mục~\ref{sec:conditions}) & Hệ số nhân step size phân bố đều trong $[1;\;1,02]$; 8 lưới, seed 701–708 \\
-Bootstrap; coverage & 2.000 lượt, seed 23; coverage: 1.000 bộ, mỗi bộ 2.000 (Gauss) hoặc 1.000 lượt (Plasmode) \\
+Bootstrap; coverage & 2.000 lượt, seed 23; coverage: 1.000 bộ, mỗi bộ 2.000 (Gauss) hoặc 1.000 lượt (Plasmode); hoán vị 5.000 lượt \\
 Tile tổng hợp & 30 seed, báo trung bình; seed chung của mọi thí nghiệm CPU là 24110053 \\
 Đo thời gian & CPU: một lượt làm nóng, lặp 5 lần, lấy median, mỗi kích thước một tiến trình; phase quantization ở $N$ lớn đo lại 3 lượt. GPU: các mô hình chạy xen kẽ trong 5 vòng \\
 \bottomrule

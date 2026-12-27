@@ -66,6 +66,18 @@ def wilson(hits: int, trials: int, confidence: float) -> tuple[float, float]:
     return center - radius, center + radius
 
 
+def plasmode_hits(diff: np.ndarray, tok: np.ndarray, documents: int, cluster: int, trials: int, samples: int, confidence: float,
+                  rng: np.random.Generator) -> tuple[int, list[float]]:
+    """``(số lần CI chứa giá trị đúng, độ rộng của từng CI)`` khi bốc ``documents`` mục từ các tài liệu thật, mỗi tài liệu lặp ``cluster`` lần."""
+    truth, hits, widths = float(diff.sum() / tok.sum()), 0, []
+    for _ in range(trials):
+        picked = np.repeat(rng.integers(0, diff.size, size=-(-documents // cluster)), cluster)[:documents]
+        _, low, high = ratio_interval(diff[picked], tok[picked], samples, confidence, rng)
+        hits += int(low <= truth <= high)
+        widths.append(high - low)
+    return hits, widths
+
+
 def plasmode_coverage(settings: dict[str, Any], differences: Any, tokens: Any) -> Iterator[dict[str, Any]]:
     """Độ phủ khi hiệu NLL lấy từ số thật ``(ΔL_i, n_i)`` của một lượt GPU.
 
@@ -82,12 +94,7 @@ def plasmode_coverage(settings: dict[str, Any], differences: Any, tokens: Any) -
     scenarios = [("independent", n, 1) for n in settings["coverage_sizes"]]
     scenarios += [("clustered", max(settings["coverage_sizes"]), m) for m in settings["coverage_cluster_sizes"]]
     for scenario, n, m in scenarios:
-        hits, widths = 0, []
-        for _ in range(trials):
-            picked = np.repeat(rng.integers(0, diff.size, size=-(-n // m)), m)[:n]
-            _, low, high = ratio_interval(diff[picked], tok[picked], samples, confidence, rng)
-            hits += int(low <= truth <= high)
-            widths.append(high - low)
+        hits, widths = plasmode_hits(diff, tok, n, m, trials, samples, confidence, rng)
         low, high = wilson(hits, trials, settings["confidence"])
         yield {"scenario": scenario, "documents": n, "cluster_size": m, "confidence": settings["confidence"],
                "trials": trials, "draws": settings["coverage_bootstrap_samples"], "coverage": hits / trials,
@@ -142,3 +149,80 @@ def t_quantile(probability: float, freedom: int) -> float:
         middle = (low + high) / 2
         low, high = (middle, high) if cdf(middle) < probability else (low, middle)
     return (low + high) / 2
+
+
+def _counts(picked: np.ndarray, size: int) -> np.ndarray:
+    """Mỗi hàng của ``picked`` là một lượt bốc chỉ số; trả số lần mỗi chỉ số được bốc trong lượt đó."""
+    offset = picked + size * np.arange(len(picked))[:, None]
+    return np.bincount(offset.ravel(), minlength=size * len(picked)).reshape(len(picked), size)
+
+
+def two_source_interval(difference: np.ndarray, tokens: np.ndarray, grids: np.ndarray, documents: np.ndarray,
+                        confidence: float) -> tuple[float, float]:
+    """CI percentile của hiệu trung bình qua các lưới khi mỗi lượt bốc lại cả lưới lẫn tài liệu.
+
+    ``difference``: (lưới, tài liệu), tổng ΔNLL. ``grids``, ``documents``: chỉ số đã bốc, mỗi hàng một lượt.
+    """
+    by_document = _counts(documents, tokens.size)
+    boot = ((_counts(grids, len(difference)) @ difference) * by_document).sum(axis=1) / (grids.shape[1] * (by_document @ tokens))
+    alpha = (1 - confidence) / 2
+    low, high = np.quantile(boot, [alpha, 1 - alpha])
+    return float(low), float(high)
+
+
+def source_errors(difference: np.ndarray, tokens: np.ndarray) -> tuple[float, float, float]:
+    """``(hiệu trung bình, sai số chuẩn do lưới, sai số chuẩn do tài liệu)`` của ΔNLL/token; phần tài liệu dùng công thức tỉ số tuyến tính hóa."""
+    each = difference.sum(axis=1) / tokens.sum()
+    mean, size = float(each.mean()), tokens.size
+    rest = difference.mean(axis=0) - mean * tokens
+    return mean, float(each.std(ddof=1) / np.sqrt(len(each))), float(np.sqrt((rest**2).sum() * size / (size - 1)) / tokens.sum())
+
+
+def two_source_coverage(difference: np.ndarray, tokens: np.ndarray, settings: dict[str, Any],
+                        rng: np.random.Generator) -> tuple[int, int]:
+    """Số lần hai loại CI chứa giá trị đúng: CI bốc lại cả hai nguồn, và CI Student cộng hai phương sai.
+
+    Mỗi lần thử sinh một bộ lưới mới: hiệu ứng lưới là số Gauss có độ lệch chuẩn đo được, tài liệu và phần dư lưới × tài liệu bốc lại
+    từ số thật.
+    """
+    count, size = difference.shape
+    mean, grid_error, _ = source_errors(difference, tokens)
+    each = difference.sum(axis=1) / tokens.sum()
+    effect = difference.mean(axis=0) - mean * tokens
+    rest = difference - each[:, None] * tokens - effect
+    student = t_quantile((1 + settings["confidence"]) / 2, count - 1)
+    samples, hits, wide_hits = settings["coverage_bootstrap_samples"], 0, 0
+    for _ in range(settings["coverage_trials"]):
+        picked = rng.integers(size, size=size)
+        shift = mean + rng.normal(0, grid_error * np.sqrt(count), count)
+        drawn, weight = shift[:, None] * tokens[picked] + effect[picked] + rest[rng.integers(count, size=count)][:, picked], tokens[picked]
+        low, high = two_source_interval(drawn, weight, rng.integers(count, size=(samples, count)), rng.integers(size, size=(samples, size)),
+                                        settings["confidence"])
+        hits += int(low <= mean <= high)
+        centre, one, two = source_errors(drawn, weight)
+        wide_hits += int(abs(centre - mean) <= student * np.hypot(one, two))
+    return hits, wide_hits
+
+
+def order_dependence(differences: Any, tokens: Any, blocks: list[int], permutations: int, settings: dict[str, Any],
+                     rng: np.random.Generator) -> tuple[float, float, dict[int, tuple[float, float, float]]]:
+    """Các tài liệu đứng cạnh nhau có phụ thuộc nhau không?
+
+    Trả tương quan bậc một của phần dư ``D_i − δ·n_i`` theo thứ tự tài liệu, p-value hoán vị hai phía, và với mỗi độ dài khối:
+    ``(cận dưới, cận trên, độ rộng chia cho CI thường)`` của block bootstrap vòng.
+    """
+    diff, tok = np.asarray(differences, dtype=float), np.asarray(tokens, dtype=float)
+    rest = diff - diff.sum() / tok.sum() * tok
+    rest = rest - rest.mean()
+    lag = lambda x: float((x[:-1] * x[1:]).sum() / (x**2).sum())
+    seen, null = lag(rest), np.array([lag(rng.permutation(rest)) for _ in range(permutations)])
+    p_value = float((1 + (np.abs(null - null.mean()) >= abs(seen - null.mean())).sum()) / (1 + permutations))
+    alpha, samples, size = (1 - settings["confidence"]) / 2, settings["bootstrap_samples"], tok.size
+    _, low, high = interval(diff, tok, settings, rng)
+    found = {}
+    for length in blocks:
+        start = rng.integers(size, size=(samples, -(-size // length)))
+        picked = ((start[..., None] + np.arange(length)) % size).reshape(samples, -1)[:, :size]
+        ends = np.quantile(diff[picked].sum(axis=1) / tok[picked].sum(axis=1), [alpha, 1 - alpha])
+        found[length] = (float(ends[0]), float(ends[1]), float((ends[1] - ends[0]) / (high - low)))
+    return seen, p_value, found

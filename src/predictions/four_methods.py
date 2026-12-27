@@ -117,12 +117,8 @@ def source_table(merged: dict[str, dict], paired: PairedDocuments) -> list[dict]
     return rows
 
 
-def grid_study(merged: dict[str, dict], bits: int, percentiles: dict[str, float], analysis: dict,
-               saved: dict[str, dict] | None = None) -> tuple[list[dict], list[dict], list[dict]]:
-    """Ba bảng của ``grid_tables`` ở một mức bit; ``saved`` là các lượt lưới đã có từ trước.
-
-    Phương án chưa có đủ lưới thì không có dòng nào, và mọi cặp chứa nó cũng vậy.
-    """
+def grid_parts(merged: dict[str, dict], bits: int, percentiles: dict[str, float], saved: dict[str, dict] | None = None) -> dict[str, dict]:
+    """Điểm của lưới gốc (``base``) và các lưới lặp, theo phương án; ``saved`` là các lượt lưới đã có từ trước. Phương án chưa có lưới thì vắng."""
     parts = {}
     for method, percentile in percentiles.items():
         if saved and method in saved:
@@ -133,6 +129,13 @@ def grid_study(merged: dict[str, dict], bits: int, percentiles: dict[str, float]
         if not grids:
             continue
         parts[method] = dict(evaluation={"fp32_reference": merged["fp32_reference"], "base": merged[key(method, bits, "full", percentile)], **grids})
+    return parts
+
+
+def grid_study(merged: dict[str, dict], bits: int, percentiles: dict[str, float], analysis: dict,
+               saved: dict[str, dict] | None = None) -> tuple[list[dict], list[dict], list[dict]]:
+    """Ba bảng của ``grid_tables`` ở một mức bit. Phương án chưa có đủ lưới thì không có dòng nào, và mọi cặp chứa nó cũng vậy."""
+    parts = grid_parts(merged, bits, percentiles, saved)
     return tuple([dict(bits=bits, **r) for r in table] for table in grid_tables(parts, analysis, tuple(p for p in GRID_PAIRS if set(p) <= set(parts))))
 
 

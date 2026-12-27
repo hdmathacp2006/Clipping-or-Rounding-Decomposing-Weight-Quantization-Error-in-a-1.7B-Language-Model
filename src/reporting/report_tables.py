@@ -11,7 +11,7 @@ from pathlib import Path
 
 from src.core.config import Config
 from src.core.io import atomic_write_text
-from src.reporting.tables_cost import complexity_table, coverage_table, dequant_table, matmul_table, memory_table
+from src.reporting.tables_cost import complexity_table, coverage_table, dequant_table, interval_table, matmul_table, memory_table
 from src.reporting.tables_decision import decision_table
 from src.reporting.tables_deployment import deployment_tables
 from src.reporting.tables_four_methods import four_method_tables
@@ -41,6 +41,7 @@ def write_report_tables(results: Path) -> None:
         "memory": memory_table(results),
         "matmul": matmul_table(results),
         "coverage": coverage_table(results),
+        "intervals": interval_table(results),
         "group_grid": group_grid_table(results),
         "predictions": predictions_table(results),
         "switch": switch_table(results),

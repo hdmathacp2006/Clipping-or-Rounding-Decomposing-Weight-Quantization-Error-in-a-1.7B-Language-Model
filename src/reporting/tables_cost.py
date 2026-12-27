@@ -7,7 +7,7 @@ import numpy as np
 
 from src.core.io import read_csv_rows
 from src.experiments.timing_replay import TIMING_REPORT
-from src.reporting.table_format import table
+from src.reporting.table_format import table, vn
 
 
 def dequant_table(results: Path) -> str:
@@ -104,3 +104,12 @@ def coverage_table(results: Path) -> str:
             if r["scenario"] != "gaussian" or r["documents"] in ("8", "62")]
     return table("Độ phủ thực của CI 95% bootstrap tài liệu", "tv3/coverage.csv",
                  ("Kịch bản", "Số tài liệu", "Cỡ cụm m", "Độ phủ", "Wilson 95%"), rows)
+
+
+def interval_table(results: Path) -> str:
+    """Hai loại CI qua các lưới lặp, sai số chuẩn của từng nguồn và độ phủ của mỗi loại."""
+    ends = lambda r, kind: f'[{vn(r[f"{kind}_low"], ".4f")}; {vn(r[f"{kind}_high"], ".4f")}] ({vn(100 * float(r[f"{kind}_coverage"]), ".1f")}%)'
+    rows = [(f'INT{r["bits"]}', f'{r["first"]} − {r["second"]}', vn(r["mean"], ".4f"), vn(r["se_grid"], ".5f"), vn(r["se_document"], ".5f"),
+             ends(r, "both"), ends(r, "wide")) for r in read_csv_rows(results / "a3/two_sources.csv")]
+    return table("ΔNLL trung bình qua 8 lưới: hai nguồn dao động và độ phủ của CI", "a3/two_sources.csv",
+                 ("Bit", "Cặp", "Hiệu", "SE do lưới", "SE do tài liệu", "CI bốc lại cả hai (độ phủ)", "CI Student (độ phủ)"), rows)

@@ -78,6 +78,8 @@ EXPERIMENTS: tuple[Experiment, ...] = (
                lambda c, o: rows.kernel_rows(c, o["quality"], o["speed"])),
     Experiment("gpu_four_methods", "Bốn phương án ở cùng ngưỡng, cùng phép tách nguồn, cùng tám lưới; định dạng nào chạy nhanh? (phát lại)",
                "src.predictions.four_methods", "TV3", 4, to_rows=rows.four_method_rows),
+    Experiment("interval_checks", "CI của từng phép so có phủ đủ 95% không, và có thiếu nguồn dao động nào không?",
+               "src.predictions.interval_checks", "TV3", 15, ("gpu_four_methods",)),
     Experiment("budget", "Còn một phần mười ngân sách GPU thì bỏ gì?", "src.experiments.budget", "TV1", 1, ("gpu_matrix",)),
     Experiment("k_rule", "Chọn ngưỡng theo k đo trên mô hình thì được ngưỡng nào?", "src.experiments.k_rule", "TV2", 1,
                ("blocks", "gpu_sources")),
@@ -85,7 +87,7 @@ EXPERIMENTS: tuple[Experiment, ...] = (
                ("fixture", "outliers", "blocks", "tiles", "sinq_balance", "sinq_reversal", "gpu_matrix", "gpu_sources")),
     Experiment("report_tables", "Dựng bang_bao_cao.md từ mọi CSV", "src.reporting.report_tables", "TV1", 1,
                ("fixture", "outliers", "rounding_bounds", "group_size", "signal", "switch_point", "tiles", "sinq_balance",
-                "sinq_reversal", "reversal_controls", "holdout", "coverage", "timing", "gpu_mechanism", "gpu_limits", "gpu_deployment", "gpu_four_methods", "threshold_choice", "budget", "k_rule",
+                "sinq_reversal", "reversal_controls", "holdout", "coverage", "timing", "gpu_mechanism", "gpu_limits", "gpu_deployment", "gpu_four_methods", "interval_checks", "threshold_choice", "budget", "k_rule",
                 "predictions")),
 )
 

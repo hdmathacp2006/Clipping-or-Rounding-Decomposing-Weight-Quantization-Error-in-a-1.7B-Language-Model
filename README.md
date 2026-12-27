@@ -107,10 +107,10 @@ Cùng sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy được trên Kagg
 
 | Lệnh | Thời gian | Máy |
 | --- | --- | --- |
-| `run_all.py` (27 thí nghiệm, 25–26/12/2026) | 177–435 s qua sáu lượt, tùy máy bận hay rảnh | Windows 11, Intel Core Ultra 7 155H, Python 3.12 |
+| `run_all.py` (29 thí nghiệm) | 389 s ở lượt 27/12/2026; 177–435 s qua các lượt trước, khi có 27–28 thí nghiệm. Tùy máy bận hay rảnh | Windows 11, Intel Core Ultra 7 155H, Python 3.12 |
 | `Nhom01_DoAn.ipynb`, không GPU | 1,4–2,1 phút qua bốn lượt (26/12/2026) | cùng máy |
 | `Nhom01_DoAn.ipynb`, hai GPU T4 | 5,7 phút, gồm tải checkpoint và đo mô hình (27/12/2026) | máy chủ Modal, 2 nhân CPU |
-| `pytest -q` | 17–65 s; 314 kiểm thử qua, 33 bỏ qua vì cần PyTorch | cùng máy |
+| `pytest -q` | 17–65 s; 324 kiểm thử qua, 33 bỏ qua vì cần PyTorch | cùng máy |
 
 Máy còn dưới 1 GB RAM trống thì chậm hơn nhiều: lượt chậm nhất từng gặp là 1.284 s.
 
@@ -239,6 +239,7 @@ Phiên bản GPU được ghi trong snapshot và ghim trong [requirements-gpu.tx
 | 4 | [predictions/four_methods.py](src/predictions/four_methods.py) | Bốn phương án ở cùng bộ threshold, cùng phép tách nguồn, cùng số lưới; và mỗi định dạng chạy thật nhanh đến đâu? Chấm M1–M12. |
 | 4 | [predictions/four_methods_verdicts.py](src/predictions/four_methods_verdicts.py) | Phán quyết M1–M12 theo đúng các mức bác bỏ ghi trong `report/du_doan_bon_phuong_an.md` trước khi chạy. |
 | 4 | [predictions/format_timing.py](src/predictions/format_timing.py) | Năm định dạng chạy thật trên GPU: chất lượng, bộ nhớ, và thời gian qua mọi lượt đo đã lưu. |
+| 4 | [predictions/interval_checks.py](src/predictions/interval_checks.py) | CI của từng phép so có phủ đủ 95% không, và có thiếu nguồn dao động nào không? |
 | 4 | [predictions/limits.py](src/predictions/limits.py) | Những hạn chế của kết quả chính nặng đến đâu? Phát lại ba thí nghiệm GPU và chấm H1–H9. |
 | 4 | [predictions/limits_verdicts.py](src/predictions/limits_verdicts.py) | Phán quyết H1–H9 theo đúng các mức bác bỏ ghi trong `report/du_doan_han_che.md` trước khi chạy. |
 | 4 | [predictions/mechanism.py](src/predictions/mechanism.py) | Vì sao P99,9 hại mô hình hơn P100? Phát lại lượt GPU, chấm P1–P7 và thử luật zero-point trên 196 ma trận. |
@@ -313,9 +314,9 @@ Median của threshold tối ưu ở INT4 là P98,95 với MinMax, P99,45 với 
 
 <img src="report/latex/hinh/tach_nguon.png" width="460" alt="Tỉ số ảnh hưởng của clipping so với rounding trên mỗi đơn vị MSE: ở INT4 cả bốn phương án đều nằm bên phải vạch 1, từ 2,6 tới 22,8 lần">
 
-*Mức tăng NLL trên mỗi đơn vị MSE, clipping chia cho rounding, kèm CI 95%. Bên phải vạch 1 là clipping hại hơn.*
+*Mức tăng NLL trên mỗi đơn vị MSE, clipping chia cho rounding, kèm CI 95% theo tài liệu. Bên phải vạch 1 là clipping hại hơn.*
 
-Ở INT4, tỉ số này là 22,8 với MinMax, 19,3 với SINQ128, 5,1 với Group128 và 2,6 với Group128Asym; ở INT8 không có quy luật chung, vì tỉ số của Group128Asym chỉ là 0,8 ([four_sources.csv](results/a3/four_sources.csv)). Nguồn có MSE lớn hơn vì vậy chưa chắc làm NLL tăng nhiều hơn. Với MinMax INT4 ở P99,75, rounding chiếm 89,5% MSE, nhưng riêng clipping làm NLL tăng 1,12 còn riêng rounding chỉ 0,42.
+Ở INT4, tỉ số này là 22,8 với MinMax, 19,3 với SINQ128, 5,1 với Group128 và 2,6 với Group128Asym; khi tính cả dao động do lưới, cả bốn CI vẫn nằm trên 1. Ở INT8 chưa kết luận được, vì dao động do lưới lớn ngang ảnh hưởng của rounding ([four_sources.csv](results/a3/four_sources.csv), [source_ratio_grids.csv](results/a3/source_ratio_grids.csv)). Nguồn có MSE lớn hơn vì vậy chưa chắc làm NLL tăng nhiều hơn. Với MinMax INT4 ở P99,75, rounding chiếm 89,5% MSE, nhưng riêng clipping làm NLL tăng 1,12 còn riêng rounding chỉ 0,42.
 
 ### Threshold có MSE nhỏ nhất không tốt nhất cho mô hình
 
@@ -423,7 +424,7 @@ E11 và E12 là phép bấm giờ mất khoảng 2 phút, nên nằm trong `scri
 - Ở INT8 chưa phân được SINQ128 với Group128Asym: hiệu ΔNLL trên 8 lưới là −0,0002 [−0,0011; 0,0006], CI chứa 0.
 - Một mô hình (Qwen3-1.7B-Base) và một tập văn bản (WikiText-2), giữ cố định theo nguyên tắc của đề. Con số ΔNLL không suy ra được cho mô hình hay văn bản khác.
 - Khai triển bậc hai xếp hạng đúng sáu biến thể nhưng báo cao hơn thực tế 1,10–1,37 lần, vì sai số INT4 quá lớn cho một khai triển quanh weight gốc.
-- CI 95% theo tài liệu hơi hẹp: mô phỏng từ dữ liệu thật cho coverage 93,4% [91,7; 94,8] với 62 tài liệu, và giả định các tài liệu độc lập ([coverage.csv](results/tv3/coverage.csv)).
+- CI 95% theo tài liệu hơi hẹp: mô phỏng từ dữ liệu thật cho coverage 93,4% [91,7; 94,8] với 62 tài liệu, và 91,3–93,8% trên sáu phép so của báo cáo ([coverage.csv](results/tv3/coverage.csv), [coverage_pairs.csv](results/tv3/coverage_pairs.csv)). CI này giả định các tài liệu độc lập; phép kiểm chỉ loại được phụ thuộc giữa các tài liệu đứng liền nhau ([document_order.csv](results/tv3/document_order.csv)). Nó cũng không tính dao động do lưới; khoảng tính cả hai nguồn nằm ở [two_sources.csv](results/a3/two_sources.csv).
 - Mỗi block giữ hàng chứa weight lớn nhất của ma trận nên hơi thiên về đuôi.
 - Tốc độ INT4 mới đo với một phép nhân có sẵn của PyTorch, trên A100, batch 1. Phép nhân khác hoặc GPU khác có thể cho tỉ lệ khác.
 

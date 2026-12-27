@@ -87,8 +87,12 @@ def sensitivity(results: Path) -> list:
 
 
 def comparisons(results: Path) -> list:
-    """Bảng các phép so ghép cặp giữa hai phương án, có CI."""
+    """Bảng các phép so ghép cặp: trên một lưới (CI theo tài liệu) và trung bình qua 8 lưới (CI theo lưới và tài liệu), kèm độ phủ của từng CI."""
     pairs = {(r["first"], r["second"]): r for r in read_csv_rows(model_folder(results) / "paired_ci.csv")}
+    cover = {(r["second"], r["first"]): r["coverage"] for r in read_csv_rows(results / "tv3/coverage_pairs.csv") if r["documents"] == "62"}
+    grids = {tuple(name if name == "fp32_reference" else f'{name}_int{r["bits"]}' for name in (r["second"], r["first"])): r
+             for r in read_csv_rows(results / "a3/two_sources.csv")}
+    share = lambda value: number(100 * float(value), ".1f") + r"\%"
     rows = []
     for first, second, name in (
             ("group128_asym_int4", "sinq128_int4", "SINQ128 − Group128Asym, INT4"),
@@ -99,7 +103,10 @@ def comparisons(results: Path) -> list:
             ("fp32_reference", "sinq128_int8", "SINQ128 INT8 − FP32")):
         r = pairs[first, second]
         digits = ".4f" if abs(float(r["delta_nll_per_token"])) < 1 else ".2f"
-        rows.append((name, f'{number(r["delta_nll_per_token"], digits)} {interval(r, ("ci_low", "ci_high"), digits)}'))
+        two = grids.get((first, second))
+        rows.append((name, f'{number(r["delta_nll_per_token"], digits)} {interval(r, ("ci_low", "ci_high"), digits)}', share(cover[first, second]),
+                     *((f'{number(two["mean"], digits)} {interval(two, ("both_low", "both_high"), digits)}', share(two["both_coverage"]))
+                       if two else ("—", "—"))))
     return rows
 
 

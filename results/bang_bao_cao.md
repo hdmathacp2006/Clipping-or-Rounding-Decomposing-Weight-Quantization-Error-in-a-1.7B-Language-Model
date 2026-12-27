@@ -318,6 +318,19 @@ Nhóm 64 trọng số, INT4 (cỡ nhóm của paper): PPL SINQ 12,51, Asym 14,09
 
 [Nguồn · tv3/coverage.csv](../results/tv3/coverage.csv)
 
+<!-- intervals -->
+### ΔNLL trung bình qua 8 lưới: hai nguồn dao động và độ phủ của CI
+
+| Bit | Cặp | Hiệu | SE do lưới | SE do tài liệu | CI bốc lại cả hai (độ phủ) | CI Student (độ phủ) |
+| --- | --- | --- | --- | --- | --- | --- |
+| INT4 | sinq128 − group128_asym | −0,1134 | 0,00344 | 0,00362 | [−0,1227; −0,1043] (91,8%) | [−0,1252; −0,1016] (97,2%) |
+| INT4 | group128_quant − group128_asym | 0,0260 | 0,00419 | 0,00389 | [0,0155; 0,0368] (93,2%) | [0,0124; 0,0395] (97,8%) |
+| INT8 | sinq128 − group128_asym | −0,0002 | 0,00039 | 0,00018 | [−0,0011; 0,0006] (92,0%) | [−0,0013; 0,0008] (96,3%) |
+| INT8 | group128_quant − group128_asym | 0,0023 | 0,00055 | 0,00011 | [0,0012; 0,0033] (90,4%) | [0,0010; 0,0036] (96,2%) |
+| INT8 | sinq128 − fp32_reference | 0,0002 | 0,00025 | 0,00009 | [−0,0003; 0,0007] (90,9%) | [−0,0004; 0,0008] (97,2%) |
+
+[Nguồn · a3/two_sources.csv](../results/a3/two_sources.csv)
+
 <!-- group_grid -->
 ### Cỡ nhóm G trên khối liền kề, INT4: đối xứng và bất đối xứng (trung vị 21 khối; INT8: xem CSV)
 
