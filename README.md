@@ -109,7 +109,7 @@ Cùng sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy được trên Kagg
 | --- | --- | --- |
 | `run_all.py` (27 thí nghiệm, 25–26/12/2026) | 177–435 s qua sáu lượt, tùy máy bận hay rảnh | Windows 11, Intel Core Ultra 7 155H, Python 3.12 |
 | `Nhom01_DoAn.ipynb`, không GPU | 1,4–2,1 phút qua bốn lượt (26/12/2026) | cùng máy |
-| `pytest -q` | 17–48 s; 292 kiểm thử qua, 33 bỏ qua vì cần PyTorch | cùng máy |
+| `pytest -q` | 17–65 s; 297 kiểm thử qua, 33 bỏ qua vì cần PyTorch | cùng máy |
 
 Máy còn dưới 1 GB RAM trống thì chậm hơn nhiều: lượt chậm nhất từng gặp là 1.284 s.
 
