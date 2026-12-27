@@ -107,10 +107,10 @@ Cùng sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy được trên Kagg
 
 | Lệnh | Thời gian | Máy |
 | --- | --- | --- |
-| `run_all.py` (29 thí nghiệm) | 389 s ở lượt 27/12/2026; 177–435 s qua các lượt trước, khi có 27–28 thí nghiệm. Tùy máy bận hay rảnh | Windows 11, Intel Core Ultra 7 155H, Python 3.12 |
+| `run_all.py` (29 thí nghiệm) | 380–389 s ở hai lượt 27/12/2026; 177–435 s qua các lượt trước, khi có 27–28 thí nghiệm. Tùy máy bận hay rảnh | Windows 11, Intel Core Ultra 7 155H, Python 3.12 |
 | `Nhom01_DoAn.ipynb`, không GPU | 1,4–2,1 phút qua bốn lượt (26/12/2026) | cùng máy |
 | `Nhom01_DoAn.ipynb`, hai GPU T4 | 5,7 phút, gồm tải checkpoint và đo mô hình (27/12/2026) | máy chủ Modal, 2 nhân CPU |
-| `pytest -q` | 17–65 s; 324 kiểm thử qua, 33 bỏ qua vì cần PyTorch | cùng máy |
+| `pytest -q` | 17–65 s; 331 kiểm thử qua, 33 bỏ qua vì cần PyTorch | cùng máy |
 
 Máy còn dưới 1 GB RAM trống thì chậm hơn nhiều: lượt chậm nhất từng gặp là 1.284 s.
 
@@ -127,7 +127,7 @@ Vì vậy mọi số bấm giờ trong báo cáo lấy từ một lượt đo c�
 | Tập lệnh | Làm gì | Kết quả đã lưu, nộp kèm | Thời gian |
 | --- | --- | --- | --- |
 | `python scripts/bench_large.py --config config.yaml` | Benchmark độ phức tạp như trong `run_all.py`, thêm hai cỡ 8.388.608 và 16.777.216 weight (`analysis.complexity_sizes_large`) | [results/tv3/large/](results/tv3/large/complexity_slopes.csv): `complexity_loglog.csv`, `complexity_slopes.csv`, `complexity_summary.csv`, `cache_levels.csv`, `memory_constant.csv` | Lượt đã lưu không ghi thời gian tổng. 440 lần đo trong `complexity_loglog.csv` (4 phương án × 2 pha × 11 cỡ × 5 lần) cộng lại 89,8 s; thời gian thực dài hơn vì còn khởi động tiến trình cho mỗi cỡ, sinh dữ liệu, lượt làm nóng và bootstrap độ dốc |
-| `python scripts/save_timing_run.py --config config.yaml` | E11, E12 và mọi số thời gian mà báo cáo trích; `--controls` đo đối chứng chép bộ nhớ, số vòng K của SINQ128 và chi phí khôi phục INT4; `--repeats 3` đo lại phase quantization ở N lớn | `data/saved_runs/timing/`, phát lại vào [results/tv3/report_run/](results/tv3/report_run/matmul_cost.csv) [results/tv3/server/](results/tv3/server/doubling.csv) và [results/tv3/repeats/](results/tv3/repeats/repeat_summary.csv) | E11, E12 khoảng 2 phút; `--controls` khoảng 2 phút trên máy chủ; `--repeats 3` 413 s |
+| `python scripts/save_timing_run.py --config config.yaml` | E11, E12 và mọi số thời gian mà báo cáo trích; `--controls` đo đối chứng chép bộ nhớ, số vòng K của SINQ128 và chi phí khôi phục INT4; `--repeats 3` đo lại phase quantization ở N lớn; `--selection 3` đo phase chọn tham số ở P100 và P99,9 | `data/saved_runs/timing/`, phát lại vào [results/tv3/report_run/](results/tv3/report_run/matmul_cost.csv) [results/tv3/server/](results/tv3/server/doubling.csv) và [results/tv3/repeats/](results/tv3/repeats/repeat_summary.csv) | E11, E12 khoảng 2 phút; `--controls` khoảng 2 phút trên máy chủ; `--repeats 3` 413 s |
 | `modal run scripts/run_modal.py::...` (mục 8) | Ma trận perplexity và các lượt E2, quy tắc k, E5/E13 trên GPU | `data/saved_runs/` (kiểm SHA-256, `run_all.py` phát lại) | Giây GPU của từng snapshot: [results/gpu_runs.csv](results/gpu_runs.csv) |
 
 `run_all.py` không gọi `bench_large.py` để giữ dưới 15 phút, chỉ phát lại lượt đã lưu vào `results/tv3/large/` (ghi đè lượt đo mới nếu có); ở cỡ 8M và 16M, RSS đỉnh mỗi tiến trình lên tới 1,06 GiB (`peak_rss_bytes` trong `complexity_summary.csv`). Đo thời gian khi chạy lại (PowerShell, ghi đè `results/tv3/large/`):
@@ -212,6 +212,7 @@ Phiên bản GPU được ghi trong snapshot và ghim trong [requirements-gpu.tx
 | 3 | [experiments/switch_point.py](src/experiments/switch_point.py) | Group lệch tâm bao nhiêu thì zero-point của Group128Asym đáng 8 bit thêm vào? |
 | 3 | [experiments/threshold_choice.py](src/experiments/threshold_choice.py) | Cần chấm bao nhiêu tài liệu thì chọn đúng threshold cho mô hình? |
 | 3 | [experiments/tiles.py](src/experiments/tiles.py) | Kết quả chính: MSE của clipping, của rounding và tổng của bốn phương án theo threshold, trên 21 tile đủ hàng của Qwen. |
+| 3 | [experiments/timing_models.py](src/experiments/timing_models.py) | Vì sao độ dốc thời gian lệch khỏi 1, và chọn percentile có đúng O(N) không? |
 | 3 | [experiments/timing_replay.py](src/experiments/timing_replay.py) | Phát lại các lượt đo thời gian đã lưu (có kiểm SHA-256) mà báo cáo trích số. |
 | 3 | [experiments/worked_example.py](src/experiments/worked_example.py) | Cùng một ma trận 4×4, bốn phương án cho ra số nào? |
 | 3 | [gpu/checkpoint.py](src/gpu/checkpoint.py) | Tải mô hình và dữ liệu, đọc safetensors, và lưu hoặc khôi phục weight đã quantize. |
@@ -347,7 +348,7 @@ Trên 8 lưới ở INT4, SINQ128 có ΔNLL thấp nhất, rồi tới Group128A
 
 ![Ba đồ thị: tổng thời gian và thời gian mỗi weight theo N, thang log, và slope đo được của bốn phương án so với việc chỉ chép mảng](report/latex/hinh/thoi_gian.png)
 
-SINQ128 quantize chậm hơn Group128Asym 4–10 lần, còn thời gian của cả bốn phương án đều tăng gần tuyến tính theo số weight ([complexity_summary.csv](results/tv3/large/complexity_summary.csv), [repeat_summary.csv](results/tv3/repeats/repeat_summary.csv)).
+SINQ128 quantize chậm hơn Group128Asym 4–10 lần, còn thời gian của cả bốn phương án đều tăng gần tuyến tính theo số weight ([complexity_summary.csv](results/tv3/large/complexity_summary.csv), [repeat_summary.csv](results/tv3/repeats/repeat_summary.csv)). Slope log–log lệch khỏi 1 phần lớn do cấp phát mảng và chờ RAM: khớp trên bốn kích thước nhỏ, thời gian chép mảng dự đoán đúng hơn giả thiết “thời gian mỗi weight không đổi” ở 7/8 trường hợp, trừ SINQ128 trên máy chủ ([copy_model.csv](results/tv3/copy_model.csv)).
 
 ![Hai đồ thị: MSE theo số bit mỗi weight khi đổi group size, và thời gian của cả mô hình trên GPU so với BF16](report/latex/hinh/nhom_toc_do.png)
 

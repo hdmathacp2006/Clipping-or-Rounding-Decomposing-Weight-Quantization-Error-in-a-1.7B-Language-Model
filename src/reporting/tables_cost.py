@@ -106,6 +106,15 @@ def coverage_table(results: Path) -> str:
                  ("Kịch bản", "Số tài liệu", "Cỡ cụm m", "Độ phủ", "Wilson 95%"), rows)
 
 
+def copy_model_table(results: Path) -> str:
+    """Sai số khi dự đoán hai N lớn nhất từ chi phí chép mảng, đặt cạnh sai số khi coi ns mỗi trọng số không đổi."""
+    rows = [(r["machine"], r["method"], vn(r["slope"], ".2f"), vn(r["fixed_ns"], ".1f"), vn(r["copies"], ".1f"),
+             f'{vn(100 * float(r["model_error"]), ".0f")}%', f'{vn(100 * float(r["constant_error"]), ".0f")}%')
+            for r in read_csv_rows(results / "tv3/copy_model.csv")]
+    return table("Độ dốc thời gian lệch khỏi 1 vì bộ nhớ: ns(N) = a + k·c(N), kiểm trên hai N lớn nhất", "tv3/copy_model.csv",
+                 ("Máy", "Phương án", "Độ dốc", "a (ns)", "k", "Sai số của mô hình", "Sai số khi coi ns không đổi"), rows)
+
+
 def interval_table(results: Path) -> str:
     """Hai loại CI qua các lưới lặp, sai số chuẩn của từng nguồn và độ phủ của mỗi loại."""
     ends = lambda r, kind: f'[{vn(r[f"{kind}_low"], ".4f")}; {vn(r[f"{kind}_high"], ".4f")}] ({vn(100 * float(r[f"{kind}_coverage"]), ".1f")}%)'

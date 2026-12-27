@@ -62,7 +62,7 @@ EXPERIMENTS: tuple[Experiment, ...] = (
     Experiment("coverage", "CI 95% bootstrap phủ giá trị đúng bao nhiêu phần trăm?", "src.experiments.coverage", "TV3", 3),
     Experiment("decode", "Giải lượng tử và nhân ma trận tốn bao nhiêu?", "src.experiments.decode_cost", "TV4", 8,
                to_rows=lambda c, o: rows.decode_rows(c, o["dequant"], o["matmul"])),
-    Experiment("timing", "Thời gian CPU mà báo cáo trích: E11, E12, đối chứng chép bộ nhớ, số vòng K (phát lại)", "src.experiments.cache_timing", "TV3", 1,
+    Experiment("timing", "Thời gian CPU mà báo cáo trích: E11, E12, đối chứng chép bộ nhớ, số vòng K, vì sao độ dốc lệch khỏi 1 (phát lại)", "src.experiments.cache_timing", "TV3", 1,
                to_rows=lambda c, o: rows.decode_share_rows(c, o["decode_share"])),
     Experiment("gpu_matrix", "PPL của mọi cấu hình là bao nhiêu? (phát lại lượt GPU)", "src.reporting.snapshots", "TV1", 1,
                to_rows=lambda c, o: o["rows"]),

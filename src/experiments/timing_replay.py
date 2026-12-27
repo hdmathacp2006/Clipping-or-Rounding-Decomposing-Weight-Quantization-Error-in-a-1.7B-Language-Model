@@ -81,7 +81,7 @@ def replay_repeats(config: Config, results: Path) -> None:
 
 
 def repeat_summary(rows: list[dict]) -> list[dict]:
-    """Mỗi (lượt, phương án): độ dốc log–log của trung vị, ns/weight ở điểm N = 2^20, và tỉ số thời gian so với Group128Asym."""
+    """Mỗi (lượt, phương án): độ dốc log–log của trung vị, ns/weight ở điểm N = 2^20, và tỉ số thời gian so với Group128Asym ở các N chung."""
     times: dict[tuple, list[float]] = {}
     for r in rows:
         times.setdefault((int(r["run"]), r["method"], int(r["size"])), []).append(float(r["seconds"]))
@@ -90,7 +90,7 @@ def repeat_summary(rows: list[dict]) -> list[dict]:
     for run, method in dict.fromkeys((k[0], k[1]) for k in ns):
         sizes = sorted(k[2] for k in ns if k[:2] == (run, method))
         slope, r2 = log_log_slope(sizes, [ns[run, method, n] * n for n in sizes])
-        ratio = float(np.median([ns[run, method, n] / ns[run, "group128_asym", n] for n in sizes]))
+        ratio = float(np.median([ns[run, method, n] / ns[run, "group128_asym", n] for n in sizes if (run, "group128_asym", n) in ns]))
         out.append(dict(run=run, method=method, points=len(sizes), slope=slope, r2=r2, ns_at_1m=ns.get((run, method, 2 ** 20), ""),
                         ns_median=float(np.median([ns[run, method, n] for n in sizes])), time_over_asym=ratio))
     return out

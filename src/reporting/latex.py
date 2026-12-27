@@ -63,6 +63,9 @@ def complexity(results: Path) -> list:
     memory = {(r["phase"], r["method"]): r for r in read_csv_rows(results / TIMING_REPORT / "memory_constant.csv")}
     growth = {(r["phase"], r["method"]): r["slope"] for r in read_csv_rows(large / "complexity_slopes.csv")
               if (r["metric"], r["minimum"]) == ("peak_traced_bytes", "262144")}
+    again: dict = {}
+    for r in read_csv_rows(results / "tv3/repeats/selection_summary.csv") + read_csv_rows(results / "tv3/repeats/repeat_summary.csv"):
+        again.setdefault((r.get("phase", "quantize"), r["method"]), []).append(float(r["slope"]))
     rows: list = []
     for phase, name in (("select", "Chọn tham số"), ("quantize", "Quantization")):
         rows += [SPACE] * bool(rows)
@@ -70,7 +73,8 @@ def complexity(results: Path) -> list:
             s, m = slopes[phase, method], memory[phase, method]
             rows.append((name if method == "minmax" else "", METHODS[method], orders.get((phase, method), "$O(N)$"),
                          f'{number(s["slope"], ".2f")} {interval(s, ("ci_low", "ci_high"), ".2f")}',
-                         "$O(N)$", number(growth[phase, method], ".3f"),
+                         f'{number(min(again[phase, method]), ".2f")}–{number(max(again[phase, method]), ".2f")}',
+                         number(growth[phase, method], ".3f"),
                          number(m["theory_bytes_per_weight"], ".2f"), number(m["measured_bytes_per_weight"], ".2f")))
     return rows
 

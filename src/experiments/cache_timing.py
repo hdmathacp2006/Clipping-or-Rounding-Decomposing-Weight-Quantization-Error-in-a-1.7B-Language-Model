@@ -20,6 +20,7 @@ from src.core.config import Config
 from src.core.io import read_csv_rows
 from src.core.scoring import verdict
 from src.experiments.timing_replay import TIMING_REPORT, replay_controls, replay_repeats, replay_server, replay_timing
+from src.experiments.timing_models import run_timing_models
 from src.quant.quantize import quantize_groupwise_numpy
 
 
@@ -154,5 +155,6 @@ def run(config: Config) -> dict[str, list[dict]]:
     replay_controls(config, results)
     replay_server(config, results)
     replay_repeats(config, results)
+    run_timing_models(config, results)
     return {"decode_share": [{k: float(v) if k not in ("round", "tokens") else int(v) for k, v in r.items()}
                              for r in read_csv_rows(results / TIMING_REPORT / "e12_decode_share.csv")]}

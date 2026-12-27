@@ -18,7 +18,7 @@ from src.core.config import Config
 from src.core.io import host_peak_rss_bytes, save_table, save_tables
 from src.core.synthetic import SyntheticGenerator
 from src.quant.ops_numpy import NUMPY_OPS
-from src.quant.quantize import quantize_groupwise_asym, quantize_groupwise_numpy, quantize_tensor
+from src.quant.quantize import abs_quantile, quantize_groupwise_asym, quantize_groupwise_numpy, quantize_tensor
 from src.quant.strategies import build_all_strategies
 from src.quant.strategy import ThresholdRequest
 
@@ -94,6 +94,16 @@ def theoretical_bytes_per_weight(method: str, phase: str, group: int) -> float:
     return base + extra / group
 
 
+def select_percentile(method: str, values: np.ndarray, group: int, percentile: float) -> Any:
+    """Ngưỡng khi ``percentile < 1``, đúng phép chọn mà ``quantize`` dùng: cả ma trận với MinMax, từng nhóm với hai phương án theo nhóm."""
+    if method == "minmax":
+        return abs_quantile(values, percentile)
+    groups = np.pad(values.ravel(), (0, -values.size % group)).reshape(-1, group)
+    if method == "group128_quant":
+        return np.quantile(np.abs(groups), percentile, axis=1)
+    return NUMPY_OPS._asym_range(groups, values.size, percentile)
+
+
 def benchmark(job: tuple[str, str, int, dict[str, Any]]) -> list[dict[str, Any]]:
     """Thời gian từng lần lặp và đỉnh RAM của một ``(phương án, pha, N)``; mỗi phương án dùng ngưỡng của chính nó."""
     method, phase, size, settings = job
@@ -107,6 +117,8 @@ def benchmark(job: tuple[str, str, int, dict[str, Any]]) -> list[dict[str, Any]]
         """Việc được bấm giờ."""
         if phase == "select":
             selector.select(request)
+        elif phase == "select_percentile":
+            select_percentile(method, values, selector.group_size if method != "minmax" else 0, settings["percentile"])
         elif method == "group128_quant":
             quantize_groupwise_numpy(values, settings["bits"], selector.group_size)
         elif method == "group128_asym":
@@ -193,7 +205,7 @@ class ComplexityBenchmark:
         quant = self.config["quantization"]
         settings = {"seed": self.config["seed"], "quantization": quant, "bits": quant["bits"][0],
                     "chunk": quant["chunk_elements"], "repeats": analysis["complexity_repeats"],
-                    "warmup": analysis["complexity_warmup"], "trace_allocations": True}
+                    "warmup": analysis["complexity_warmup"], "trace_allocations": True, "percentile": analysis["selection_percentile"]}
         rows: list[dict[str, Any]] = []
         for size in analysis["complexity_sizes"]:
             with ProcessPoolExecutor(max_workers=1) as pool:
@@ -228,8 +240,9 @@ class ComplexityBenchmark:
         return f"ComplexityBenchmark(seed={self.config['seed']})"
 
 
-def repeat_quantize(config: Config, passes: int) -> list[dict[str, Any]]:
-    """Đo lại phase quantization ở mọi N từ ``repeat_minimum``, ``passes`` lượt.
+def repeat_phases(config: Config, passes: int, phases: Sequence[str] = ("quantize",)) -> list[dict[str, Any]]:
+    """Đo lại các ``phases`` ở mọi N từ ``repeat_minimum``, ``passes`` lượt. SINQ128 chọn percentile sau khi cân bằng, như Group128Asym,
+    nên không đo riêng ``select_percentile`` của nó.
 
     Mỗi lượt đi hết bốn phương án rồi mới sang lượt sau, nên một lúc máy bận không rơi vào cùng một điểm ở mọi lượt.
     """
@@ -237,8 +250,8 @@ def repeat_quantize(config: Config, passes: int) -> list[dict[str, Any]]:
     analysis["complexity_sizes"] = [n for n in analysis["complexity_sizes"] + analysis["complexity_sizes_large"] if n >= analysis["repeat_minimum"]]
     bench = ComplexityBenchmark(config)
     return [dict(run=k, method=r["method"], phase=r["phase"], size=r["size"], repeat=r["repeat"], seconds=r["seconds"])
-            for k in range(1, passes + 1) for method in build_all_strategies(config["quantization"])
-            for r in bench.measure(method, "quantize", analysis)]
+            for k in range(1, passes + 1) for phase in phases for method in build_all_strategies(config["quantization"])
+            if (phase, method) != ("select_percentile", "sinq128") for r in bench.measure(method, phase, analysis)]
 
 
 def memory_constants(summaries: list[dict]):

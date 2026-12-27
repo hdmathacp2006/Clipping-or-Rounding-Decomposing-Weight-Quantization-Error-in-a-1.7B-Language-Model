@@ -287,6 +287,22 @@ Nhóm 64 trọng số, INT4 (cỡ nhóm của paper): PPL SINQ 12,51, Asym 14,09
 
 [Nguồn · tv3/report_run/memory_constant.csv](../results/tv3/report_run/memory_constant.csv) · [cache_levels.csv](../results/tv3/report_run/cache_levels.csv)
 
+<!-- copy_model -->
+### Độ dốc thời gian lệch khỏi 1 vì bộ nhớ: ns(N) = a + k·c(N), kiểm trên hai N lớn nhất
+
+| Máy | Phương án | Độ dốc | a (ns) | k | Sai số của mô hình | Sai số khi coi ns không đổi |
+| --- | --- | --- | --- | --- | --- | --- |
+| laptop | minmax | 1,16 | 22,0 | 11,1 | 15% | 34% |
+| laptop | group128_quant | 1,16 | 15,4 | 13,6 | 23% | 31% |
+| laptop | group128_asym | 1,14 | 31,4 | 10,2 | 13% | 29% |
+| laptop | sinq128 | 1,09 | 202,6 | 53,4 | 10% | 21% |
+| server | minmax | 0,88 | 17,6 | 3,4 | 3% | 36% |
+| server | group128_quant | 0,88 | 15,0 | 3,9 | 6% | 33% |
+| server | group128_asym | 0,87 | 22,8 | 4,2 | 5% | 37% |
+| server | sinq128 | 1,05 | 110,4 | 8,6 | 27% | 18% |
+
+[Nguồn · tv3/copy_model.csv](../results/tv3/copy_model.csv)
+
 <!-- matmul -->
 ### Nhân ma trận y = W·X, W 6144×2048, theo định dạng lưu (CPU, 16 token; shape nhỏ hơn: xem CSV)
 

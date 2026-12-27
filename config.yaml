@@ -127,6 +127,9 @@ analysis:
   server_snapshot: timing/may-chu-20261225  # the same --controls measurement on a cloud server, plus time against the SINQ rounds K
   repeat_snapshot: timing/lap-20261225  # three more passes of the quantization phase beyond L3, same laptop as timing_snapshot
   repeat_minimum: 524288  # smallest N of those passes
+  selection_snapshot: timing/chon-20261227  # three passes of the parameter-selection phase, at P100 and at selection_percentile
+  selection_percentile: 0.999  # threshold percentile of that second measurement, as used by MinMax INT4
+  copy_model_fit_sizes: 4  # ns/weight = a + k * copy time: fitted on this many smallest N beyond L3, checked on the larger ones
   timing_reruns: timing/reruns-20261224  # E11/E12 of three later run_all.py runs
   l3_fallback_bytes: 33554432  # E11 cache flush size when the OS reports no L3 (32 MiB)
   token_block_size: 32

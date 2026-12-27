@@ -751,7 +751,7 @@ Lưới gốc của Group128 nằm ngoài khoảng của 8 lưới lặp ở c�
 
 \subsection{Độ phức tạp lý thuyết}
 
-Chi phí được tách thành hai phase. Phase \emph{chọn tham số} tính $s$, $z$ và, với SINQ128, cả $r$, $t$. Phase \emph{quantization} tính $\overline{w}$, $q$, $\widehat{w}$ và hai tổng sai số. Đếm từ Thuật toán~\ref{alg:common}, mỗi weight được đọc, clip, round và khôi phục một số lần cố định, và việc tìm $\max$, $\min$ chỉ cần một lượt đọc; khi $p<1$, phép chọn percentile thay cho chúng cũng tốn trung bình $O(N)$. Ở Thuật toán~\ref{alg:sinq}, mỗi vòng quét cả tile để tính độ lệch chuẩn của hàng và cột, tức $O(N)$ cho mỗi vòng và $O(KN)$ cho cả thuật toán. Bảng~\ref{tab:theory} tóm tắt kết quả đếm.
+Chi phí được tách thành hai phase. Phase \emph{chọn tham số} tính $s$, $z$ và, với SINQ128, cả $r$, $t$. Phase \emph{quantization} tính $\overline{w}$, $q$, $\widehat{w}$ và hai tổng sai số. Đếm từ Thuật toán~\ref{alg:common}, mỗi weight được đọc, clip, round và khôi phục một số lần cố định, và việc tìm $\max$, $\min$ chỉ cần một lượt đọc. Ở Thuật toán~\ref{alg:sinq}, mỗi vòng quét cả tile để tính độ lệch chuẩn của hàng và cột, tức $O(N)$ cho mỗi vòng và $O(KN)$ cho cả thuật toán. Bảng~\ref{tab:theory} tóm tắt kết quả đếm.
 
 \begin{table}[htb]
 \caption{Chi phí lý thuyết khi quantize ma trận $n\times m$, $N=nm$. Lưu trữ gồm mã, scale (FP32), zero-point (8 bit).}\label{tab:theory}
@@ -767,6 +767,8 @@ SINQ128 & $O(KN)$: $K$ vòng cân bằng & $O(KN)$ & $O(N)$ & $b+(32+8)/G+32/n$ 
 \end{tabular*}
 \end{table}
 
+Bộ nhớ tạm được đếm bằng các mảng còn sống lúc đỉnh, mỗi số FP64 chiếm 8 byte. Ở phase chọn tham số, MinMax chỉ giữ $|w|$ (8 byte/weight), Group128 giữ thêm bản đã chia group (16), còn SINQ128 giữ tile trước và sau một vòng cùng một mảng trung gian (24). Ở phase quantization, MinMax giữ $\overline w$ và $\widehat w$ (16), ba mảng sai số và một mảng bình phương (32), mã $q$ và mặt nạ đánh dấu weight bị cắt (2), tổng cộng 50 byte/weight. Group128 không cần mặt nạ (49); Group128Asym thêm $\overline w$ tách khỏi bản chia group (57); SINQ128 thêm tile đã cân bằng và scale trải ra cả tile (73). Scale và zero-point của các group thêm chưa tới 1 byte/weight. Số mảng không phụ thuộc $N$, nên bộ nhớ là $O(N)$; mỗi vòng cân bằng ghi đè lên vòng trước, nên $K$ không làm bộ nhớ tăng.
+
 Phase quantization của SINQ128 cũng là $O(KN)$ vì phép đo gồm cả bước cân bằng. Trong mọi trường hợp, thời gian có dạng $T(N)=C\,N$, với $C$ không phụ thuộc $N$; với SINQ128, $C$ tăng theo $K$ nhưng $K\le16$ cố định. Do đó
 \begin{equation}\label{eq:loglog}
   \log T(N)=\log N+\log C,
@@ -775,20 +777,20 @@ nên đồ thị log–log của cả bốn phương án phải có slope 1. H�
 
 \subsection{Slope thực nghiệm và nguyên nhân lệch khỏi 1}\label{sec:slope}
 
-\textbf{Cách đo.} Mỗi kích thước chạy trong một tiến trình riêng, có lượt làm nóng, lặp 5 lần và lấy median (Bảng~\ref{tab:complexity}, Hình~\ref{fig:time}). Nhóm tách phase chọn tham số khỏi phase quantization, và chỉ hồi quy slope trên các kích thước đã vượt L3 cache, vì khi mảng còn nằm gọn trong cache thì thời gian không phản ánh $N$ lớn.
+\textbf{Cách đo.} Mỗi kích thước chạy trong một tiến trình riêng, có lượt làm nóng, lặp 5 lần và lấy median, ở P100 (Bảng~\ref{tab:complexity}, Hình~\ref{fig:time}). Nhóm tách phase chọn tham số khỏi phase quantization, và chỉ hồi quy slope trên các kích thước đã vượt L3 cache, vì khi mảng còn nằm gọn trong cache thì thời gian không phản ánh $N$ lớn. Cả hai phase được đo lại thêm ba lượt.
 
 \begin{table}[tb]
-\caption{Bậc lý thuyết và số đo, một luồng CPU. Slope hồi quy trên thang log–log, tới 16,8 triệu weight: với thời gian, chỉ dùng các kích thước đã vượt L3 cache (4–6 kích thước), kèm bootstrap CI; với bộ nhớ, dùng $N\ge2^{18}$.}\label{tab:complexity}
+\caption{Bậc lý thuyết và số đo, một luồng CPU. Slope hồi quy trên thang log–log, tới 16,8 triệu weight: với thời gian, chỉ dùng các kích thước đã vượt L3 cache (4–6 kích thước), kèm bootstrap CI; với bộ nhớ, dùng $N\ge2^{18}$. Cột “Đo lại”: slope thấp nhất và cao nhất của ba lượt đo lại.}\label{tab:complexity}
 \footnotesize\setlength{\tabcolsep}{2.5pt}\begin{bangdeu}{8}{|l|l|l|l|l|l|r|r|}
 \toprule
-& & \multicolumn{2}{c|}{Thời gian} & \multicolumn{2}{c|}{Đỉnh bộ nhớ tạm} & \multicolumn{2}{c|}{Byte tạm mỗi weight} \\
+& & \multicolumn{3}{c|}{Thời gian} & Bộ nhớ, $O(N)$ & \multicolumn{2}{c|}{Byte tạm mỗi weight} \\
 \cline{3-8}
-Phase & Phương án & Bậc & Slope [CI 95\%] & Bậc & Slope & Lý thuyết & Đo được \\
+Phase & Phương án & Bậc & Slope [CI 95\%] & Đo lại & Slope & Lý thuyết & Đo được \\
 \midrule
 \bang{do_phuc_tap}
 \bottomrule
 \end{bangdeu}
-\nguon{\kq{tv3/large/beyond_l3_slopes.csv} · \kq{tv3/large/complexity_slopes.csv} · \kq{tv3/report_run/memory_constant.csv}}
+\nguon{\kq{tv3/large/beyond_l3_slopes.csv} · \kq{tv3/large/complexity_slopes.csv} · \kq{tv3/report_run/memory_constant.csv} · \kq{tv3/repeats/selection_summary.csv} · \kq{tv3/repeats/repeat_summary.csv}}
 \end{table}
 
 \begin{figure}[tb]
@@ -798,11 +800,21 @@ Phase & Phương án & Bậc & Slope [CI 95\%] & Bậc & Slope & Lý thuyết & 
 \nguon{\kq{tv3/large/complexity_summary.csv} · \kq{tv3/large/beyond_l3_slopes.csv} · \kq{tv3/repeats/repeat_summary.csv} · \kq{tv3/report_run/copy_slopes.csv}}
 \end{figure}
 
-Theo~\eqref{eq:loglog}, slope lý thuyết là 1; số đo nằm từ 0,93 đến 1,27. Lý thuyết chỉ đếm phép tính, còn khi mảng vượt cache thì máy phải chờ dữ liệu từ RAM. Riêng việc chép một mảng, không tính gì, đã có slope 1,29 (Hình~\ref{fig:time}c), và không phương án nào vượt mức đó. Trên một máy chủ Linux, phép chép chỉ có slope 0,51; MinMax, Group128, Group128Asym có slope 0,76–0,78 và SINQ128 có 1,02 (\kq{tv3/server/complexity_slopes.csv}). Cùng một mã mà độ lệch đổi chiều theo máy, nên nguyên nhân là hệ thống bộ nhớ. Slope 0,93 của Group128Asym là do một điểm đo chậm bất thường ở $N\approx10^6$ (Hình~\ref{fig:time}b); ba lượt đo lại không gặp điểm này và cho 1,11–1,15.
+Theo~\eqref{eq:loglog}, slope lý thuyết là 1; lượt chính cho từ 0,93 đến 1,27, và ba lượt đo lại cho từ 1,00 đến 1,22. Slope 0,93 của Group128Asym là do một điểm đo chậm bất thường ở $N\approx10^6$ (Hình~\ref{fig:time}b); ba lượt đo lại không gặp điểm này (1,11–1,15).
 
-Ở $N$ nhỏ, chi phí cố định chiếm phần lớn thời gian. Với $N=4.096$, SINQ128 tốn 576 ns/weight, gấp 3,2 lần ở $N=16.384$ (Hình~\ref{fig:time}b). Số lần gọi hàm NumPy trong $K$ vòng không phụ thuộc $N$, nên $N$ càng nhỏ thì mỗi weight càng gánh nhiều chi phí gọi hàm.
+\textbf{Vì sao slope lệch khỏi 1.} Lý thuyết chỉ đếm phép tính, còn máy phải cấp phát mảng và chờ dữ liệu từ RAM. Riêng việc chép một mảng sang mảng mới, không tính gì, đã có slope 1,29 trên laptop (Hình~\ref{fig:time}c) và 0,51 trên một máy chủ Linux. Cũng trên máy chủ đó, khi mảng đích đã cấp phát sẵn thì slope là 1,13. Phần slope thấp hơn 1 vì vậy đến từ việc cấp phát mảng mới: trên máy đó, mảng càng lớn thì mỗi phần tử càng chịu ít chi phí cấp phát. Ba phương án không có bước cân bằng lệch cùng chiều với phép chép: trên máy chủ, slope của chúng là 0,87–0,88.
 
-Bản cài đặt SINQ128 xử lý mọi tile cùng lúc nên luôn chạy đủ $K$ vòng; tile đã dừng chỉ giữ nguyên scale. Khi giữ $N$ và cho $K$ chạy từ 1 đến 16 trên máy chủ Linux, bước cân bằng tốn $3,8+4,2K$ ns/weight, đúng dạng $O(KN)$ (\kq{tv3/server/balance_slope.csv}).
+Để kiểm lời giải thích này, gọi $c(N)$ là thời gian chép một phần tử sang mảng mới, đo riêng trên cùng máy, và đặt
+\begin{equation}\label{eq:copy}
+  \frac{T(N)}{N}=a+k\,c(N),
+\end{equation}
+với $a$ là phần tính toán, không phụ thuộc $N$. Nhóm khớp $a$, $k$ trên bốn kích thước từ $2^{19}$ đến $2^{22}$ rồi dự đoán $2^{23}$ và $2^{24}$ (\kq{tv3/copy_model.csv}). Với ba phương án trên, sai số lớn nhất là 23\% trên laptop và 6\% trên máy chủ; nếu coi $T(N)/N$ không đổi thì sai số là 34\% và 37\%. Với SINQ128, \eqref{eq:copy} tốt hơn trên laptop (10\% so với 21\%) nhưng kém hơn trên máy chủ (27\% so với 18\%), vì ở đó phép tính chiếm phần lớn thời gian và slope đã gần 1 (1,05).
+
+\textbf{Ở $N$ nhỏ,} chi phí cố định chỉ thấy rõ ở SINQ128: với $N=4.096$, nó tốn 576 ns/weight, gấp 3,2 lần ở $N=16.384$ (Hình~\ref{fig:time}b), và tỉ số này là 1,5–3,2 ở cả ba lượt đo có hai kích thước đó. Số lần gọi hàm NumPy trong $K$ vòng không phụ thuộc $N$, nên $N$ càng nhỏ thì mỗi weight càng gánh nhiều chi phí gọi hàm. Với ba phương án kia, tỉ số này lớn hay nhỏ hơn 1 tùy lượt đo, nên nhóm không kết luận.
+
+\textbf{Khi $p<1$,} NumPy tìm percentile bằng thuật toán chọn, tốn trung bình $O(N)$, chứ không sắp xếp cả mảng. Với $p=99,9\%$, ba lượt đo cho slope 1,03–1,08 khi chọn trên cả ma trận (MinMax) và 0,89–1,09 khi chọn theo từng group, phù hợp với bậc này; so với chỉ lấy $\max$, $\min$, phase này chậm hơn 3–4 lần (\kq{tv3/repeats/selection_summary.csv}). Trên khoảng $N$ này, $O(N\log N)$ cũng có slope gần 1, nên bậc $O(N)$ dựa vào thuật toán, không chỉ dựa vào slope.
+
+Bản cài đặt SINQ128 xử lý mọi tile cùng lúc nên luôn chạy đủ $K$ vòng, kể cả với tile đã dừng. Khi giữ $N$ và cho $K$ chạy từ 1 đến 16 trên máy chủ, bước cân bằng tốn $3,8+4,2K$ ns/weight, đúng dạng $O(KN)$ (\kq{tv3/server/balance_slope.csv}).
 
 Khi vượt L3, SINQ128 quantize chậm hơn Group128Asym 9,7 lần ở lượt chính và 4,4–6,4 lần ở các lượt lặp. Với 1,41 tỉ weight, đó là khoảng 7–18 phút trên một luồng CPU.
 
@@ -856,7 +868,7 @@ Về tốc độ đọc prompt, số đo chưa đủ để kết luận, vì t�
 
 Bảng~\ref{tab:proscons} đối chiếu bốn phương án. Bước nâng cấp đáng giá nhất là từ MinMax lên Group128: thêm 0,25 bit/weight cho mức giảm $\Delta$NLL lớn nhất, kể cả khi so với MinMax đã clip ở mức tốt nhất (Bảng~\ref{tab:model_threshold}).
 
-\begin{table}[H]
+\begin{table}[!tb]
 \caption{Ưu và nhược điểm, mỗi ô kèm số đo.}\label{tab:proscons}
 \footnotesize\begin{tabularx}{\linewidth}{|l|X|X|}
 \toprule
@@ -959,7 +971,7 @@ Mỗi bit thêm vào mã làm MSE giảm 4 lần, nên dùng thêm $\Delta b$ bi
 
 \textbf{Cách đo.} Từ weight, một lượt quét cho tỉ lệ $f$ của các group có $|w|>8\sigma$ và median của $d$; chạy Thuật toán~\ref{alg:sinq} cho thêm $\rho$. Riêng $\rho_v$ cần $v_j$, lấy từ một lượt chạy mô hình FP32 trên vài tài liệu.
 
-\begin{table}[H]
+\begin{table}[!tb]
 \caption{Bảng quyết định, đọc lần lượt bốn bước. $f$: tỉ lệ group có weight vượt 8σ.}\label{tab:decision}
 \footnotesize\begin{tabularx}{\linewidth}{|L{0.93}|l|L{1.32}|L{0.75}|}
 \toprule
@@ -1066,7 +1078,7 @@ với $\overline{\delta}$ là trung bình 8 lưới. Coverage của khoảng nà
 
 \textbf{Khi nào CI~\eqref{eq:boot} không còn đáng tin.} Thứ nhất, khi có ít tài liệu: với $M=16$, coverage theo Plasmode chỉ còn 88,5\%. Thứ hai, khi các tài liệu phụ thuộc nhau: dù nới CI rộng gấp đôi, ứng với $m=4$, SINQ128 vẫn tốt hơn Group128Asym ở INT4, còn ở INT8 thì không. Thứ ba, khi chênh lệch nhỏ ngang dao động do lưới. Có hai kết quả INT8 rơi vào trường hợp này: hiệu SINQ128 − Group128Asym khác 0 trên lưới gốc nhưng không khác 0 qua 8 lưới lặp, và tỉ số $k_{\text{clip}}/k_{\text{round}}$ ở Mục~\ref{sec:harm}.
 
-CI của các đại lượng khác cũng là percentile bootstrap, chỉ khác đơn vị được lấy lại. Với median $p^\ast$, đơn vị là tile; 21 tile chỉ thuộc ba layer, nên CI đó không đại diện cho cả 28 layer. Với slope, đơn vị là lần lặp trong một lượt đo, nên CI không gồm dao động giữa các lượt: ba lượt đo lại của Group128Asym (1,11–1,15) đều ngoài CI [0,86; 0,99] của lượt chính.
+CI của các đại lượng khác cũng là percentile bootstrap, chỉ khác đơn vị được lấy lại. Với median $p^\ast$, đơn vị là tile; 21 tile chỉ thuộc ba layer, nên CI đó không đại diện cho cả 28 layer. Với slope, đơn vị là lần lặp trong một lượt đo, nên CI thiếu dao động giữa các lượt: ba lượt đo lại của Group128Asym (1,11–1,15) đều ngoài CI chính [0,86; 0,99].
 
 %======================================================================
 \section{Hạn chế, dự đoán sai và điều sẽ làm khác}
@@ -1101,7 +1113,7 @@ K2: scale cột tốn không quá 5\% $\to$ \emph{7,4\% khi sinh token}, vì $t\
 \begin{itemize}
   \item Mô hình và tập văn bản được giữ cố định để chênh lệch đo được chỉ đến từ lựa chọn số học. Đổi lại, mức lợi của SINQ128 chỉ đúng cho Qwen3-1.7B-Base trên WikiText-2; ở nơi khác phải đo lại.
   \item Tốc độ INT4 mới đo với một phép nhân, trên một loại GPU, batch 1. Kết luận về bộ nhớ chuyển sang GPU khác được, kết luận về tốc độ thì chưa.
-  \item Ba điều chưa được kiểm chứng: các tài liệu cùng chủ đề có phụ thuộc nhau hay không, vì Mục~\ref{sec:unc} chỉ loại được phụ thuộc theo thứ tự; các hằng số khác của SINQ có tốt hơn giá trị trong mã gốc hay không; và vì sao lưới gốc của Group128 lệch khỏi 8 lưới lặp.
+  \item Ba điều chưa kiểm chứng: tài liệu cùng chủ đề có phụ thuộc nhau không (Mục~\ref{sec:unc} chỉ loại được phụ thuộc theo thứ tự); hằng số khác của SINQ có tốt hơn không; và vì sao lưới gốc của Group128 lệch khỏi 8 lưới lặp.
   \item Nếu làm lại, nhóm sẽ đo mô hình trước rồi mới quét MSE, và chọn threshold bằng $\Delta$NLL trên vài tài liệu ngoài tập test, vì ở INT4 threshold tốt nhất cho MSE không tốt nhất cho mô hình.
   \item Nếu chỉ có một phần mười ngân sách GPU (khoảng 55 trên 552 phút), nhóm sẽ giữ FP32 và bốn cấu hình INT4 trên đủ 62 tài liệu, dùng phần còn lại để lặp SINQ128 và Group128Asym trên vài lưới, và bỏ INT8 cùng phép quét từng layer. Số tài liệu không giảm, vì CI với 16 tài liệu không còn đáng tin (Mục~\ref{sec:unc}, \kq{a3/budget.csv}).
 \end{itemize}
@@ -1151,7 +1163,7 @@ SINQ128 & $K=16$; mỗi vòng chia trong $[0,7;\;2]$; log của scale trong $[-0
 Nhiều lưới (Mục~\ref{sec:conditions}) & Hệ số nhân step size phân bố đều trong $[1;\;1,02]$; 8 lưới, seed 701–708 \\
 Bootstrap; coverage & 2.000 lượt, seed 23; coverage: 1.000 bộ, mỗi bộ 2.000 (Gauss) hoặc 1.000 lượt (Plasmode); hoán vị 5.000 lượt \\
 Tile tổng hợp & 30 seed, báo trung bình; seed chung của mọi thí nghiệm CPU là 24110053 \\
-Đo thời gian & CPU: một lượt làm nóng, lặp 5 lần, lấy median, mỗi kích thước một tiến trình; phase quantization ở $N$ lớn đo lại 3 lượt. GPU: các mô hình chạy xen kẽ trong 5 vòng \\
+Đo thời gian & CPU: một lượt làm nóng, lặp 5 lần, lấy median, mỗi kích thước một tiến trình; cả hai phase ở $N$ lớn đo lại 3 lượt. GPU: các mô hình chạy xen kẽ trong 5 vòng \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1162,11 +1174,11 @@ Tile tổng hợp & 30 seed, báo trung bình; seed chung của mọi thí nghi�
 \toprule
 Hạng mục & Chi tiết \\
 \midrule
-CPU & Windows 11, Core Ultra 7 155H, Python 3.12, NumPy 2.5.4, Matplotlib 3.9.2, PyYAML 6.0.2, pytest 9.1.1 \\
-GPU & NVIDIA A100 80 GB (Modal); PyTorch 2.15.0, CUDA 13.2, transformers 4.57.6, safetensors 0.8.0 \\
+CPU & Windows 11, Core Ultra 7 155H, Python 3.12, NumPy 2.5.4, Matplotlib 3.9.2 \\
+GPU & NVIDIA A100 80 GB (Modal); PyTorch 2.15.0, CUDA 13.2, transformers 4.57.6 \\
 Thời gian tính & Chạy lại trên CPU khoảng 6 phút. GPU: 54 lượt, tổng 551,9 phút (\kq{gpu_runs.csv}) \\
-\href{https://huggingface.co/Qwen/Qwen3-1.7B-Base/tree/ea980cb0a6c2ae4b936e82123acc929f1cec04c1}{Qwen3-1.7B-Base} \cite{qwen3} & Phiên bản \code{ea980cb}, SHA-256 \code{6df85b39}, giấy phép Apache-2.0 \\
-\href{https://huggingface.co/datasets/Salesforce/wikitext/tree/b08601e04326c79dfdd32d625aee71d232d685c3}{WikiText-2 raw} \cite{wikitext} & Phiên bản \code{b08601e}, SHA-256 \code{5f1bea06} (test) và \code{204929b7} (validation), giấy phép CC BY-SA và GFDL \\
+\href{https://huggingface.co/Qwen/Qwen3-1.7B-Base/tree/ea980cb0a6c2ae4b936e82123acc929f1cec04c1}{Qwen3-1.7B-Base} \cite{qwen3} & Phiên bản \code{ea980cb}, SHA-256 \code{6df85b39}, license Apache-2.0 \\
+\href{https://huggingface.co/datasets/Salesforce/wikitext/tree/b08601e04326c79dfdd32d625aee71d232d685c3}{WikiText-2 raw} \cite{wikitext} & Phiên bản \code{b08601e}, SHA-256 \code{5f1bea06} (test) và \code{204929b7} (validation), license CC BY-SA, GFDL \\
 \bottomrule
 \end{tabularx}
 \nguon{\repo{requirements.txt}{requirements.txt} · \repo{requirements-gpu.txt}{requirements-gpu.txt} · \repo{data/tai_ve.json}{tai\_ve.json} · \repo{data/SOURCE_AND_LICENSE.md}{SOURCE\_AND\_LICENSE.md}}
