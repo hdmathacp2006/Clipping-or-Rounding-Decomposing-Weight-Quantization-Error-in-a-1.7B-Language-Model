@@ -99,3 +99,17 @@ def test_runner_invalidates_state_on_config_change_and_guards_assemble(tmp_path)
 
     cfg_path.write_text(yaml.safe_dump({**written, "seed": written["seed"] + 1}), encoding="utf-8")
     assert finished(Config.load(cfg_path)) == set()
+
+
+def test_registry_with_needs_resolves_dag_and_listing_includes_all_experiments():
+    """TV1 registry & runner: with_needs resolves transitive dependencies and listing() prints every experiment."""
+    from src.pipeline.registry import EXPERIMENTS, with_needs
+    from src.pipeline.runner import listing
+
+    assert with_needs(["budget"], set()) == ["gpu_matrix", "budget"]
+    assert with_needs(["budget"], {"gpu_matrix"}) == ["budget"]
+    with pytest.raises(ValueError, match="Không có thí nghiệm"):
+        with_needs(["khong_ton_tai"], set())
+
+    table = listing()
+    assert all(e.name in table and e.owner in table for e in EXPERIMENTS)

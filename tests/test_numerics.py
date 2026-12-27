@@ -260,3 +260,28 @@ def test_result_rows_labels_and_percentile_tags() -> None:
     assert source_label("group128_p9975", 4, "clip") == "group128_quant/INT4/p9975_clip"
     assert source_label("sinq64", 4, "full") == "sinq128/INT4/g64_full"
     assert source_label("group64_asym", 4, "round") == "group128_asym/INT4/g64_round"
+
+
+def test_sinq_rounding_bounds_rescaling_and_fp32_dequant() -> None:
+    """TV1 SINQ128 rounding bounds: rescaling_term, tile_identity, and sinq_dequant_bounds within (1+u)^4 - 1."""
+    from pathlib import Path
+
+    from src.core.config import Config
+    from src.experiments.rounding_bounds import U64, rescaling_term, sinq_dequant_bounds, tile_identity
+    from src.quant.tv3_sinq import quantize_sinq
+
+    cfg = Config.load(Path(__file__).resolve().parents[1] / "config.yaml")
+    tile = np.random.default_rng(29).laplace(scale=0.04, size=(16, 128))
+    rms = float(np.sqrt(np.mean(tile**2)))
+    sinq_row = {**quantize_sinq(tile, 4, 128).result.breakdown.to_row(),
+                "tensor": "t0", "bits": 4, "granularity": "sinq"}
+    assert rescaling_term(sinq_row, rms) == pytest.approx(
+        4 * U64 * np.sqrt(sinq_row["mse_total"]) * (rms + np.sqrt(sinq_row["mse_total"])), rel=1e-15
+    )
+    summary = list(tile_identity([sinq_row], {"t0": rms}))
+    assert len(summary) == 1 and summary[0]["violations"] == 0 and summary[0]["max_residual_over_bound"] <= 1.0
+
+    dequant_rows = list(sinq_dequant_bounds(cfg, [(dict(tensor="t0", rows=16), tile.ravel())]))
+    assert len(dequant_rows) == 2
+    assert all(r["granularity"] == "sinq" and r["violations"] == 0 and r["max_diff_over_bound"] <= 1.0
+               for r in dequant_rows)
