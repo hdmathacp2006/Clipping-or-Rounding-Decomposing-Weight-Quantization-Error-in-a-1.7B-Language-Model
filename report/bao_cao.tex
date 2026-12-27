@@ -860,21 +860,21 @@ Bảng~\ref{tab:proscons} đối chiếu bốn phương án. Bước nâng cấp
 \toprule
 Phương án & Ưu điểm & Nhược điểm \\
 \midrule
-MinMax & Nhỏ nhất: 4,00 bit/weight. Quantize nhanh nhất, 74,8 ns/weight. Ở INT8 vẫn dùng được: PPL 12,35 so với 11,58 của FP32. & PPL INT4 là $1,6\cdot10^{7}$; clip ở mức tốt nhất vẫn còn 76,4. Nhân weight lớn nhất của fixture với 10 làm MSE tăng 10,4 lần. MSE cao hơn Group128 ít nhất 3,9 lần ở cả 196 ma trận. \\
+MinMax & Nhỏ nhất: 4,00 bit/weight. Quantize 74,8 ns/weight, ngang Group128 (79,3). Ở INT8 vẫn dùng được: PPL 12,35 so với 11,58 của FP32. & PPL INT4 là $1,6\cdot10^{7}$; clip ở mức tốt nhất vẫn còn 76,4. Nhân weight lớn nhất của fixture với 10 làm MSE tăng 10,4 lần. MSE cao hơn Group128 ít nhất 3,9 lần ở cả 196 ma trận. \\
 \addlinespace
-Group128 & Chịu outlier tốt hơn: cùng phép thử với fixture, MSE chỉ tăng 56\%. Khôi phục INT4 nhanh nhất trong ba phương án theo group. & Bỏ phí phần lưới không có dữ liệu: MSE INT4 của Asym chỉ bằng 0,67–0,73 lần. Thêm 0,25 bit/weight so với MinMax. \\
+Group128 & Chịu outlier tốt hơn: cùng phép thử với fixture, MSE chỉ tăng 56\%. Khôi phục INT4 trên CPU nhanh hơn Group128Asym 1,32 lần và SINQ128 1,44 lần. & Bỏ phí phần lưới không có dữ liệu: MSE INT4 của Asym chỉ bằng 0,67–0,73 lần. Thêm 0,25 bit/weight so với MinMax. \\
 \addlinespace
-Group128Asym & MSE thấp hơn Group128 ở 196/196 ma trận, cả INT4 lẫn INT8. PPL INT4 14,15 so với 14,50. Sinh token trên GPU nhanh ngang Group128. & Khi group cân tâm ($d=0$), MSE INT8 cao hơn Group128 4,0\%. Khôi phục trên CPU chậm hơn 1,32 lần. Vẫn mất 22,2\% PPL so với FP32. \\
+Group128Asym & MSE thấp hơn Group128 ở 196/196 ma trận, cả INT4 lẫn INT8. PPL INT4 14,15 so với 14,50. Sinh token trên GPU nhanh ngang Group128: tỉ số thời gian 1,00. & Khi group cân tâm ($d=0$), MSE INT8 cao hơn Group128 4,0\%. Khôi phục trên CPU chậm hơn 1,32 lần. Vẫn mất 22,2\% PPL so với FP32. \\
 \addlinespace
 SINQ128 & $\Delta$NLL INT4 chỉ bằng một nửa Group128Asym (0,1015 so với 0,2006). Sai số đầu ra thấp hơn ở 192/196 ma trận. Dung lượng chỉ thêm 0,1\%. & Quantize chậm hơn 4–10 lần, sinh token chậm hơn 7,4\%. MSE của weight có thể cao hơn Asym tới 131\% (Hình~\ref{fig:reversal}b). Nhạy với clipping hơn hai phương án theo group kia: 19,3 lần. \\
 \bottomrule
 \end{tabularx}
-\nguon{\kq{a3/method_comparison.csv} · \kq{a3/tensor_decision_summary.csv} · \kq{a3/switch_summary.csv} · \kq{a3/sinq_reversal.csv} · \kq{a3/four_sources.csv}}
+\nguon{\kq{tv3/large/cache_steps.csv} · \kq{tv3/report_run/decode_cost.csv} · \kq{a3/kernel_speed.csv} · \kq{a3/method_comparison.csv} · \kq{a3/tensor_decision_summary.csv} · \kq{a3/switch_summary.csv} · \kq{a3/sinq_reversal.csv} · \kq{a3/four_sources.csv}}
 \end{table}
 
 \subsection{Chia group có lợi khi phần lớn group không chứa outlier}
 
-Gọi $f$ là tỉ lệ group có outlier 8σ. Group có outlier phải dùng $s=8\sigma/7$, gần bằng step size của MinMax; chỉ $1-f$ group còn lại được step size nhỏ. Lợi ích vì vậy mất dần khi $f$ tăng. Trên dữ liệu tổng hợp, Group128 giảm 66\% MSE khi $f=12\%$, 46\% khi $f=39\%$, và chỉ 10\% khi $f=87\%$ (Hình~\ref{fig:reversal}d). Các ma trận Qwen nằm ở phía có lợi (Bảng~\ref{tab:proscons}).
+Gọi $f$ là tỉ lệ group có outlier 8σ. Group có outlier phải dùng $s=8\sigma/7$, gần bằng step size của MinMax; chỉ $1-f$ group còn lại được step size nhỏ. Lợi ích vì vậy mất dần khi $f$ tăng. Trên dữ liệu tổng hợp, Group128 giảm 66\% MSE khi $f=12\%$, 46\% khi $f=39\%$, và chỉ 10\% khi $f=87\%$ (Hình~\ref{fig:reversal}d). Các ma trận Qwen nằm xa về phía có lợi: trên 21 tile, nhiều nhất 0,8\% group có weight vượt 8σ (\kq{a3/tiles_outlier_groups.csv}).
 
 \subsection{Zero-point có lợi khi group lệch tâm}\label{sec:zero}
 
@@ -903,9 +903,9 @@ Trong~\eqref{eq:ratio}, $\lambda_b^2$ là phần lợi do lưới có thêm mộ
 \begin{equation}\label{eq:dstar}
   \frac{\lambda_b^2}{(1+d)^2}<4^{-\Delta b}\iff d>d^\ast=\lambda_b\,2^{\Delta b}-1.
 \end{equation}
-Ở INT4, $d^\ast<0$ nên zero-point luôn có lợi. Ở INT8, $d^\ast\approx0,040$.
+Ở INT4, $d^\ast<0$, nên theo công thức zero-point luôn có lợi. Ở INT8, $d^\ast\approx0,040$.
 
-Trên 196 ma trận, median của $d_g$ nằm từ 0,075 đến 0,101, đều lớn hơn $d^\ast$. Thay median này vào công thức một $d$, tỉ số dự báo ở INT4 là 0,72–0,75, còn đo được 0,67–0,73; ở INT8 là 0,82–0,86, còn đo được 0,76–0,84. Dự báo cao hơn số đo 3–10\% vì mẫu số của~\eqref{eq:ratio} chịu ảnh hưởng nhiều hơn của các group có $d_g$ lớn (\kq{a3/tensor_decision.csv}). Khi $d=0$, không bỏ qua được việc làm tròn $z_g$: tỉ số đo ở INT8 là 1,04 thay vì 0,99.
+Trên 196 ma trận, median của $d_g$ nằm từ 0,075 đến 0,101, đều lớn hơn $d^\ast$. Thay median này vào công thức một $d$, tỉ số dự báo ở INT4 là 0,72–0,75, còn đo được 0,67–0,73; ở INT8 là 0,82–0,86, còn đo được 0,76–0,84. Dự báo cao hơn số đo 3–10\% vì mẫu số của~\eqref{eq:ratio} chịu ảnh hưởng nhiều hơn của các group có $d_g$ lớn (\kq{a3/tensor_decision.csv}). Khi $d=0$, không bỏ qua được việc làm tròn $z_g$: tỉ số đo ở INT8 là 1,04 thay vì 0,99, còn ở INT4 zero-point chỉ bù được chi phí ở 13/21 block. Từ $d=0,01$ trở lên, ở INT4 nó có lợi ở 21/21 block (\kq{a3/switch_summary.csv}).
 
 \subsection{Cân bằng giảm được MSE khi weight lớn nằm đúng ở cột được chia}
 
@@ -935,6 +935,12 @@ Tỉ số $\rho$ không phụ thuộc $r$, nên chỉ scale cột làm thay đ�
 
 Trên 42 tile × 2 mức bit, tỉ số đo được lệch khỏi $\rho$ không quá 1,9\%, và dấu của $\rho-1$ cho đúng phương án có MSE thấp hơn ở 41/42 tile (\kq{a3/tiles_methods.csv}). Điều kiện về vị trí cũng thấy được trên số liệu: tỉ lệ hàng có weight lớn nhất nằm trong 8 cột có $\sigma$ lớn nhất tương quan âm với tỉ số MSE, Spearman −0,64 [−0,80; −0,41]. Riêng mức mất cân bằng $I$ thì không: −0,05 [−0,33; 0,23], vì $I$ không cho biết cực trị nằm ở cột nào (\kq{a3/sinq_traits.csv}).
 
+\textbf{Khi biết input.} Theo Mệnh đề~\ref{prop:output}, sai số đầu ra cộng $a_j$ của từng cột với trọng số $v_j$. Bỏ phần tương quan giữa các cột và lập luận như trên, tỉ số sai số đầu ra của SINQ128 và Group128Asym là
+\begin{equation}\label{eq:rhov}
+  \rho_v=\frac{\sum_jv_jt_j^2}{\sum_jv_j}\cdot\frac{\sum_iR_i(WD_t^{-1})^2}{\sum_iR_i(W)^2}.
+\end{equation}
+Khi mọi $v_j$ bằng nhau, $\rho_v=\rho$. Khi cột có $t_j$ lớn nhận input nhỏ, $\rho_v<\rho$: SINQ128 có thể có MSE cao hơn mà sai số đầu ra vẫn thấp hơn.
+
 %======================================================================
 \section{Bảng quyết định và thí nghiệm nghịch}\label{sec:dec}
 
@@ -943,46 +949,52 @@ Trên 42 tile × 2 mức bit, tỉ số đo được lệch khỏi $\rho$ không
 \begin{figure}[b]
 \centering
 \hinh{nghich}
-\caption{(a), (b): MSE của SINQ128 so với Group128Asym, tile tổng hợp 1024×128, INT4, 30 seed. (c): MSE của Group128Asym chia cho Group128, group thật của 21 block bị ép về $d$ cho trước; vạch là min–max giữa các block. (d): Group128 so với MinMax trên weight tổng hợp phân phối Laplace, 30 seed, kèm CI 95\%; vạch ngang là mức hòa vốn. Đường đứt là công thức~\eqref{eq:rho} ở (a), (b) và~\eqref{eq:ratio} ở (c).}\label{fig:reversal}
-\nguon{\kq{a3/sinq_reversal.csv} · \kq{a3/switch_summary.csv} · \kq{a3/outlier_reversal_summary.csv}}
+\caption{(a), (b): MSE của SINQ128 so với Group128Asym, tile tổng hợp 1024×128, INT4, 30 seed; ở (b), mỗi hàng có một đỉnh. (c): MSE của Group128Asym chia cho Group128, group thật của 21 block bị ép về $d$ cho trước; vạch là min–max giữa các block. (d): Group128 so với MinMax trên weight tổng hợp phân phối Laplace, 30 seed, kèm CI 95\%; vạch ngang là mức hòa vốn. Đường đứt là công thức~\eqref{eq:rho} ở (a), (b) và~\eqref{eq:ratio} ở (c).}\label{fig:reversal}
+\nguon{\kq{a3/sinq_reversal.csv} · \kq{a3/reversal_controls.csv} · \kq{a3/switch_summary.csv} · \kq{a3/outlier_reversal_summary.csv}}
 \end{figure}
 
+Mỗi bit thêm vào mã làm MSE giảm 4 lần, nên dùng thêm $\Delta b$ bit/weight chỉ có lợi khi MSE còn dưới $4^{-\Delta b}$ lần. Với 0,25 bit của Group128, MSE phải giảm ít nhất 29\%. Group128 hòa vốn khi 62\% [61; 63] group có outlier 8σ (Hình~\ref{fig:reversal}d). Với outlier cao 16σ và 24σ, điểm hòa vốn là 68\% và 69\% (\kq{a3/outlier_break_even.csv}). Với 0,0625 bit của zero-point, tỉ số MSE phải dưới 0,917, tức $d>d^\ast$ ở~\eqref{eq:dstar}.
 
-Mỗi bit thêm vào mã làm MSE giảm 4 lần, nên dùng thêm $\Delta b$ bit/weight chỉ có lợi khi MSE còn dưới $4^{-\Delta b}$ lần. Với 0,25 bit của Group128, MSE phải giảm ít nhất 29\%. Khi 63\% group có outlier, mức giảm là 28,2\% [26,9; 29,8]: CI chứa mức hòa vốn 29,3\%, nên hai phương án ngang nhau (Hình~\ref{fig:reversal}d). Với 0,0625 bit của zero-point, tỉ số MSE phải dưới 0,917, tức $d>d^\ast$ ở~\eqref{eq:dstar}.
-
-\textbf{Cách đo.} Mọi đặc tính trừ sai số đầu ra tính được từ weight trong một lượt quét: tỉ lệ group có $|w|>8\sigma$, median của $d$, và $\rho$ sau khi chạy Thuật toán~\ref{alg:sinq}. Sai số đầu ra cần chạy mô hình trên vài tài liệu.
+\textbf{Cách đo.} Từ weight, một lượt quét cho tỉ lệ $f$ của các group có $|w|>8\sigma$ và median của $d$; chạy Thuật toán~\ref{alg:sinq} cho thêm $\rho$. Riêng $\rho_v$ cần $v_j$, lấy từ một lượt chạy mô hình FP32 trên vài tài liệu.
 
 \begin{table}[H]
-\caption{Bảng quyết định: đo đặc tính của weight, rồi chọn. Outlier là weight 8σ.}\label{tab:decision}
-\footnotesize\begin{tabularx}{\linewidth}{|L{0.98}|l|L{1.27}|L{0.75}|}
+\caption{Bảng quyết định, đọc lần lượt bốn bước. $f$: tỉ lệ group có weight vượt 8σ.}\label{tab:decision}
+\footnotesize\begin{tabularx}{\linewidth}{|L{0.93}|l|L{1.32}|L{0.75}|}
 \toprule
 Đặc tính đo được & Chọn & Bằng chứng & Chi phí hoặc rủi ro \\
 \midrule
-INT4, dưới khoảng 63\% group có outlier & Group128 & Ở 39\% group: MSE giảm 46\% so với MinMax, vượt mức hòa vốn 29\% & +0,25 bit/weight \\
-INT4, trên khoảng 63\% group có outlier & MinMax & Ở 87\% group: Group128 chỉ giảm 10\% MSE, không đủ bù & Bất lợi nếu outlier thưa \\
-\addlinespace
-INT8, $d\ge0,04$ & Group128Asym & 196/196 ma trận: tỉ số MSE 0,76–0,84 & +0,0625 bit/weight \\
-INT8, $d<0,04$ & Group128 & Ép $d=0$: tỉ số 1,04; thêm bit không có lợi ở cả 21 block & Bất lợi nếu đo sai $d$ \\
-\addlinespace
-INT4, đo được sai số đầu ra và SINQ128 thấp hơn & SINQ128 & PPL 12,82 so với 14,15; sai số đầu ra thấp hơn ở 192/196 ma trận & Thêm một scale mỗi cột; chạy chậm hơn \\
-INT4, chỉ có weight, $\rho<1$ & SINQ128 & Cột chênh nhau 10 lần: MSE thấp hơn Asym 49\%; dấu của $\rho-1$ đúng ở 41/42 tile & Như trên \\
-INT4, chỉ có weight, $\rho>1$ & Group128Asym & Đỉnh 8σ ở cột $\sigma$ nhỏ: MSE của SINQ128 cao hơn 131\% & Không dự báo được sai số đầu ra \\
-\addlinespace
-INT4 theo group, chọn threshold & P100 & Group128: P99,95 đã kém hơn 0,029 [0,026; 0,031]. SINQ128: P99,75 thì PPL lên 13,44 & MSE cao hơn \\
-INT4, buộc dùng MinMax & P99,9 & PPL 76,4 so với $1,6\cdot10^{7}$ ở P100 và 327 ở P99, mức mà MSE chọn & PPL vẫn rất cao \\
-INT8, chọn threshold & P100 & Clip ở mức MSE nhỏ nhất: MinMax kém hơn 7,0\%, ba phương án kia đổi không quá 0,0006 & MSE cao hơn \\
+\multicolumn{4}{|l|}{\textbf{Bước 1: có chia group không?}} \\
+$f<62\%$ (68–69\% nếu outlier cao 16–24σ) & Chia group & 21 tile Qwen: $f\le0,8\%$. MSE của MinMax cao hơn Group128 ít nhất 3,9 lần ở 196/196 ma trận & +0,25 bit/weight \\
+$f$ cao hơn mức đó & MinMax & Dữ liệu tổng hợp, $f=87\%$: Group128 chỉ giảm 10\% MSE, dưới mức hòa vốn 29\% & Bất lợi nếu outlier thưa \\
+\midrule
+\multicolumn{4}{|l|}{\textbf{Bước 2: đã chia group, có thêm zero-point không?}} \\
+$d\ge0,04$ ở INT8, $d\ge0,01$ ở INT4 & Group128Asym & 196/196 ma trận: tỉ số MSE 0,76–0,84 ở INT8 và 0,67–0,73 ở INT4 & +0,0625 bit/weight \\
+$d$ nhỏ hơn mức đó & Group128 & Ép $d=0$: chỉ bù được chi phí ở 0/21 block INT8 và 13/21 block INT4 & Bất lợi nếu đo sai $d$ \\
+\midrule
+\multicolumn{4}{|l|}{\textbf{Bước 3: đã có zero-point, có cân bằng hàng và cột không?}} \\
+INT4, $\rho_v<1$ hoặc đo thấy sai số đầu ra thấp hơn & SINQ128 & Sai số đầu ra thấp hơn ở 192/196 ma trận; PPL 12,82 so với 14,15 & Một scale mỗi cột; sinh token chậm hơn 7,4\% \\
+INT4, $\rho_v>1$ & Group128Asym & Đặt $v_j=t_j^2$: SINQ128 kém hơn ở 17/21 tile. Xáo cột của sai số trên mô hình: $\Delta$NLL ít nhất 0,307 so với 0,2006 & Phải chạy mô hình để có $v_j$ \\
+INT4, chỉ cần MSE nhỏ & Theo dấu của $\rho-1$ & Dấu đúng ở 41/42 tile & Không dùng để chọn cho mô hình \\
+INT8 & Group128Asym & Hiệu $\Delta$NLL với SINQ128 qua tám lưới: −0,0002 [−0,0011; 0,0006] & Lợi ích dưới mức dao động do lưới \\
+\midrule
+\multicolumn{4}{|l|}{\textbf{Bước 4: chọn threshold nào?}} \\
+Có chia group & P100 & INT4: P99,95 làm Group128 kém hơn 0,029 [0,026; 0,031]. INT8: đổi không quá 0,0006 & MSE cao hơn \\
+MinMax INT4 & P99,9 & PPL 76,4 so với $1,6\cdot10^{7}$ ở P100 và 327 ở P99, mức mà MSE chọn & PPL vẫn rất cao \\
+MinMax INT8 & P100 & Clip ở mức MSE nhỏ nhất làm $\Delta$NLL tăng 7,0\% & MSE cao hơn \\
 \bottomrule
 \end{tabularx}
-\nguon{\kq{a3/outlier_reversal_summary.csv} · \kq{a3/tensor_decision.csv} · \kq{a3/switch_summary.csv} · \kq{a3/tiles_methods.csv} · \kq{a3/sinq_reversal.csv} · \kq{a3/mechanism_variants.csv} · \kq{a3/four_thresholds.csv}}
+\nguon{\kq{a3/tiles_outlier_groups.csv} · \kq{a3/outlier_reversal_summary.csv} · \kq{a3/tensor_decision.csv} · \kq{a3/switch_summary.csv} · \kq{a3/sinq_output_summary.csv} · \kq{a3/input_power.csv} · \kq{a3/limits_scores.csv} · \kq{a3/tiles_methods.csv} · \kq{a3/four_grid_pairs.csv} · \kq{a3/mechanism_variants.csv} · \kq{a3/four_thresholds.csv}}
 \end{table}
 
-Hai dòng đầu của Bảng~\ref{tab:decision} chỉ có bằng chứng trên dữ liệu tổng hợp. Dòng $\rho>1$ có thể chọn sai cho mô hình: 53/53 ma trận Qwen có MSE của SINQ128 cao hơn vẫn có sai số đầu ra thấp hơn. Nếu có dữ liệu chạy thử, nên dùng dòng “đo được sai số đầu ra”.
+Với Qwen3-1.7B ở INT4, bốn bước dẫn tới SINQ128 ở P100. Ở bước 3 không được thay $\rho_v$ bằng MSE: chọn theo MSE chỉ khớp với sai số đầu ra ở 139/196 ma trận, và cả 53/53 ma trận có MSE của SINQ128 cao hơn đều có sai số đầu ra thấp hơn. Nhóm kiểm $\rho_v$ trên tile thật với input đặt trước; còn trên mô hình, nhóm đo thẳng sai số đầu ra.
 
 \subsection{Thí nghiệm nghịch: điều kiện SINQ128 kém hơn Group128Asym}\label{sec:reversal}
 
-Ở Hình~\ref{fig:reversal}b, nhóm dựng tile có 64 cột với $\sigma$ gấp 4 lần các cột kia, rồi đặt vào mỗi hàng một đỉnh ở cột có $\sigma$ \emph{nhỏ}. Không có đỉnh, SINQ128 tốt hơn Asym 19,3\%; đỉnh 8σ làm MSE của nó cao hơn 131\%.
+Ở Hình~\ref{fig:reversal}b, nhóm dựng tile có 64 cột với $\sigma$ gấp 4 lần các cột kia, rồi đặt vào mỗi hàng một đỉnh ở cột có $\sigma$ \emph{nhỏ}. SINQ128 thua khi đỉnh cao từ 3σ đến 24σ; ở 8σ, MSE của nó cao hơn 131\%. Ở 2σ và 32σ, nó vẫn thắng.
 
-SINQ128 thua vì weight lớn nhất nằm ở cột có $\sigma$ nhỏ. Cột này có $t_j$ nhỏ, nên sau khi chia cho $t_j$, đỉnh vẫn quyết định step size của cả hàng. Các cột có $t_j$ lớn lại nhân step size đó lên, nên sai số tăng. Đỉnh cao hẳn, 32σ, thì làm $\sigma$ của chính cột đó lớn lên; $t_j$ hấp thụ được nó và SINQ128 lại tốt hơn 7,2\%.
+\textbf{Nguyên nhân.} Cột có $\sigma$ nhỏ có $t_j$ nhỏ, nên sau khi chia cho $t_j$, đỉnh vẫn quyết định step size của cả hàng. Các cột có $t_j$ lớn lại nhân step size đó lên, nên sai số tăng. Hai phép đối chứng, làm sau khi đã biết kết quả, xác nhận điều này (\kq{a3/reversal_controls.csv}). Thứ nhất, cùng đỉnh đó đặt ở cột có $\sigma$ \emph{lớn} thì SINQ128 thắng ở mọi độ cao, từ 19\% đến 41\%. Thứ hai, ở đỉnh 8σ, bỏ scale cột ($t=\mathbf 1$) thì chênh lệch về 0, còn bỏ scale hàng ($r=\mathbf 1$) thì vẫn là 131\%. Đỉnh 32σ làm $\sigma$ của chính cột đó lớn lên: $t_j$ của nó bằng 1,00 lần căn trung bình bình phương của $t$, so với 0,47 lần ở 8σ, nên điều kiện thua của Mệnh đề~\ref{prop:rho} không còn.
+
+\textbf{Thí nghiệm nghịch theo sai số đầu ra.} MSE không đại diện cho mô hình, nên nhóm thử lại với sai số đầu ra trên 21 tile thật ở INT4, cho các cột input không tương quan và có năng lượng $v_j=t_j^{\gamma}$. Khi cột có weight lớn nhận input nhỏ ($\gamma=-2$), SINQ128 chỉ thua ở 1/21 tile; khi cột đó nhận input lớn ($\gamma=2$), nó thua ở 17/21 tile. Qua 7 giá trị $\gamma$, dấu của $\rho_v-1$ đúng ở cả 147/147 lần thử, nên $\rho_v=1$ là điểm chuyển (\kq{a3/input_power.csv}). Phép xáo cột ở Mục~\ref{sec:out} cho cùng kết luận trên mô hình thật: mất sự khớp giữa sai số và input thì $\Delta$NLL của SINQ128 lên ít nhất 0,307, cao hơn 0,2006 của Group128Asym.
 
 Ở Hình~\ref{fig:reversal}a, độ lệch chuẩn của các cột trải từ 1 đến $\kappa$ lần, và MSE của SINQ128 thấp hơn 49\% ở $\kappa=10$. Từ $\kappa=30$, công thức dự báo quá lạc quan, vì với Asym các cột quá nhỏ bị làm tròn hẳn về 0. Sai số của chúng khi đó là chính $w$, nhỏ hơn mức $s^{2}/12$ mà công thức giả định.
 
@@ -1043,7 +1055,7 @@ CI của các đại lượng khác cũng là percentile bootstrap, chỉ khác 
 
 Trong 81 dự đoán, 57 đúng, 22 sai và 2 không kết luận được vì thời gian đo dao động giữa các lượt. Bảng~\ref{tab:wrong} liệt kê đủ 22 dự đoán sai; ba dự đoán tuần 8 không chứng minh được là viết trước khi đo, và bộ E5–E14 được commit sau lượt đo (\repo{README.md}{README}, mục 6.1). Nhóm đã rút 13 dự đoán về các phương án, mô hình và văn bản không còn dùng (ba từng chấm là sai), ghi tên ở mục 6.1 vừa dẫn. Ba nhóm đầu có chung một lỗi: suy ra mô hình sẽ thế nào từ một đại lượng khác, thay vì đo thẳng trên mô hình.
 
-\begin{table}[t]
+\begin{table}[!b]
 \caption{Đủ 22 dự đoán sai, xếp theo nguyên nhân. Mã đứng đầu là mã trong tệp dự đoán; $k$ là tỉ số $k_{\text{clip}}/k_{\text{round}}$.}\label{tab:wrong}
 \footnotesize\begin{tabularx}{\linewidth}{|L{0.42}|L{1.58}|}
 \toprule
@@ -1056,9 +1068,9 @@ E5: $k$ ở P99,9 gấp 5–40 lần ở P99,75 $\to$ \emph{0,90 lần}. E13: lo
 Áp đường cong của Group128 cho SINQ128 (3) &
 H8, H9: mọi phương án theo group cần threshold từ P99,99 $\to$ \emph{SINQ128 chịu được tới P99,95}. M4: ở P99,9, SINQ128 kém hơn P100 $\to$ \emph{tốt hơn 0,0032}. \\
 Đoán độ lớn của một hiệu ứng nhỏ (6) &
-E14: thêm hai mức sát P100 làm đổi $p^\ast$ ở ít nhất 3/21 block $\to$ \emph{0/21}. E1c-4: $p^\ast$ trải không quá 0,5 điểm phần trăm $\to$ \emph{0,95}. E6: hạng chéo dương ở ít nhất 60\% hàng $\to$ \emph{43,9\%}. P1: xáo threshold làm $\Delta$NLL dao động ít nhất 0,02 $\to$ \emph{0,0076}. S6: $\kappa=1$ thì SINQ128 không có lợi $\to$ \emph{MSE thấp hơn 0,2\%}. M9: ở INT8, SINQ128 tốt hơn Group128Asym $\to$ \emph{hiệu −0,0002, CI chứa 0}. \\
+E14: thêm hai mức sát P100 làm đổi $p^\ast$ ở ít nhất 3/21 block $\to$ \emph{0/21}, vì cực tiểu INT8 đều nằm từ P99,999 trở xuống. E1c-4: $p^\ast$ trải không quá 0,5 điểm phần trăm $\to$ \emph{0,95}, vì đuôi weight không giống nhau như đã đoán: $W^K$ layer 27 cần P99,95, 20 block kia chỉ cần P99–P99,75. E6: hạng chéo dương ở ít nhất 60\% hàng $\to$ \emph{43,9\%}, vì rounding error không cùng dấu với weight như đã đoán. P1: xáo threshold làm $\Delta$NLL dao động ít nhất 0,02 $\to$ \emph{0,0076}, vì chênh lệch 0,0554 ở P99,9 không đến từ nhiễu rounding. S6: $\kappa=1$ thì SINQ128 không có lợi $\to$ \emph{MSE thấp hơn 0,2\%}, vì $\sigma$ mẫu của các cột vẫn khác nhau nên $t$ khác 1. M9: ở INT8, SINQ128 tốt hơn Group128Asym $\to$ \emph{hiệu −0,0002, CI chứa 0}, vì hiệu này nhỏ hơn dao động do lưới. \\
 Chưa từng chạy INT4 thật (3) &
-K2: scale cột tốn không quá 5\% $\to$ \emph{7,4\% khi sinh token}. K3: bộ nhớ GPU lệch dung lượng tệp không quá 2\% $\to$ \emph{ít hơn 31\%}. K4: mọi phép nhân INT4 nhanh hơn BF16 $\to$ \emph{SINQ128 chậm hơn 1,31 lần}. \\
+K2: scale cột tốn không quá 5\% $\to$ \emph{7,4\% khi sinh token}, vì $t\odot\mathbf x$ là một lệnh gọi GPU riêng. K3: bộ nhớ GPU lệch dung lượng tệp không quá 2\% $\to$ \emph{ít hơn 31\%}, vì tệp giữ embedding ở FP32 còn GPU dùng BF16. K4: mọi phép nhân INT4 nhanh hơn BF16 $\to$ \emph{SINQ128 chậm hơn 1,31 lần}, cùng lý do với K2. \\
 \bottomrule
 \end{tabularx}
 \nguon{\kq{a3/week8_verdicts.csv} · \kq{a3/e1_e3_verdicts.csv} · \kq{a3/holdout/holdout_verdicts.csv} · \kq{a3/mechanism_verdicts.csv} · \kq{a3/sinq_verdicts.csv} · \kq{a3/limits_verdicts.csv} · \kq{a3/deployment_verdicts.csv} · \kq{a3/four_methods_verdicts.csv}}

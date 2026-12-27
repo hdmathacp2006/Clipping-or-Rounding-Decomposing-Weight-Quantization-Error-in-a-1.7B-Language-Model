@@ -1,5 +1,5 @@
 {
-  "config_sha256": "55adeb455afac7ca1eef01c271b1f3a706411d0724c721b85318bb0c4c05167e",
+  "config_sha256": "dd8e58edc0fe03f46cfbd788086d1105d4e20aff484e4b2a0b83633ffc6f9047",
   "da_xong": [
     "fixture",
     "outliers",
@@ -12,6 +12,7 @@
     "sinq_balance",
     "worked_example",
     "sinq_reversal",
+    "reversal_controls",
     "holdout",
     "complexity",
     "coverage",

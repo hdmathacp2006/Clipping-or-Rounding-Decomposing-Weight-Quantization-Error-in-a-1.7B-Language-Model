@@ -18,6 +18,9 @@ class Evidence:
         self.switch = {(r["bits"], float(r["off_centre"])): r for r in rows("switch_summary")}
         self.decode = {r["method"]: r for r in read_csv_rows(results / "tv3/report_run/decode_cost.csv")}
         self.curve = {r["variant"]: r for r in rows("mechanism_variants") if r["kind"] == "full"}
+        self.even = {r["severity"]: r for r in rows("outlier_break_even")}
+        self.worst_tile = max(float(r["groups_hit"]) for r in rows("tiles_outlier_groups"))
+        self.power = {r["input_power"]: r for r in rows("input_power")}
         self.density = {float(r["p_times_group"]): r for r in rows("outlier_reversal_summary")
                         if (r["group_size"], r["severity"], r["method"]) == ("128", "8", "group128_quant")}
         self.reversal = {(r["axis"], float(r["column_ratio"]), float(r["amplitude"])): r for r in rows("sinq_reversal")}
@@ -49,56 +52,56 @@ class Evidence:
 
 
 def outlier_rows(e: Evidence) -> list[tuple]:
-    """Hai dòng về mật độ ngoại lai: Group128 hay MinMax. Mật độ có CI chứa mức hòa vốn thì không thuộc dòng nào."""
-    clear = lambda r, bound, sign: sign * (float(r[bound]) - float(r["break_even_share"])) > 0
-    sparse = e.density[max(k for k, r in e.density.items() if clear(r, "saved_low", 1))]
-    dense = e.density[min(k for k, r in e.density.items() if clear(r, "saved_high", -1))]
+    """Bước 1, chia nhóm hay không: điểm hòa vốn theo độ cao ngoại lai, và mật độ đầu tiên có CI nằm hẳn dưới mức hòa vốn."""
+    dense = e.density[min(k for k, r in e.density.items() if float(r["saved_high"]) < float(r["break_even_share"]))]
+    share = lambda severity: vn(100 * float(e.even[severity]["groups_at_break_even"]), ".0f")
     return [
-        (f'INT4, tối đa {vn(100 * float(sparse["groups_hit"]), ".0f")}% nhóm có trọng số 8σ', "Group128",
-         f'MSE giảm {vn(100 * float(sparse["saved_share"]), ".0f")}% so với MinMax, cao hơn mức hòa vốn '
-         f'{vn(100 * float(sparse["break_even_share"]), ".0f")}% (tổng hợp); 196/196 tensor Qwen: MinMax/Group128 ≥ '
+        (f'Dưới {share("8")}% nhóm có trọng số vượt 8σ ({share("16")}–{share("24")}% nếu ngoại lai cao 16–24σ)', "Chia nhóm",
+         f'21 mảnh Qwen: nhiều nhất {vn(100 * e.worst_tile, ".1f")}% nhóm; 196/196 tensor Qwen: MinMax/Group128 ≥ '
          f'{vn(e.tensors["4"]["min_minmax_over_group"], ".1f")} lần', "+0,25 bit/trọng số"),
-        (f'INT4, từ {vn(100 * float(dense["groups_hit"]), ".0f")}% nhóm có trọng số 8σ', "MinMax",
-         f'Group128 chỉ còn giảm {vn(100 * float(dense["saved_share"]), ".0f")}% MSE, không bù được 0,25 bit (tổng hợp)',
-         "Mất phần lợi nếu ngoại lai thưa đi")]
+        ("Nhiều hơn mức đó", "MinMax",
+         f'Ở {vn(100 * float(dense["groups_hit"]), ".0f")}% nhóm, Group128 chỉ còn giảm {vn(100 * float(dense["saved_share"]), ".0f")}% MSE, '
+         "không bù được 0,25 bit (tổng hợp)", "Mất phần lợi nếu ngoại lai thưa đi")]
 
 
 def off_centre_rows(e: Evidence) -> list[tuple]:
-    """Hai dòng về độ lệch tâm d ở INT8: thêm zero-point hay không."""
+    """Bước 2, thêm zero-point hay không: độ lệch tâm d ở hai số bit."""
     point = float(e.switch[("8", 0.0)]["switch_point"])
-    below, above, centred, int8 = e.switch[("8", 0.04)], e.switch[("8", 0.05)], e.switch[("8", 0.0)], e.tensors["8"]
-    span = "–".join(vn(int8[k], ".2f") for k in ("min_asym_over_sym", "max_asym_over_sym"))
+    first = min(d for (bits, d), r in e.switch.items() if bits == "4" and r["blocks_paying_back"] == r["blocks"])
+    span = lambda bits: "–".join(vn(e.tensors[bits][k], ".2f") for k in ("min_asym_over_sym", "max_asym_over_sym"))
+    paid = lambda bits: f'{e.switch[(bits, 0.0)]["blocks_paying_back"]}/21 khối INT{bits}'
     return [
-        (f"INT8, độ lệch tâm d ≥ {vn(point, '.2f')}", "Group128Asym",
-         f'{int8["asym_pays"]}/196 tensor: MSE Asym/đối xứng {span}; điểm đổi đo được: {below["blocks_paying_back"]}/21 '
-         f'khối ở d = 0,04, {above["blocks_paying_back"]}/21 ở d = 0,05', f'+0,0625 bit/trọng số; {e.slower("group128_asym")}'),
-        (f"INT8, d < {vn(point, '.2f')}", "Group128",
-         f'Khối thật ép d = 0: Asym/đối xứng {vn(centred["median_ratio"], ".2f")}, đáng thêm bit ở '
-         f'{centred["blocks_paying_back"]}/21 khối', "Mất phần lợi của Asym nếu đo sai d")]
+        (f"Đã chia nhóm, d ≥ {vn(point, '.2f')} ở INT8 hoặc d ≥ {vn(first, '.2f')} ở INT4", "Group128Asym",
+         f'{e.tensors["8"]["asym_pays"]}/196 tensor: MSE Asym/đối xứng {span("8")} ở INT8, {span("4")} ở INT4; điểm đổi đo được ở INT8: '
+         f'{e.switch[("8", 0.04)]["blocks_paying_back"]}/21 khối ở d = 0,04, {e.switch[("8", 0.05)]["blocks_paying_back"]}/21 ở d = 0,05',
+         f'+0,0625 bit/trọng số; {e.slower("group128_asym")}'),
+        ("Đã chia nhóm, d nhỏ hơn mức đó", "Group128", f'Khối thật ép d = 0: chỉ đáng thêm bit ở {paid("8")}, {paid("4")}',
+         "Mất phần lợi của Asym nếu đo sai d")]
 
 
 def sinq_rows(e: Evidence) -> list[tuple]:
-    """Ba dòng về SINQ128: có dữ liệu chạy thử, và hai trường hợp chỉ có trọng số (dấu của ρ − 1)."""
+    """Bước 3, cân bằng hay không: hai dòng theo sai số đầu ra, một dòng khi mục tiêu chỉ là MSE."""
     ppl, pair, output = e.ppl, e.pair, e.output
     mse_higher = int(output["tensors"]) - int(output["mse_lower"])
     change = lambda key: (f'{vn(100 * float(e.reversal[key]["relative_change"]), "+.0f")}% '
                           f'(Δ MSE [{vn(e.reversal[key]["ci_low"], ".2g")}; {vn(e.reversal[key]["ci_high"], ".2g")}])')
     agree = sum((float(r["predicted_sinq_over_asym"]) < 1) == (float(r["sinq_over_asym"]) < 1) for r in e.tiles)
+    against = e.power["2"]
     return [
-        ("INT4, mục tiêu là chất lượng mô hình, có dữ liệu chạy thử để đo sai số đầu ra", "SINQ128",
+        ("INT4, ρ_v < 1 hoặc đo thấy sai số đầu ra thấp hơn", "SINQ128",
          f'PPL {vn(ppl["sinq128_int4"], ".2f")} so với {vn(ppl["group128_asym_int4"], ".2f")} của Asym, ΔNLL {vn(pair["delta_nll_per_token"], "+.3f")} '
          f'[{vn(pair["ci_low"], ".3f")}; {vn(pair["ci_high"], ".3f")}]; sai số đầu ra thấp hơn ở {output["output_lower"]}/{output["tensors"]} ma trận',
          f'Thêm một scale mỗi cột; {e.slower("sinq128")}'),
-        ("Chỉ có trọng số; cột σ lớn cũng giữ cực trị của hàng: ρ < 1", "SINQ128",
-         f'σ cột chênh 10 lần: MSE so với Asym {change(("column_ratio", 10.0, 0.0))}; dấu của ρ − 1 đúng ở {agree}/{len(e.tiles)} mảnh thật',
-         "Như hàng trên"),
-        ("Chỉ có trọng số; cực trị của hàng nằm ngoài các cột σ lớn: ρ > 1", "Group128Asym",
-         f'Đỉnh 8σ ở cột σ nhỏ: MSE SINQ128 so với Asym {change(("spike", 4.0, 8.0))}',
-         f'Có thể chọn sai: {output["output_lower_while_mse_higher"]}/{mse_higher} ma trận Qwen có MSE của SINQ128 cao hơn vẫn có sai số đầu ra thấp hơn')]
+        ("INT4, cột trọng số lớn nhận đầu vào lớn: ρ_v > 1", "Group128Asym",
+         f'Đặt v_j = t_j²: SINQ128 kém hơn ở {against["sinq_higher"]}/{against["tiles"]} mảnh thật', "Phải chạy mô hình để có v_j"),
+        ("INT4, chỉ cần MSE trọng số nhỏ", "SINQ128 nếu ρ < 1, Group128Asym nếu ρ > 1",
+         f'Dấu của ρ − 1 đúng ở {agree}/{len(e.tiles)} mảnh thật; σ cột chênh 10 lần: {change(("column_ratio", 10.0, 0.0))}; '
+         f'đỉnh 8σ ở cột σ nhỏ: {change(("spike", 4.0, 8.0))}',
+         f'Không dùng để chọn cho mô hình: {output["output_lower_while_mse_higher"]}/{mse_higher} ma trận Qwen có MSE của SINQ128 cao hơn vẫn có sai số đầu ra thấp hơn')]
 
 
 def threshold_rows(e: Evidence) -> list[tuple]:
-    """Hai dòng về ngưỡng: P100 ở INT4 (theo mô hình) và INT8 (theo MSE)."""
+    """Bước 4, hai dòng về ngưỡng: P100 ở INT4 (theo mô hình) và INT8 (theo MSE)."""
     nearest = min((r for k, r in e.curve.items() if k != "p100_full"), key=lambda r: float(r["dnll"]))
     name = nearest["variant"].removesuffix("_full").upper().replace(".", ",")
     gain = max(float(e.summary[("8", g)]["median_gain_over_p100"]) for g in ("group", "group_asym", "sinq"))
@@ -114,14 +117,15 @@ def threshold_rows(e: Evidence) -> list[tuple]:
 def decision_table(results: Path) -> str:
     """Bảng "đo đặc tính X → chọn Y → bằng chứng Z → giá phải trả", tính từ các CSV.
 
-    Các dòng về zero-point dùng 196 tensor đầy đủ và nhóm thật; dòng về ngoại lai và hai dòng của SINQ128 chỉ có trọng số
+    Đọc lần lượt bốn bước: chia nhóm, zero-point, cân bằng, ngưỡng. Các dòng về zero-point dùng 196 tensor đầy đủ và nhóm thật; dòng về ngoại lai và hai dòng của SINQ128 chỉ có trọng số
     dùng thí nghiệm nghịch, nơi mỗi lần chỉ một đặc tính thay đổi.
     """
     e = Evidence(results)
     rows = [*outlier_rows(e), *off_centre_rows(e), *sinq_rows(e), *threshold_rows(e)]
-    links = ("switch_summary", "sinq_reversal", "tiles_methods", "mechanism_variants", "outlier_reversal_summary")
+    links = ("switch_summary", "sinq_reversal", "tiles_methods", "mechanism_variants", "outlier_reversal_summary",
+             "outlier_break_even", "tiles_outlier_groups", "input_power")
     return table("Bảng quyết định: đo đặc tính của trọng số, rồi chọn", "a3/tensor_decision_summary.csv",
                  ("Đặc tính đo được", "Chọn", "Bằng chứng", "Giá phải trả"), rows) + "".join(
         f" · [{name}.csv](../results/a3/{name}.csv)" for name in links) + (
         "\n\nρ chỉ dự báo MSE trọng số, không dự báo sai số đầu ra. ρ = mean(r²)·mean(t²)/mean(s²): bình phương bước của SINQ128 chia cho của Group128Asym; r, t là scale hàng và cột, s là "
-        "scale của Asym. Tính ρ chỉ cần chạy bước cân bằng, không cần lượng tử.")
+        "scale của Asym. Tính ρ chỉ cần chạy bước cân bằng, không cần lượng tử. ρ_v thay mean(t²) bằng trung bình của t² theo trọng số v_j, năng lượng đầu vào của cột j.")

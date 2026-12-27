@@ -110,7 +110,7 @@ Cùng sổ tay [Nhom01_DoAn.ipynb](Nhom01_DoAn.ipynb) chạy được trên Kagg
 | `run_all.py` (27 thí nghiệm, 25–26/12/2026) | 177–435 s qua sáu lượt, tùy máy bận hay rảnh | Windows 11, Intel Core Ultra 7 155H, Python 3.12 |
 | `Nhom01_DoAn.ipynb`, không GPU | 1,4–2,1 phút qua bốn lượt (26/12/2026) | cùng máy |
 | `Nhom01_DoAn.ipynb`, hai GPU T4 | 5,7 phút, gồm tải checkpoint và đo mô hình (27/12/2026) | máy chủ Modal, 2 nhân CPU |
-| `pytest -q` | 17–65 s; 306 kiểm thử qua, 33 bỏ qua vì cần PyTorch | cùng máy |
+| `pytest -q` | 17–65 s; 314 kiểm thử qua, 33 bỏ qua vì cần PyTorch | cùng máy |
 
 Máy còn dưới 1 GB RAM trống thì chậm hơn nhiều: lượt chậm nhất từng gặp là 1.284 s.
 
@@ -204,6 +204,7 @@ Phiên bản GPU được ghi trong snapshot và ghim trong [requirements-gpu.tx
 | 3 | [experiments/holdout.py](src/experiments/holdout.py) | Các dự đoán E5–E14 viết trước có đúng trên block giữ lại (layer 3, 15, 24, hàng ở giữa) không? |
 | 3 | [experiments/k_rule.py](src/experiments/k_rule.py) | Nếu phạt clipping error nặng hơn đúng bằng mức đo trên mô hình thì threshold nào thắng? |
 | 3 | [experiments/outliers.py](src/experiments/outliers.py) | Outlier dày đến đâu thì chia group hết lợi, zero-point giúp gì khi lưới lệch, và lưu FP32 mất bao nhiêu? |
+| 3 | [experiments/reversal_controls.py](src/experiments/reversal_controls.py) | Đối chứng của thí nghiệm nghịch: đặc tính nào làm SINQ128 thua, và điểm chuyển nằm ở đâu? |
 | 3 | [experiments/rounding_bounds.py](src/experiments/rounding_bounds.py) | Sai số dấu phẩy động có đủ nhỏ để tin đồng nhất thức MSE và bước khôi phục FP32 không? |
 | 3 | [experiments/signal.py](src/experiments/signal.py) | Clipping error có làm đầu ra `W·x` co về 0 một cách có hệ thống không, và hai nguồn sai số có cộng dồn không? |
 | 3 | [experiments/sinq_balance.py](src/experiments/sinq_balance.py) | Cân bằng hàng và cột làm MSE của weight giảm ở tile nào, và đặc tính nào của tile báo trước điều đó? |
@@ -353,21 +354,25 @@ Khi mỗi định dạng chạy thật trên GPU, ΔNLL lệch không quá 0,001
 
 ### Chọn phương án theo đặc tính của weight
 
+Đọc lần lượt: chia group, zero-point, cân bằng, rồi threshold.
+
 | Khi nào | Chọn | Bằng chứng |
 | --- | --- | --- |
-| INT4, dưới khoảng 63% group có outlier 8σ | Group128 thay cho MinMax | Ở 39% group, MSE giảm 46%, vượt mức hòa vốn 29% của 0,25 bit thêm (dữ liệu tổng hợp) |
-| INT4, trên khoảng 63% group có outlier 8σ | MinMax | Ở 87% group, Group128 chỉ giảm 10% MSE, không đủ bù (dữ liệu tổng hợp) |
-| INT4, đo được sai số đầu ra và SINQ128 thấp hơn | SINQ128, P100 | PPL 12,82 so với 14,15; sai số đầu ra thấp hơn ở 192/196 ma trận |
-| INT4, chỉ có weight, tỉ số dự báo ρ > 1 | Group128Asym, P100 | Đỉnh 8σ ở cột σ nhỏ làm MSE của SINQ128 cao hơn 131% (dữ liệu tổng hợp) |
-| INT4, buộc dùng một step size cho cả ma trận | MinMax, P99,9 | PPL 76,4 so với 1,6·10⁷ ở P100; vẫn hỏng nặng |
-| INT8, độ lệch tâm của group d ≥ 0,04 | Group128Asym, P100 | MSE thấp hơn Group128 ở 196/196 ma trận |
-| INT8, d < 0,04 | Group128, P100 | Không đáng thêm 0,0625 bit/weight cho zero-point |
+| Dưới 62% group có outlier 8σ (68–69% nếu outlier cao 16–24σ) | Chia group | Qwen: nhiều nhất 0,8% group của 21 tile; MSE của MinMax cao hơn Group128 ít nhất 3,9 lần ở 196/196 ma trận |
+| Nhiều outlier hơn mức đó | MinMax | Ở 87% group, Group128 chỉ giảm 10% MSE, không bù được 0,25 bit thêm (dữ liệu tổng hợp) |
+| Đã chia group, độ lệch tâm d ≥ 0,04 ở INT8 hoặc d ≥ 0,01 ở INT4 | Group128Asym | MSE thấp hơn Group128 ở 196/196 ma trận, cả hai mức bit |
+| Đã chia group, d nhỏ hơn mức đó | Group128 | Ép d = 0: zero-point chỉ bù được chi phí ở 0/21 block INT8 và 13/21 block INT4 |
+| INT4, đo được sai số đầu ra và SINQ128 thấp hơn (ρ_v < 1) | SINQ128 | PPL 12,82 so với 14,15; sai số đầu ra thấp hơn ở 192/196 ma trận |
+| INT4, cột có weight lớn nhận input lớn (ρ_v > 1) | Group128Asym | SINQ128 kém hơn ở 17/21 tile khi đặt input như vậy |
+| INT8, đã có zero-point | Group128Asym, không cần cân bằng | Hiệu ΔNLL với SINQ128 qua tám lưới có CI chứa 0 |
+| Có chia group, chọn threshold | P100 | P99,95 đã làm ΔNLL của Group128 INT4 cao hơn 0,029 |
+| INT4, buộc dùng một step size cho cả ma trận | MinMax, P99,9 | PPL 76,4 so với 1,6·10⁷ ở P100; vẫn rất cao |
 
 Bảng đầy đủ kèm chi phí và rủi ro ở mục 6.1 của [báo cáo](report/Nhom01_BaoCao.pdf).
 
-![Bốn đồ thị: SINQ128 thắng khi độ lệch chuẩn các cột chênh nhau, thua khi đỉnh nằm ở cột có σ nhỏ; zero-point hết đáng dùng khi độ lệch tâm d nhỏ hơn khoảng 0,04; Group128 hết đáng dùng khi khoảng 63% group trở lên có outlier](report/latex/hinh/nghich.png)
+![Bốn đồ thị: SINQ128 thắng khi độ lệch chuẩn các cột chênh nhau, thua khi đỉnh nằm ở cột có σ nhỏ nhưng vẫn thắng khi đỉnh nằm ở cột có σ lớn; zero-point hết đáng dùng khi độ lệch tâm d nhỏ hơn khoảng 0,04; Group128 hết đáng dùng khi khoảng 62% group trở lên có outlier 8σ](report/latex/hinh/nghich.png)
 
-Hình trên là thí nghiệm nghịch, trong đó từng đặc tính của dữ liệu được đổi cho tới khi phương án thắng thay đổi, rồi so với công thức dự báo ([sinq_reversal.csv](results/a3/sinq_reversal.csv), [switch_summary.csv](results/a3/switch_summary.csv), [outlier_reversal_summary.csv](results/a3/outlier_reversal_summary.csv)). Với zero-point ở INT8, công thức dự báo điểm chuyển d = 0,040, còn số đo đổi giữa 0,04 và 0,05. Cả 196 ma trận của mô hình đều nằm trên điểm này ([tensor_decision.csv](results/a3/tensor_decision.csv)).
+Hình trên là thí nghiệm nghịch, trong đó từng đặc tính của dữ liệu được đổi cho tới khi phương án thắng thay đổi, rồi so với công thức dự báo ([sinq_reversal.csv](results/a3/sinq_reversal.csv), [reversal_controls.csv](results/a3/reversal_controls.csv), [switch_summary.csv](results/a3/switch_summary.csv), [outlier_reversal_summary.csv](results/a3/outlier_reversal_summary.csv)). Với zero-point ở INT8, công thức dự báo điểm chuyển d = 0,040, còn số đo đổi giữa 0,04 và 0,05. Cả 196 ma trận của mô hình đều nằm trên điểm này ([tensor_decision.csv](results/a3/tensor_decision.csv)).
 
 ### Dò một con số về nguồn
 

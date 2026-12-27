@@ -180,19 +180,19 @@
 
 | Đặc tính đo được | Chọn | Bằng chứng | Giá phải trả |
 | --- | --- | --- | --- |
-| INT4, tối đa 39% nhóm có trọng số 8σ | Group128 | MSE giảm 46% so với MinMax, cao hơn mức hòa vốn 29% (tổng hợp); 196/196 tensor Qwen: MinMax/Group128 ≥ 3,9 lần | +0,25 bit/trọng số |
-| INT4, từ 87% nhóm có trọng số 8σ | MinMax | Group128 chỉ còn giảm 10% MSE, không bù được 0,25 bit (tổng hợp) | Mất phần lợi nếu ngoại lai thưa đi |
-| INT8, độ lệch tâm d ≥ 0,04 | Group128Asym | 196/196 tensor: MSE Asym/đối xứng 0,76–0,84; điểm đổi đo được: 1/21 khối ở d = 0,04, 21/21 ở d = 0,05 | +0,0625 bit/trọng số; giải lượng tử INT4 chậm 1,32 lần Group128 [1,21; 1,85] |
-| INT8, d < 0,04 | Group128 | Khối thật ép d = 0: Asym/đối xứng 1,04, đáng thêm bit ở 0/21 khối | Mất phần lợi của Asym nếu đo sai d |
-| INT4, mục tiêu là chất lượng mô hình, có dữ liệu chạy thử để đo sai số đầu ra | SINQ128 | PPL 12,82 so với 14,15 của Asym, ΔNLL −0,099 [−0,106; −0,092]; sai số đầu ra thấp hơn ở 192/196 ma trận | Thêm một scale mỗi cột; giải lượng tử INT4 chậm 1,44 lần Group128 [1,27; 1,59] |
-| Chỉ có trọng số; cột σ lớn cũng giữ cực trị của hàng: ρ < 1 | SINQ128 | σ cột chênh 10 lần: MSE so với Asym −49% (Δ MSE [−0,0021; −0,0021]); dấu của ρ − 1 đúng ở 41/42 mảnh thật | Như hàng trên |
-| Chỉ có trọng số; cực trị của hàng nằm ngoài các cột σ lớn: ρ > 1 | Group128Asym | Đỉnh 8σ ở cột σ nhỏ: MSE SINQ128 so với Asym +131% (Δ MSE [0,1; 0,1]) | Có thể chọn sai: 53/53 ma trận Qwen có MSE của SINQ128 cao hơn vẫn có sai số đầu ra thấp hơn |
+| Dưới 62% nhóm có trọng số vượt 8σ (68–69% nếu ngoại lai cao 16–24σ) | Chia nhóm | 21 mảnh Qwen: nhiều nhất 0,8% nhóm; 196/196 tensor Qwen: MinMax/Group128 ≥ 3,9 lần | +0,25 bit/trọng số |
+| Nhiều hơn mức đó | MinMax | Ở 87% nhóm, Group128 chỉ còn giảm 10% MSE, không bù được 0,25 bit (tổng hợp) | Mất phần lợi nếu ngoại lai thưa đi |
+| Đã chia nhóm, d ≥ 0,04 ở INT8 hoặc d ≥ 0,01 ở INT4 | Group128Asym | 196/196 tensor: MSE Asym/đối xứng 0,76–0,84 ở INT8, 0,67–0,73 ở INT4; điểm đổi đo được ở INT8: 1/21 khối ở d = 0,04, 21/21 ở d = 0,05 | +0,0625 bit/trọng số; giải lượng tử INT4 chậm 1,32 lần Group128 [1,21; 1,85] |
+| Đã chia nhóm, d nhỏ hơn mức đó | Group128 | Khối thật ép d = 0: chỉ đáng thêm bit ở 0/21 khối INT8, 13/21 khối INT4 | Mất phần lợi của Asym nếu đo sai d |
+| INT4, ρ_v < 1 hoặc đo thấy sai số đầu ra thấp hơn | SINQ128 | PPL 12,82 so với 14,15 của Asym, ΔNLL −0,099 [−0,106; −0,092]; sai số đầu ra thấp hơn ở 192/196 ma trận | Thêm một scale mỗi cột; giải lượng tử INT4 chậm 1,44 lần Group128 [1,27; 1,59] |
+| INT4, cột trọng số lớn nhận đầu vào lớn: ρ_v > 1 | Group128Asym | Đặt v_j = t_j²: SINQ128 kém hơn ở 17/21 mảnh thật | Phải chạy mô hình để có v_j |
+| INT4, chỉ cần MSE trọng số nhỏ | SINQ128 nếu ρ < 1, Group128Asym nếu ρ > 1 | Dấu của ρ − 1 đúng ở 41/42 mảnh thật; σ cột chênh 10 lần: −49% (Δ MSE [−0,0021; −0,0021]); đỉnh 8σ ở cột σ nhỏ: +131% (Δ MSE [0,1; 0,1]) | Không dùng để chọn cho mô hình: 53/53 ma trận Qwen có MSE của SINQ128 cao hơn vẫn có sai số đầu ra thấp hơn |
 | INT4 theo nhóm, chọn ngưỡng cho mô hình | P100 (không cắt) | SINQ128: PPL 13,44 ở P99,75 so với 12,82 ở P100. Group128: ΔNLL thấp nhất trong 6 ngưỡng; ngưỡng gần nhất, P99,95, thêm +0,029 [0,026; 0,031] | MSE trọng số cao hơn |
 | INT8 theo nhóm | P100 (không cắt) | Ngưỡng tốt nhất chỉ giảm 0,08% MSE (trung vị 21 mảnh) | — |
 
-[Nguồn · a3/tensor_decision_summary.csv](../results/a3/tensor_decision_summary.csv) · [switch_summary.csv](../results/a3/switch_summary.csv) · [sinq_reversal.csv](../results/a3/sinq_reversal.csv) · [tiles_methods.csv](../results/a3/tiles_methods.csv) · [mechanism_variants.csv](../results/a3/mechanism_variants.csv) · [outlier_reversal_summary.csv](../results/a3/outlier_reversal_summary.csv)
+[Nguồn · a3/tensor_decision_summary.csv](../results/a3/tensor_decision_summary.csv) · [switch_summary.csv](../results/a3/switch_summary.csv) · [sinq_reversal.csv](../results/a3/sinq_reversal.csv) · [tiles_methods.csv](../results/a3/tiles_methods.csv) · [mechanism_variants.csv](../results/a3/mechanism_variants.csv) · [outlier_reversal_summary.csv](../results/a3/outlier_reversal_summary.csv) · [outlier_break_even.csv](../results/a3/outlier_break_even.csv) · [tiles_outlier_groups.csv](../results/a3/tiles_outlier_groups.csv) · [input_power.csv](../results/a3/input_power.csv)
 
-ρ chỉ dự báo MSE trọng số, không dự báo sai số đầu ra. ρ = mean(r²)·mean(t²)/mean(s²): bình phương bước của SINQ128 chia cho của Group128Asym; r, t là scale hàng và cột, s là scale của Asym. Tính ρ chỉ cần chạy bước cân bằng, không cần lượng tử.
+ρ chỉ dự báo MSE trọng số, không dự báo sai số đầu ra. ρ = mean(r²)·mean(t²)/mean(s²): bình phương bước của SINQ128 chia cho của Group128Asym; r, t là scale hàng và cột, s là scale của Asym. Tính ρ chỉ cần chạy bước cân bằng, không cần lượng tử. ρ_v thay mean(t²) bằng trung bình của t² theo trọng số v_j, năng lượng đầu vào của cột j.
 
 <!-- sinq_output -->
 ### SINQ128 so với Group128Asym trên 196 ma trận, đầu vào thật của mô hình

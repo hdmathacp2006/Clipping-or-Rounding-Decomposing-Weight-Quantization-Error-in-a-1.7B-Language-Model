@@ -159,7 +159,9 @@ def figure_data(results: Path) -> dict[str, str]:
     reversal = read_csv_rows(a3 / "sinq_reversal.csv")
     percent = lambda r: (100 * float(r["relative_change"]), 100 * float(r["predicted_change"]))
     found["nghich_cot"] = _data(("x", "y", "rho"), [(r["column_ratio"], *percent(r)) for r in reversal if r["axis"] == "column_ratio"])
-    found["nghich_dinh"] = _data(("x", "y", "rho"), [(i, *percent(r)) for i, r in enumerate(r for r in reversal if r["axis"] == "spike")])
+    spikes = [r for r in read_csv_rows(a3 / "reversal_controls.csv") if r["scales"] == "both"]
+    for name, placement in (("nghich_dinh", "narrow"), ("nghich_dinh_lon", "wide")):
+        found[name] = _data(("x", "y", "rho"), [(r["height"], *percent(r)) for r in spikes if r["placement"] == placement])
     switch = sorted((r for r in read_csv_rows(a3 / "switch_summary.csv") if r["bits"] == "8"), key=lambda r: float(r["off_centre"]))
     found["nghich_d"] = _data(("d", "ratio", "minus", "plus", "predicted"), [
         (r["off_centre"], r["median_ratio"], float(r["median_ratio"]) - float(r["min_ratio"]), float(r["max_ratio"]) - float(r["median_ratio"]),

@@ -54,6 +54,8 @@ EXPERIMENTS: tuple[Experiment, ...] = (
     Experiment("worked_example", "Cùng một ma trận 4×4, bốn phương án cho ra số nào?", "src.experiments.worked_example", "TV3", 1),
     Experiment("sinq_reversal", "Khi nào SINQ128 thua Group128Asym?", "src.experiments.sinq_reversal", "TV3", 25,
                to_rows=lambda c, o: rows.balance_rows(c, o["summary"])),
+    Experiment("reversal_controls", "Đặc tính nào làm SINQ128 và Group128 thua, điểm chuyển ở đâu?", "src.experiments.reversal_controls",
+               "TV3", 15),
     Experiment("holdout", "Dự đoán E5–E14 trên khối giữ lại đúng hay sai?", "src.experiments.holdout", "TV1", 11),
     Experiment("complexity", "Thời gian và bộ nhớ tăng theo N với bậc nào?", "src.experiments.complexity", "TV3", 127,
                to_rows=lambda c, o: rows.complexity_rows(c, o["summary"])),
@@ -83,7 +85,7 @@ EXPERIMENTS: tuple[Experiment, ...] = (
                ("fixture", "outliers", "blocks", "tiles", "sinq_balance", "sinq_reversal", "gpu_matrix", "gpu_sources")),
     Experiment("report_tables", "Dựng bang_bao_cao.md từ mọi CSV", "src.reporting.report_tables", "TV1", 1,
                ("fixture", "outliers", "rounding_bounds", "group_size", "signal", "switch_point", "tiles", "sinq_balance",
-                "sinq_reversal", "holdout", "coverage", "timing", "gpu_mechanism", "gpu_limits", "gpu_deployment", "gpu_four_methods", "threshold_choice", "budget", "k_rule",
+                "sinq_reversal", "reversal_controls", "holdout", "coverage", "timing", "gpu_mechanism", "gpu_limits", "gpu_deployment", "gpu_four_methods", "threshold_choice", "budget", "k_rule",
                 "predictions")),
 )
 

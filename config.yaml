@@ -196,6 +196,10 @@ a3:
                   outliers: 8, amplitudes: [8, 16, 32, 64, 128],
                   # added after S6 was scored: one spike per row, outside the wide_columns of large sigma
                   wide_columns: 64, wide_scale: 4, spike_amplitudes: [0, 4, 8, 16, 32]}
+  # controls of the two counter-experiments, added after their results were known: spike height and placement, scales switched off,
+  # input energy t_j^power on the real tiles, and the break-even share of groups for taller outliers
+  reversal_controls: {heights: [0, 1, 2, 3, 4, 8, 16, 24, 32], swap_height: 8, input_powers: [-4, -2, -1, 0, 1, 2, 4],
+                      severities: [8, 12, 16, 24], outlier_counts: [32, 48, 64, 80, 96, 128]}
   # share of the row extremes held by the top_columns columns of largest sigma (chance level 8/128)
   sinq_traits: {top_columns: 8}
   # refutation bounds written in report/du_doan_sinq.md before the runs
