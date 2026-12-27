@@ -76,3 +76,26 @@ def test_one_seed_moves_every_random_stream(tmp_path):
     assert loaded(written["report_seed"]) == original  # the submitted results keep their streams
     moved = loaded(7)
     assert all(moved[k] != original[k] and moved[k] >= 0 for k in original)
+
+
+def test_runner_invalidates_state_on_config_change_and_guards_assemble(tmp_path):
+    """TV1 runner: changing config invalidates saved progress, and assemble() keeps ket_qua.csv when incomplete."""
+    from src.core.config import Config
+    from src.pipeline.runner import assemble, finished, mark
+
+    written = yaml.safe_load((Path(__file__).resolve().parents[1] / "config.yaml").read_text(encoding="utf-8"))
+    cfg_path = tmp_path / "config.yaml"
+    cfg_path.write_text(yaml.safe_dump(written), encoding="utf-8")
+    cfg = Config.load(cfg_path)
+
+    mark(cfg, {"fixture"})
+    assert finished(cfg) == {"fixture"}
+
+    sentinel = "existing-summary\n"
+    summary_path = cfg.path("results") / "ket_qua.csv"
+    summary_path.write_text(sentinel, encoding="utf-8")
+    assert assemble(cfg, {"fixture"}) is False
+    assert summary_path.read_text(encoding="utf-8") == sentinel
+
+    cfg_path.write_text(yaml.safe_dump({**written, "seed": written["seed"] + 1}), encoding="utf-8")
+    assert finished(Config.load(cfg_path)) == set()
