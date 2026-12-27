@@ -25,10 +25,10 @@ python scripts/run_all.py --config config.yaml
 
 | Khóa trong `config.yaml` | Thành viên | Phương án | Mã |
 | --- | --- | --- | --- |
-| `ThanhVien1` | Nguyễn Phi Hùng | MinMax cho cả ma trận; lưu trữ FP16/BF16 | [src/quant/tv1_minmax.py](src/quant/tv1_minmax.py) |
-| `ThanhVien2` | Tô Quang Nhật | Group128Asym (zero-point nguyên) | [src/quant/tv2_group128_asym.py](src/quant/tv2_group128_asym.py) |
-| `ThanhVien3` | Đặng Phước Hùng | SINQ128 (cân bằng hàng và cột rồi quantize như Asym) | [src/quant/tv3_sinq.py](src/quant/tv3_sinq.py) |
-| `ThanhVien4` | Trần Phúc Tài | Group128 đối xứng; codec INT4/INT8 | [src/quant/tv4_group128.py](src/quant/tv4_group128.py) |
+| `ThanhVien1` | Nguyễn Phi Hùng | Per-tensor Min–Max Quantization (MinMax): một step size cho cả ma trận; lưu trữ FP16/BF16 | [src/quant/tv1_minmax.py](src/quant/tv1_minmax.py) |
+| `ThanhVien2` | Tô Quang Nhật | Per-group Asymmetric Quantization (Group128Asym): thêm zero-point nguyên cho mỗi group | [src/quant/tv2_group128_asym.py](src/quant/tv2_group128_asym.py) |
+| `ThanhVien3` | Đặng Phước Hùng | Sinkhorn-Normalized Quantization (SINQ128): cân bằng hàng và cột rồi quantize như Group128Asym | [src/quant/tv3_sinq.py](src/quant/tv3_sinq.py) |
+| `ThanhVien4` | Trần Phúc Tài | Per-group Symmetric Quantization (Group128): một step size cho mỗi group 128 weight; codec INT4/INT8 | [src/quant/tv4_group128.py](src/quant/tv4_group128.py) |
 
 Chi tiết phân công và mục báo cáo: [report/phan_cong.md](report/phan_cong.md).
 

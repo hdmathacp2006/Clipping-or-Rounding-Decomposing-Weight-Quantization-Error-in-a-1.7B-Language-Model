@@ -2,10 +2,10 @@
 
 | Thành viên | Phương án số học | Phần việc | Mục báo cáo |
 |---|---|---|---|
-| Nguyễn Phi Hùng (TV1) | **MinMax** ([mã](../src/quant/tv1_minmax.py)) | Lưu FP16/BF16, đối chứng MSE, cận sai số của phép tách, cận khôi phục FP32, hình chính, đối chiếu dự đoán | §1, §2.1–2.3, §3.1–3.3, §3.7, §8 |
-| Tô Quang Nhật (TV2) | **Group128Asym** ([mã](../src/quant/tv2_group128_asym.py)) | Độ lệch tâm, tương quan giữa sai số và tín hiệu, tác hại của từng nguồn, chạy GPU trên Modal | §2.5, §3.5, §5.1, §5.3, Phụ lục A |
-| Đặng Phước Hùng (TV3) | **SINQ128** ([mã](../src/quant/tv3_sinq.py)) | Thí nghiệm nghịch theo cột, CI và độ phủ, đo bộ nhớ, kiểm chạy từ bản sạch | §2.6–2.8, §3.4, §3.8, §4.1–4.2, §5.4, §7 |
-| Trần Phúc Tài (TV4) | **Group128** ([mã](../src/quant/tv4_group128.py)) | Mật độ ngoại lai, codec INT4/INT8, chi phí giải lượng tử, cỡ nhóm, bảng quyết định, đóng gói | §2.4, §3.6, §4.3–4.4, §5.2, §6 |
+| Nguyễn Phi Hùng (TV1) | Per-tensor Min–Max Quantization (**MinMax**) ([mã](../src/quant/tv1_minmax.py)) | Lưu FP16/BF16, đối chứng MSE, cận sai số của phép tách, cận khôi phục FP32, hình chính, đối chiếu dự đoán | §1, §2.1–2.3, §3.1–3.3, §3.7, §8 |
+| Tô Quang Nhật (TV2) | Per-group Asymmetric Quantization (**Group128Asym**) ([mã](../src/quant/tv2_group128_asym.py)) | Độ lệch tâm, tương quan giữa sai số và tín hiệu, tác hại của từng nguồn, chạy GPU trên Modal | §2.5, §3.5, §5.1, §5.3, Phụ lục A |
+| Đặng Phước Hùng (TV3) | Sinkhorn-Normalized Quantization (**SINQ128**) ([mã](../src/quant/tv3_sinq.py)) | Thí nghiệm nghịch theo cột, CI và độ phủ, đo bộ nhớ, kiểm chạy từ bản sạch | §2.6–2.8, §3.4, §3.8, §4.1–4.2, §5.4, §7 |
+| Trần Phúc Tài (TV4) | Per-group Symmetric Quantization (**Group128**) ([mã](../src/quant/tv4_group128.py)) | Mật độ ngoại lai, codec INT4/INT8, chi phí giải lượng tử, cỡ nhóm, bảng quyết định, đóng gói | §2.4, §3.6, §4.3–4.4, §5.2, §6 |
 
 **Mọi tệp mã có người phụ trách.** Mỗi người chịu trách nhiệm chạy lại, sửa và giải thích phần của mình khi bảo vệ. Bảng này khớp với dòng `Phụ trách` ở đầu từng tệp ([test_structure](../tests/test_structure.py) kiểm điều đó); tệp không có dòng ấy là phần dùng chung. Việc của từng tệp ở [README](../README.md), mục 5.
 

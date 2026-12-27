@@ -4,10 +4,10 @@
 \input{latex/dinh_dang}
 % Tên bốn thành viên trên trang bìa.
 \newcommand{\thanhvien}{%
-  Nguyễn Phi Hùng & 24110165 & MinMax \\
-  Tô Quang Nhật & 24110095 & Group128Asym \\
-  Đặng Phước Hùng & 24110164 & SINQ128 \\
-  Trần Phúc Tài & 24110053 & Group128 \\}
+  Nguyễn Phi Hùng & 24110165 & Per-tensor Min–Max Quantization (MinMax) \\
+  Tô Quang Nhật & 24110095 & Per-group Asymmetric Quantization (Group128Asym) \\
+  Đặng Phước Hùng & 24110164 & Sinkhorn-Normalized Quantization (SINQ128) \\
+  Trần Phúc Tài & 24110053 & Per-group Symmetric Quantization (Group128) \\}
 
 \begin{document}
 \renewcommand{\refname}{Tài liệu tham khảo}
@@ -59,7 +59,7 @@ Thành phố Hồ Chí Minh, tháng 12 năm 2026
 \begin{tomtat}
 Lưu mỗi weight của một mô hình ngôn ngữ bằng 4 bit gây ra hai loại sai số: \emph{clipping error}, khi weight nằm ngoài biên và được thay bằng giá trị biên, và \emph{rounding error}, khi weight bị làm tròn về một mức của lưới. Đồ án xác định nguồn nào lớn hơn, và nguồn nào làm giảm chất lượng mô hình nhiều hơn.
 
-Nhóm so sánh bốn cách chọn lưới (MinMax, Group128, Group128Asym và SINQ128) trên Qwen3-1.7B-Base, đo sai số của weight, sai số đầu ra của từng ma trận và perplexity trên WikiText-2. Ở INT4, tại threshold có tổng sai số nhỏ nhất, rounding chiếm 65\% sai số của MinMax và 90–94\% của ba phương án chia group. Nhưng khi đo tách riêng ở INT4, mỗi đơn vị sai số do clipping lại làm NLL tăng gấp 2,6 đến 22,8 lần so với rounding, tùy phương án. Vì vậy, ở INT4, cả bốn phương án cho mô hình tốt nhất khi clip ít hơn mức có tổng sai số nhỏ nhất.
+Nhóm so sánh bốn phương án: Per-tensor Min–Max Quantization (MinMax), Per-group Symmetric Quantization (Group128), Per-group Asymmetric Quantization (Group128Asym) và Sinkhorn-Normalized Quantization (SINQ128). Trên Qwen3-1.7B-Base, nhóm đo sai số của weight, sai số đầu ra của từng ma trận và perplexity trên WikiText-2. Ở INT4, tại threshold có tổng sai số nhỏ nhất, rounding chiếm 65\% sai số của MinMax và 90–94\% của ba phương án chia group. Nhưng khi đo tách riêng ở INT4, mỗi đơn vị sai số do clipping lại làm NLL tăng gấp 2,6 đến 22,8 lần so với rounding, tùy phương án. Vì vậy, ở INT4, cả bốn phương án cho mô hình tốt nhất khi clip ít hơn mức có tổng sai số nhỏ nhất.
 
 SINQ128 cho mô hình INT4 tốt nhất, với perplexity 12,82 so với 14,15 của phương án đứng thứ hai. Tổng sai số của hai phương án này gần bằng nhau, nhưng SINQ128 chuyển sai số sang các cột ít ảnh hưởng tới đầu ra. Đổi lại, SINQ128 quantize chậm hơn Group128Asym 4–10 lần, nhưng chỉ một lần, và dung lượng chỉ thêm 0,1\%. Mô hình và văn bản được giữ cố định, nên các con số chỉ nói về mô hình và tập văn bản này.
 
@@ -175,7 +175,7 @@ Nhóm ghi dự đoán vào tệp, kèm mức bác bỏ, rồi đối chiếu v�
 
 \subsection{Tổng quan bốn phương án}\label{sec:khac}
 
-Xét một ma trận weight $W\in\mathbb R^{n\times m}$ với $N=nm$ phần tử. Cả bốn phương án đều thay mỗi weight bằng một mã nguyên $b$ bit trên một lưới cách đều, và chỉ khác nhau ở \emph{tập weight dùng chung một step size} (Hình~\ref{fig:four}). MinMax dùng một step size cho cả ma trận. Group128 dùng một step size cho mỗi group 128 weight. Group128Asym thêm cho mỗi group một zero-point. SINQ128 cân bằng các hàng và các cột trước khi áp dụng Group128Asym. Mỗi phương án khắc phục một hạn chế của phương án đứng trước và cần thêm một ít bộ nhớ. Cả bốn tính tham số trực tiếp từ $W$, không cần dữ liệu hiệu chỉnh (calibration data).
+Xét một ma trận weight $W\in\mathbb R^{n\times m}$ với $N=nm$ phần tử. Cả bốn phương án đều thay mỗi weight bằng một mã nguyên $b$ bit trên một lưới cách đều, và chỉ khác nhau ở \emph{tập weight dùng chung một step size} (Hình~\ref{fig:four}). \textbf{Per-tensor Min–Max Quantization (MinMax)} dùng một step size cho cả ma trận. \textbf{Per-group Symmetric Quantization (Group128)} dùng một step size cho mỗi group 128 weight. \textbf{Per-group Asymmetric Quantization (Group128Asym)} thêm cho mỗi group một zero-point. \textbf{Sinkhorn-Normalized Quantization (SINQ128)} cân bằng các hàng và các cột trước khi áp dụng Group128Asym. Mỗi phương án khắc phục một hạn chế của phương án đứng trước và cần thêm một ít bộ nhớ. Cả bốn tính tham số trực tiếp từ $W$, không cần dữ liệu hiệu chỉnh (calibration data).
 
 \begin{figure}[H]
 \centering
@@ -264,7 +264,7 @@ Phương án & 1 & 2 & 3 & 4 & MSE & cột 1 & ba cột kia \\
 \nguon{\kq{a3/worked_example_rows.csv} · \kq{a3/worked_example_summary.csv}}
 \end{table}
 
-\subsection{Phương án MinMax}\label{sec:minmax}
+\subsection{Per-tensor Min–Max Quantization (MinMax)}\label{sec:minmax}
 
 MinMax dùng một lưới đối xứng cho toàn bộ ma trận và chọn step size nhỏ nhất sao cho không weight nào bị clip \cite{whitepaper}:
 \begin{equation}\label{eq:minmax}
@@ -276,7 +276,7 @@ Khi đó $c=Qs=\max|W_{ij}|$, nên $\text{MSE}_{\text{clip}}=0$ và toàn bộ s
 
 \textbf{Hạn chế.} Theo Mệnh đề~\ref{prop:split}, cận sai số của \emph{mọi} weight là $s/2$, mà $s$ chỉ do một phần tử quyết định. Một outlier vì vậy làm tăng sai số trên toàn ma trận.
 
-\subsection{Phương án Group128}\label{sec:group128}
+\subsection{Per-group Symmetric Quantization (Group128)}\label{sec:group128}
 
 Để giới hạn phạm vi ảnh hưởng của outlier, Group128 chia mỗi hàng của $W$ thành $m/G$ group $\mathcal G_g$, mỗi group gồm $G=128$ weight liền nhau và có một lưới đối xứng riêng \cite{qbert,zeroquant}:
 \begin{equation}\label{eq:group}
@@ -288,7 +288,7 @@ Vì $\max_{w\in\mathcal G_g}|w|\le\max_{i,j}|W_{ij}|$ nên $s_g\le s$ với mọ
 
 \textbf{Hạn chế.} Lưới luôn đối xứng quanh 0, kể cả khi dữ liệu không đối xứng. Hàng 2 chỉ có giá trị trong $[-2;\,40]$ nhưng lưới phủ cả $[-40;\,40]$, nên gần một nửa số mức không được dùng.
 
-\subsection{Phương án Group128Asym}\label{sec:asym}
+\subsection{Per-group Asymmetric Quantization (Group128Asym)}\label{sec:asym}
 
 Group128Asym giữ cách chia group nhưng dùng lưới bất đối xứng \cite{jacob}, phủ vừa đủ khoảng giá trị $[\ell_g;\,h_g]$ của group:
 \begin{equation}\label{eq:asym}
@@ -307,7 +307,7 @@ bằng 0 khi hai đầu cân nhau và tiến tới 1 khi group gần như chỉ 
 
 \textbf{Hạn chế.} Thứ nhất, khi $d\approx0$ thì lợi ích gần như không còn. Thứ hai, việc làm tròn $z_g$ làm lưới lệch khỏi $[\ell_g;\,h_g]$ tối đa $s_g/2$, nên một ít weight ở mép vẫn bị clip dù ở P100. Thứ ba, trong một group, weight ở cột lớn vẫn quyết định step size cho weight ở cột nhỏ.
 
-\subsection{Phương án SINQ128}\label{sec:sinq}
+\subsection{Sinkhorn-Normalized Quantization (SINQ128)}\label{sec:sinq}
 
 SINQ128 khắc phục hạn chế thứ ba bằng cách đưa độ lệch chuẩn của các hàng và các cột về gần nhau trước khi quantize \cite{sinq}. Phương án áp dụng riêng cho từng \emph{tile}, gồm mọi hàng của $G=128$ cột liền nhau; mỗi hàng của tile là một group. Trong mục này, $W\in\mathbb R^{n\times G}$ là một tile.
 
