@@ -170,3 +170,80 @@ def test_bfloat16_bits_round_to_nearest_even() -> None:
 
     x = np.array([1.0, 1 + 2**-8, 1 + 3 * 2**-8, 1 + 2**-8 + 2**-20, 1 + 2**-9, -(1 + 3 * 2**-8)], dtype=np.float32)
     assert bfloat16_bits(x).tolist() == [0x3F80, 0x3F80, 0x3F82, 0x3F81, 0x3F80, 0xBF82]
+
+
+def test_minmax_strategy_edge_cases_and_sign_symmetry() -> None:
+    """TV1 MinMax: zero tensor, all-negative tensor, zero clipping on INT4/INT8, and sign symmetry."""
+    from src.quant.tv1_minmax import MinMax
+
+    strategy = MinMax()
+    zeros = np.zeros(8, dtype=np.float64)
+    assert strategy.select(ThresholdRequest(zeros, bits=4)) == 0.0
+    zero_res = strategy.quantize(ThresholdRequest(zeros, bits=4))
+    np.testing.assert_array_equal(zero_res.restored, zeros)
+    assert zero_res.breakdown.mse_total == 0.0 and zero_res.breakdown.mse_clip == 0.0
+
+    neg = np.array([-4.0, -2.0, -1.0, -0.5, -0.25], dtype=np.float64)
+    assert strategy.select(ThresholdRequest(neg, bits=4)) == 4.0
+    for bits in (4, 8):
+        res_neg = strategy.quantize(ThresholdRequest(neg, bits=bits))
+        res_pos = strategy.quantize(ThresholdRequest(-neg, bits=bits))
+        assert res_neg.breakdown.mse_clip == 0.0
+        assert res_neg.breakdown.identity_residual < 1e-15
+        assert res_neg.breakdown.mse_total == pytest.approx(res_pos.breakdown.mse_total, rel=1e-15)
+
+
+def test_rounding_bounds_gamma_and_fp32_dequant_hand_case() -> None:
+    """TV1 rounding bounds: Higham gamma_n formula and FP32 dequantization within 2u + u^2."""
+    from pathlib import Path
+
+    from src.core.config import Config
+    from src.experiments.rounding_bounds import U64, fp32_dequant_bounds, gamma
+
+    assert gamma(10, U64) == pytest.approx(10 * U64 / (1.0 - 10 * U64), rel=1e-15)
+    cfg = Config.load(Path(__file__).resolve().parents[1] / "config.yaml")
+    values = np.random.default_rng(17).laplace(scale=0.05, size=256)
+    rows = list(fp32_dequant_bounds(cfg, [(dict(tensor="hand_test"), values)]))
+    assert len(rows) == 6
+    assert {r["granularity"] for r in rows} == {"tensor", "group", "group_asym"}
+    assert all(r["violations"] == 0 and r["max_diff_over_bound"] <= 1.0 for r in rows)
+
+
+def test_budget_plan_and_document_subsampling() -> None:
+    """TV1 budget helpers: plan shares against one-tenth budget and full-set subsampling determinism."""
+    from src.experiments.budget import INT4, document_rows, plan_rows
+
+    tokens = [100, 150, 200, 250]
+    rates = {"fp32_reference": 2.0, "sinq128_int4": 2.1, "group128_asym_int4": 2.2,
+             "group128_quant_int4": 2.35, "minmax_int4": 2.8}
+    evaluation = {
+        name: {
+            "elapsed_s": 10.0 + idx,
+            "doc_stats": [{"tokens": t, "nll": t * rate} for t in tokens],
+        }
+        for idx, (name, rate) in enumerate(rates.items())
+    }
+    plans = {row["plan"]: row for row in plan_rows(1000.0, evaluation)}
+    assert plans["one tenth of it"]["seconds"] == pytest.approx(100.0)
+    assert plans["one tenth of it"]["share_of_tenth"] == pytest.approx(1.0)
+    expected_five = sum(evaluation[name]["elapsed_s"] for name in ("fp32_reference", *INT4))
+    assert plans["FP32 and four INT4, 62 documents"]["seconds"] == pytest.approx(expected_five)
+
+    settings = {"seed": 11, "draws": 40, "documents": [len(tokens)]}
+    first = document_rows(evaluation, settings)
+    second = document_rows(evaluation, settings)
+    assert first == second
+    assert len(first) == 2
+    assert all(r["token_share"] == pytest.approx(1.0) and r["right_sign"] == 1.0 and r["sd"] == pytest.approx(0.0, abs=1e-15)
+               for r in first)
+
+
+def test_result_rows_labels_and_percentile_tags() -> None:
+    """TV1 result_rows label helpers preserve canonical method names and variant tags."""
+    from src.reporting.result_rows import percentile_tag, source_label
+
+    assert percentile_tag(1.0) == "p100"
+    assert percentile_tag(0.9975) == "p9975"
+    assert source_label("group128_p9975", 4, "clip") == "group128_quant/INT4/p9975_clip"
+    assert source_label("sinq64", 4, "full") == "sinq128/INT4/g64_full"
+    assert source_label("group64_asym", 4, "round") == "group128_asym/INT4/g64_round"
