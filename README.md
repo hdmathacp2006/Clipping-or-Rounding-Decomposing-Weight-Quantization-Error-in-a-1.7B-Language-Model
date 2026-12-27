@@ -440,16 +440,39 @@ E11 và E12 là phép bấm giờ mất khoảng 2 phút, nên nằm trong `scri
 
 ### Chạy lại ma trận GPU trên Modal
 
+Chấm bài không cần phần này: `run_all.py` phát lại các lượt GPU đã lưu. Các lệnh dưới đây chạy từ thư mục gốc, sau khi đã tạo `.venv` theo [mục 2](#2-cách-cài); mỗi khối là một lệnh.
+
+1. Cài Modal, đúng phiên bản của các lượt đã lưu:
+
 ```powershell
-.\.venv\Scripts\python.exe -m pip install modal
-.\.venv\Scripts\python.exe -m modal setup
-# Tải mô hình và văn bản đúng phiên bản (chỉ CPU, một lần)
-.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::prepare'
-# Mọi thí nghiệm GPU chạy bằng một lệnh; thử bằng --stage pilot trước, thêm --fetch để chỉ tải lại lượt đã lưu (lượt bị ngắt thì tải các phần đã xong)
-.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::study' --name matrix --run-id ten-luot --stage pilot
-.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::study' --name matrix --run-id ten-luot --stage full
-.\.venv\Scripts\python.exe scripts/run_all.py --config config.yaml
+.\.venv\Scripts\python.exe -m pip install modal==1.7.0
 ```
+
+2. Đăng nhập; lệnh này mở trình duyệt:
+
+```powershell
+.\.venv\Scripts\python.exe -m modal setup
+```
+
+3. Tải mô hình và văn bản đúng phiên bản lên Modal, một lần, chỉ dùng CPU:
+
+```powershell
+.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::prepare'
+```
+
+4. Chạy thử trên vài tài liệu:
+
+```powershell
+.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::study' --name matrix --run-id ten-luot --stage pilot
+```
+
+5. Chạy đủ 62 tài liệu. Bước này tính tiền GPU: lượt `matrix` đã lưu tốn 1.573 giây trên một A100 80 GB, các lượt khác ở [gpu_runs.csv](results/gpu_runs.csv):
+
+```powershell
+.\.venv\Scripts\python.exe -m modal run 'scripts/run_modal.py::study' --name matrix --run-id ten-luot --stage full
+```
+
+Kết quả ghi vào `data/saved_runs/`; `run_all.py` đọc cả lượt `matrix` mới rồi ghi bảng vào `results/matrix/`. Để chạy thí nghiệm khác, đổi `--name` theo bảng dưới; mỗi lượt cần một `--run-id` mới. Thêm `--fetch` vào lệnh ở bước 5 để chỉ tải lại lượt đã chạy, không dùng GPU; lượt bị ngắt thì tải các phần đã xong.
 
 | `--name` | Câu hỏi |
 | --- | --- |
